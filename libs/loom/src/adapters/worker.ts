@@ -15,7 +15,9 @@
  * ```
  */
 
-import { getLoomStub, getLoomStubById, loomFetch, loomFetchJson } from "../factory.js";
+// Only what this module calls. `getLoomStubById` and `loomFetch` are re-exported
+// at the bottom straight from the factory, so importing them here was dead.
+import { getLoomStub, loomFetchJson } from "../factory.js";
 
 /**
  * Get a DO stub directly from an env binding.
