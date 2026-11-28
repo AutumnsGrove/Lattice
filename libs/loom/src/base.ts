@@ -163,10 +163,7 @@ export abstract class LoomDO<
 
 	async fetch(request: Request): Promise<Response> {
 		try {
-			// Lazy init for Gen2 DOs (blockOnInit=false)
-			if (!this.initialized) {
-				await this.initialize();
-			}
+			await this.ensureInitialized();
 
 			const url = new URL(request.url);
 			const method = request.method.toUpperCase();
@@ -194,8 +191,17 @@ export abstract class LoomDO<
 		}
 	}
 
+	/**
+	 * Alarms almost always land on a **cold** instance: the request that scheduled
+	 * one is long gone, and the isolate has usually evicted. Without the same lazy
+	 * init `fetch()` does, a Gen2 DO (`blockOnInit: false`) found `state_data` null
+	 * and every handler bailed — which is how exports silently never advanced
+	 * (#1742) and how `ThresholdDO`'s cleanup delete hit a table that did not exist
+	 * yet.
+	 */
 	async alarm(): Promise<void> {
 		try {
+			await this.ensureInitialized();
 			await this.onAlarm();
 		} catch (err) {
 			logLoomError(LOOM_ERRORS.ALARM_HANDLER_ERROR, {
@@ -208,6 +214,7 @@ export abstract class LoomDO<
 
 	async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
 		try {
+			await this.ensureInitialized();
 			await this.onWebSocketMessage(ws, message);
 		} catch (err) {
 			this.log.errorWithCause("WebSocket message handler error", err);
@@ -221,6 +228,7 @@ export abstract class LoomDO<
 		wasClean: boolean,
 	): Promise<void> {
 		try {
+			await this.ensureInitialized();
 			await this.onWebSocketClose(ws, code, reason, wasClean);
 		} catch (err) {
 			this.log.errorWithCause("WebSocket close handler error", err);
@@ -229,6 +237,7 @@ export abstract class LoomDO<
 
 	async webSocketError(ws: WebSocket, error: unknown): Promise<void> {
 		try {
+			await this.ensureInitialized();
 			await this.onWebSocketError(ws, error);
 		} catch (err) {
 			this.log.errorWithCause("WebSocket error handler error", err);
@@ -404,6 +413,19 @@ export abstract class LoomDO<
 	// ════════════════════════════════════════════════════════════════════
 	// Private initialization
 	// ════════════════════════════════════════════════════════════════════
+
+	/**
+	 * Initialise once, from whichever entry point runs first.
+	 *
+	 * Gen1 DOs (`blockOnInit: true`) have already done this in the constructor;
+	 * Gen2 DOs (`blockOnInit: false`) have not, and every entry point can be the
+	 * one that runs on a fresh instance.
+	 */
+	private async ensureInitialized(): Promise<void> {
+		if (!this.initialized) {
+			await this.initialize();
+		}
+	}
 
 	private async initialize(): Promise<void> {
 		if (this.initialized) return;
