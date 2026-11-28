@@ -40,6 +40,10 @@ enabled = true
 binding = "DB"
 database_name = "grove-engine-db"
 database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
+# The migrations live with the schema, in the engine. This worker's deploy
+# applies them before its own release (see .github/workflows/deploy-export.yml),
+# because its code writes columns that migration adds.
+migrations_dir = "../../libs/engine/migrations"
 
 # Blog media — the originals, never a variant.
 [[r2_buckets]]
