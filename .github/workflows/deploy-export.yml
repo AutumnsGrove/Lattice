@@ -24,4 +24,11 @@ jobs:
       worker-dir: workers/export
       needs-engine: true
       run-tests: true
+      # This worker's code writes columns that engine migrations add, and the
+      # engine's own migrate workflow is triggered by the same push — nothing
+      # orders the two. Applying migrations here, in this workflow and before
+      # the deploy, removes the window where new code is live against an old
+      # schema. Serialised by the `concurrency` group above.
+      run-migrations: true
+      migration-db: grove-engine-db
     secrets: inherit
