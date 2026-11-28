@@ -1,0 +1,27 @@
+---
+name: Deploy Export Worker
+
+on:
+  push:
+    branches: [main]
+    # libs/engine is a build input: `@autumnsgrove/lattice` is bundled into this
+    # worker, so an engine change is a change to this bundle (#1733).
+    paths:
+      - "workers/export/**"
+      - "libs/engine/**"
+      - "libs/infra/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+  issues: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-worker.yml
+    with:
+      worker-dir: workers/export
+      needs-engine: true
+      run-tests: true
+    secrets: inherit
