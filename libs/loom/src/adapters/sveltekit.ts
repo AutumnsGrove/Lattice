@@ -19,7 +19,7 @@ import { LOOM_ERRORS, logLoomError } from "../errors.js";
 
 /** Minimal SvelteKit platform shape — avoids depending on App.Platform global */
 interface LoomPlatform {
-  env?: Record<string, unknown>;
+	env?: Record<string, unknown>;
 }
 
 /**
@@ -30,29 +30,27 @@ interface LoomPlatform {
  * @param name - The DO instance name (used with idFromName)
  */
 export function getLoomDO<T extends Rpc.DurableObjectBranded>(
-  platform: LoomPlatform | undefined,
-  bindingName: string,
-  name: string,
+	platform: LoomPlatform | undefined,
+	bindingName: string,
+	name: string,
 ): DurableObjectStub<T> {
-  if (!platform?.env) {
-    logLoomError(LOOM_ERRORS.INIT_FAILED, { bindingName, name });
-    throw new Error(
-      `[Loom] platform.env not available — are you in a server-side context?`,
-    );
-  }
+	if (!platform?.env) {
+		logLoomError(LOOM_ERRORS.INIT_FAILED, { bindingName, name });
+		throw new Error(`[Loom] platform.env not available — are you in a server-side context?`);
+	}
 
-  const namespace = (platform.env as Record<string, unknown>)[bindingName] as
-    | DurableObjectNamespace<T>
-    | undefined;
+	const namespace = (platform.env as Record<string, unknown>)[bindingName] as
+		| DurableObjectNamespace<T>
+		| undefined;
 
-  if (!namespace) {
-    logLoomError(LOOM_ERRORS.INIT_FAILED, { bindingName, name });
-    throw new Error(
-      `[Loom] DO binding "${bindingName}" not found in platform.env. Check wrangler.toml.`,
-    );
-  }
+	if (!namespace) {
+		logLoomError(LOOM_ERRORS.INIT_FAILED, { bindingName, name });
+		throw new Error(
+			`[Loom] DO binding "${bindingName}" not found in platform.env. Check wrangler.toml.`,
+		);
+	}
 
-  return getLoomStub(namespace, name);
+	return getLoomStub(namespace, name);
 }
 
 /**
@@ -60,15 +58,15 @@ export function getLoomDO<T extends Rpc.DurableObjectBranded>(
  * Combines getLoomDO + loomFetchJson in one call.
  */
 export async function fetchLoomJson<T>(
-  platform: LoomPlatform | undefined,
-  bindingName: string,
-  name: string,
-  path: string,
-  method = "GET",
-  body?: unknown,
+	platform: LoomPlatform | undefined,
+	bindingName: string,
+	name: string,
+	path: string,
+	method = "GET",
+	body?: unknown,
 ): Promise<T> {
-  const stub = getLoomDO(platform, bindingName, name);
-  return loomFetchJson<T>(stub, path, method, body);
+	const stub = getLoomDO(platform, bindingName, name);
+	return loomFetchJson<T>(stub, path, method, body);
 }
 
 // Re-export factory helpers for convenience
