@@ -182,16 +182,36 @@ jobs:
         run: pnpm run build
         working-directory: ${{ inputs.worker-dir }}
 
+      # A push that touches libs/engine/** triggers several workflows at once, so
+      # two of them can reach this step with the same migration pending. `d1
+      # migrations apply` records what it has run, but two runners applying the
+      # same ALTER simultaneously is not atomic: the loser dies with "duplicate
+      # column name" even though the schema is now correct.
+      #
+      # Re-running is the honest fix and the only one that does not cost a
+      # deploy. By the time the retry starts, the winner has recorded the
+      # migration, so there is nothing left to apply. A genuine failure still
+      # fails, loudly, after the second attempt.
       - name: Run database migrations
         if: inputs.run-migrations
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >
-            d1 migrations apply ${{ inputs.migration-db }} --remote
-          workingDirectory: ${{ inputs.worker-dir }}
-          packageManager: pnpm
+        working-directory: ${{ inputs.worker-dir }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for attempt in 1 2; do
+            if pnpm exec wrangler d1 migrations apply "${{ inputs.migration-db }}" --remote; then
+              exit 0
+            fi
+            if [ "$attempt" = "1" ]; then
+              echo "::warning::migrations failed on attempt 1 — retrying in 10s"
+              echo "A concurrent runner may be applying the same migration."
+              sleep 10
+            fi
+          done
+
+          echo "::error::migrations for ${{ inputs.migration-db }} did not apply after two attempts"
+          exit 1
 
       - name: Run pre-deploy command
         if: inputs.pre-deploy-command != ''
