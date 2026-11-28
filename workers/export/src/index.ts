@@ -189,7 +189,18 @@ async function cancelExportRoute(env: Env, id: string): Promise<Response> {
 		}
 	}
 
-	await cancelExport(env.DB, id);
+	const cancelled = await cancelExport(env.DB, id);
+
+	if (!cancelled) {
+		// It finished (or was already closed) between the check and the write. Report
+		// the real status rather than claiming a cancel that did not happen.
+		const current = await getExport(env.DB, id);
+		return Response.json(
+			{ success: false, message: `This export is already ${current?.status ?? "closed"}.` },
+			{ status: 409 },
+		);
+	}
+
 	return Response.json({ success: true, status: "cancelled" });
 }
 

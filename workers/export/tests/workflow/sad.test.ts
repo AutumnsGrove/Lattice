@@ -219,4 +219,33 @@ describe("sad", () => {
 		expect(row?.upload_id).toBeNull();
 		expect(row?.error_message).toBeNull();
 	});
+
+	it("a cancel that loses the race does not overwrite a finished export", async () => {
+		const site = await seedSite({ posts: 0, pages: 0, images: 0 });
+		const exportId = crypto.randomUUID();
+		const now = Math.floor(Date.now() / 1000);
+
+		await env.DB.prepare(
+			`INSERT INTO storage_exports
+         (id, tenant_id, user_email, include_images, delivery_method, status, progress,
+          mode, r2_key, created_at, updated_at, expires_at)
+       VALUES (?, ?, 'someone@example.com', 1, 'download', 'complete', 100, 'blog', ?, ?, ?, ?)`,
+		)
+			.bind(exportId, site.tenantId, "exports/x/y.zip", now, now, now + 3600)
+			.run();
+
+		const { cancelExport } = await import("../../src/rows");
+		expect(await cancelExport(env.DB, exportId)).toBe(false);
+
+		const row = await env.DB.prepare(
+			`SELECT status, progress, r2_key FROM storage_exports WHERE id = ?`,
+		)
+			.bind(exportId)
+			.first<{ status: string; progress: number; r2_key: string | null }>();
+
+		// The archive still has a row pointing at it.
+		expect(row?.status).toBe("complete");
+		expect(row?.progress).toBe(100);
+		expect(row?.r2_key).toBe("exports/x/y.zip");
+	});
 });

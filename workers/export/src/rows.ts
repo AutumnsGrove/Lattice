@@ -221,13 +221,23 @@ export async function failExport(
 		.run();
 }
 
-export async function cancelExport(db: D1Database, id: string): Promise<void> {
-	await db
+/**
+ * Cancel, guarded like every other move.
+ *
+ * The route checks the row first, but between that check and this write the
+ * workflow can finish — and overwriting `complete` with `cancelled` would leave
+ * a zip in R2 that no row points at. Returns false when it lost that race, so
+ * the caller can say what actually happened.
+ */
+export async function cancelExport(db: D1Database, id: string): Promise<boolean> {
+	const written = await db
 		.prepare(
 			`UPDATE storage_exports
          SET status = 'cancelled', error_message = NULL, upload_id = NULL, updated_at = ?
-       WHERE id = ?`,
+       WHERE id = ? AND status IN ${ACTIVE_STATUS_SQL}`,
 		)
 		.bind(nowSeconds(), id)
 		.run();
+
+	return ((written.meta as D1Meta).changes ?? 0) > 0;
 }
