@@ -113,8 +113,11 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 		const totalItems = catalog.totals.posts + catalog.totals.pages + catalog.totals.images;
 		let done = 0;
 		let lastReported = 0;
+		let currentKind: "posts" | "pages" | "images" =
+			catalog.totals.posts > 0 ? "posts" : catalog.totals.pages > 0 ? "pages" : "images";
 
 		const report = async (kind: "posts" | "pages" | "images") => {
+			currentKind = kind;
 			done += 1;
 			if (done - lastReported < PROGRESS_EVERY_ITEMS && done !== totalItems) return;
 			lastReported = done;
@@ -133,7 +136,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 				status: "assembling",
 				progress: 5 + (totalItems === 0 ? 85 : (done / totalItems) * 85),
 				itemsDone: done,
-				itemsKind: "images",
+				itemsKind: currentKind,
 			});
 		});
 

@@ -208,9 +208,7 @@ export function buildReadme(input: {
 		"",
 		`- ${input.counts.posts} posts, in \`${ARCHIVE_PATHS.posts}/\``,
 		`- ${input.counts.pages} pages, in \`${ARCHIVE_PATHS.pages}/\``,
-		input.includeImages
-			? `- ${input.counts.images} images, in \`${ARCHIVE_PATHS.images}/\` at full size and original format`
-			: "- images were left out of this export",
+		imageLine(input.counts.images, input.includeImages),
 		"- `manifest.json` — what this archive is and when it was made",
 		"- `content-index.json` — a list of everything here, with paths",
 		"",
@@ -236,6 +234,13 @@ export function buildReadme(input: {
 	lines.push("---", "", "*This is your data. You own it. Always have, always will.*");
 
 	return lines.join("\n");
+}
+
+/** What to say about images, including when there is nothing to say. */
+function imageLine(count: number, includeImages: boolean): string {
+	if (!includeImages) return "- images were left out of this export";
+	if (count === 0) return `- no images were uploaded to this site`;
+	return `- ${count} images, in \`${ARCHIVE_PATHS.images}/\` at full size and original format`;
 }
 
 /** Human-readable size, for the email and the page. */
