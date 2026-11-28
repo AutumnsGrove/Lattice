@@ -102,9 +102,6 @@ declare global {
 				/** SentinelDO - Stress test coordination (long-running tests, WebSocket updates) */
 				SENTINEL: DurableObjectNamespace;
 
-				/** ExportDO - Per-export zip assembly job (alarm-based, long-running) */
-				EXPORTS: DurableObjectNamespace;
-
 				/** ThresholdDO - Per-identifier rate limiting (Loom pattern) */
 				THRESHOLD?: DurableObjectNamespace;
 

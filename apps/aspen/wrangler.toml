@@ -159,12 +159,6 @@ name = "SENTINEL"
 class_name = "SentinelDO"
 script_name = "grove-durable-objects"
 
-# ExportDO: Per-export zip assembly job (alarm-based, long-running)
-[[durable_objects.bindings]]
-name = "EXPORTS"
-class_name = "ExportDO"
-script_name = "grove-durable-objects"
-
 # ThresholdDO: Per-identifier rate limiting (Loom pattern)
 [[durable_objects.bindings]]
 name = "THRESHOLD"
@@ -272,11 +266,6 @@ script_name = "grove-durable-objects"
 [[env.beta.durable_objects.bindings]]
 name = "SENTINEL"
 class_name = "SentinelDO"
-script_name = "grove-durable-objects"
-
-[[env.beta.durable_objects.bindings]]
-name = "EXPORTS"
-class_name = "ExportDO"
 script_name = "grove-durable-objects"
 
 [[env.beta.durable_objects.bindings]]

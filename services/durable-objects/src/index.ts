@@ -40,7 +40,6 @@ export { TenantDO } from "./TenantDO.js";
 export { PostMetaDO } from "./PostMetaDO.js";
 export { PostContentDO } from "./PostContentDO.js";
 export { SentinelDO } from "./sentinel/SentinelDO.js";
-export { ExportDO } from "./ExportDO.js";
 export { ThresholdDO } from "./ThresholdDO.js";
 
 // Stub exports for orphaned DO classes that Cloudflare still tracks internally.
@@ -982,14 +981,7 @@ export default {
 			return Response.json({
 				status: "ok",
 				service: "grove-durable-objects",
-				classes: [
-					"TenantDO",
-					"PostMetaDO",
-					"PostContentDO",
-					"SentinelDO",
-					"ExportDO",
-					"ThresholdDO",
-				],
+				classes: ["TenantDO", "PostMetaDO", "PostContentDO", "SentinelDO", "ThresholdDO"],
 			});
 		}
 
