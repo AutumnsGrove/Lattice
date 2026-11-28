@@ -257,10 +257,14 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 	// ════════════════════════════════════════════════════════════════════
 
 	private async finalize(params: ExportParams, archive: ArchiveResult): Promise<void> {
-		const upload = this.env.EXPORTS_BUCKET.resumeMultipartUpload(archive.r2Key, archive.uploadId);
-		await upload.complete(archive.parts);
-
-		const stored = await this.env.EXPORTS_BUCKET.head(archive.r2Key);
+		// Idempotent on purpose: a retried step must not turn a finished archive
+		// into a failed export.
+		const stored = await completeArchive(
+			this.env.EXPORTS_BUCKET,
+			archive.r2Key,
+			archive.uploadId,
+			archive.parts,
+		);
 		const recorded = await completeExport(this.env.DB, params.exportId, {
 			r2Key: archive.r2Key,
 			bytes: stored?.size ?? archive.bytes,
