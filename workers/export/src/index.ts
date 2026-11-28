@@ -5,7 +5,7 @@
  * calls this worker over a service binding; there is no public route and
  * `workers_dev = false`.
  *
- *   POST /exports/:id        start an export
+ *   POST /exports            start an export (the id is generated here)
  *   GET  /exports/:id        the row, plus the workflow's own status
  *   POST /exports/:id/cancel terminate and abort the partial upload
  *

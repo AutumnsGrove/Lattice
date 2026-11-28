@@ -84,12 +84,16 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 		}
 
 		const response = await platform.env.EXPORT.fetch(`https://export/exports/${params.id}`);
-		if (!response.ok) {
-			return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), { status: response.status });
+
+		// Only a 404 from the worker means "not found". A 500 — or an HTML platform
+		// error — is the worker failing to answer, and telling the Wanderer their
+		// export does not exist would be a lie with a stack trace behind it.
+		if (response.status === 404) {
+			return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), { status: 404 });
 		}
 
 		const status = await readWorkerJson<WorkerStatus>(response);
-		if (!status) {
+		if (!response.ok || !status) {
 			throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
 				detail: `Export worker returned ${response.status}`,
 			});
