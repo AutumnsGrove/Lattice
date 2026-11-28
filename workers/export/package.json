@@ -2,6 +2,7 @@
 	"name": "grove-export",
 	"version": "1.0.0",
 	"private": true,
+	"type": "module",
 	"description": "Data-portability export workflow — packs a Wanderer's blog into an R2 zip",
 	"scripts": {
 		"dev": "wrangler dev",
