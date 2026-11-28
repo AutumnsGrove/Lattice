@@ -1,6 +1,6 @@
 ---
 title: "Export V4 — Your Data, Packed and Ready to Travel"
-description: "A Cloudflare Workflow that turns a Wanderer's blog into a zip they can download, built on what the platform actually offers in late 2026, replacing both ExportDO and ExportJobV2."
+description: "A Cloudflare Workflow that turns a Wanderer's blog and stored files into a zip they can download, built on what the platform actually offers in late 2026, replacing both ExportDO and ExportJobV2."
 category: specs
 specCategory: platform-services
 icon: package
@@ -8,7 +8,6 @@ lastUpdated: "2026-11-30"
 status: planned
 aliases:
   - export-v4
-  - satchel
 date created: Sunday, November 30th 2026
 date modified: Sunday, November 30th 2026
 tags:
@@ -38,7 +37,8 @@ type: tech-spec
 Grove's data-portability promise currently resolves to a progress bar that never moves. Six attempts in
 `storage_exports`, six failures, zero completions, and an eight-month silence since anyone tried
 (#1742). Export V4 is the replacement: a single Cloudflare Workflow that streams a Wanderer's posts,
-pages, and images into a zip in R2 and tells them when it is ready.
+pages, images, **and the files they have stored in Amber** into a zip in R2 and tells them when it is
+ready.
 
 This spec supersedes [`export-v3-workflow-spec.md`](./export-v3-workflow-spec.md) (February 2026). V3's
 instincts were right — durable execution, streaming, multipart upload — but it was written against a
@@ -53,11 +53,12 @@ platform and a codebase that have both moved, and several of its load-bearing AP
 | System | Where | State |
 |---|---|---|
 | `ExportDO` | `services/durable-objects/src/ExportDO.ts` (878 lines) | **The live path.** Arbor calls it via `/api/export/start`. Never completed once. |
-| `ExportJobV2` | `services/amber/src/services/ExportJobV2.ts` (717 lines) | Complete-looking, wired to nothing. Amber's own `amber_exports` table. |
+| `ExportJobV2` | `services/amber/src/services/ExportJobV2.ts` (717 lines) | Complete-looking, wired to nothing. **V4 takes over its job** (Amber files are an export mode now); the DO and its routes get retired in a follow-up so V4 does not inherit `waitUntil()` execution. |
 | `Export V3` | `docs/specs/export-v3-workflow-spec.md` | Never built. Drifted from the repo and the platform. |
 
-Two implementations, no users, and a `storage_exports` table with two meanings. V4 replaces the first,
-**leaves the second alone** (Autumn's call, 2026-11-30), and replaces the third.
+Two implementations, no users, and a `storage_exports` table with two meanings. V4 replaces the first and
+absorbs the second's purpose — Amber storage files become an export mode rather than a second system —
+and replaces the third.
 
 ## 1.2 Why `ExportDO` never finishes
 
@@ -155,13 +156,31 @@ production and add a second way to do the same thing; the HTTP endpoint is simpl
 | Piece | Choice | Why |
 |---|---|---|
 | Orchestration | Cloudflare Workflow, declared as a `[[workflows]]` binding **inside `grove-export`** | 4.126 does not need `ctx.exports`; a self-binding runs locally from Wrangler 3.89 |
-| Worker | new `workers/export` → `grove-export` | Owns DB + R2 + Zephyr; no SvelteKit in the path |
+| Worker | new `workers/export` → `grove-export` | Owns DB + both R2 buckets + Zephyr; no SvelteKit in the path |
 | ZIP | fflate `ZipPassThrough` (store, level 0) + an 8 MiB tail buffer | Amber's `ZipStreamer` proved the pattern; store mode costs no CPU and keeps the ceiling honest |
 | Upload | `createMultipartUpload` → `uploadPart` (8 MiB) → `complete` | Unknown total size, no memory buffer, no `FixedLengthStream` guesswork |
-| Tracking | `storage_exports` in D1 (existing table, 3 new columns) | The UI, the cron, and support already read it |
+| Tracking | `storage_exports` in D1 (existing table, 6 new columns) | The UI, the cron, and support already read it |
+| Amber files | `AMBER_DB` (D1 `amber`) + `STORAGE` (`grove-storage`) through `AmberClient` | Amber's data lives in its own database and bucket; the SDK is the way to ask for it |
 | Email | `createZephyrClient()` + `getExportReadyEmail()` | Both exist; nobody ever called them correctly |
 | Cleanup | existing `webhook-cleanup` cron (7-day expiry) | Already built and running |
 | Auth | aspen verifies the session + tenant; the worker is service-binding-only (`workers_dev = false`) | Same trust model as `grove-durable-objects` |
+
+## 2.4 The Amber wrinkle
+
+Amber's files are **scoped to a person, not a site**: `storage_files.user_id`, in the `amber` D1, in the
+`grove-storage` bucket. The export row is scoped to a tenant (`storage_exports.tenant_id`). Both are true at
+once and the design has to say so out loud rather than pretend they are the same axis:
+
+- The export row stays tenant-scoped, because `/arbor/export` is a page on one site and the cron, the UI,
+  and support all read that row.
+- The Amber section of the zip is the **Wanderer's** files, not the site's. A Wanderer with two sites who
+exports both gets their Amber files in both zips.
+- That duplication is deliberate and recorded (`storage_exports.user_id`, `manifest.json.scope`), and it is
+  the honest reading of "my files": they exist once, and each export is a complete copy of what that person
+  can see from that site. The alternative — files only from the *first* site exported — loses data silently,
+  which is the exact failure mode this spec exists to end.
+- Reading them goes through `AmberClient.files.list({ userId })` (Drizzle over `AMBER_DB`), not a hand-written
+  `SELECT` in an aspen route. Amber's `deleted_at` soft-delete is respected for free.
 
 ---
 
@@ -215,9 +234,10 @@ wall clock and 5 minutes of CPU. If it fails, it retries from the top with a fre
 old one is aborted by the rollback handler, and R2 never exposes a half-written object. What V3 gained
 in resumability, it lost in tail state; a 2 GB export re-copies in seconds-to-minutes, not hours.
 
-Progress is still honest: `assemble` writes `items_done` and `progress` to D1 every 50 files, and the
-status endpoint reads those columns. A working export cannot sit at `0` — `catalog` writes `progress = 5`
-within seconds, and a stalled row is reported as stalled rather than silently "timed out".
+Progress is still honest: `assemble` writes `items_done`, `items_kind`, and `progress` to D1 every 20 items,
+and the status endpoint reads those columns. A working export cannot sit at `0` — `catalog` writes
+`progress = 5` within seconds, and a stalled row is reported as stalled rather than silently "timed out".
+`items_kind` is what lets the page say *Packing images — 312 of 487* instead of a bare percentage.
 
 ## 3.2 `catalog`
 
@@ -225,8 +245,10 @@ within seconds, and a stalled row is reported as stalled rather than silently "t
 type ExportParams = {
   exportId: string;    // == workflow instance id (a UUID, ≤ 100 chars)
   tenantId: string;
+  userId: string;      // the Wanderer whose Amber files are in scope
   userEmail: string;   // from the session, never the request body
   username: string;    // subdomain, sanitized into filenames
+  mode: "blog" | "files" | "all";
   includeImages: boolean;
   deliveryMethod: "email" | "download";
 };
@@ -235,18 +257,25 @@ type Catalog = {
   posts: { id: string; slug: string }[];     // ids only
   pages: { id: string; slug: string }[];
   media: { id: string; r2_key: string; filename: string; size: number | null }[];
-  totals: { posts: number; pages: number; images: number; bytes: number };
+  files: { id: string; r2_key: string; filename: string; category: string; size: number }[];
+  totals: { posts: number; pages: number; images: number; files: number; bytes: number };
 };
 ```
 
-- Three D1 queries, tenant-scoped, ordered (`posts.created_at DESC`, `pages.display_order ASC`,
-  `media.uploaded_at DESC`).
+- Three D1 queries when `mode` includes blog, plus one Amber query when it includes files:
+  - posts (`ORDER BY created_at DESC`), pages (`ORDER BY display_order ASC`), media (`ORDER BY uploaded_at DESC`)
+    — all tenant-scoped;
+  - `storage_files` via `AmberClient.files.list({ userId })`, which already excludes soft-deleted rows
+    (`deleted_at IS NOT NULL`) and is user-scoped, not tenant-scoped.
 - **Ids and keys only.** Frontmatter and bodies are rendered in `assemble` from the row, so the step
   result stays a few KB and a post deleted mid-export simply disappears.
-- `totals.bytes` comes from `SUM(file_size)` on media plus an estimate for text. If the projection
-  exceeds **3.5 GiB** the step throws `NonRetryableError` with a plain-language message. Failing before
-  the first byte is cheaper and kinder than failing at 4 GiB.
-- Writes `status = 'querying'`, `progress = 5`, `item_counts`, and `expires_at = now + 7 days`.
+- `totals.bytes` comes from `SUM(file_size)` on media and `SUM(size_bytes)` on Amber files plus an estimate
+  for text. If the projection exceeds **3.5 GiB** the step throws `NonRetryableError` with a plain-language
+  message. Failing before the first byte is cheaper and kinder than failing at 4 GiB.
+- Mode resolution happens in aspen, not here: if the request asks for `all` and the Wanderer has no Amber
+  files, the effective mode is `blog`, and the row records what was actually done.
+- Writes `status = 'querying'`, `progress = 5`, `item_counts`, `mode`, `user_id`, and
+  `expires_at = now + 7 days`.
 
 ## 3.3 `assemble`
 
@@ -265,6 +294,10 @@ The whole archive, one streaming pass:
  after the last entry: zip.end() → flush the tail (last part may be smaller) → return { r2Key, uploadId, parts, bytes }
 ```
 
+Blobs come from **two buckets**: blog media from `IMAGES` (`grove-media`, keyed by `media.r2_key`) and Amber
+files from `STORAGE` (`grove-storage`, keyed by `storage_files.r2_key`). Amber's `r2_key` is `UNIQUE` in its
+own table, so the same resolver works for both — the source bucket follows the item kind.
+
 Rules that make it safe:
 
 - **Never read a whole file into memory.** `R2ObjectBody.body` is a stream; push 1 MiB chunks into fflate.
@@ -277,8 +310,8 @@ Rules that make it safe:
   `buildPostFrontmatter` / `escapeYamlString` logic (YAML injection is a real bug class), then the body.
 - **Path traversal is impossible by construction.** Every entry name is `{kind}/{sanitize(name)}`, and
   `sanitize()` permits `[A-Za-z0-9._-]` only — no `/`, no `..`, no backslash.
-- **File-count ceiling: ~9,000.** One subrequest per media read plus one per part; paid Workers allow
-  10,000. Past that, `NonRetryableError` with a message that says how many files were found. (A
+- **File-count ceiling: ~9,000.** One subrequest per media or Amber read plus one per part; paid Workers
+  allow 10,000. Past that, `NonRetryableError` with a message that says how many files were found. (A
   chunked-per-step design removes the ceiling later; nobody has 9,000 images on Grove today.)
 - **Rollback handler** aborts the multipart upload and stamps the row `failed`, so a terminated or
   errored export leaves nothing behind.
@@ -302,6 +335,8 @@ not from the catalog. That is the acceptance criterion from #1742, enforced by c
 - `createZephyrClient(env)` from `@autumnsgrove/lattice/zephyr` — the service-binding-aware factory, not
   `env.ZEPHYR.fetch` detached from its receiver.
 - `getExportReadyEmail({ name, downloadUrl, itemCounts, fileSize, expiresAt })` from the existing template.
+  The template gains a files row (it currently knows only posts/pages/images); a count of zero is omitted
+  rather than printed as `0 files`.
 - `downloadUrl` = `https://{subdomain}.grove.place/arbor/export` — **the tenant's own page**, and it is
   verified by a test that fetches it.
 - Email is a courtesy: if Zephyr fails after its retries, log it, leave the row `complete`, and let the
@@ -318,14 +353,18 @@ to build on:
 ```
 grove-export-{subdomain}-{YYYY-MM-DD}.zip
 ├── README.md              # how to read this archive, counts, skipped-file note
-├── manifest.json          # format_version, site, generated_at, counts, include_images
+├── manifest.json          # format_version, site, generated_at, mode, counts
 ├── content-index.json     # posts/pages index (slug, title, tags, dates, path)
 ├── posts/{slug}.md        # frontmatter + exact markdown body
 ├── pages/{slug}.md
-└── images/{filename}      # original bytes, full size, never a variant
+├── images/{filename}      # original bytes, full size, never a variant
+└── storage/{category}/{filename}   # Amber files, original bytes and original names
 ```
 
-- **Originals only.** Media comes from `IMAGES.get(media.r2_key)` — not CDN URLs, not transformed images.
+- **Originals only.** Media comes from `IMAGES.get(media.r2_key)`; Amber files come from
+  `STORAGE.get(storage_file.r2_key)`. Not CDN URLs, not transformed images.
+- **Amber entries keep their category** (`blog`, `ivy`, `profile`, `themes` — the table's own `CHECK`
+  constraint) so a Wanderer can find what they put where, rather than a flat dump of 400 files.
 - **Frontmatter is escaped**, never interpolated raw.
 - **`README.md` states the truth**, including "N images could not be included because they no longer
   exist" when `skipped_images` is non-empty. Claiming a complete export while dropping files is one of
@@ -340,8 +379,15 @@ grove-export-{subdomain}-{YYYY-MM-DD}.zip
 ## 5.1 Migration `129_exports_v4.sql`
 
 ```sql
--- Per-item progress, so the bar means something inside `assemble`.
+-- Per-item progress, so the bar means something inside `assemble`,
+-- and what kind of item, so the page can name it.
 ALTER TABLE storage_exports ADD COLUMN items_done INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE storage_exports ADD COLUMN items_kind TEXT;
+
+-- What was asked for, and whose files were in scope. Amber files are
+-- user-scoped; the export row is tenant-scoped. Both facts are recorded.
+ALTER TABLE storage_exports ADD COLUMN mode TEXT NOT NULL DEFAULT 'all';
+ALTER TABLE storage_exports ADD COLUMN user_id TEXT;
 
 -- The live multipart upload, so cancel and rollback can abort it.
 ALTER TABLE storage_exports ADD COLUMN upload_id TEXT;
@@ -356,6 +402,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_exports_one_active
   WHERE status IN ('pending','querying','assembling','uploading','notifying');
 ```
 
+`mode` is `blog`, `files`, or `all`. The default is `all`: the promise is "your data", and a Wanderer who
+has files in Amber should not have to know they live in a different system to get them.
+
 Status values keep their existing names (`pending → querying → assembling → uploading → complete`, plus
 `failed`, `cancelled`, `expired`) so the Arbor page and the cron need no rewording. `cancelled` becomes a
 real state: cancel writes `cancelled`, not `failed` with "Cancelled by user" (the six production rows show
@@ -368,7 +417,7 @@ Reachable only through a service binding (`workers_dev = false`, no route), same
 
 | Method | Path | Does |
 |---|---|---|
-| `POST` | `/exports` | Insert row, validate projection, `EXPORT_WORKFLOW.create({ id: exportId, params })`, return `{ exportId }`. `409` if a row is already active. |
+| `POST` | `/exports` | Body: `{ mode, includeImages, deliveryMethod }` plus the tenant + user identity aspen verified. Resolve `all` → `blog` when the Wanderer has no Amber files, insert the row, validate the projection, `EXPORT_WORKFLOW.create({ id: exportId, params })`, return `{ exportId, mode }`. `409` if a row is already active. |
 | `GET` | `/exports/:id` | D1 row + `instance.status()`; adds `stalled: true` when `status` is active but `updated_at` is older than 5 minutes. The timer now *reports*, it does not lie. |
 | `POST` | `/exports/:id/cancel` | `terminate({ rollback: true })` → rollback aborts the multipart and writes `cancelled`. |
 
@@ -379,7 +428,8 @@ Signpost errors only: `API_ERRORS.EXPORT_IN_PROGRESS`, `EXPORT_NOT_FOUND`, `VALI
 
 | Route | Change |
 |---|---|
-| `POST /api/export/start` | Keep auth, Threshold (`export/zip-start`), audit log. **Replace the DO call** with `platform.env.EXPORT.fetch("/exports")`. Keep the D1 insert? **No** — the worker owns the write; aspen only reads. |
+| `POST /api/export/start` | Keep auth, Threshold (`export/zip-start`), audit log. **Replace the DO call** with `platform.env.EXPORT.fetch("/exports")`, forwarding `mode`, the verified `tenantId`, and `locals.user.id` for the Amber scope. Keep the D1 insert? **No** — the worker owns the write; aspen only reads. |
+| `/arbor/export` page | Add a mode selector — *Everything* (default when Amber files exist), *Blog only*, *Files only* — and switch the progress display to `items_kind` + `items_done` (*Packing images — 312 of 487*). |
 | `GET /api/export/[id]/status` | Proxy to `grove-export`. Drop `STALE_THRESHOLD_SECONDS`, drop the "Export timed out" write. |
 | `POST /api/export/[id]/cancel` | Proxy to `grove-export`. Drop the D1-only cancel. |
 | `GET /api/export/[id]/download` | **Unchanged.** Auth, UUID validation, tenant-scoped row, `410` when expired, stream from `EXPORTS_BUCKET`. |
@@ -407,9 +457,19 @@ cpu_ms = 300_000        # 5 minutes; store-mode copies are cheap, but prove it, 
 binding = "DB"
 database_name = "grove-engine-db"
 
+# Amber's files live in their own database and bucket — read through the Amber
+# SDK, never by reaching into another service's tables from a route.
+[[d1_databases]]
+binding = "AMBER_DB"
+database_name = "amber"
+
 [[r2_buckets]]
 binding = "IMAGES"
 bucket_name = "grove-media"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "grove-storage"
 
 [[r2_buckets]]
 binding = "EXPORTS_BUCKET"
@@ -485,6 +545,8 @@ the key behind, so a second run tries again) and logs a one-line summary.
 | 5 posts, no images | Yes | Zip well under a MB; single part. |
 | 500 posts + 2 GB images (#1742's bar) | Yes | ~512 parts, ~10 MB peak memory, one `assemble` step. |
 | 5,000 files, 3 GiB | Yes, if part count and subrequests hold | 5,000 reads + ~384 parts ≪ 10,000 subrequests. |
+| Amber files included | Yes | Counted in the same byte and file budgets as blog media. |
+| A Wanderer who uses Amber heavily | Yes, until the shared ceiling | Amber files and images share one 9,000-read budget, which is why the pre-flight reports both counts. |
 | > 4 GiB | **No — fails early and says why** | fflate has no ZIP64. Pre-flight rejects at 3.5 GiB. |
 | > 9,000 files | **No — fails early and says why** | Subrequest ceiling for one step. |
 | Zero posts | Yes | Valid zip containing `README.md`, `manifest.json`, `content-index.json`. |
@@ -508,10 +570,13 @@ await introspector.modifyAll(async (m) => m.disableSleeps());
 
 **happy** — a tenant with 3 posts, 2 pages, 4 images: `waitForStatus("complete")`, the row has a real
 `r2_key`, `file_size_bytes > 0`, `item_counts` matches the zip, and `unzipSync` of the downloaded bytes
-contains every expected entry with matching content.
+contains every expected entry with matching content. Then the same with `mode: "all"` and two Amber files
+seeded in `AMBER_DB` + `grove-storage`: both entries land at `storage/{category}/{filename}` with their
+original bytes.
 
 **bad** — start with no session (`401`), another tenant's export id (`404`), download of another tenant's
-export (`404`), an id that never existed (`404`), a second start while active (`409`).
+export (`404`), an id that never existed (`404`), a second start while active (`409`), an Amber file that
+belongs to a different user (`404`), an invalid `mode` (`400`).
 
 **sad** —
 - an R2 object missing mid-assemble → export completes, `skipped_images` names it, `README.md` says so;
@@ -519,19 +584,22 @@ export (`404`), an id that never existed (`404`), a second start while active (`
   downloadable partial object in R2** ;
 - cancel mid-assemble → `cancelled`, multipart aborted, download `410`;
 - zero posts → valid empty-but-well-formed zip;
+- a soft-deleted Amber file (`deleted_at` set) is absent from the zip while its bytes still exist in R2;
+- `mode: "all"` from a Wanderer with no Amber files resolves to `blog` and says so on the row;
 - a post deleted between `catalog` and `assemble` → still a valid zip;
 - expiry → cron deletes the object and the row reads `expired`.
 
 All `await using` / `dispose()` discipline applies: a leaked introspector leaks state into the next test.
 
-## 9.2 Local proof (the acceptance for today's work
+## 9.2 Local proof (the acceptance for this work)
 
 `dev-stack.sh` runs `grove-export` in the wrangler group. Then, with a seeded tenant:
 
-1. `/arbor/export` → start an export with images → the progress bar advances (not just 0 → 100).
+1. `/arbor/export` → start an export with images and two Amber files → the progress display advances and
+   names what it is packing (not just 0 → 100).
 2. `wrangler workflows instances describe grove-export latest --local` shows four completed steps.
-3. Download from the page → `unzip -l` shows `posts/`, `pages/`, `images/`, `manifest.json`; a sampled
-   image matches its R2 bytes (`head -c` / checksum).
+3. Download from the page → `unzip -l` shows `posts/`, `pages/`, `images/`, `storage/`, `manifest.json`; a
+   sampled image and a sampled Amber file each match their R2 bytes (`head -c` / checksum).
 4. `storage_exports`: one `complete` row with `r2_key`, `file_size_bytes`, `item_counts` that match.
 5. Cancel a fresh export mid-flight → row `cancelled`, no object in `grove-exports`.
 6. Delete a media row's R2 object, run again → completes with a skipped-file note.
@@ -551,24 +619,31 @@ Per `VERIFICATION.md`: `pnpm install`, `affected-packages.mjs`, then each packag
 | `apps/aspen/src/routes/api/export/start/+server.ts` DO call | Replace with the service binding |
 | `apps/aspen/src/routes/api/export/[id]/status` staleness logic | Replace with the proxy |
 | `apps/aspen/src/routes/api/export/export.test.ts` DO-centric cases | Rewrite around the workflow |
-| `services/amber/src/services/ExportJobV2.ts` | **Leave alone** (Autumn's call, 2026-11-30). Filed as a follow-up, not touched today. |
+| `services/amber/src/services/ExportJobV2.ts` | **Not touched in V4's first cut.** V4 does Amber's job now; the DO and its `/api/storage/export` routes get retired in a follow-up so nothing inherits `waitUntil()` execution. |
 | `docs/specs/export-v3-workflow-spec.md` | Mark superseded, point here |
 | `docs/specs/index.md` | Add V4 |
 | `libs/loom` alarm initialisation | Separate small PR — the Loom bug outlives the feature |
 
 ---
 
-# Part XI — Open questions
+# Part XI — Decisions
 
-1. **Name.** The worker is `grove-export` and the class is `ExportWorkflow` — neutral, nothing depends on
-   it. If this deserves a Grove name (the way Patina means backups), *Satchel* is the one I keep coming
-   back to: you pack your things, buckle it, and it opens anywhere. Needs your blessing, not mine.
-2. **`mode: "storage"` (Amber files).** V3 wanted one workflow for blog + storage. V4 ships blog only.
-   Amber's export path is untouched, so a second mode would mean a second system in disguise. Say when.
-3. **Live progress detail.** `items_done`/`progress` is enough for a bar. Do you want the UI to say
-   "packing images 312 of 487"? Cheap to add, needs a decision.
-4. **Beta gate.** No feature flag: this ships to `beta` first and to `main` when it is proven (#1742
-   verified on a real tenant). Confirm that is the intent for something this foundational.
+Settled with Autumn on 2026-11-30, so the next session builds instead of re-asking:
+
+1. **Name: `grove-export`.** No metaphor. The feature is documented as Export V4 and the worker is named for
+   what it does; *Satchel* was considered and set aside.
+2. **Rollout: straight to `main`.** No beta detour and no graft flag. The proof is Part IX's suites plus the
+   local run in 9.2; CI on a PR into `main` is what gates it.
+3. **Progress: bar plus per-item count.** `items_kind` + `items_done` drive *Packing images — 312 of 487*,
+   which is why those columns exist in migration 129.
+4. **Amber files: in, now.** One workflow, one row, one zip — `mode` is `blog`, `files`, or `all`, and `all`
+   is the default because a Wanderer should not need to know which system holds their things.
+
+Still genuinely open (not blocking the build):
+
+- Whether the zip should carry a `theme/` directory for Portable Grove (#1223). Cheap to add later; the
+  layout above leaves room.
+- Whether an export history list is worth a page. The row already holds everything it would show.
 
 ---
 
@@ -577,19 +652,20 @@ Per `VERIFICATION.md`: `pnpm install`, `affected-packages.mjs`, then each packag
 ```
 1. workers/export scaffold       → verify: wrangler dev boots, /exports answers over the binding
 2. Migration 129 + D1 reads      → verify: existing rows read, index rejects a second active row
-3. catalog step                  → verify: introspectWorkflow shows counts; D1 progress = 5
+3. catalog step (blog only)      → verify: introspectWorkflow shows counts; D1 progress = 5
 4. assemble (zip + multipart)    → verify: 4 images, unzipSync opens, bytes match R2
-5. finalize + notify             → verify: complete row + email JSON at the Zephyr stub
-6. aspen proxies (start/status/cancel) → verify: routes suite, 401/404/409
-7. happy/bad/sad suites          → verify: named exactly that, all green
-8. delete ExportDO               → verify: no EXPORTS binding anywhere, affected typecheck green
-9. local proof (9.2)             → verify: a real zip on this machine, opened
-10. docs + issue updates         → verify: v3 marked superseded, #1742 checklist updated
+5. catalog + assemble: Amber     → verify: storage/{category}/ entries match grove-storage bytes
+6. finalize + notify             → verify: complete row + email JSON at the Zephyr stub
+7. aspen proxies (start/status/cancel) + mode selector → verify: routes suite, 401/404/409
+8. happy/bad/sad suites          → verify: named exactly that, all green
+9. delete ExportDO               → verify: no EXPORTS binding anywhere, affected typecheck green
+10. local proof (9.2)            → verify: a real zip on this machine, opened
+11. docs + issue updates         → verify: v3 marked superseded, #1742 checklist updated
 ```
 
 <!--
-Chosen, not inherited: separate worker over adapter hacks; four steps over per-batch checkpointing;
+Chosen, not inherited: a separate worker over adapter hacks; four steps over per-batch checkpointing;
 8 MiB parts over 5; a proxy download over signed URLs; cancel via terminate({rollback:true}) over a D1
-write that changes nothing. Each one trades theoretical elegance for something that can be tested on
-this machine today.
+write that changes nothing; Amber files folded in rather than left in a second export system. Each one
+trades theoretical elegance for something that can be tested on this machine today.
 -->
