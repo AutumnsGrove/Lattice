@@ -10,17 +10,17 @@
 
 // Core types
 export type {
-  LoomMethod,
-  LoomRequestContext,
-  LoomRoute,
-  JsonStoreRow,
-  LoomLogLevel,
-  LoomLogEntry,
-  LoomWebSocketMessage,
-  LoomConfig,
-  LoomQueueMessage,
-  LoomEmitOptions,
-  LoomWorkflowOptions,
+	LoomMethod,
+	LoomRequestContext,
+	LoomRoute,
+	JsonStoreRow,
+	LoomLogLevel,
+	LoomLogEntry,
+	LoomWebSocketMessage,
+	LoomConfig,
+	LoomQueueMessage,
+	LoomEmitOptions,
+	LoomWorkflowOptions,
 } from "./types.js";
 
 // Base class
@@ -46,12 +46,7 @@ export { LoomLogger } from "./logger.js";
 export { PromiseLockMap } from "./lock.js";
 
 // Factory helpers
-export {
-  getLoomStub,
-  getLoomStubById,
-  loomFetch,
-  loomFetchJson,
-} from "./factory.js";
+export { getLoomStub, getLoomStubById, loomFetch, loomFetchJson } from "./factory.js";
 
 // Errors
 export { LOOM_ERRORS, LoomResponse, logLoomError } from "./errors.js";
