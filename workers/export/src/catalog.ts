@@ -34,11 +34,17 @@ export class ExportTooLarge extends Error {
 interface PostRow {
 	id: string;
 	slug: string;
+	title: string;
+	tags: string | null;
+	status: string;
+	published_at: number | null;
 }
 
 interface PageRow {
 	id: string;
 	slug: string;
+	title: string;
+	type: string;
 }
 
 interface GalleryRow {
@@ -47,20 +53,24 @@ interface GalleryRow {
 	parsed_slug: string | null;
 	custom_title: string | null;
 	file_size: number | null;
+	cdn_url: string | null;
 }
 
 export async function buildCatalog(
 	db: D1Database,
 	options: { tenantId: string; includeImages: boolean },
 ): Promise<Catalog> {
-	// Posts and pages: ids only. Ordered the way the zip should read.
+	// Posts and pages: metadata only, never bodies. Ordered the way the zip should read.
 	const postsResult = await db
-		.prepare(`SELECT id, slug FROM posts WHERE tenant_id = ? ORDER BY created_at DESC`)
+		.prepare(
+			`SELECT id, slug, title, tags, status, published_at
+		 FROM posts WHERE tenant_id = ? ORDER BY created_at DESC`,
+		)
 		.bind(options.tenantId)
 		.all<PostRow>();
 
 	const pagesResult = await db
-		.prepare(`SELECT id, slug FROM pages WHERE tenant_id = ? ORDER BY nav_order ASC`)
+		.prepare(`SELECT id, slug, title, type FROM pages WHERE tenant_id = ? ORDER BY nav_order ASC`)
 		.bind(options.tenantId)
 		.all<PageRow>();
 
@@ -74,7 +84,7 @@ export async function buildCatalog(
 	if (options.includeImages) {
 		const mediaResult = await db
 			.prepare(
-				`SELECT id, r2_key, parsed_slug, custom_title, file_size
+				`SELECT id, r2_key, parsed_slug, custom_title, file_size, cdn_url
          FROM gallery_images WHERE tenant_id = ? ORDER BY created_at DESC`,
 			)
 			.bind(options.tenantId)
@@ -85,6 +95,7 @@ export async function buildCatalog(
 			r2Key: row.r2_key,
 			filename: deriveMediaFilename(row),
 			size: row.file_size,
+			cdnUrl: row.cdn_url,
 		}));
 	}
 
@@ -96,8 +107,15 @@ export async function buildCatalog(
 
 	const catalog: Catalog = {
 		tenantId: options.tenantId,
-		posts: posts.map((p) => ({ id: p.id, slug: p.slug })),
-		pages: pages.map((p) => ({ id: p.id, slug: p.slug })),
+		posts: posts.map((p) => ({
+			id: p.id,
+			slug: p.slug,
+			title: p.title,
+			tags: p.tags,
+			status: p.status,
+			publishedAt: p.published_at,
+		})),
+		pages: pages.map((p) => ({ id: p.id, slug: p.slug, title: p.title, type: p.type })),
 		media,
 		totals: { posts: posts.length, pages: pages.length, images: media.length, bytes },
 	};
@@ -111,8 +129,20 @@ export async function buildCatalog(
  * refusals, not truncations: an export that quietly leaves things out is the
  * failure this feature exists to end.
  */
+/**
+ * `assemble` asks the catalog for every id in turn, so the catalog must come
+ * back as one serializable step result — capped at 1 MiB by Workflows. A site
+ * large enough to hit that would have tens of thousands of posts.
+ */
 export function enforceCeilings(catalog: Catalog): void {
 	const fileCount = catalog.totals.posts + catalog.totals.pages + catalog.totals.images;
+
+	if (JSON.stringify(catalog).length > 512 * 1024) {
+		throw new ExportTooLarge(
+			"This site has too many posts and pages to list in one export. Contact support and we'll " +
+				"pack it in parts for you.",
+		);
+	}
 
 	if (catalog.totals.bytes > MAX_PROJECTED_BYTES) {
 		throw new ExportTooLarge(

@@ -195,7 +195,6 @@ export function buildContentIndex(
 export function buildReadme(input: {
 	username: string;
 	counts: ItemCounts;
-	bytes: number;
 	skipped: string[];
 	includeImages: boolean;
 }): string {

@@ -16,6 +16,19 @@ compatibility_date = "2025-12-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 
+# The workflow lives in this worker and is declared here as a binding rather
+# than in `exports`/`ctx.exports`: `exports` needs Wrangler 4.139+ (local: 4.142+)
+# and this repo is on 4.126. A self-binding runs locally from 3.89.
+[[workflows]]
+name = "grove-export"
+binding = "EXPORT_WORKFLOW"
+class_name = "ExportWorkflow"
+
+# Store-mode copies are cheap, but the ceiling is per invocation and this step
+# streams gigabytes. Prove it rather than hope.
+[limits]
+cpu_ms = 300_000
+
 [observability]
 enabled = true
 
@@ -47,6 +60,5 @@ service = "grove-zephyr"
 [vars]
 ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev"
 
-# NOT HERE YET: the workflows binding (added with the workflow itself) and
-# Amber's AMBER_DB/STORAGE (see the spec's appendix — Amber has no handlers,
-# so there is nothing to export).
+# NOT HERE YET: Amber's AMBER_DB/STORAGE (see the spec's appendix — Amber has
+# no handlers, so there is nothing to export).

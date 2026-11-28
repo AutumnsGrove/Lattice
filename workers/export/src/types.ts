@@ -43,7 +43,7 @@ export interface ExportParams {
 export interface Catalog {
 	tenantId: string;
 	posts: CatalogEntry[];
-	pages: CatalogEntry[];
+	pages: PageEntry[];
 	media: MediaEntry[];
 	totals: {
 		posts: number;
@@ -54,9 +54,21 @@ export interface Catalog {
 	};
 }
 
+/** A post, with exactly the metadata the content index needs — never its body. */
 export interface CatalogEntry {
 	id: string;
 	slug: string;
+	title: string;
+	tags: string | null;
+	status: string;
+	publishedAt: number | null;
+}
+
+export interface PageEntry {
+	id: string;
+	slug: string;
+	title: string;
+	type: string;
 }
 
 export interface MediaEntry {
@@ -64,6 +76,8 @@ export interface MediaEntry {
 	r2Key: string;
 	filename: string;
 	size: number | null;
+	/** So a post's `featured_image` URL can be pointed at the archived copy. */
+	cdnUrl: string | null;
 }
 
 /** What `assemble` produced, handed to `finalize`. */

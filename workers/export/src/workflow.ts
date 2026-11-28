@@ -1,0 +1,350 @@
+/**
+ * Export V4 — the workflow
+ *
+ * Four steps. Every one is checkpointed, so a Worker restart, a deploy, or an
+ * eviction resumes from the last completed step instead of starting over — which
+ * is the whole reason the Durable Object version never finished.
+ *
+ *   catalog  → assemble  → finalize  → notify
+ *
+ * `assemble` is deliberately one step, not one per file batch. Per-batch
+ * checkpointing would force the zip's tail buffer to survive between steps
+ * (R2 requires equal-sized parts, so a batch cannot end mid-part without
+ * carrying bytes forward). One step keeps peak memory at ~10 MB and lets a
+ * failed retry start clean with a fresh multipart upload. What is lost is
+ * resumability inside the archive: a 2 GB export re-copies in minutes, and the
+ * alternative was machinery for a blog that does not exist yet.
+ */
+
+import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
+import { NonRetryableError } from "cloudflare:workflows";
+import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { getExportReadyEmail } from "@autumnsgrove/lattice/email";
+
+import type { ArchiveResult, Catalog, Env, ExportParams } from "./types";
+import { buildCatalog, ExportTooLarge, sanitizePathSegment } from "./catalog";
+import { Archiver } from "./archive";
+import {
+	buildContentIndex,
+	buildManifest,
+	buildPageMarkdown,
+	buildPostMarkdown,
+	buildReadme,
+	formatBytes,
+	imagePath,
+	docPath,
+	type ItemCounts,
+	type PageRecord,
+	type PostRecord,
+} from "./content";
+import { PROGRESS_EVERY_ITEMS } from "./limits";
+import { completeExport, failExport, recordUpload, reportProgress } from "./rows";
+
+export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
+	async run(event: WorkflowEvent<ExportParams>, step: WorkflowStep): Promise<ArchiveResult> {
+		const params = event.payload;
+
+		try {
+			const catalog = await step.do(
+				"catalog",
+				{ retries: { limit: 3, delay: "5 seconds" }, timeout: "2 minutes" },
+				async () => {
+					try {
+						return await buildCatalog(this.env.DB, {
+							tenantId: params.tenantId,
+							includeImages: params.includeImages,
+						});
+					} catch (err) {
+						// Too large is a decision, not a hiccup. Retrying it three times
+						// just makes the Wanderer wait to be told the same thing.
+						if (err instanceof ExportTooLarge) throw new NonRetryableError(err.message);
+						throw err;
+					}
+				},
+			);
+
+			await step.do("mark-assembling", async () => {
+				await reportProgress(this.env.DB, params.exportId, {
+					status: "assembling",
+					progress: 5,
+					itemsDone: 0,
+					itemsKind: catalog.totals.images > 0 ? "images" : "posts",
+				});
+			});
+
+			const archive = await step.do(
+				"assemble",
+				{ timeout: "30 minutes", retries: { limit: 2, delay: "30 seconds" } },
+				() => this.assemble(params, catalog),
+			);
+
+			const result = await step.do("finalize", async () => {
+				await this.finalize(params, archive);
+				return archive;
+			});
+
+			await step.do("notify", { retries: { limit: 3, delay: "10 seconds" } }, () =>
+				this.notify(params, result),
+			);
+
+			return result;
+		} catch (err) {
+			// Whatever went wrong, the row must say so with the real reason. A row
+			// stuck in `assembling` with progress 0 is what used to pass for failure.
+			await this.abortInFlight(params);
+			await failExport(this.env.DB, params.exportId, messageOf(err));
+			throw err;
+		}
+	}
+
+	// ════════════════════════════════════════════════════════════════════
+	// assemble — the archive
+	// ════════════════════════════════════════════════════════════════════
+
+	private async assemble(params: ExportParams, catalog: Catalog): Promise<ArchiveResult> {
+		const r2Key = archiveKey(params);
+		const upload = await this.env.EXPORTS_BUCKET.createMultipartUpload(r2Key, {
+			httpMetadata: { contentType: "application/zip" },
+		});
+		await recordUpload(this.env.DB, params.exportId, upload.uploadId, "assembling");
+
+		const skipped: string[] = [];
+		const counts: ItemCounts = { posts: 0, pages: 0, images: 0 };
+		const totalItems = catalog.totals.posts + catalog.totals.pages + catalog.totals.images;
+		let done = 0;
+		let lastReported = 0;
+
+		const report = async (kind: "posts" | "pages" | "images") => {
+			done += 1;
+			if (done - lastReported < PROGRESS_EVERY_ITEMS && done !== totalItems) return;
+			lastReported = done;
+			const share = totalItems === 0 ? 1 : done / totalItems;
+			await reportProgress(this.env.DB, params.exportId, {
+				status: "assembling",
+				progress: 5 + share * 85,
+				itemsDone: done,
+				itemsKind: kind,
+			});
+		};
+
+		const archiver = new Archiver(upload, async () => {
+			// A part boundary is a cheap, honest moment to say how much is packed.
+			await reportProgress(this.env.DB, params.exportId, {
+				status: "assembling",
+				progress: 5 + (totalItems === 0 ? 85 : (done / totalItems) * 85),
+				itemsDone: done,
+				itemsKind: "images",
+			});
+		});
+
+		// Descriptors first: they describe the archive, and are cheap to write.
+		await archiver.addText(
+			"manifest.json",
+			buildManifest({
+				username: params.username,
+				mode: params.mode,
+				includeImages: params.includeImages,
+				counts: catalog.totals,
+			}),
+		);
+		await archiver.addText(
+			"content-index.json",
+			buildContentIndex(
+				catalog.posts.map((p) => ({
+					slug: p.slug,
+					title: p.title,
+					tags: p.tags,
+					status: p.status,
+					publishedAt: p.publishedAt,
+				})),
+				catalog.pages.map((p) => ({ slug: p.slug, title: p.title, type: p.type })),
+			),
+		);
+
+		// Featured images should point at the archived copy, not a CDN URL that
+		// will outlive the export.
+		const mediaByReference = new Map<string, string>();
+		for (const media of catalog.media) {
+			const path = imagePath(media.filename);
+			mediaByReference.set(media.r2Key, path);
+			if (media.cdnUrl) mediaByReference.set(media.cdnUrl, path);
+		}
+		const resolveImage = (reference: string) => mediaByReference.get(reference) ?? null;
+
+		// Posts — read one at a time, so a deleted post simply isn't there.
+		for (const entry of catalog.posts) {
+			const post = await this.env.DB.prepare(
+				`SELECT id, slug, title, description, markdown_content, tags, status,
+				        featured_image, published_at, created_at, updated_at
+				 FROM posts WHERE id = ? AND tenant_id = ?`,
+			)
+				.bind(entry.id, params.tenantId)
+				.first<PostRecord>();
+
+			if (!post) {
+				skipped.push(docPath("posts", entry.slug));
+			} else {
+				await archiver.addText(docPath("posts", post.slug), buildPostMarkdown(post, resolveImage));
+				counts.posts += 1;
+			}
+			await report("posts");
+		}
+
+		// Pages.
+		for (const entry of catalog.pages) {
+			const page = await this.env.DB.prepare(
+				`SELECT id, slug, title, description, markdown_content, type, created_at, updated_at
+				 FROM pages WHERE id = ? AND tenant_id = ?`,
+			)
+				.bind(entry.id, params.tenantId)
+				.first<PageRecord>();
+
+			if (!page) {
+				skipped.push(docPath("pages", entry.slug));
+			} else {
+				await archiver.addText(docPath("pages", page.slug), buildPageMarkdown(page));
+				counts.pages += 1;
+			}
+			await report("pages");
+		}
+
+		// Images — the originals, streamed. A missing object is recorded, never fatal.
+		for (const media of catalog.media) {
+			const path = imagePath(media.filename);
+			const object = await this.env.IMAGES.get(media.r2Key);
+
+			if (!object?.body) {
+				skipped.push(path);
+			} else {
+				await archiver.addStream(path, object.body);
+				counts.images += 1;
+			}
+			await report("images");
+		}
+
+		// Last, because it names what could not be included.
+		await archiver.addText(
+			"README.md",
+			buildReadme({
+				username: params.username,
+				counts,
+				skipped,
+				includeImages: params.includeImages,
+			}),
+		);
+
+		const { parts, bytes } = await archiver.close();
+
+		await reportProgress(this.env.DB, params.exportId, {
+			status: "uploading",
+			progress: 95,
+			itemsDone: totalItems,
+		});
+
+		return { r2Key, uploadId: upload.uploadId, bytes, parts, itemCounts: counts, skipped };
+	}
+
+	// ════════════════════════════════════════════════════════════════════
+	// finalize — complete the multipart, record the result
+	// ════════════════════════════════════════════════════════════════════
+
+	private async finalize(params: ExportParams, archive: ArchiveResult): Promise<void> {
+		const upload = this.env.EXPORTS_BUCKET.resumeMultipartUpload(archive.r2Key, archive.uploadId);
+		await upload.complete(archive.parts);
+
+		const stored = await this.env.EXPORTS_BUCKET.head(archive.r2Key);
+		await completeExport(this.env.DB, params.exportId, {
+			r2Key: archive.r2Key,
+			bytes: stored?.size ?? archive.bytes,
+			itemCounts: archive.itemCounts,
+			skipped: archive.skipped,
+		});
+	}
+
+	// ════════════════════════════════════════════════════════════════════
+	// notify — courtesy, not a gate
+	// ════════════════════════════════════════════════════════════════════
+
+	private async notify(params: ExportParams, archive: ArchiveResult): Promise<void> {
+		if (params.deliveryMethod !== "email") return;
+
+		const zephyr = createZephyrClient(this.env);
+		const email = getExportReadyEmail({
+			name: params.username,
+			downloadUrl: `https://${params.username}.grove.place/arbor/export`,
+			itemCounts: archive.itemCounts,
+			fileSize: formatBytes(archive.bytes),
+			expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+		});
+
+		// Deliberately swallowed: the archive is finished and downloadable whether
+		// or not an email goes out, and failing the step here would mark a working
+		// export as broken.
+		try {
+			const response = await zephyr.sendRaw({
+				to: params.userEmail,
+				subject: email.subject,
+				html: email.html,
+				text: email.text,
+				tenant: params.username,
+				idempotencyKey: `export-ready-${params.exportId}`,
+			});
+
+			if (!response.success) {
+				console.warn("export: email not sent", {
+					exportId: params.exportId,
+					errorCode: response.errorCode,
+					errorMessage: response.errorMessage,
+				});
+			}
+		} catch (err) {
+			console.warn("export: email threw", {
+				exportId: params.exportId,
+				message: messageOf(err),
+			});
+		}
+	}
+
+	// ════════════════════════════════════════════════════════════════════
+	// cleanup
+	// ════════════════════════════════════════════════════════════════════
+
+	/**
+	 * Abort whatever multipart upload the row knows about. Called on failure,
+	 * and by the cancel route before it terminates the instance — terminating a
+	 * workflow does not run its `catch`, so the abort has to be reachable from
+	 * outside too.
+	 */
+	private async abortInFlight(params: ExportParams): Promise<void> {
+		try {
+			const row = await this.env.DB.prepare(
+				`SELECT r2_key, upload_id FROM storage_exports WHERE id = ?`,
+			)
+				.bind(params.exportId)
+				.first<{ r2_key: string | null; upload_id: string | null }>();
+
+			if (!row?.upload_id) return;
+
+			const key = row.r2_key ?? archiveKey(params);
+			await this.env.EXPORTS_BUCKET.resumeMultipartUpload(key, row.upload_id).abort();
+		} catch (err) {
+			// Already completed, already aborted, or the object is gone. Nothing to do.
+			console.warn("export: abort skipped", {
+				exportId: params.exportId,
+				message: messageOf(err),
+			});
+		}
+	}
+}
+
+/** `exports/{tenant}/{export}/grove-export-{site}-{YYYY-MM-DD}.zip` */
+export function archiveKey(params: ExportParams): string {
+	const site = sanitizePathSegment(params.username) || "grove";
+	const date = new Date().toISOString().split("T")[0];
+	return `exports/${params.tenantId}/${params.exportId}/grove-export-${site}-${date}.zip`;
+}
+
+export function messageOf(err: unknown): string {
+	if (err instanceof Error) return err.message;
+	return String(err);
+}
