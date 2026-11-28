@@ -6,8 +6,9 @@ specCategory: platform-services
 icon: package
 lastUpdated: '2026-02-22'
 aliases: []
+status: superseded
 date created: Sunday, February 22nd 2026
-date modified: Sunday, February 22nd 2026
+date modified: Sunday, November 30th 2026
 tags:
   - export
   - cloudflare-workflows
@@ -18,6 +19,11 @@ type: tech-spec
 ---
 
 # Export V3: Durable Workflow Export System
+
+> **Superseded by [Export V4](./export-v4-workflow-spec.md) (2026-11-30).** Kept for the reasoning that
+> still holds — durable execution, streaming, multipart upload — and as a record of the platform calls that
+> no longer exist (`workflow.abort()`, feature-flag rollout via grafts) and the paths that have moved
+> (`apps/engine` → `apps/aspen`). Do not build from this document.
 
 ```
                     ╭─────────────────────╮
