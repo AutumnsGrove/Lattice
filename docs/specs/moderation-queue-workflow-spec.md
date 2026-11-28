@@ -523,7 +523,7 @@ class_name = "NCMECReportWorkflow"
 
 - [Thorn — Text Moderation](./thorn-spec.md)
 - [Petal — Image Moderation](./petal-spec.md)
-- [Export V3 — Workflow Export](./export-v3-workflow-spec.md) (first Workflow, establishes the pattern)
+- [Export V4 — Workflow Export](./export-v4-workflow-spec.md) (first Workflow, establishes the pattern)
 
 ---
 
