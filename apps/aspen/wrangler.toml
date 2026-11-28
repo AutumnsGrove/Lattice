@@ -123,6 +123,13 @@ service = "grove-lumen"
 binding = "PULSE_COLLECTOR"
 service = "grove-pulse-collector"
 
+# Export Service Binding (Export V4 — the workflow lives in its own worker,
+# because adapter-cloudflare cannot export a WorkflowEntrypoint class from the
+# SvelteKit entry point).
+[[services]]
+binding = "EXPORT"
+service = "grove-export"
+
 # =============================================================================
 # Durable Objects - Loom Pattern (Grove's coordination layer)
 # =============================================================================
@@ -150,12 +157,6 @@ script_name = "grove-durable-objects"
 [[durable_objects.bindings]]
 name = "SENTINEL"
 class_name = "SentinelDO"
-script_name = "grove-durable-objects"
-
-# ExportDO: Per-export zip assembly job (alarm-based, long-running)
-[[durable_objects.bindings]]
-name = "EXPORTS"
-class_name = "ExportDO"
 script_name = "grove-durable-objects"
 
 # ThresholdDO: Per-identifier rate limiting (Loom pattern)
@@ -243,6 +244,10 @@ service = "grove-lumen"
 binding = "PULSE_COLLECTOR"
 service = "grove-pulse-collector"
 
+[[env.beta.services]]
+binding = "EXPORT"
+service = "grove-export"
+
 [[env.beta.durable_objects.bindings]]
 name = "TENANTS"
 class_name = "TenantDO"
@@ -261,11 +266,6 @@ script_name = "grove-durable-objects"
 [[env.beta.durable_objects.bindings]]
 name = "SENTINEL"
 class_name = "SentinelDO"
-script_name = "grove-durable-objects"
-
-[[env.beta.durable_objects.bindings]]
-name = "EXPORTS"
-class_name = "ExportDO"
 script_name = "grove-durable-objects"
 
 [[env.beta.durable_objects.bindings]]

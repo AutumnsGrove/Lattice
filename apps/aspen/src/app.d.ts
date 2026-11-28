@@ -102,9 +102,6 @@ declare global {
 				/** SentinelDO - Stress test coordination (long-running tests, WebSocket updates) */
 				SENTINEL: DurableObjectNamespace;
 
-				/** ExportDO - Per-export zip assembly job (alarm-based, long-running) */
-				EXPORTS: DurableObjectNamespace;
-
 				/** ThresholdDO - Per-identifier rate limiting (Loom pattern) */
 				THRESHOLD?: DurableObjectNamespace;
 
@@ -135,6 +132,14 @@ declare global {
 
 				/** Lumen service binding - the timeline recipe's model slot posts here */
 				LUMEN?: Fetcher;
+
+				/**
+				 * Export — the grove-export worker, which owns the Export V4 workflow.
+				 * A service binding, not a Durable Object: a WorkflowEntrypoint class cannot
+				 * be exported from the SvelteKit entry point. aspen verifies the session and
+				 * tenant, then asks the worker to start, report on, or cancel a job.
+				 */
+				EXPORT?: Fetcher;
 
 				/** The caller key Lumen accepts (X-API-Key), never a provider's key */
 				LUMEN_API_KEY?: string;

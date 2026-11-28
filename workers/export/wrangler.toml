@@ -1,0 +1,64 @@
+# Grove Export Worker
+#
+# One job: turn a Wanderer's blog into a zip they can download (Export V4).
+#
+# Why a separate Worker instead of hanging the workflow off aspen: SvelteKit's
+# adapter-cloudflare generates aspen's Worker entry, and it cannot export a
+# `WorkflowEntrypoint` class. aspen reaches this worker over a service binding
+# instead — the same shape as grove-durable-objects and grove-zephyr.
+#
+# `workers_dev = false` and no route: the only way in is the service binding
+# from aspen, which is where the session and tenant are verified.
+
+name = "grove-export"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+# The workflow lives in this worker and is declared here as a binding rather
+# than in `exports`/`ctx.exports`: `exports` needs Wrangler 4.139+ (local: 4.142+)
+# and this repo is on 4.126. A self-binding runs locally from 3.89.
+[[workflows]]
+name = "grove-export"
+binding = "EXPORT_WORKFLOW"
+class_name = "ExportWorkflow"
+
+# Store-mode copies are cheap, but the ceiling is per invocation and this step
+# streams gigabytes. Prove it rather than hope.
+[limits]
+cpu_ms = 300_000
+
+[observability]
+enabled = true
+
+# =============================================================================
+# Bindings
+# =============================================================================
+
+[[d1_databases]]
+binding = "DB"
+database_name = "grove-engine-db"
+database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
+
+# Blog media — the originals, never a variant.
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "grove-media"
+
+# Where finished archives go, and where the webhook-cleanup cron deletes them
+# from after seven days.
+[[r2_buckets]]
+binding = "EXPORTS_BUCKET"
+bucket_name = "grove-exports"
+
+# Email, through the service binding so `fetch` keeps its receiver.
+[[services]]
+binding = "ZEPHYR"
+service = "grove-zephyr"
+
+[vars]
+ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev"
+
+# NOT HERE YET: Amber's AMBER_DB/STORAGE (see the spec's appendix — Amber has
+# no handlers, so there is nothing to export).

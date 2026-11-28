@@ -19,5 +19,4 @@ export { TenantDO } from "../../../services/durable-objects/src/TenantDO";
 export { PostMetaDO } from "../../../services/durable-objects/src/PostMetaDO";
 export { PostContentDO } from "../../../services/durable-objects/src/PostContentDO";
 export { SentinelDO } from "../../../services/durable-objects/src/sentinel/SentinelDO";
-export { ExportDO } from "../../../services/durable-objects/src/ExportDO";
 export { ThresholdDO } from "../../../services/durable-objects/src/ThresholdDO";

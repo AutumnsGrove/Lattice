@@ -37,3 +37,6 @@ export * from "./urls";
 
 // Re-export porch templates
 export * from "./porch";
+
+// Re-export the standalone templates (export-ready, and whatever joins it).
+export * from "./templates/export-ready";
