@@ -244,10 +244,6 @@ async function describe(env: Env, row: ExportRow) {
 	};
 }
 
-function archiveKeyFromRow(row: ExportRow): string {
-	return row.r2_key ?? `exports/${row.tenant_id}/${row.id}/grove-export-${row.id}.zip`;
-}
-
 function isActive(status: string): boolean {
 	return ["pending", "querying", "assembling", "uploading", "notifying"].includes(status);
 }
