@@ -74,7 +74,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 
 			const archive = await step.do(
 				"assemble",
-				{ timeout: "30 minutes", retries: { limit: 2, delay: "30 seconds" } },
+				{ timeout: "30 minutes", retries: { limit: 2, delay: "5 seconds" } },
 				() => this.assemble(params, catalog),
 			);
 

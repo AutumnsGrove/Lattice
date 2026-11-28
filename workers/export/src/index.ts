@@ -93,6 +93,7 @@ async function startExport(request: Request, env: Env): Promise<Response> {
 		return errorResponse(
 			400,
 			API_ERRORS.VALIDATION_FAILED,
+			"mode=files refused: Amber has no writers yet",
 			"Stored files cannot be exported yet — only blog content is available.",
 		);
 	}
@@ -262,9 +263,14 @@ function errorResponse(
 	status: number,
 	definition: { code: string; category: string; userMessage: string; adminMessage?: string },
 	detail?: string,
+	/** Replaces the catalog's sentence when the refusal needs to explain itself. */
+	message?: string,
 ): Response {
 	if (detail) console.warn("export:", definition.code, detail);
-	return Response.json(buildError(definition), { status });
+	const body = message
+		? { error: message, code: definition.code, category: definition.category }
+		: buildError(definition);
+	return Response.json(body, { status });
 }
 
 function messageOf(err: unknown): string {
