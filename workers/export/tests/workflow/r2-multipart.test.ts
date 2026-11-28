@@ -34,3 +34,30 @@ describe("R2 multipart in the local runtime", () => {
 		expect(await env.EXPORTS_BUCKET.head("probe/aborted.bin")).toBeNull();
 	});
 });
+
+describe("completing an upload twice", () => {
+	it("treats the second complete as success when the archive is already there", async () => {
+		const { completeArchive } = await import("../../src/archive");
+		const key = "probe/twice.zip";
+
+		const upload = await env.EXPORTS_BUCKET.createMultipartUpload(key);
+		const part = await upload.uploadPart(1, new Uint8Array(1024).fill(3));
+		const parts = [{ partNumber: part.partNumber, etag: part.etag }];
+
+		const first = await completeArchive(env.EXPORTS_BUCKET, key, upload.uploadId, parts);
+		expect(first?.size).toBe(1024);
+
+		// What a retried Workflow step does: complete() throws, but the object is
+		// exactly where it should be, so the export is not a failure.
+		const second = await completeArchive(env.EXPORTS_BUCKET, key, upload.uploadId, parts);
+		expect(second?.size).toBe(1024);
+	});
+
+	it("still fails when the object is genuinely missing", async () => {
+		const { completeArchive } = await import("../../src/archive");
+
+		await expect(
+			completeArchive(env.EXPORTS_BUCKET, "probe/never-uploaded.zip", "no-such-upload", []),
+		).rejects.toThrow();
+	});
+});

@@ -19,6 +19,32 @@
 import { Zip, ZipPassThrough, ZipDeflate, strToU8 } from "fflate";
 import { PART_SIZE_BYTES } from "./limits";
 
+/**
+ * Finish a multipart upload, tolerating the second call.
+ *
+ * A Workflow step can run twice: `complete()` may succeed and then the D1 write
+ * after it throws, so the retry calls `complete()` on an upload that is already
+ * finished — which errors. If the object is there, the work is done; only a
+ * missing object is a real failure.
+ */
+export async function completeArchive(
+	bucket: R2Bucket,
+	r2Key: string,
+	uploadId: string,
+	parts: { partNumber: number; etag: string }[],
+): Promise<R2Object | null> {
+	try {
+		await bucket.resumeMultipartUpload(r2Key, uploadId).complete(parts);
+	} catch (err) {
+		const existing = await bucket.head(r2Key);
+		if (!existing) throw err;
+		// Already completed by the previous attempt.
+		return existing;
+	}
+
+	return await bucket.head(r2Key);
+}
+
 export interface ArchiveParts {
 	parts: { partNumber: number; etag: string }[];
 	bytes: number;

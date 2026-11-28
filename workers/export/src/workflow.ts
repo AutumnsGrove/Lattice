@@ -23,7 +23,7 @@ import { getExportReadyEmail } from "@autumnsgrove/lattice/email";
 
 import type { ArchiveResult, Catalog, Env, ExportParams } from "./types";
 import { buildCatalog, ExportTooLarge, sanitizePathSegment } from "./catalog";
-import { Archiver } from "./archive";
+import { Archiver, completeArchive } from "./archive";
 import {
 	buildContentIndex,
 	buildManifest,
