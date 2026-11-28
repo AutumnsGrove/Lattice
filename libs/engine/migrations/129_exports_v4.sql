@@ -52,6 +52,26 @@ ALTER TABLE storage_exports ADD COLUMN upload_id TEXT;
 ALTER TABLE storage_exports ADD COLUMN skipped_images TEXT;
 
 -- One active export per tenant, enforced by the database.
+--
+-- Before the index can exist, any pre-existing duplicates have to go. The old
+-- system had no such guard, so a tenant could legitimately be sitting on two
+-- active rows (one abandoned mid-alarm, one started later). Failing the index
+-- would block the deploy; failing every duplicate would throw away a job someone
+-- may still be waiting on. Keeping the newest and closing the rest is the only
+-- choice that is true to both.
+UPDATE storage_exports
+   SET status = 'failed',
+       error_message = 'Superseded by a newer export request',
+       updated_at = CAST(strftime('%s', 'now') AS INTEGER)
+ WHERE status IN ('pending', 'querying', 'assembling', 'uploading', 'notifying')
+   AND EXISTS (
+     SELECT 1 FROM storage_exports AS newer
+      WHERE newer.tenant_id = storage_exports.tenant_id
+        AND newer.status IN ('pending', 'querying', 'assembling', 'uploading', 'notifying')
+        AND (newer.created_at > storage_exports.created_at
+             OR (newer.created_at = storage_exports.created_at AND newer.id > storage_exports.id))
+   );
+
 CREATE UNIQUE INDEX IF NOT EXISTS idx_exports_one_active
   ON storage_exports(tenant_id)
   WHERE status IN ('pending', 'querying', 'assembling', 'uploading', 'notifying');
