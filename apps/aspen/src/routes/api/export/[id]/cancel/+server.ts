@@ -17,6 +17,7 @@ import type { RequestHandler } from "./$types";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, throwGroveError, buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { validateUUID } from "@autumnsgrove/lattice/utils/validation";
+import { readWorkerJson } from "$lib/server/export-worker";
 
 const ACTIVE_PHASES = ["pending", "querying", "assembling", "uploading", "notifying"];
 
@@ -64,8 +65,16 @@ export const POST: RequestHandler = async ({ params, platform, locals }) => {
 		method: "POST",
 	});
 
-	const body = (await response.json()) as { success?: boolean; message?: string };
+	const body = await readWorkerJson<{ success?: boolean; message?: string }>(response);
+
 	if (!response.ok) {
+		// A body we can't read is not a refusal we can repeat; treat it as the
+		// worker being unavailable.
+		if (!body) {
+			throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
+				detail: `Export worker returned ${response.status}`,
+			});
+		}
 		return json(body, { status: response.status });
 	}
 

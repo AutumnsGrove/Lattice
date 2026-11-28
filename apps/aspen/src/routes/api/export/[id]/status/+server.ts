@@ -24,6 +24,7 @@ import type { RequestHandler } from "./$types";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, throwGroveError, buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { validateUUID } from "@autumnsgrove/lattice/utils/validation";
+import { readWorkerJson } from "$lib/server/export-worker";
 
 interface WorkerStatus {
 	exportId: string;
@@ -87,7 +88,12 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 			return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), { status: response.status });
 		}
 
-		const status = (await response.json()) as WorkerStatus;
+		const status = await readWorkerJson<WorkerStatus>(response);
+		if (!status) {
+			throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
+				detail: `Export worker returned ${response.status}`,
+			});
+		}
 		const now = Math.floor(Date.now() / 1000);
 		const expired = status.status === "complete" && !!owned.expires_at && owned.expires_at < now;
 

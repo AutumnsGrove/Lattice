@@ -25,6 +25,7 @@ import {
 	thresholdHeaders,
 } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getEndpointLimitByKey } from "@autumnsgrove/lattice/platform/threshold/config";
+import { readWorkerJson } from "$lib/server/export-worker";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
 
 interface StartExportRequest {
@@ -114,14 +115,23 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			}),
 		});
 
-		const started = (await startResponse.json()) as {
-			exportId?: string;
-			status?: string;
-			error?: string;
-			code?: string;
-		};
+		const started =
+			(await readWorkerJson<{
+				exportId?: string;
+				status?: string;
+				error?: string;
+				code?: string;
+			}>(startResponse)) ?? {};
 
 		if (!startResponse.ok) {
+			// A non-JSON failure means the worker itself could not answer. Say so
+			// rather than echoing an empty object back as though it were a refusal.
+			if (!started.error) {
+				throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
+					detail: `Export worker returned ${startResponse.status}`,
+				});
+			}
+
 			// 409 means an export is already running, 400 means the request is wrong —
 			// both are the worker's sentences to say, not ours to invent.
 			return json(started, {
