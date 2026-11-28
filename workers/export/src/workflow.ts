@@ -24,6 +24,7 @@ import { getExportReadyEmail } from "@autumnsgrove/lattice/email";
 import type { ArchiveResult, Catalog, Env, ExportParams } from "./types";
 import { buildCatalog, ExportTooLarge, sanitizePathSegment } from "./catalog";
 import { Archiver, completeArchive } from "./archive";
+import { classifyCompletionMiss } from "./completion";
 import {
 	buildContentIndex,
 	buildManifest,
@@ -38,7 +39,7 @@ import {
 	type PostRecord,
 } from "./content";
 import { PROGRESS_EVERY_ITEMS } from "./limits";
-import { completeExport, failExport, recordUpload, reportProgress } from "./rows";
+import { completeExport, failExport, getExport, recordUpload, reportProgress } from "./rows";
 
 export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 	async run(event: WorkflowEvent<ExportParams>, step: WorkflowStep): Promise<ArchiveResult> {
@@ -272,12 +273,30 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 			skipped: archive.skipped,
 		});
 
-		if (!recorded) {
-			// A cancel landed while the last part was uploading. The row is right;
-			// the object it would have pointed at is the leftover.
-			await this.env.EXPORTS_BUCKET.delete(archive.r2Key);
-			throw new Error("Export was cancelled before it finished");
+		if (recorded) return;
+
+		// The write matched no live row. That is either a cancel landing during the
+		// last part, or this step running twice after its own D1 write already
+		// succeeded — and the two need opposite treatment. Deleting on the second
+		// would leave a `complete` export with nothing to download.
+		const row = await getExport(this.env.DB, params.exportId);
+
+		const miss = classifyCompletionMiss(row, archive.r2Key);
+
+		if (miss === "already-complete") {
+			// Our own earlier attempt finished. The archive is the one the row names.
+			return;
 		}
+
+		await this.env.EXPORTS_BUCKET.delete(archive.r2Key);
+
+		if (miss === "cancelled") {
+			throw new NonRetryableError("Export was cancelled before it finished");
+		}
+
+		throw new NonRetryableError(
+			`Export was closed before it finished (status: ${row?.status ?? "row missing"})`,
+		);
 	}
 
 	// ════════════════════════════════════════════════════════════════════
