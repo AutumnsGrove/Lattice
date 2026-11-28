@@ -3,18 +3,20 @@
  *
  * GET /api/export/[id]/status
  *
- * Returns the current status, progress, and metadata for a zip export job.
- * Includes error messages if the export failed, and file size once complete.
+ * A proxy to `grove-export`, which owns the row and can see the workflow's own
+ * state. aspen's job here is only the gate: a real session, a real tenant, and
+ * an export id that belongs to this site.
  *
- * Response includes:
- * - id: string
- * - status: 'pending' | 'querying' | 'assembling' | 'uploading' | 'notifying' | 'complete' | 'failed' | 'expired'
- * - progress: 0-100 (percentage)
- * - error: string | null
- * - fileSize: number | null
- * - itemCounts: { posts, pages, media } | null
- * - createdAt: number (unix timestamp)
- * - completedAt: number | null (unix timestamp)
+ * What used to live here and does not any more: a 15-minute timer that wrote
+ * `failed` over a job that was still running. Every one of the six historic
+ * `storage_exports` rows is a variant of that lie — "Export timed out" written by
+ * a poller that could not actually see the work. `stalled` now reports the same
+ * suspicion without overwriting the truth.
+ *
+ * Response keeps its old field names so the page didn't have to change:
+ *   id, status, progress, error, fileSize, itemCounts
+ * and adds what the page can now use:
+ *   itemsDone, itemsKind, stalled, skipped
  */
 
 import { json } from "@sveltejs/kit";
@@ -23,22 +25,19 @@ import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, throwGroveError, buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { validateUUID } from "@autumnsgrove/lattice/utils/validation";
 
-interface StorageExport {
-	id: string;
+interface WorkerStatus {
+	exportId: string;
 	status: string;
 	progress: number;
-	error_message: string | null;
-	file_size_bytes: number | null;
-	item_counts: string | null;
-	created_at: number;
-	updated_at: number;
-	completed_at: number | null;
-	expires_at: number | null;
+	itemsDone: number;
+	itemsKind: string | null;
+	itemCounts: { posts: number; pages: number; images: number } | null;
+	skipped: string[];
+	errorMessage: string | null;
+	fileSizeBytes: number | null;
+	expiresAt: number | null;
+	stalled: boolean;
 }
-
-/** Exports stuck in an active phase for longer than this are marked failed */
-const STALE_THRESHOLD_SECONDS = 15 * 60; // 15 minutes
-const ACTIVE_PHASES = ["pending", "querying", "assembling", "uploading", "notifying"];
 
 export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	if (!locals.user) {
@@ -50,87 +49,63 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	}
 
 	try {
-		// Validate export ID format (UUID) to prevent injection
 		if (!validateUUID(params.id)) {
 			throwGroveError(400, API_ERRORS.VALIDATION_FAILED, "API", {
 				detail: "Invalid export ID format",
 			});
 		}
 
-		// Get verified tenant
 		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
 
-		// Query export record
-		const record = await platform.env.DB.prepare(
-			`SELECT id, status, progress, error_message, file_size_bytes, item_counts, created_at, updated_at, completed_at, expires_at
-       FROM storage_exports
-       WHERE id = ? AND tenant_id = ?`,
+		// Tenant check first, in the database aspen trusts: the worker never needs
+		// to be asked about a row that isn't this site's.
+		const owned = await platform.env.DB.prepare(
+			`SELECT id, created_at, updated_at, completed_at, expires_at
+         FROM storage_exports WHERE id = ? AND tenant_id = ?`,
 		)
 			.bind(params.id, tenantId)
-			.first<StorageExport>();
+			.first<{
+				id: string;
+				created_at: number;
+				updated_at: number | null;
+				completed_at: number | null;
+				expires_at: number | null;
+			}>();
 
-		if (!record) {
-			return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), {
-				status: 404,
+		if (!owned) {
+			return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), { status: 404 });
+		}
+
+		if (!platform.env.EXPORT) {
+			throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
+				detail: "Export service not available",
 			});
 		}
 
+		const response = await platform.env.EXPORT.fetch(`https://export/exports/${params.id}`);
+		if (!response.ok) {
+			return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), { status: response.status });
+		}
+
+		const status = (await response.json()) as WorkerStatus;
 		const now = Math.floor(Date.now() / 1000);
-
-		// Staleness detection: if an export has been in an active phase
-		// for longer than the threshold without progress, mark it failed.
-		// This catches DO evictions, crashes, or resource limit kills.
-		let status = record.status;
-		if (ACTIVE_PHASES.includes(status) && now - record.updated_at > STALE_THRESHOLD_SECONDS) {
-			status = "failed";
-			try {
-				await platform.env.DB.prepare(
-					"UPDATE storage_exports SET status = ?, error_message = ?, updated_at = ? WHERE id = ?",
-				)
-					.bind("failed", "Export timed out. Please try again.", now, record.id)
-					.run();
-			} catch {
-				// Best-effort — if this fails, next poll will retry
-			}
-			return json({
-				id: record.id,
-				status: "failed",
-				progress: record.progress,
-				error: "Export timed out. Please try again.",
-				fileSize: null,
-				itemCounts: null,
-				createdAt: record.created_at,
-				updatedAt: now,
-				completedAt: null,
-				expiresAt: record.expires_at || null,
-			});
-		}
-
-		// Check if export has expired
-		const isExpired = record.expires_at && record.expires_at < now && record.status === "complete";
-
-		// Safely parse item_counts JSON
-		let itemCounts = null;
-		if (record.item_counts) {
-			try {
-				itemCounts = JSON.parse(record.item_counts as string);
-			} catch {
-				// If JSON parsing fails, leave as null rather than exposing error
-				itemCounts = null;
-			}
-		}
+		const expired = status.status === "complete" && !!owned.expires_at && owned.expires_at < now;
 
 		return json({
-			id: record.id,
-			status: isExpired ? "expired" : status,
-			progress: record.progress,
-			error: record.error_message || null,
-			fileSize: record.file_size_bytes || null,
-			itemCounts,
-			createdAt: record.created_at,
-			updatedAt: record.updated_at,
-			completedAt: record.completed_at || null,
-			expiresAt: record.expires_at || null,
+			id: status.exportId,
+			status: expired ? "expired" : status.status,
+			progress: status.progress,
+			itemsDone: status.itemsDone,
+			itemsKind: status.itemsKind,
+			itemCounts: status.itemCounts,
+			skipped: status.skipped,
+			stalled: status.stalled,
+			error: status.errorMessage,
+			fileSize: status.fileSizeBytes,
+			createdAt: owned.created_at,
+			updatedAt: owned.updated_at,
+			completedAt: owned.completed_at,
+			expiresAt: owned.expires_at,
 		});
 	} catch (err) {
 		if ((err as { status?: number }).status) throw err;

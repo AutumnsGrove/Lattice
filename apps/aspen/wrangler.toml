@@ -123,6 +123,13 @@ service = "grove-lumen"
 binding = "PULSE_COLLECTOR"
 service = "grove-pulse-collector"
 
+# Export Service Binding (Export V4 — the workflow lives in its own worker,
+# because adapter-cloudflare cannot export a WorkflowEntrypoint class from the
+# SvelteKit entry point).
+[[services]]
+binding = "EXPORT"
+service = "grove-export"
+
 # =============================================================================
 # Durable Objects - Loom Pattern (Grove's coordination layer)
 # =============================================================================
@@ -242,6 +249,10 @@ service = "grove-lumen"
 [[env.beta.services]]
 binding = "PULSE_COLLECTOR"
 service = "grove-pulse-collector"
+
+[[env.beta.services]]
+binding = "EXPORT"
+service = "grove-export"
 
 [[env.beta.durable_objects.bindings]]
 name = "TENANTS"

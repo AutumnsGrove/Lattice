@@ -22,6 +22,16 @@
 	let activeStatus = $state(data.activeExport?.status ?? null);
 	// svelte-ignore state_referenced_locally
 	let activeProgress = $state(data.activeExport?.progress ?? 0);
+	// svelte-ignore state_referenced_locally
+	let activeItemsDone = $state(data.activeExport?.itemsDone ?? 0);
+	// svelte-ignore state_referenced_locally
+	let activeItemsKind = $state<string | null>(data.activeExport?.itemsKind ?? null);
+	// svelte-ignore state_referenced_locally
+	let activeItemCounts = $state<{ posts: number; pages: number; images: number } | null>(
+		data.activeExport?.itemCounts ?? null,
+	);
+	// svelte-ignore state_referenced_locally
+	let activeStalled = $state(data.activeExport?.stalled ?? false);
 	let pollTimer = $state<ReturnType<typeof setInterval> | null>(null);
 
 	// Size estimate (rough: ~2KB per post/page, actual size for images)
@@ -62,6 +72,23 @@
 			default:
 				return "Working...";
 		}
+	}
+
+	/**
+	 * "Packing images — 312 of 487" is a better sentence than "73%", and it comes
+	 * from the row (items_kind + items_done), not from guessing at the phase.
+	 */
+	function getItemLabel(): string | null {
+		const total = activeItemCounts
+			? activeItemCounts.posts + activeItemCounts.pages + activeItemCounts.images
+			: null;
+		if (!activeItemsKind || !activeItemsDone) return null;
+
+		const noun =
+			activeItemsKind === "images" ? "images" : activeItemsKind === "pages" ? "pages" : "posts";
+
+		if (!total || activeItemsDone >= total) return `${activeItemsDone} ${noun} packed`;
+		return `${activeItemsDone} of ${total} ${noun} packed`;
 	}
 
 	function getStatusBadgeClass(status: string): string {
@@ -160,15 +187,22 @@
 				id: string;
 				status: string;
 				progress: number;
+				itemsDone: number;
+				itemsKind: string | null;
+				itemCounts: { posts: number; pages: number; images: number } | null;
+				stalled: boolean;
 				error: string | null;
 				fileSize: number | null;
-				itemCounts: { posts: number; pages: number; images: number } | null;
 			}>(`/api/export/${activeExportId}/status`);
 
 			if (!result) return;
 
 			activeStatus = result.status;
 			activeProgress = result.progress;
+			activeItemsDone = result.itemsDone;
+			activeItemsKind = result.itemsKind;
+			activeItemCounts = result.itemCounts;
+			activeStalled = result.stalled;
 
 			if (result.status === "complete") {
 				stopPolling();
@@ -321,7 +355,18 @@
 					<div class="progress-bar-fill" style="width: {activeProgress}%"></div>
 				</div>
 
-				<p class="progress-percent">{activeProgress}%</p>
+				<div class="progress-detail">
+					{#if getItemLabel()}
+						<span class="progress-items">{getItemLabel()}</span>
+					{/if}
+					<span class="progress-percent">{activeProgress}%</span>
+				</div>
+
+				{#if activeStalled}
+					<p class="progress-stalled">
+						This is taking longer than usual. It's still running — we'll keep trying.
+					</p>
+				{/if}
 			</div>
 
 			{#if deliveryMethod === "email"}
@@ -384,7 +429,12 @@
 
 	<!-- Section 3: Past Exports -->
 	{#if data.pastExports.length > 0}
-		<GlassCard variant="default" title="Past Exports" icon={metricIcons.clock} iconClass="text-primary">
+		<GlassCard
+			variant="default"
+			title="Past Exports"
+			icon={metricIcons.clock}
+			iconClass="text-primary"
+		>
 			<div class="exports-list">
 				{#each data.pastExports as exp (exp.id)}
 					<div class="export-row">
@@ -617,6 +667,25 @@
 		font-size: 0.8rem;
 		color: var(--color-text-muted);
 		text-align: right;
+	}
+
+	.progress-detail {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+
+	.progress-items {
+		margin-top: 0.25rem;
+		font-size: 0.8rem;
+		color: var(--color-text-muted);
+	}
+
+	.progress-stalled {
+		margin: 0.5rem 0 0 0;
+		font-size: 0.8rem;
+		color: var(--color-text-muted);
 	}
 
 	.progress-note {

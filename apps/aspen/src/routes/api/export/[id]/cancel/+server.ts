@@ -3,9 +3,13 @@
  *
  * POST /api/export/[id]/cancel
  *
- * Marks an in-progress export as cancelled. Only works for exports
- * in active phases (pending, querying, assembling, uploading, notifying).
- * Already-completed or already-failed exports cannot be cancelled.
+ * A proxy to `grove-export`, which terminates the workflow, aborts any partial
+ * multipart upload, and marks the row `cancelled`.
+ *
+ * This route used to do the last of those three and none of the first two: it
+ * wrote `status = 'failed'` (with the note "Cancelled by user") while the job
+ * carried on writing a zip nobody would ever see. That is where the historic
+ * `Cancelled by user` rows came from — a D1 update pretending to be a cancel.
  */
 
 import { json } from "@sveltejs/kit";
@@ -33,31 +37,37 @@ export const POST: RequestHandler = async ({ params, platform, locals }) => {
 
 	const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
 
-	const now = Math.floor(Date.now() / 1000);
-
-	// Only cancel exports that are still in an active phase
-	const result = await platform.env.DB.prepare(
-		`UPDATE storage_exports
-     SET status = 'failed', error_message = 'Cancelled by user', updated_at = ?
-     WHERE id = ? AND tenant_id = ? AND status IN (${ACTIVE_PHASES.map(() => "?").join(", ")})`,
+	const record = await platform.env.DB.prepare(
+		`SELECT status FROM storage_exports WHERE id = ? AND tenant_id = ?`,
 	)
-		.bind(now, params.id, tenantId, ...ACTIVE_PHASES)
-		.run();
+		.bind(params.id, tenantId)
+		.first<{ status: string }>();
 
-	if (!(result.meta as D1Meta).changes || (result.meta as D1Meta).changes === 0) {
-		// Either not found or not in a cancellable state
-		const record = await platform.env.DB.prepare(
-			"SELECT status FROM storage_exports WHERE id = ? AND tenant_id = ?",
-		)
-			.bind(params.id, tenantId)
-			.first<{ status: string }>();
-
-		if (!record) {
-			return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), { status: 404 });
-		}
-
-		return json({ success: false, message: `Export is already ${record.status}` }, { status: 409 });
+	if (!record) {
+		return json(buildErrorJson(API_ERRORS.EXPORT_NOT_FOUND), { status: 404 });
 	}
 
-	return json({ success: true, status: "failed" });
+	if (!ACTIVE_PHASES.includes(record.status)) {
+		return json(
+			{ success: false, message: `This export is already ${record.status}.` },
+			{ status: 409 },
+		);
+	}
+
+	if (!platform.env.EXPORT) {
+		throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
+			detail: "Export service not available",
+		});
+	}
+
+	const response = await platform.env.EXPORT.fetch(`https://export/exports/${params.id}/cancel`, {
+		method: "POST",
+	});
+
+	const body = (await response.json()) as { success?: boolean; message?: string };
+	if (!response.ok) {
+		return json(body, { status: response.status });
+	}
+
+	return json({ success: true, status: "cancelled" });
 };
