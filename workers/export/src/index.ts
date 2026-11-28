@@ -18,7 +18,6 @@ import { API_ERRORS } from "@autumnsgrove/lattice/errors";
 import type { Env, ExportParams, ExportRow } from "./types";
 import { STALLED_AFTER_SECONDS } from "./limits";
 import { ActiveExportExists, cancelExport, createExport, getExport } from "./rows";
-import { archiveKey } from "./workflow";
 
 /**
  * The workflow class must be exported from the entry module — that is how
@@ -182,9 +181,9 @@ async function cancelExportRoute(env: Env, id: string): Promise<Response> {
 		console.warn("export: terminate skipped", { exportId: id, message: messageOf(err) });
 	}
 
-	if (row.upload_id) {
+	if (row.upload_id && row.r2_key) {
 		try {
-			await env.EXPORTS_BUCKET.resumeMultipartUpload(archiveKeyFromRow(row), row.upload_id).abort();
+			await env.EXPORTS_BUCKET.resumeMultipartUpload(row.r2_key, row.upload_id).abort();
 		} catch (err) {
 			console.warn("export: abort skipped", { exportId: id, message: messageOf(err) });
 		}

@@ -102,11 +102,16 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 	// ════════════════════════════════════════════════════════════════════
 
 	private async assemble(params: ExportParams, catalog: Catalog): Promise<ArchiveResult> {
+		// A retry creates a fresh multipart upload, and `recordUpload` overwrites
+		// the id — so the previous attempt's upload would be untracked, un-abortable
+		// and invisible until R2's seven-day sweep. Close it first.
+		await this.abortInFlight(params);
+
 		const r2Key = archiveKey(params);
 		const upload = await this.env.EXPORTS_BUCKET.createMultipartUpload(r2Key, {
 			httpMetadata: { contentType: "application/zip" },
 		});
-		await recordUpload(this.env.DB, params.exportId, upload.uploadId, "assembling");
+		await recordUpload(this.env.DB, params.exportId, upload.uploadId, r2Key, "assembling");
 
 		const skipped: string[] = [];
 		const counts: ItemCounts = { posts: 0, pages: 0, images: 0 };
@@ -256,12 +261,19 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 		await upload.complete(archive.parts);
 
 		const stored = await this.env.EXPORTS_BUCKET.head(archive.r2Key);
-		await completeExport(this.env.DB, params.exportId, {
+		const recorded = await completeExport(this.env.DB, params.exportId, {
 			r2Key: archive.r2Key,
 			bytes: stored?.size ?? archive.bytes,
 			itemCounts: archive.itemCounts,
 			skipped: archive.skipped,
 		});
+
+		if (!recorded) {
+			// A cancel landed while the last part was uploading. The row is right;
+			// the object it would have pointed at is the leftover.
+			await this.env.EXPORTS_BUCKET.delete(archive.r2Key);
+			throw new Error("Export was cancelled before it finished");
+		}
 	}
 
 	// ════════════════════════════════════════════════════════════════════
@@ -326,10 +338,10 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 				.bind(params.exportId)
 				.first<{ r2_key: string | null; upload_id: string | null }>();
 
-			if (!row?.upload_id) return;
+			// No key means the upload never started; nothing to abort.
+			if (!row?.upload_id || !row?.r2_key) return;
 
-			const key = row.r2_key ?? archiveKey(params);
-			await this.env.EXPORTS_BUCKET.resumeMultipartUpload(key, row.upload_id).abort();
+			await this.env.EXPORTS_BUCKET.resumeMultipartUpload(row.r2_key, row.upload_id).abort();
 		} catch (err) {
 			// Already completed, already aborted, or the object is gone. Nothing to do.
 			console.warn("export: abort skipped", {

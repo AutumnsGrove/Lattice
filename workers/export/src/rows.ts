@@ -21,6 +21,12 @@ export class ActiveExportExists extends Error {
 	}
 }
 
+/**
+ * The active-status list as SQL. Kept beside the code that uses it so a status
+ * rename cannot leave one write unguarded.
+ */
+const ACTIVE_STATUS_SQL = "('pending','querying','assembling','uploading','notifying')";
+
 export function nowSeconds(): number {
 	return Math.floor(Date.now() / 1000);
 }
@@ -112,8 +118,13 @@ export async function reportProgress(
 	binds.push(id);
 
 	try {
+		// Only a live row may be moved. A step that finishes after a cancel would
+		// otherwise flip `cancelled` back to `assembling`, and the page would show a
+		// job nobody can stop or download.
 		await db
-			.prepare(`UPDATE storage_exports SET ${sets.join(", ")} WHERE id = ?`)
+			.prepare(
+				`UPDATE storage_exports SET ${sets.join(", ")} WHERE id = ? AND status IN ${ACTIVE_STATUS_SQL}`,
+			)
 			.bind(...binds)
 			.run();
 	} catch {
@@ -121,16 +132,25 @@ export async function reportProgress(
 	}
 }
 
-/** Record the live multipart upload so cancel and rollback can abort it. */
+/**
+ * Record the live multipart upload so cancel and rollback can abort it.
+ *
+ * The key is written here, not only at completion: an in-flight export has no
+ * `r2_key` yet, and an abort that has to guess the object name aborts nothing.
+ */
 export async function recordUpload(
 	db: D1Database,
 	id: string,
 	uploadId: string,
+	r2Key: string,
 	status: ExportStatus,
 ): Promise<void> {
 	await db
-		.prepare(`UPDATE storage_exports SET upload_id = ?, status = ?, updated_at = ? WHERE id = ?`)
-		.bind(uploadId, status, nowSeconds(), id)
+		.prepare(
+			`UPDATE storage_exports SET upload_id = ?, r2_key = ?, status = ?, updated_at = ?
+       WHERE id = ? AND status IN ${ACTIVE_STATUS_SQL}`,
+		)
+		.bind(uploadId, r2Key, status, nowSeconds(), id)
 		.run();
 }
 
@@ -151,15 +171,15 @@ export async function completeExport(
 		itemCounts: { posts: number; pages: number; images: number };
 		skipped: string[];
 	},
-): Promise<void> {
+): Promise<boolean> {
 	const now = nowSeconds();
-	await db
+	const written = await db
 		.prepare(
 			`UPDATE storage_exports
          SET status = 'complete', progress = 100, r2_key = ?, file_size_bytes = ?,
              item_counts = ?, items_done = ?, skipped_images = ?, upload_id = NULL,
              completed_at = ?, updated_at = ?
-       WHERE id = ?`,
+       WHERE id = ? AND status IN ${ACTIVE_STATUS_SQL}`,
 		)
 		.bind(
 			result.r2Key,
@@ -172,6 +192,10 @@ export async function completeExport(
 			id,
 		)
 		.run();
+
+	// False means a cancel got there first: the row is `cancelled` and the
+	// archive belongs in the bin, not in the bucket.
+	return ((written.meta as D1Meta).changes ?? 0) > 0;
 }
 
 /** Fail with the real reason. "Please try again" is not a diagnosis. */
@@ -186,7 +210,7 @@ export async function failExport(
 			`UPDATE storage_exports
          SET status = 'failed', error_message = ?, upload_id = NULL,
              skipped_images = COALESCE(?, skipped_images), updated_at = ?
-       WHERE id = ?`,
+       WHERE id = ? AND status IN ${ACTIVE_STATUS_SQL}`,
 		)
 		.bind(
 			message.slice(0, 500),

@@ -181,3 +181,42 @@ describe("sad", () => {
 		).rejects.toThrow();
 	});
 });
+
+describe("sad", () => {
+	it("a late progress write cannot resurrect a cancelled export", async () => {
+		const site = await seedSite({ posts: 0, pages: 0, images: 0 });
+		const exportId = crypto.randomUUID();
+		const now = Math.floor(Date.now() / 1000);
+
+		await env.DB.prepare(
+			`INSERT INTO storage_exports
+         (id, tenant_id, user_email, include_images, delivery_method, status, progress, mode, created_at, updated_at, expires_at)
+       VALUES (?, ?, 'someone@example.com', 1, 'download', 'cancelled', 40, 'blog', ?, ?, ?)`,
+		)
+			.bind(exportId, site.tenantId, now, now, now + 3600)
+			.run();
+
+		// What a step in flight would do after the cancel landed.
+		const { reportProgress, recordUpload, failExport } = await import("../../src/rows");
+		await reportProgress(env.DB, exportId, { status: "assembling", progress: 60 });
+		await recordUpload(env.DB, exportId, "upload-1", "exports/x/y.zip", "assembling");
+		await failExport(env.DB, exportId, "late failure");
+
+		const row = await env.DB.prepare(
+			`SELECT status, progress, upload_id, error_message FROM storage_exports WHERE id = ?`,
+		)
+			.bind(exportId)
+			.first<{
+				status: string;
+				progress: number;
+				upload_id: string | null;
+				error_message: string | null;
+			}>();
+
+		// Cancelled stays cancelled: the page must not show a job nobody can stop.
+		expect(row?.status).toBe("cancelled");
+		expect(row?.progress).toBe(40);
+		expect(row?.upload_id).toBeNull();
+		expect(row?.error_message).toBeNull();
+	});
+});
