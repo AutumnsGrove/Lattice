@@ -453,17 +453,16 @@ describe("wrangler config", () => {
 	});
 
 	/**
-	 * A custom domain is a hostname and nothing else: wrangler rejects a path or a
-	 * wildcard in the pattern ("Paths are not allowed in Custom Domains"), and the
-	 * host covers every path anyway. The worker 404s anything that is not
-	 * /unsubscribe.
+	 * A zone route, not a custom domain. grove-router owns `*.grove.place/*`, and
+	 * a custom domain here did not take precedence over it — email.grove.place
+	 * answered with Aspen's tenant 404 while the deploy said the domain was
+	 * attached. A more specific route wins, which is how amber-api works.
 	 */
-	it("declares a bare hostname, not a path or wildcard", () => {
+	it("declares a more specific zone route than grove-router's wildcard", () => {
 		const config = readFileSync(WRANGLER_CONFIG, "utf8");
 
-		expect(config).toContain('pattern = "email.grove.place", custom_domain = true');
-		expect(config).not.toMatch(/pattern = "email\.grove\.place[^"]*[/][^"]*"/);
-		expect(config).not.toContain('pattern = "email.grove.place/*"');
+		expect(config).toContain('pattern = "email.grove.place/*", zone_name = "grove.place"');
+		expect(config).not.toContain("custom_domain = true");
 	});
 
 	it("points the mail headers at that hostname", () => {
