@@ -46,6 +46,38 @@ export interface SubscriberInfo {
 	timezone: string;
 }
 
+export interface SubscriptionTarget {
+	id: string;
+	name: string;
+	ownerEmail: string;
+}
+
+/**
+ * Resolve the grove a reader is trying to follow.
+ *
+ * Tenant IDs are UUIDs for groves created through onboarding but slugs for
+ * older and comped groves, so a format check cannot stand in for existence —
+ * ask the table. Returns null when there is no active tenant with that ID,
+ * which is also what stops a subscription to a grove that does not exist.
+ */
+export async function getSubscriptionTarget(
+	db: D1Database,
+	tenantId: string,
+): Promise<SubscriptionTarget | null> {
+	const row = await db
+		.prepare(
+			`SELECT id, display_name as name, email as owner_email
+			 FROM tenants
+			 WHERE id = ? AND active = 1`,
+		)
+		.bind(tenantId)
+		.first<{ id: string; name: string; owner_email: string }>();
+
+	if (!row) return null;
+
+	return { id: row.id, name: row.name, ownerEmail: row.owner_email };
+}
+
 /**
  * Subscribe a user to a grove's email notifications.
  * INSERT OR IGNORE — safe to call multiple times.
