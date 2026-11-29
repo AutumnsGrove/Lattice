@@ -106,7 +106,7 @@ binding = "CACHE"
 
 ```bash
 JWT_SECRET=           # For signing JWTs
-ALLOWED_ADMIN_EMAILS= # Comma-separated admin emails
+WAYFINDER_EMAILS=     # Personal Wayfinder addresses, comma-separated
 RESEND_API_KEY=       # For sending magic codes
 ```
 
