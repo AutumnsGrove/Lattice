@@ -23,9 +23,9 @@ export interface PostRecord {
 	tags: string | null;
 	status: string;
 	featured_image: string | null;
-	published_at: number | null;
-	created_at: number;
-	updated_at: number;
+	published_at: Timestamp;
+	created_at: Timestamp;
+	updated_at: Timestamp;
 }
 
 export interface PageRecord {
@@ -35,8 +35,37 @@ export interface PageRecord {
 	description: string | null;
 	markdown_content: string;
 	type: string;
-	created_at: number;
-	updated_at: number;
+	created_at: Timestamp;
+	updated_at: Timestamp;
+}
+
+/**
+ * A timestamp as it comes back from D1, which is not always what the column
+ * promises. `pages.created_at` is INTEGER unix seconds, but SQLite is
+ * dynamically typed and two writers stored ISO strings in it anyway, so the
+ * honest type is both shapes (#1880).
+ */
+export type Timestamp = number | string | null | undefined;
+
+/**
+ * Read a timestamp, whatever shape it is in, and answer in ISO-8601 — or `null`
+ * if there is nothing usable there.
+ *
+ * `value * 1000` on an ISO string is `NaN`, and `new Date(NaN).toISOString()`
+ * throws `RangeError: Invalid time value`. That is what failed export v4 at 5%
+ * with a JS error in a toast: one page row stored as text, and `assemble` was
+ * built around the column's type rather than its contents. Inside an export,
+ * nothing about the archive is worth throwing over a date.
+ *
+ * Numbers below 1e12 are unix seconds; above that they are milliseconds.
+ */
+export function timestampToIso(value: Timestamp): string | null {
+	if (value === null || value === undefined || value === "") return null;
+
+	const parsed =
+		typeof value === "string" ? new Date(value) : new Date(value < 1e12 ? value * 1000 : value);
+	if (isNaN(parsed.getTime())) return null;
+	return parsed.toISOString();
 }
 
 export interface ItemCounts {
@@ -102,10 +131,13 @@ export function buildPostMarkdown(
 	}
 
 	if (post.published_at) {
-		lines.push(`published_at: "${new Date(post.published_at * 1000).toISOString()}"`);
+		const published = timestampToIso(post.published_at);
+		if (published) lines.push(`published_at: "${published}"`);
 	}
-	lines.push(`created_at: "${new Date(post.created_at * 1000).toISOString()}"`);
-	lines.push(`updated_at: "${new Date(post.updated_at * 1000).toISOString()}"`);
+	const created = timestampToIso(post.created_at);
+	if (created) lines.push(`created_at: "${created}"`);
+	const updated = timestampToIso(post.updated_at);
+	if (updated) lines.push(`updated_at: "${updated}"`);
 	lines.push("---", "");
 
 	return `${lines.join("\n")}\n${post.markdown_content}`;
@@ -117,8 +149,10 @@ export function buildPageMarkdown(page: PageRecord): string {
 	if (page.description) lines.push(`description: "${escapeYamlString(page.description)}"`);
 	lines.push(`slug: ${sanitizePathSegment(page.slug) || "untitled"}`);
 	lines.push(`type: ${page.type}`);
-	lines.push(`created_at: "${new Date(page.created_at * 1000).toISOString()}"`);
-	lines.push(`updated_at: "${new Date(page.updated_at * 1000).toISOString()}"`);
+	const created = timestampToIso(page.created_at);
+	if (created) lines.push(`created_at: "${created}"`);
+	const updated = timestampToIso(page.updated_at);
+	if (updated) lines.push(`updated_at: "${updated}"`);
 	lines.push("---", "");
 
 	return `${lines.join("\n")}\n${page.markdown_content}`;
@@ -160,7 +194,7 @@ export function buildContentIndex(
 		title: string;
 		tags: string | null;
 		status: string;
-		publishedAt: number | null;
+		publishedAt: Timestamp;
 	}[],
 	pages: { slug: string; title: string; type: string }[],
 ): string {
@@ -172,7 +206,7 @@ export function buildContentIndex(
 				title: p.title,
 				tags: parseTags(p.tags),
 				status: p.status,
-				published_at: p.publishedAt ? new Date(p.publishedAt * 1000).toISOString() : null,
+				published_at: timestampToIso(p.publishedAt),
 				path: docPath("posts", p.slug),
 			})),
 			pages: pages.map((p) => ({

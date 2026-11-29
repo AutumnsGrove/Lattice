@@ -61,7 +61,11 @@ export interface CatalogEntry {
 	title: string;
 	tags: string | null;
 	status: string;
-	publishedAt: number | null;
+	/**
+	 * Unix seconds, usually. A handful of rows were written as ISO strings by
+	 * callers that reached for `toISOString()`; see `timestampToIso` (#1880).
+	 */
+	publishedAt: number | string | null;
 }
 
 export interface PageEntry {

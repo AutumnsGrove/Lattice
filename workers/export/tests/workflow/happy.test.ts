@@ -133,4 +133,34 @@ describe("happy", () => {
 		expect(zip[entry][0]).toBe(original[0]);
 		expect(zip[entry][8 * 1024 * 1024 + 64]).toBe(original[8 * 1024 * 1024 + 64]);
 	});
+
+	it("packs a page whose timestamp was stored as text", async () => {
+		// #1880, in the shape it actually arrived: the column is INTEGER unix
+		// seconds, a writer bound an ISO string, and `updated_at * 1000` threw
+		// `RangeError: Invalid time value` — failing the whole export at 5%.
+		const site = await seedSite({ posts: 1, pages: 1, images: 0 });
+		await env.DB.prepare(`UPDATE pages SET updated_at = ? WHERE tenant_id = ?`)
+			.bind("2026-08-20T17:37:25.427Z", site.tenantId)
+			.run();
+
+		await using introspector = await introspectWorkflow(env.EXPORT_WORKFLOW);
+		await introspector.modifyAll(async (modifier) => {
+			await modifier.disableSleeps();
+		});
+
+		const started = await startExport(site, { deliveryMethod: "download" });
+		expect(started.status).toBe(201);
+
+		const [instance] = await introspector.get();
+		await expect(instance.waitForStatus("complete")).resolves.not.toThrow();
+
+		const row = await env.DB.prepare(`SELECT r2_key, status FROM storage_exports WHERE id = ?`)
+			.bind(started.body.exportId)
+			.first<{ r2_key: string; status: string }>();
+		expect(row?.status).toBe("complete");
+
+		const zip = await downloadArchive(row!.r2_key);
+		const page = new TextDecoder().decode(zip["pages/page-0.md"]);
+		expect(page).toContain('updated_at: "2026-08-20T17:37:25.427Z"');
+	});
 });
