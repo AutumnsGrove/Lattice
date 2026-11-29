@@ -8,6 +8,7 @@
  */
 
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { sendAs } from "@autumnsgrove/lattice/platform/config/emails";
 
 const DEFAULT_ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev";
 
@@ -79,6 +80,7 @@ export async function sendInviteEmail(
 		template: "BetaInviteEmail",
 		to: emailParams.email,
 		subject: content.subject,
+		...sendAs("support"),
 		data: {
 			tier: emailParams.tier,
 			inviteType: emailParams.inviteType,
