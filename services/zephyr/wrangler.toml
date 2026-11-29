@@ -14,10 +14,11 @@ binding = "EMAIL_RENDER"
 service = "grove-email-render"
 
 # Environment variables
+# The default sender is Grove, resolved from the engine's sender table
+# (libs/engine/src/lib/platform/config/emails.ts). Callers that are letters
+# name their sender explicitly.
 [vars]
 EMAIL_RENDER_URL = "https://grove-email-render.m7jv4v7npb.workers.dev"
-DEFAULT_FROM_EMAIL = "autumn@grove.place"
-DEFAULT_FROM_NAME = "Autumn"
 
 [env.production.vars]
 ENVIRONMENT = "production"

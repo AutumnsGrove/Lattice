@@ -112,11 +112,14 @@ There is also a React Email template at `libs/engine/src/lib/email/porch/PorchRe
 
 ### Email addresses
 
-Email configuration lives in `libs/engine/src/lib/config/emails.ts` under `GROVE_EMAILS.porch`:
+Email configuration lives in `libs/engine/src/lib/platform/config/emails.ts` under `GROVE_EMAILS.porch`:
 
 - `address`: `porch@grove.place`
-- `fromSystem`: `"The Porch at Grove <porch@grove.place>"` (used for notification emails to Autumn)
+- `from`: `"The Porch at Grove <porch@grove.place>"` (used for notification emails to Autumn)
 - `fromAutumn`: `"Autumn at Grove <porch@grove.place>"` (used for confirmation and reply emails to Wanderers)
+
+For Zephyr sends, `sendAs("porch")` returns the bare address plus display name;
+Zephyr assembles the `Name <address>` header itself.
 
 ## Why Porch Breaks
 

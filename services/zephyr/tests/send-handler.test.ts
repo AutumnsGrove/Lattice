@@ -54,8 +54,6 @@ function createMockContext(
       DB: {} as D1Database,
       RESEND_API_KEY: "test-api-key",
       EMAIL_RENDER_URL: "https://test.render",
-      DEFAULT_FROM_EMAIL: "test@grove.place",
-      DEFAULT_FROM_NAME: "Test",
       ...env,
     },
     json: vi.fn((data: unknown, status?: number) => ({ data, status })),
@@ -581,5 +579,66 @@ describe("sendHandler", () => {
     );
     // Should log via waitUntil (fire-and-forget)
     expect(mockContext.executionCtx.waitUntil).toHaveBeenCalled();
+  });
+
+  it("should send as Grove when the caller names no sender", async () => {
+    const request: ZephyrRequest = {
+      type: "transactional",
+      template: "welcome",
+      to: "user@example.com",
+    };
+
+    vi.mocked(validateRequest).mockReturnValue({ valid: true, request });
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 59 });
+    vi.mocked(checkUnsubscribed).mockResolvedValue({ unsubscribed: false });
+    vi.mocked(renderTemplate).mockResolvedValue({
+      html: "<p>Welcome!</p>",
+      text: "Welcome!",
+      subject: "Welcome to Grove",
+    });
+    vi.mocked(sendWithRetry).mockResolvedValue({
+      success: true,
+      messageId: "msg_123",
+      attempts: 1,
+    });
+    vi.mocked(logToD1).mockResolvedValue(undefined);
+
+    const mockContext = createMockContext(request);
+    await sendHandler(mockContext as any);
+
+    expect(vi.mocked(sendWithRetry).mock.calls[0][1]).toMatchObject({
+      from: "hello@grove.place",
+      fromName: "Grove",
+    });
+  });
+
+  it("should let a letter pass its own sender", async () => {
+    const request: ZephyrRequest = {
+      type: "sequence",
+      template: "raw",
+      to: "reader@example.com",
+      subject: "A letter from Autumn",
+      html: "<p>hello</p>",
+      from: "autumn@grove.place",
+      fromName: "Autumn",
+    };
+
+    vi.mocked(validateRequest).mockReturnValue({ valid: true, request });
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 59 });
+    vi.mocked(checkUnsubscribed).mockResolvedValue({ unsubscribed: false });
+    vi.mocked(sendWithRetry).mockResolvedValue({
+      success: true,
+      messageId: "msg_456",
+      attempts: 1,
+    });
+    vi.mocked(logToD1).mockResolvedValue(undefined);
+
+    const mockContext = createMockContext(request);
+    await sendHandler(mockContext as any);
+
+    expect(vi.mocked(sendWithRetry).mock.calls[0][1]).toMatchObject({
+      from: "autumn@grove.place",
+      fromName: "Autumn",
+    });
   });
 });

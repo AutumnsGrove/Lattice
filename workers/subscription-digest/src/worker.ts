@@ -15,6 +15,7 @@
 
 import { TZDate } from "@date-fns/tz";
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config/emails";
 import { getOrCreateUnsubscribeToken } from "@autumnsgrove/lattice/server/services/subscriptions";
 
 interface Env {
@@ -128,6 +129,11 @@ async function sendDigestEmail(
 			type: "notification",
 			template: "SubscriptionDigestEmail",
 			to: subscriber.email,
+			// The digest is about someone else's work, so it says so and comes
+			// from Grove rather than from a person. Per-grove identity and
+			// reply-to are #1865.
+			from: GROVE_EMAILS.notifications.address,
+			fromName: `${groveName} (via Grove)`,
 			subject:
 				posts.length === 1
 					? `New from ${groveName}: ${posts[0].post_title}`

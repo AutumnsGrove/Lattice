@@ -239,7 +239,7 @@ ${locals.user ? `<strong>User:</strong> ${escapeHtml(locals.user.id)}<br>` : "<e
 </div>`;
 
 				await resend.emails.send({
-					from: GROVE_EMAILS.porch.fromSystem,
+					from: GROVE_EMAILS.porch.from,
 					to: GROVE_EMAILS.autumn.address,
 					replyTo: email,
 					subject: emailSubject,

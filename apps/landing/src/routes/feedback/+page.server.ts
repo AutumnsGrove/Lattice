@@ -3,7 +3,7 @@ import type { PageServerLoad } from "./$types";
 import { verifyTurnstileToken, generateId } from "@autumnsgrove/lattice/services";
 import { parseFormData } from "@autumnsgrove/lattice/server";
 import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
-import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config";
+import { GROVE_EMAILS, sendAs } from "@autumnsgrove/lattice/platform/config";
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 import { z } from "zod";
 
@@ -174,6 +174,7 @@ Feedback ID: ${id}
 					text: emailText,
 					html: emailHtml,
 					type: "notification",
+					...sendAs("feedback"),
 				});
 			} catch (err) {
 				console.error("Failed to forward feedback email:", err);
