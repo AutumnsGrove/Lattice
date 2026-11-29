@@ -18,8 +18,10 @@ compatibility_date = "2025-12-01"
 # Everything except /unsubscribe 404s.
 #
 # Top-level on purpose: a key written after a [[table]] header belongs to that
-# table, so this must stay above the bindings.
-routes = [{ pattern = "email.grove.place/*", custom_domain = true }]
+# table, so this must stay above the bindings. No path or wildcard either —
+# wrangler rejects both in a custom domain, and a custom domain covers every path
+# on the host anyway.
+routes = [{ pattern = "email.grove.place", custom_domain = true }]
 
 # Hourly — checks which subscribers' local time matches their preferred hour
 [triggers]

@@ -452,10 +452,23 @@ describe("wrangler config", () => {
 		expect(routeLine).toBeLessThan(firstTableHeader);
 	});
 
+	/**
+	 * A custom domain is a hostname and nothing else: wrangler rejects a path or a
+	 * wildcard in the pattern ("Paths are not allowed in Custom Domains"), and the
+	 * host covers every path anyway. The worker 404s anything that is not
+	 * /unsubscribe.
+	 */
+	it("declares a bare hostname, not a path or wildcard", () => {
+		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+
+		expect(config).toContain('pattern = "email.grove.place", custom_domain = true');
+		expect(config).not.toMatch(/pattern = "email\.grove\.place[^"]*[/][^"]*"/);
+		expect(config).not.toContain('pattern = "email.grove.place/*"');
+	});
+
 	it("points the mail headers at that hostname", () => {
 		const config = readFileSync(WRANGLER_CONFIG, "utf8");
 
-		expect(config).toContain('pattern = "email.grove.place/*"');
 		expect(config).toContain('UNSUBSCRIBE_ONE_CLICK_URL = "https://email.grove.place/unsubscribe"');
 	});
 });
