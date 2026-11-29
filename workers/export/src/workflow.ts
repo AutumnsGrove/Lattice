@@ -308,13 +308,12 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 		if (params.deliveryMethod !== "email") return;
 
 		const zephyr = createZephyrClient(this.env);
-		// The button downloads the zip, so it points at the download route rather
-		// than the page that has a link to it. The page stays as the way back in
-		// when the browser has no session to spend.
+		// The link opens the export's own page, and the download button is on it.
+		// Pointing an email straight at the zip works only as well as the mail
+		// client's link handling (#1884).
 		const email = getExportReadyEmail({
 			name: params.username,
-			downloadUrl: `https://${params.username}.grove.place/api/export/${params.exportId}/download`,
-			exportPageUrl: `https://${params.username}.grove.place/arbor/export`,
+			exportUrl: `https://${params.username}.grove.place/arbor/export/${params.exportId}`,
 			itemCounts: archive.itemCounts,
 			fileSize: formatBytes(archive.bytes),
 			expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000)
