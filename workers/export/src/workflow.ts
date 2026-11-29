@@ -19,6 +19,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config";
 import { getExportReadyEmail } from "@autumnsgrove/lattice/email";
 
 import type { ArchiveResult, Catalog, Env, ExportParams } from "./types";
@@ -38,7 +39,7 @@ import {
 	type PageRecord,
 	type PostRecord,
 } from "./content";
-import { PROGRESS_EVERY_ITEMS } from "./limits";
+import { EXPIRY_DAYS, PROGRESS_EVERY_ITEMS } from "./limits";
 import { completeExport, failExport, getExport, recordUpload, reportProgress } from "./rows";
 
 export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
@@ -307,12 +308,18 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 		if (params.deliveryMethod !== "email") return;
 
 		const zephyr = createZephyrClient(this.env);
+		// The button downloads the zip, so it points at the download route rather
+		// than the page that has a link to it. The page stays as the way back in
+		// when the browser has no session to spend.
 		const email = getExportReadyEmail({
 			name: params.username,
-			downloadUrl: `https://${params.username}.grove.place/arbor/export`,
+			downloadUrl: `https://${params.username}.grove.place/api/export/${params.exportId}/download`,
+			exportPageUrl: `https://${params.username}.grove.place/arbor/export`,
 			itemCounts: archive.itemCounts,
 			fileSize: formatBytes(archive.bytes),
-			expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+			expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000)
+				.toISOString()
+				.split("T")[0],
 		});
 
 		// Deliberately swallowed: the archive is finished and downloadable whether
@@ -321,6 +328,10 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 		try {
 			const response = await zephyr.sendRaw({
 				to: params.userEmail,
+				// Zephyr's own default is a person (`autumn@grove.place`), which is
+				// right for a letter and wrong for an export notice.
+				from: GROVE_EMAILS.support.address,
+				fromName: GROVE_EMAILS.support.name,
 				subject: email.subject,
 				html: email.html,
 				text: email.text,
