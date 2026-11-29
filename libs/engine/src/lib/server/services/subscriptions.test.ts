@@ -7,6 +7,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+	getSubscriptionTarget,
 	subscribe,
 	unsubscribe,
 	unsubscribeByToken,
@@ -39,6 +40,36 @@ function createMockDB(overrides?: {
 		})),
 	} as unknown as D1Database;
 }
+
+// ── getSubscriptionTarget ─────────────────────────────────────────────────
+
+describe("getSubscriptionTarget", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("returns the grove name and owner email", async () => {
+		const db = createMockDB({
+			firstResult: {
+				id: "0b0d6d0e-0000-4000-8000-000000000001",
+				name: "Dante",
+				owner_email: "dante@example.com",
+			},
+		});
+
+		const target = await getSubscriptionTarget(db, "0b0d6d0e-0000-4000-8000-000000000001");
+
+		expect(target).toEqual({
+			id: "0b0d6d0e-0000-4000-8000-000000000001",
+			name: "Dante",
+			ownerEmail: "dante@example.com",
+		});
+	});
+
+	it("returns null when no active tenant has that id", async () => {
+		const db = createMockDB({ firstResult: null });
+
+		expect(await getSubscriptionTarget(db, "no-such-grove")).toBeNull();
+	});
+});
 
 // ── subscribe ──────────────────────────────────────────────────────────────
 

@@ -12,6 +12,7 @@
 	let { grove }: Props = $props();
 	let adding = $state(false);
 	let status = $state<"idle" | "added" | "error">("idle");
+	let subStatus = $state<"idle" | "error">("idle");
 
 	let isSubLoading = $derived(subscriptionsStore.isLoading(grove.tenantId));
 	let isSub = $derived(subscriptionsStore.isSubscribed(grove.tenantId));
@@ -44,11 +45,13 @@
 	}
 
 	async function toggleSubscription() {
-		if (isSub) {
-			await subscriptionsStore.unsubscribe(grove.tenantId);
-		} else {
-			await subscriptionsStore.subscribe(grove.tenantId);
-		}
+		subStatus = "idle";
+		// `isSub` is read before the call: on failure it does not change, so it
+		// still describes the action the reader attempted.
+		const success = isSub
+			? await subscriptionsStore.unsubscribe(grove.tenantId)
+			: await subscriptionsStore.subscribe(grove.tenantId);
+		if (!success) subStatus = "error";
 	}
 </script>
 
@@ -100,11 +103,18 @@
 			Could not add {grove.name}. Try again.
 		{/if}
 	</span>
+	{#if subStatus === "error"}
+		<span class="visiting-error" role="alert">
+			Could not {isSub ? "unsubscribe from" : "subscribe to"}
+			{grove.name}. Try again.
+		</span>
+	{/if}
 </div>
 
 <style>
 	.visiting-card {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.5rem 0.625rem;
@@ -179,6 +189,12 @@
 		clip: rect(0, 0, 0, 0);
 		white-space: nowrap;
 		border-width: 0;
+	}
+
+	.visiting-error {
+		flex-basis: 100%;
+		font-size: 0.75rem;
+		color: hsl(var(--destructive, 0 84% 60%));
 	}
 
 	.visiting-add:hover:not(:disabled),
