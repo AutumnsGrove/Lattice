@@ -7,12 +7,15 @@
 
 export function getExportReadyEmail(params: {
 	name: string;
+	/** The zip itself, so the button does what it says. */
 	downloadUrl: string;
+	/** Where to go when the direct link fails — a signed-out browser, say. */
+	exportPageUrl: string;
 	itemCounts: { posts: number; pages: number; images: number };
 	fileSize: string;
 	expiresAt: string;
 }): { subject: string; html: string; text: string } {
-	const { name, downloadUrl, itemCounts, fileSize, expiresAt } = params;
+	const { name, downloadUrl, exportPageUrl, itemCounts, fileSize, expiresAt } = params;
 
 	const subject = "Your Grove export is ready";
 
@@ -68,7 +71,8 @@ export function getExportReadyEmail(params: {
     <tr>
       <td align="center" style="padding-top: 20px;">
         <p style="margin: 0; font-size: 13px; color: rgba(61, 41, 20, 0.5); line-height: 1.5;">
-          This link leads to your account where you can download the file.<br>
+          That button downloads the zip straight away.<br>
+          If it doesn't, make sure you're signed in and open <a href="${exportPageUrl}" style="color: rgba(61, 41, 20, 0.7);">your export page</a>.<br>
           Your export will be available until ${expiresAt}.
         </p>
       </td>
@@ -101,6 +105,9 @@ Hey ${name}! Your export is packed and waiting:
 - Total size: ${fileSize}
 
 Download it here: ${downloadUrl}
+
+The button above downloads the zip straight away. If it doesn't, sign in and
+open your export page: ${exportPageUrl}
 
 Your export will be available until ${expiresAt}.
 

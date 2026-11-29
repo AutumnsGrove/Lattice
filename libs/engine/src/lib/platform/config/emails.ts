@@ -18,6 +18,7 @@ export const GROVE_EMAILS = {
 	/** General support — billing, account issues, public contact */
 	support: {
 		address: "hello@grove.place",
+		name: "Grove",
 		from: "Grove <hello@grove.place>",
 	},
 
