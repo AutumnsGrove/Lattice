@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import worker from "./worker";
 
@@ -86,6 +87,9 @@ function createFakeDB(options: FakeDBOptions = {}) {
 	const db = {
 		pending,
 		subscriptions,
+		/** What the token unsubscribe removed, for assertions. */
+		removedTokens: [] as string[],
+		removedSubscriptions: [] as string[],
 		prepare: vi.fn((sql: string) => {
 			const statement = {
 				args: [] as unknown[],
@@ -111,13 +115,29 @@ function createFakeDB(options: FakeDBOptions = {}) {
 					return { results: [] };
 				},
 				async first() {
-					if (sql.includes("subscription_unsubscribe_tokens")) {
+					if (sql.includes("SELECT token FROM subscription_unsubscribe_tokens")) {
 						return { token: "unsubscribe-token" };
+					}
+					// The token lookup behind both the page and the one-click POST.
+					if (sql.includes("ut.token = ?")) {
+						return { id: "sub-1", grove_name: "Dante's Grove" };
 					}
 					return null;
 				},
 				async run() {
 					const args = statement.args;
+
+					if (
+						sql.startsWith("DELETE FROM subscription_unsubscribe_tokens WHERE subscription_id = ?")
+					) {
+						db.removedTokens.push(args[0] as string);
+						return { meta: { changes: 1 } };
+					}
+
+					if (sql.startsWith("DELETE FROM subscriptions WHERE id = ?")) {
+						db.removedSubscriptions.push(args[0] as string);
+						return { meta: { changes: 1 } };
+					}
 
 					if (sql.startsWith("UPDATE subscriptions SET last_digest_at")) {
 						const [value, id] = args as [number, string];
@@ -173,7 +193,8 @@ function createEnv(db: unknown, zephyr: unknown) {
 		DB: db,
 		ZEPHYR: zephyr,
 		ZEPHYR_URL: "https://zephyr.internal",
-		UNSUBSCRIBE_BASE_URL: "https://grove.place/unsubscribe/grove",
+		UNSUBSCRIBE_PAGE_URL: "https://grove.place/unsubscribe/grove",
+		UNSUBSCRIBE_ONE_CLICK_URL: "https://email.grove.place/unsubscribe",
 		ZEPHYR_API_KEY: "test-zephyr-key",
 		PULSE: { fetch: vi.fn().mockResolvedValue(new Response("{}")) },
 	} as never;
@@ -317,5 +338,137 @@ describe("scheduled", () => {
 		await run(createEnv(db, createZephyr(true)));
 
 		expect(db.pending.map((row) => row.post_title)).toEqual(["Recent"]);
+	});
+});
+
+describe("one-click unsubscribe", () => {
+	const ONE_CLICK = "https://email.grove.place/unsubscribe";
+
+	function request(method: string, token?: string, path = "/unsubscribe") {
+		const url = token ? `${ONE_CLICK}?token=${encodeURIComponent(token)}` : ONE_CLICK;
+		return new Request(path === "/unsubscribe" ? url : `https://email.grove.place${path}`, {
+			method,
+			// Exactly what a Gmail POST looks like: a form content type, no Origin,
+			// and the RFC 8058 body. SvelteKit refuses this before app code runs.
+			...(method === "POST"
+				? {
+						headers: { "Content-Type": "application/x-www-form-urlencoded" },
+						body: "List-Unsubscribe=One-Click",
+					}
+				: {}),
+		});
+	}
+
+	it("unsubscribes on the POST a mail client sends", async () => {
+		const db = createFakeDB();
+		const env = createEnv(db, createZephyr());
+
+		const response = await worker.fetch(request("POST", "the-token"), env);
+
+		expect(response.status).toBe(200);
+		expect(db.removedTokens).toEqual(["sub-1"]);
+		expect(db.removedSubscriptions).toEqual(["sub-1"]);
+	});
+
+	it("still answers 200 when the token no longer matches", async () => {
+		// A 4xx would make the client retry; a token that never matched cannot mean
+		// "still subscribed". The endpoint has nothing left to do either way.
+		const db = createFakeDB();
+		vi.mocked(db.prepare).mockImplementation((sql: string) => {
+			const statement = {
+				bind: () => statement,
+				first: async () => null,
+				run: async () => ({ meta: { changes: 0 } }),
+				all: async () => ({ results: [] }),
+			};
+			void sql;
+			return statement as never;
+		});
+
+		const response = await worker.fetch(
+			request("POST", "used-token"),
+			createEnv(db, createZephyr()),
+		);
+
+		expect(response.status).toBe(200);
+	});
+
+	it("sends a human who clicks the link to the page instead", async () => {
+		const db = createFakeDB();
+
+		const response = await worker.fetch(request("GET", "the-token"), createEnv(db, createZephyr()));
+
+		expect(response.status).toBe(302);
+		expect(response.headers.get("location")).toBe(
+			"https://grove.place/unsubscribe/grove?token=the-token",
+		);
+		// A GET must not unsubscribe: mail clients prefetch links.
+		expect(db.removedSubscriptions).toEqual([]);
+	});
+
+	it("rejects a request with no token", async () => {
+		const response = await worker.fetch(request("POST"), createEnv(createFakeDB(), createZephyr()));
+
+		expect(response.status).toBe(400);
+	});
+
+	it("admits only GET and POST on that path", async () => {
+		const response = await worker.fetch(
+			request("PUT", "the-token"),
+			createEnv(createFakeDB(), createZephyr()),
+		);
+
+		expect(response.status).toBe(405);
+		expect(response.headers.get("allow")).toBe("GET, POST");
+	});
+
+	it("404s every other path", async () => {
+		const response = await worker.fetch(
+			request("POST", "the-token", "/anything-else"),
+			createEnv(createFakeDB(), createZephyr()),
+		);
+
+		expect(response.status).toBe(404);
+	});
+});
+
+/** Vitest runs from this package's root, so the config is a plain relative path. */
+const WRANGLER_CONFIG = "wrangler.toml";
+
+describe("wrangler config", () => {
+	/**
+	 * The custom domain is the only thing serving the one-click endpoint, and in
+	 * TOML a key written after a `[[table]]` header belongs to that table. A
+	 * `routes` line under `[[d1_databases]]` is accepted by every parser and read
+	 * by none, so the worker would deploy without the hostname while every digest
+	 * pointed at it (#1861).
+	 */
+	it("declares the unsubscribe route above the first table header", () => {
+		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+		const firstTableHeader = config.search(/^\s*\[/m);
+		const routeLine = config.indexOf("routes =");
+
+		expect(routeLine).toBeGreaterThan(-1);
+		expect(routeLine).toBeLessThan(firstTableHeader);
+	});
+
+	/**
+	 * A custom domain is a hostname and nothing else: wrangler rejects a path or a
+	 * wildcard in the pattern ("Paths are not allowed in Custom Domains"), and the
+	 * host covers every path anyway. The worker 404s anything that is not
+	 * /unsubscribe.
+	 */
+	it("declares a bare hostname, not a path or wildcard", () => {
+		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+
+		expect(config).toContain('pattern = "email.grove.place", custom_domain = true');
+		expect(config).not.toMatch(/pattern = "email\.grove\.place[^"]*[/][^"]*"/);
+		expect(config).not.toContain('pattern = "email.grove.place/*"');
+	});
+
+	it("points the mail headers at that hostname", () => {
+		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+
+		expect(config).toContain('UNSUBSCRIBE_ONE_CLICK_URL = "https://email.grove.place/unsubscribe"');
 	});
 });

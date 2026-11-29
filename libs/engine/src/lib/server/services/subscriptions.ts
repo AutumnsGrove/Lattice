@@ -4,11 +4,9 @@
  * Independent from the friends system. A wanderer subscribes to a grove
  * to receive email digests when new posts are published.
  *
- * Tokens are generated for one-click, no-login unsubscribe (RFC 8058).
+ * Tokens are generated for one-click, no-login unsubscribe (RFC 8058). They do
+ * not expire: see `lookupUnsubscribeToken` for why.
  */
-
-/** Maximum age (in seconds) for unsubscribe tokens. 30 days. */
-const TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 /**
  * Validate an IANA timezone string.
@@ -170,12 +168,27 @@ export async function subscribe(
 
 /**
  * Unsubscribe a user from a grove (authenticated).
+ *
+ * Takes the unsubscribe tokens with it. D1 has foreign keys off by default, so
+ * `ON DELETE CASCADE` in the migration is documentation, not enforcement — a
+ * token left behind is a link that still resolves to nothing but claims to be a
+ * live subscription (#1861).
  */
 export async function unsubscribe(
 	db: D1Database,
 	userId: string,
 	targetTenantId: string,
 ): Promise<boolean> {
+	await db
+		.prepare(
+			`DELETE FROM subscription_unsubscribe_tokens
+			 WHERE subscription_id IN (
+			   SELECT id FROM subscriptions WHERE user_id = ? AND target_tenant_id = ?
+			 )`,
+		)
+		.bind(userId, targetTenantId)
+		.run();
+
 	const result = await db
 		.prepare(`DELETE FROM subscriptions WHERE user_id = ? AND target_tenant_id = ?`)
 		.bind(userId, targetTenantId)
@@ -186,8 +199,13 @@ export async function unsubscribe(
 
 /**
  * Read-only lookup of an unsubscribe token.
- * Returns grove info if valid and not expired, null otherwise.
- * Used by the GET handler to show a confirmation page without mutating.
+ * Returns the grove name while the subscription is live, null otherwise.
+ *
+ * Tokens do not expire. They are random UUIDs sent only to the subscriber, they
+ * unsubscribe that one person from that one grove, and a stale link that stops
+ * working is a worse experience than a link that still works: digest after digest
+ * used to carry a dead token a month after subscribing, and the page then said
+ * "you're unsubscribed" while the mail kept coming (#1861).
  */
 export async function lookupUnsubscribeToken(
 	db: D1Database,
@@ -195,28 +213,24 @@ export async function lookupUnsubscribeToken(
 ): Promise<{ groveName: string } | null> {
 	const row = await db
 		.prepare(
-			`SELECT ut.created_at as token_created, t.display_name as grove_name
+			`SELECT t.display_name as grove_name
 			 FROM subscription_unsubscribe_tokens ut
 			 JOIN subscriptions s ON s.id = ut.subscription_id
 			 LEFT JOIN tenants t ON t.id = s.target_tenant_id
 			 WHERE ut.token = ?`,
 		)
 		.bind(token)
-		.first<{ token_created: number; grove_name: string }>();
+		.first<{ grove_name: string }>();
 
 	if (!row) return null;
-
-	// Check TTL — reject expired tokens
-	const age = Math.floor(Date.now() / 1000) - row.token_created;
-	if (age > TOKEN_TTL_SECONDS) return null;
 
 	return { groveName: row.grove_name ?? "this grove" };
 }
 
 /**
  * Unsubscribe via a token (no login required).
- * Deletes the subscription and all associated tokens.
- * Checks TTL before proceeding.
+ * Deletes the subscription and its tokens. Idempotent: an unknown token is a
+ * request that has nothing to do, not an error.
  */
 export async function unsubscribeByToken(
 	db: D1Database,
@@ -224,21 +238,21 @@ export async function unsubscribeByToken(
 ): Promise<{ success: boolean; groveName?: string }> {
 	const row = await db
 		.prepare(
-			`SELECT s.id, ut.created_at as token_created, t.display_name as grove_name
+			`SELECT s.id, t.display_name as grove_name
 			 FROM subscription_unsubscribe_tokens ut
 			 JOIN subscriptions s ON s.id = ut.subscription_id
 			 LEFT JOIN tenants t ON t.id = s.target_tenant_id
 			 WHERE ut.token = ?`,
 		)
 		.bind(token)
-		.first<{ id: string; token_created: number; grove_name: string }>();
+		.first<{ id: string; grove_name: string }>();
 
 	if (!row) return { success: false };
 
-	// Check TTL — reject expired tokens
-	const age = Math.floor(Date.now() / 1000) - row.token_created;
-	if (age > TOKEN_TTL_SECONDS) return { success: false };
-
+	await db
+		.prepare(`DELETE FROM subscription_unsubscribe_tokens WHERE subscription_id = ?`)
+		.bind(row.id)
+		.run();
 	await db.prepare(`DELETE FROM subscriptions WHERE id = ?`).bind(row.id).run();
 
 	return { success: true, groveName: row.grove_name };

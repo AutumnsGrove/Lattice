@@ -192,13 +192,17 @@ describe("subscribe", () => {
 describe("unsubscribe", () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it("should delete and return true when subscription exists", async () => {
+	it("should delete tokens before the subscription", async () => {
 		const db = createMockDB({ runChanges: 1 });
 
 		const result = await unsubscribe(db, "user-1", "tenant-1");
 
 		expect(result).toBe(true);
-		expect(db.prepare).toHaveBeenCalledWith(expect.stringContaining("DELETE FROM subscriptions"));
+		// D1 has foreign keys off by default, so the cascade in the migration does
+		// not run: the tokens have to go explicitly (#1861).
+		const statements = vi.mocked(db.prepare).mock.calls.map((call) => call[0] as string);
+		expect(statements[0]).toContain("DELETE FROM subscription_unsubscribe_tokens");
+		expect(statements[1]).toContain("DELETE FROM subscriptions");
 	});
 
 	it("should return false when subscription doesn't exist", async () => {
@@ -238,10 +242,7 @@ describe("lookupUnsubscribeToken", () => {
 	beforeEach(() => vi.clearAllMocks());
 
 	it("should return grove name for valid token", async () => {
-		const now = Math.floor(Date.now() / 1000);
-		const db = createMockDB({
-			firstResult: { token_created: now - 100, grove_name: "Autumn's Grove" },
-		});
+		const db = createMockDB({ firstResult: { grove_name: "Autumn's Grove" } });
 
 		const result = await lookupUnsubscribeToken(db, "valid-token");
 
@@ -256,33 +257,22 @@ describe("lookupUnsubscribeToken", () => {
 		expect(result).toBeNull();
 	});
 
-	it("should return null for expired token (>30 days)", async () => {
-		const thirtyOneDaysAgo = Math.floor(Date.now() / 1000) - 31 * 24 * 60 * 60;
+	it("should still resolve a token issued months ago", async () => {
+		// Tokens do not expire (#1861): a dead link that claims success while the
+		// digest keeps arriving is worse than a link that keeps working.
 		const db = createMockDB({
-			firstResult: { token_created: thirtyOneDaysAgo, grove_name: "Old Grove" },
+			firstResult: { grove_name: "Old Grove" },
 		});
 
-		const result = await lookupUnsubscribeToken(db, "expired-token");
+		const result = await lookupUnsubscribeToken(db, "old-token");
 
-		expect(result).toBeNull();
-	});
-
-	it("should return grove name for token at exactly 30 days (still valid)", async () => {
-		const exactlyThirtyDays = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
-		const db = createMockDB({
-			firstResult: { token_created: exactlyThirtyDays, grove_name: "Edge Grove" },
-		});
-
-		const result = await lookupUnsubscribeToken(db, "edge-token");
-
-		expect(result).toEqual({ groveName: "Edge Grove" });
+		expect(result).toEqual({ groveName: "Old Grove" });
+		const sql = vi.mocked(db.prepare).mock.calls[0]?.[0] as string;
+		expect(sql).not.toContain("created_at");
 	});
 
 	it("should fall back to 'this grove' when display_name is null", async () => {
-		const now = Math.floor(Date.now() / 1000);
-		const db = createMockDB({
-			firstResult: { token_created: now - 100, grove_name: null },
-		});
+		const db = createMockDB({ firstResult: { grove_name: null } });
 
 		const result = await lookupUnsubscribeToken(db, "valid-token");
 
@@ -295,18 +285,19 @@ describe("lookupUnsubscribeToken", () => {
 describe("unsubscribeByToken", () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it("should delete subscription for valid token", async () => {
-		const now = Math.floor(Date.now() / 1000);
+	it("should delete the subscription and its tokens for a valid token", async () => {
 		const db = createMockDB({
-			firstResult: { id: "sub-1", token_created: now - 100, grove_name: "Test Grove" },
+			firstResult: { id: "sub-1", grove_name: "Test Grove" },
 		});
 
 		const result = await unsubscribeByToken(db, "valid-token");
 
 		expect(result.success).toBe(true);
 		expect(result.groveName).toBe("Test Grove");
-		// Should have called prepare twice: first for lookup, then for delete
-		expect(db.prepare).toHaveBeenCalledTimes(2);
+		const statements = vi.mocked(db.prepare).mock.calls.map((call) => call[0] as string);
+		expect(statements).toHaveLength(3);
+		expect(statements[1]).toContain("DELETE FROM subscription_unsubscribe_tokens");
+		expect(statements[2]).toContain("DELETE FROM subscriptions");
 	});
 
 	it("should return success=false for nonexistent token", async () => {
@@ -317,16 +308,12 @@ describe("unsubscribeByToken", () => {
 		expect(result.success).toBe(false);
 	});
 
-	it("should return success=false for expired token", async () => {
-		const thirtyOneDaysAgo = Math.floor(Date.now() / 1000) - 31 * 24 * 60 * 60;
-		const db = createMockDB({
-			firstResult: { id: "sub-1", token_created: thirtyOneDaysAgo, grove_name: "Old" },
-		});
+	it("should be idempotent — a second call finds nothing and still reports no error", async () => {
+		const db = createMockDB({ firstResult: null });
 
-		const result = await unsubscribeByToken(db, "expired-token");
+		const result = await unsubscribeByToken(db, "already-used-token");
 
-		expect(result.success).toBe(false);
-		// Should NOT have called delete
+		expect(result).toEqual({ success: false });
 		expect(db.prepare).toHaveBeenCalledTimes(1);
 	});
 });
