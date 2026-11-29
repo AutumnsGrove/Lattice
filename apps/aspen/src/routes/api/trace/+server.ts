@@ -18,6 +18,7 @@ import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factor
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";
 import { sendTraceNotification } from "@autumnsgrove/lattice/server/services/trace-email";
+import { wayfinderEmails } from "@autumnsgrove/lattice/platform/config/wayfinder";
 import { API_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import type { RequestHandler } from "./$types.js";
 
@@ -148,24 +149,20 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		// Send email notification in background (non-blocking)
 		const zephyrApiKey = platform.env.ZEPHYR_API_KEY;
 		const zephyrUrl = platform.env.ZEPHYR_URL;
-		const adminEmails = platform.env.ALLOWED_ADMIN_EMAILS;
+		// The Wayfinder's own address is first in the one list.
+		const adminEmail = wayfinderEmails()[0];
 
-		if (zephyrApiKey && adminEmails && platform.context) {
-			// Get first admin email for notifications
-			const adminEmail = adminEmails.split(",")[0]?.trim();
-
-			if (adminEmail) {
-				platform.context.waitUntil(
-					sendTraceNotification(zephyrUrl, zephyrApiKey, adminEmail, {
-						id,
-						sourcePath: input.sourcePath,
-						vote: input.vote,
-						comment: comment || undefined,
-					}).catch((err) => {
-						console.error("[Trace API] Email notification failed:", err);
-					}),
-				);
-			}
+		if (zephyrApiKey && adminEmail && platform.context) {
+			platform.context.waitUntil(
+				sendTraceNotification(zephyrUrl, zephyrApiKey, adminEmail, {
+					id,
+					sourcePath: input.sourcePath,
+					vote: input.vote,
+					comment: comment || undefined,
+				}).catch((err) => {
+					console.error("[Trace API] Email notification failed:", err);
+				}),
+			);
 		}
 
 		return json({ success: true, id });

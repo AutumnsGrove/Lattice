@@ -25,13 +25,15 @@ You'll be prompted to enter the value securely.
 npx wrangler secret put SESSION_SECRET
 ```
 
-### ALLOWED_ADMIN_EMAILS
+### WAYFINDER_EMAILS
 
-**Purpose:** Comma-separated list of emails allowed to access admin panel
-**Example:** `admin@example.com,owner@example.com`
+**Purpose:** The personal addresses that belong to the Wayfinder (the platform
+owner), comma-separated. The platform's own address is always a Wayfinder and
+is not listed here — see `src/lib/platform/config/wayfinder.ts`.
+**Example:** `owner@example.com,owner@personalmail.example`
 
 ```bash
-npx wrangler secret put ALLOWED_ADMIN_EMAILS
+npx wrangler secret put WAYFINDER_EMAILS
 ```
 
 ### RESEND_API_KEY

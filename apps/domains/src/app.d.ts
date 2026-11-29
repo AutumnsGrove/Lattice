@@ -20,7 +20,8 @@ declare global {
         SITE_NAME: string;
         SITE_URL: string;
         RESEND_API_KEY: string;
-        ADMIN_EMAILS: string;
+        /** Personal Wayfinder addresses, comma-separated (secret) */
+        WAYFINDER_EMAILS?: string;
         ANTHROPIC_API_KEY?: string;
         DOMAIN_WORKER_URL?: string;
         GROVEAUTH_URL?: string;

@@ -11,7 +11,7 @@ import {
 	createCustomLink,
 	disableLink,
 } from "@autumnsgrove/lattice/services/short-links";
-import { WAYFINDER_EMAILS } from "@autumnsgrove/lattice/platform/config";
+import { WAYFINDER_PLATFORM_EMAIL } from "@autumnsgrove/lattice/platform/config";
 import { LINK_ERRORS } from "@autumnsgrove/lattice/errors";
 import { load, actions } from "./+page.server";
 
@@ -20,7 +20,7 @@ const create = vi.mocked(createCustomLink);
 const disable = vi.mocked(disableLink);
 
 const DB = {} as D1Database;
-const wayfinder = { email: WAYFINDER_EMAILS[0] };
+const wayfinder = { email: WAYFINDER_PLATFORM_EMAIL };
 const stranger = { email: "someone@example.com" };
 
 function formRequest(fields: Record<string, string>) {

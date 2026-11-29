@@ -7,6 +7,7 @@
 
 import { error, fail } from "@sveltejs/kit";
 import { ARBOR_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { isWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
 import type { PageServerLoad, Actions } from "./$types";
 
 interface TraceFeedback {
@@ -37,16 +38,6 @@ interface SourceStats {
 }
 
 /**
- * Check if a user email is in the allowed admin list.
- * Uses ALLOWED_ADMIN_EMAILS environment variable (comma-separated).
- */
-function isAdmin(email: string | undefined, allowedEmails: string | undefined): boolean {
-	if (!email || !allowedEmails) return false;
-	const adminList = allowedEmails.split(",").map((e) => e.trim().toLowerCase());
-	return adminList.includes(email.toLowerCase());
-}
-
-/**
  * Escape SQL LIKE wildcards to prevent pattern injection.
  * Users could otherwise use % and _ to match unintended records.
  */
@@ -59,8 +50,8 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 		throwGroveError(401, ARBOR_ERRORS.UNAUTHORIZED, "Arbor");
 	}
 
-	// Check if user is a Grove admin (uses ALLOWED_ADMIN_EMAILS env var)
-	if (!isAdmin(locals.user.email, platform?.env?.ALLOWED_ADMIN_EMAILS)) {
+	// Check if user is the Wayfinder (one list, seeded in hooks.server.ts)
+	if (!isWayfinder(locals.user.email)) {
 		throwGroveError(403, ARBOR_ERRORS.ACCESS_DENIED, "Arbor");
 	}
 
@@ -191,7 +182,7 @@ export const actions: Actions = {
 	 * Mark a trace as read
 	 */
 	markRead: async ({ request, locals, platform }) => {
-		if (!locals.user || !isAdmin(locals.user.email, platform?.env?.ALLOWED_ADMIN_EMAILS)) {
+		if (!locals.user || !isWayfinder(locals.user.email)) {
 			return fail(403, {
 				error: ARBOR_ERRORS.ACCESS_DENIED.userMessage,
 				error_code: ARBOR_ERRORS.ACCESS_DENIED.code,
@@ -234,7 +225,7 @@ export const actions: Actions = {
 	 * Mark all visible traces as read
 	 */
 	markAllRead: async ({ locals, platform }) => {
-		if (!locals.user || !isAdmin(locals.user.email, platform?.env?.ALLOWED_ADMIN_EMAILS)) {
+		if (!locals.user || !isWayfinder(locals.user.email)) {
 			return fail(403, {
 				error: ARBOR_ERRORS.ACCESS_DENIED.userMessage,
 				error_code: ARBOR_ERRORS.ACCESS_DENIED.code,
@@ -272,7 +263,7 @@ export const actions: Actions = {
 	 * Archive a trace (soft delete)
 	 */
 	archive: async ({ request, locals, platform }) => {
-		if (!locals.user || !isAdmin(locals.user.email, platform?.env?.ALLOWED_ADMIN_EMAILS)) {
+		if (!locals.user || !isWayfinder(locals.user.email)) {
 			return fail(403, {
 				error: ARBOR_ERRORS.ACCESS_DENIED.userMessage,
 				error_code: ARBOR_ERRORS.ACCESS_DENIED.code,

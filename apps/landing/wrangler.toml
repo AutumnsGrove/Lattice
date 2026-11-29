@@ -35,7 +35,6 @@ invocation_logs = true
 [vars]
 CDN_URL = "https://cdn.grove.place"
 ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev"
-ADMIN_EMAILS = "autumnbrown23@pm.me"
 # Turnstile (Shade) - human verification
 TURNSTILE_SITE_KEY = "0x4AAAAAACI9p49O_VFDy3WA"
 

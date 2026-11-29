@@ -114,7 +114,8 @@ declare global {
 				ZEPHYR_API_KEY?: string;
 				/** Zephyr email gateway URL */
 				ZEPHYR_URL?: string;
-				ALLOWED_ADMIN_EMAILS?: string;
+				/** Personal Wayfinder addresses, comma-separated (secret) */
+				WAYFINDER_EMAILS?: string;
 
 				// Cloudflare API for CDN cache purging
 				/** Cloudflare API token with zone:cache_purge permission */

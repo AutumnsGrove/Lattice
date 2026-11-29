@@ -284,7 +284,7 @@ TURNSTILE_SITE_KEY = "0x4AAAAAACI9p49O_VFDy3WA"
 # Secrets (set via `gw secret apply --worker grove-aspen`)
 # =============================================================================
 # SESSION_SECRET        - Secret for signing JWT tokens (32+ random chars)
-# ALLOWED_ADMIN_EMAILS  - Comma-separated list of admin emails
+# WAYFINDER_EMAILS     - Personal Wayfinder addresses, comma-separated
 # RESEND_API_KEY        - API key for Resend email service
 # TURNSTILE_SECRET_KEY  - Cloudflare Turnstile secret key (Shade)
 # GROVEAUTH_CLIENT_ID   - OAuth client ID for this application
