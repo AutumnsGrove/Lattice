@@ -19,7 +19,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
-import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config";
+import { sendAs } from "@autumnsgrove/lattice/platform/config";
 import { getExportReadyEmail } from "@autumnsgrove/lattice/email";
 
 import type { ArchiveResult, Catalog, Env, ExportParams } from "./types";
@@ -327,10 +327,7 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 		try {
 			const response = await zephyr.sendRaw({
 				to: params.userEmail,
-				// Zephyr's own default is a person (`autumn@grove.place`), which is
-				// right for a letter and wrong for an export notice.
-				from: GROVE_EMAILS.support.address,
-				fromName: GROVE_EMAILS.support.name,
+				...sendAs("support"),
 				subject: email.subject,
 				html: email.html,
 				text: email.text,

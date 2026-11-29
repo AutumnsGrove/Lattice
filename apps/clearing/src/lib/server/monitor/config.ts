@@ -116,10 +116,9 @@ export const REQUEST_TIMEOUT = 10000;
 export const STALE_AFTER_MINUTES = 15;
 
 /**
- * Email sender for alert notifications
+ * Email sender for alert notifications.
+ * The value lives in the engine's table: sendAs("status").
  */
-export const EMAIL_FROM_ADDRESS = "status@grove.place";
-export const EMAIL_FROM_NAME = "Grove Status";
 
 /**
  * Status priority for determining "worst status of the day"
