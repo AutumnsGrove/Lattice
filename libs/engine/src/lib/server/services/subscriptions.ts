@@ -49,7 +49,7 @@ export interface SubscriberInfo {
 export interface SubscriptionTarget {
 	id: string;
 	name: string;
-	overEmail: string;
+	ownerEmail: string;
 }
 
 /**
