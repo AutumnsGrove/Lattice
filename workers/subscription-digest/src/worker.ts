@@ -8,10 +8,12 @@
  *
  * Flow:
  * 1. Query subscriptions where current UTC hour = preferred_hour in their timezone
- * 2. For each eligible subscriber, query pending_notifications for their subscribed groves
- * 3. Group by grove, send one digest email per grove via Zephyr
- * 4. Clear a grove's posts only when every send in the run succeeded; otherwise
- *    count the failure against them and retry them on a later run (#1862)
+ * 2. For each eligible subscriber, take the posts published since their own mark
+ * 3. Send one digest email per subscriber and grove via Zephyr
+ * 4. Move that subscription's mark only if the send worked, then age out old posts
+ *
+ * Delivery is per subscription, not per run: a post stays queued until every
+ * reader has had their hour, so one timezone cannot consume another's copy (#1893).
  */
 
 import { TZDate } from "@date-fns/tz";
@@ -34,6 +36,9 @@ interface EligibleSubscriber {
 	user_id: string;
 	email: string;
 	target_tenant_id: string;
+	/** Newest post this subscription has been sent. Null before migration 132. */
+	last_digest_at: number | null;
+	created_at: number;
 }
 
 interface PendingPost {
@@ -86,7 +91,8 @@ async function getEligibleSubscribers(db: D1Database): Promise<EligibleSubscribe
 
 	const result = await db
 		.prepare(
-			`SELECT id as subscription_id, user_id, email, target_tenant_id
+			`SELECT id as subscription_id, user_id, email, target_tenant_id,
+			        last_digest_at, created_at
 			 FROM subscriptions
 			 WHERE ${conditions}`,
 		)
@@ -97,46 +103,39 @@ async function getEligibleSubscribers(db: D1Database): Promise<EligibleSubscribe
 }
 
 /**
- * Get pending notifications for a specific tenant.
+ * Posts this subscription has not been sent yet.
+ *
+ * Ascending, because the run needs the newest one to move the mark to. A null
+ * mark — a row written before migration 132 — falls back to `created_at`, the
+ * moment the reader subscribed, so nobody is handed a backlog.
  */
-async function getPendingForTenant(db: D1Database, tenantId: string): Promise<PendingPost[]> {
+async function getPendingForTenant(
+	db: D1Database,
+	tenantId: string,
+	since: number,
+): Promise<PendingPost[]> {
 	const result = await db
 		.prepare(
 			`SELECT id, tenant_name, tenant_subdomain, post_slug, post_title,
 			        post_excerpt, post_image, published_at
 			 FROM pending_notifications
-			 WHERE target_tenant_id = ?
-			 ORDER BY published_at DESC`,
+			 WHERE target_tenant_id = ? AND published_at > ?
+			 ORDER BY published_at ASC`,
 		)
-		.bind(tenantId)
+		.bind(tenantId, since)
 		.all<PendingPost>();
 
 	return result.results ?? [];
 }
 
 /**
- * How many failed runs a post survives before it stops being retried.
+ * How long a published post stays available to send.
  *
- * Counted per run, not per subscriber. A run that could not reach everyone adds
- * one attempt to each row it failed to deliver, whoever the unreachable
- * subscriber was — so these are three failing runs, which may span different
- * subscriber hours rather than one subscriber's three windows. A grove whose
- * readers keep different hours can therefore spend the budget before the
- * subscriber who actually failed is eligible again.
- *
- * That is coarse on purpose: a per-subscriber budget needs per-subscriber
- * delivery state, which is #1893. This ceiling exists only so a permanently
- * broken send stops growing the table and says so in the summary, instead of
- * retrying silently forever.
+ * A subscriber is eligible at one hour a day, and a weekly cadence (#1895) needs a
+ * week of posts waiting for it, so the queue has to outlive a single run. Thirty
+ * days is the ceiling; nothing here depends on it beyond keeping the table bounded.
  */
-const MAX_ATTEMPTS = 3;
-
-/** D1 caps a statement at 100 bound parameters. */
-function chunk<T>(items: T[], size = 100): T[][] {
-	const batches: T[][] = [];
-	for (let i = 0; i < items.length; i += size) batches.push(items.slice(i, i + size));
-	return batches;
-}
+const PENDING_RETENTION_DAYS = 30;
 
 /**
  * A key identifying this exact batch of posts.
@@ -145,12 +144,6 @@ function chunk<T>(items: T[], size = 100): T[][] {
  * same key and Zephyr — Resend underneath — silently dropped the second one
  * (#1862). Hashing the post IDs keeps the key short, different for a different
  * batch, and identical when the same batch is retried.
- *
- * Because the hash covers the whole batch, a post that arrives between a partial
- * failure and its retry changes the key, and subscribers already reached get a
- * second digest. Rare — it needs a failure and a publish in the same window — and
- * the alternative is a per-post key, which belongs with #1893's per-subscriber
- * delivery model rather than here.
  */
 async function batchKey(posts: PendingPost[]): Promise<string> {
 	const ids = posts
@@ -164,45 +157,38 @@ async function batchKey(posts: PendingPost[]): Promise<string> {
 		.join("");
 }
 
-/** Remove rows that were delivered to everyone this run. */
-async function clearPending(db: D1Database, ids: string[]): Promise<void> {
-	for (const batch of chunk(ids)) {
-		const placeholders = batch.map(() => "?").join(",");
-		await db
-			.prepare(`DELETE FROM pending_notifications WHERE id IN (${placeholders})`)
-			.bind(...batch)
-			.run();
-	}
+/**
+ * Move a subscription's mark to the newest post it has been sent.
+ *
+ * Only called after a send succeeded: a failure must leave the mark where it was,
+ * so the same posts come back at the next run. This is what keeps one unreachable
+ * mailbox from costing every other subscriber their copy (#1893).
+ */
+async function advanceMark(
+	db: D1Database,
+	subscriptionId: string,
+	deliveredThrough: number,
+): Promise<void> {
+	await db
+		.prepare(`UPDATE subscriptions SET last_digest_at = ? WHERE id = ?`)
+		.bind(deliveredThrough, subscriptionId)
+		.run();
 }
 
 /**
- * Count a failed run against the posts it could not deliver, and drop the ones
- * that have run out of retries.
+ * Drop posts nothing can still need.
  *
- * Returns how many gave up.
+ * The queue is no longer cleared by a successful send — a post has to stay while
+ * other subscribers' hours come round — so it is bounded by age instead.
  */
-async function recordFailure(db: D1Database, ids: string[]): Promise<number> {
-	for (const batch of chunk(ids)) {
-		const placeholders = batch.map(() => "?").join(",");
-		await db
-			.prepare(
-				`UPDATE pending_notifications SET attempts = attempts + 1 WHERE id IN (${placeholders})`,
-			)
-			.bind(...batch)
-			.run();
-	}
+async function pruneOldPosts(db: D1Database, nowSeconds: number): Promise<number> {
+	const cutoff = nowSeconds - PENDING_RETENTION_DAYS * 24 * 60 * 60;
+	const result = await db
+		.prepare(`DELETE FROM pending_notifications WHERE published_at < ?`)
+		.bind(cutoff)
+		.run();
 
-	let gaveUp = 0;
-	for (const batch of chunk(ids)) {
-		const placeholders = batch.map(() => "?").join(",");
-		const result = await db
-			.prepare(`DELETE FROM pending_notifications WHERE attempts >= ? AND id IN (${placeholders})`)
-			.bind(MAX_ATTEMPTS, ...batch)
-			.run();
-		gaveUp += (result.meta as Record<string, number>)?.changes ?? 0;
-	}
-
-	return gaveUp;
+	return (result.meta as Record<string, number>)?.changes ?? 0;
 }
 
 /**
@@ -322,56 +308,46 @@ export default {
 			byTenant.set(sub.target_tenant_id, group);
 		}
 
-		// 3. For each tenant, get pending posts and send digests
+		// 3. For each tenant, send each eligible subscriber only what they have not
+		// had yet. Posts stay in the queue for other hours' subscribers.
 		let sent = 0;
 		let failed = 0;
-		let cleared = 0;
-		const undeliveredPostIds: string[] = [];
+		let advanced = 0;
 
 		for (const [tenantId, subscribers] of byTenant) {
-			const posts = await getPendingForTenant(env.DB, tenantId);
-			if (!posts.length) continue;
-
-			const batchId = await batchKey(posts);
-			let undelivered = 0;
-
-			// Send to each subscriber for this tenant
 			for (const subscriber of subscribers) {
+				// A null mark predates migration 132; the subscription's own creation is
+				// the honest floor, so a reader is never handed a backlog.
+				const since = subscriber.last_digest_at ?? subscriber.created_at;
+				const posts = await getPendingForTenant(env.DB, tenantId, since);
+				if (!posts.length) continue;
+
+				const batchId = await batchKey(posts);
 				const token = await getOrCreateUnsubscribeToken(env.DB, subscriber.subscription_id);
 				const unsubscribeUrl = `${env.UNSUBSCRIBE_BASE_URL}?token=${token}`;
 
 				const success = await sendDigestEmail(zephyr, subscriber, posts, unsubscribeUrl, batchId);
-				if (success) {
-					sent++;
-				} else {
+
+				if (!success) {
+					// The mark stays put, so these posts come back at this subscriber's
+					// next hour instead of being lost (#1862, #1893).
 					failed++;
-					undelivered++;
+					continue;
 				}
-			}
 
-			// Only a run in which every send succeeded may clear these posts. One
-			// unreachable mailbox used to delete the row and lose the post for
-			// everyone (#1862).
-			const postIds = posts.map((post) => post.id);
-			if (undelivered === 0) {
-				await clearPending(env.DB, postIds);
-				cleared += postIds.length;
-			} else {
-				undeliveredPostIds.push(...postIds);
+				sent++;
+				await advanceMark(env.DB, subscriber.subscription_id, posts[posts.length - 1].published_at);
+				advanced++;
 			}
 		}
 
-		// 4. Rows nobody could be reached for are retried on a later run, until
-		// they run out of attempts and are dropped on purpose.
-		let gaveUp = 0;
-		if (undeliveredPostIds.length) {
-			gaveUp = await recordFailure(env.DB, undeliveredPostIds);
-		}
-		const retrying = undeliveredPostIds.length - gaveUp;
+		// 4. Age out what nothing can need any more. The queue is not cleared by a
+		// successful send: a post has to outlive the other subscribers' hours.
+		const pruned = await pruneOldPosts(env.DB, Math.floor(Date.now() / 1000));
 
 		console.log(
-			`[Digest] Complete: ${sent} sent, ${failed} failed, ${cleared} notifications cleared, ` +
-				`${retrying} retrying, ${gaveUp} gave up`,
+			`[Digest] Complete: ${sent} sent, ${failed} failed, ${advanced} subscribers advanced, ` +
+				`${pruned} old notifications pruned`,
 		);
 	},
 };

@@ -2,15 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import worker from "./worker";
 
 /**
- * The digest run's bookkeeping (#1858, #1862).
+ * The digest run's bookkeeping (#1858, #1862, #1893).
  *
- * The subject here is what happens to `pending_notifications` around a send: a
- * row may only be cleared when every subscriber in the run was reached, a failed
- * run must leave it for the next one, and a row that keeps failing must eventually
- * be dropped on purpose rather than living in the table forever.
+ * The subject is who has received what: each subscription carries its own mark,
+ * a run sends only what came after it, and the mark moves only when the send
+ * worked. A post must therefore survive one subscriber's run so another
+ * subscriber's hour can still receive it — the bug in #1893 was a successful run
+ * deleting the post for everyone else.
  *
- * The fake D1 below models just those two tables, so the assertions can be about
- * rows and attempts instead of the SQL text.
+ * The fake D1 below models `subscriptions` and `pending_notifications`, so the
+ * assertions are about rows and marks rather than SQL text.
  */
 
 const SCHEDULED_EVENT = {} as ScheduledEvent;
@@ -18,6 +19,8 @@ const CTX = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown a
 
 /** The cron only looks at subscribers whose local hour is their preferred hour. */
 const NOW_UTC_HOUR = new Date().getUTCHours();
+const NOW_SECONDS = Math.floor(Date.now() / 1000);
+const DAY = 24 * 60 * 60;
 
 interface PendingRow {
 	id: string;
@@ -29,7 +32,27 @@ interface PendingRow {
 	post_excerpt: string | null;
 	post_image: string | null;
 	published_at: number;
-	attempts: number;
+}
+
+interface SubscriptionRow {
+	subscription_id: string;
+	user_id: string;
+	email: string;
+	target_tenant_id: string;
+	last_digest_at: number | null;
+	created_at: number;
+}
+
+function subscriptionRow(overrides: Partial<SubscriptionRow> = {}): SubscriptionRow {
+	return {
+		subscription_id: overrides.subscription_id ?? "sub-1",
+		user_id: overrides.user_id ?? "user-1",
+		email: overrides.email ?? "reader@example.test",
+		target_tenant_id: overrides.target_tenant_id ?? "tenant-1",
+		last_digest_at:
+			overrides.last_digest_at === undefined ? NOW_SECONDS - DAY : overrides.last_digest_at,
+		created_at: overrides.created_at ?? NOW_SECONDS - 30 * DAY,
+	};
 }
 
 function pendingRow(overrides: Partial<PendingRow> = {}): PendingRow {
@@ -42,40 +65,27 @@ function pendingRow(overrides: Partial<PendingRow> = {}): PendingRow {
 		post_title: overrides.post_title ?? "A Post",
 		post_excerpt: null,
 		post_image: null,
-		published_at: Math.floor(Date.now() / 1000),
-		attempts: overrides.attempts ?? 0,
+		published_at: overrides.published_at ?? NOW_SECONDS - 60,
 		...overrides,
 	};
 }
 
 interface FakeDBOptions {
-	subscribers?: {
-		subscription_id: string;
-		user_id: string;
-		email: string;
-		target_tenant_id: string;
-	}[];
+	subscriptions?: SubscriptionRow[];
 	pending?: PendingRow[];
 }
 
 /**
- * A D1 stand-in that owns the `pending_notifications` rows the way the real
- * table would: deletes remove them, the attempts update increments them.
+ * A D1 stand-in that owns the two tables the run touches, and interprets the
+ * three statements that mutate them.
  */
 function createFakeDB(options: FakeDBOptions = {}) {
+	const subscriptions = (options.subscriptions ?? [subscriptionRow()]).map((row) => ({ ...row }));
 	const pending = (options.pending ?? []).map((row) => ({ ...row }));
-	const subscribers = options.subscribers ?? [
-		{
-			subscription_id: "sub-1",
-			user_id: "user-1",
-			email: "reader@example.test",
-			target_tenant_id: "tenant-1",
-		},
-	];
 
 	const db = {
-		/** The rows still waiting after a run, for assertions. */
 		pending,
+		subscriptions,
 		prepare: vi.fn((sql: string) => {
 			const statement = {
 				args: [] as unknown[],
@@ -85,15 +95,18 @@ function createFakeDB(options: FakeDBOptions = {}) {
 				},
 				async all() {
 					if (sql.includes("DISTINCT timezone")) {
-						return {
-							results: [{ timezone: "UTC", preferred_hour: NOW_UTC_HOUR }],
-						};
+						return { results: [{ timezone: "UTC", preferred_hour: NOW_UTC_HOUR }] };
 					}
 					if (sql.includes("FROM subscriptions")) {
-						return { results: subscribers };
+						return { results: subscriptions.map((row) => ({ ...row })) };
 					}
 					if (sql.includes("FROM pending_notifications")) {
-						return { results: pending.map((row) => ({ ...row })) };
+						const [tenantId, since] = statement.args as [string, number];
+						const rows = pending
+							.filter((row) => row.target_tenant_id === tenantId)
+							.filter((row) => row.published_at > since)
+							.sort((a, b) => a.published_at - b.published_at);
+						return { results: rows.map((row) => ({ ...row })) };
 					}
 					return { results: [] };
 				},
@@ -106,31 +119,19 @@ function createFakeDB(options: FakeDBOptions = {}) {
 				async run() {
 					const args = statement.args;
 
-					if (sql.startsWith("DELETE FROM pending_notifications WHERE id IN")) {
-						const ids = new Set(args as string[]);
-						const before = pending.length;
-						for (let i = pending.length - 1; i >= 0; i--) {
-							if (ids.has(pending[i].id)) pending.splice(i, 1);
-						}
-						return { meta: { changes: before - pending.length } };
+					if (sql.startsWith("UPDATE subscriptions SET last_digest_at")) {
+						const [value, id] = args as [number, string];
+						const row = subscriptions.find((entry) => entry.subscription_id === id);
+						if (!row) return { meta: { changes: 0 } };
+						row.last_digest_at = value;
+						return { meta: { changes: 1 } };
 					}
 
-					if (sql.startsWith("UPDATE pending_notifications SET attempts")) {
-						const ids = new Set(args as string[]);
-						for (const row of pending) {
-							if (ids.has(row.id)) row.attempts += 1;
-						}
-						return { meta: { changes: ids.size } };
-					}
-
-					if (sql.startsWith("DELETE FROM pending_notifications WHERE attempts >= ?")) {
-						const [limit, ...ids] = args as [number, ...string[]];
-						const keep = new Set(ids);
+					if (sql.startsWith("DELETE FROM pending_notifications WHERE published_at < ?")) {
+						const [cutoff] = args as [number];
 						const before = pending.length;
 						for (let i = pending.length - 1; i >= 0; i--) {
-							if (keep.has(pending[i].id) && pending[i].attempts >= limit) {
-								pending.splice(i, 1);
-							}
+							if (pending[i].published_at < cutoff) pending.splice(i, 1);
 						}
 						return { meta: { changes: before - pending.length } };
 					}
@@ -145,15 +146,20 @@ function createFakeDB(options: FakeDBOptions = {}) {
 	return db;
 }
 
-/** A Zephyr stand-in: every send answers `succeeds`, and the keys are recorded. */
+/** A Zephyr stand-in: every send answers `succeeds`, and the requests are recorded. */
 function createZephyr(succeeds = true) {
-	const sentRequests: { to: string; idempotencyKey?: string }[] = [];
+	const sentRequests: { to: string; idempotencyKey?: string; posts?: string[] }[] = [];
 	const fetch = vi.fn(async (_input: unknown, init?: RequestInit) => {
 		const body = JSON.parse(String(init?.body ?? "{}")) as {
 			to: string;
 			idempotencyKey?: string;
+			data?: { posts?: { title: string }[] };
 		};
-		sentRequests.push({ to: body.to, idempotencyKey: body.idempotencyKey });
+		sentRequests.push({
+			to: body.to,
+			idempotencyKey: body.idempotencyKey,
+			posts: body.data?.posts?.map((post) => post.title),
+		});
 		return new Response(JSON.stringify({ success: succeeds, messageId: "msg-1" }), {
 			status: succeeds ? 200 : 502,
 		});
@@ -199,7 +205,7 @@ describe("scheduled", () => {
 	});
 
 	it("runs and sends nothing when nobody is eligible", async () => {
-		const db = createFakeDB({ subscribers: [] });
+		const db = createFakeDB({ subscriptions: [] });
 		const zephyr = createZephyr();
 
 		await expect(run(createEnv(db, zephyr))).resolves.toBeUndefined();
@@ -207,84 +213,109 @@ describe("scheduled", () => {
 		expect(zephyr.fetch).not.toHaveBeenCalled();
 	});
 
-	it("clears the posts once every subscriber has been reached", async () => {
-		const posts = [pendingRow({ post_slug: "first" }), pendingRow({ post_slug: "second" })];
+	it("sends only the posts published after the subscriber's mark", async () => {
 		const db = createFakeDB({
-			pending: posts,
-			subscribers: [
-				{
-					subscription_id: "sub-1",
-					user_id: "user-1",
-					email: "a@example.test",
-					target_tenant_id: "tenant-1",
-				},
-				{
-					subscription_id: "sub-2",
-					user_id: "user-2",
-					email: "b@example.test",
-					target_tenant_id: "tenant-1",
-				},
+			subscriptions: [subscriptionRow({ last_digest_at: NOW_SECONDS - 3600 })],
+			pending: [
+				pendingRow({ post_title: "Already Sent", published_at: NOW_SECONDS - 7200 }),
+				pendingRow({ post_title: "New This Hour", published_at: NOW_SECONDS - 60 }),
 			],
 		});
 		const zephyr = createZephyr(true);
 
 		await run(createEnv(db, zephyr));
 
+		expect(zephyr.sentRequests).toHaveLength(1);
+		expect(zephyr.sentRequests[0].posts).toEqual(["New This Hour"]);
+		expect(db.subscriptions[0].last_digest_at).toBe(NOW_SECONDS - 60);
+	});
+
+	it("leaves the post for the next timezone after one run delivers it (#1893)", async () => {
+		// A single pending post, moving through two runs: New York's hour, then
+		// London's. The first run used to delete the row and end London's chances.
+		const pending = [pendingRow({ post_title: "For Everyone", published_at: NOW_SECONDS - 60 })];
+
+		const firstRun = createFakeDB({
+			pending,
+			subscriptions: [subscriptionRow({ subscription_id: "ny", email: "ny@example.test" })],
+		});
+		await run(createEnv(firstRun, createZephyr(true)));
+		expect(firstRun.pending).toHaveLength(1);
+
+		const secondRun = createFakeDB({
+			pending: firstRun.pending,
+			subscriptions: [subscriptionRow({ subscription_id: "london", email: "ldn@example.test" })],
+		});
+		const secondZephyr = createZephyr(true);
+		await run(createEnv(secondRun, secondZephyr));
+
+		expect(secondZephyr.sentRequests.map((request) => request.to)).toEqual(["ldn@example.test"]);
+		expect(secondZephyr.sentRequests[0].posts).toEqual(["For Everyone"]);
+	});
+
+	it("does not move the mark when the send fails", async () => {
+		const mark = NOW_SECONDS - DAY;
+		const db = createFakeDB({
+			subscriptions: [subscriptionRow({ last_digest_at: mark })],
+			pending: [pendingRow({ published_at: NOW_SECONDS - 60 })],
+		});
+		const zephyr = createZephyr(false);
+
+		await run(createEnv(db, zephyr));
+
+		expect(db.subscriptions[0].last_digest_at).toBe(mark);
+	});
+
+	it("retries the same posts under the same idempotency key", async () => {
+		const row = pendingRow({ post_slug: "same-post", published_at: NOW_SECONDS - 60 });
+		const mark = NOW_SECONDS - DAY;
+		const db = createFakeDB({
+			subscriptions: [subscriptionRow({ last_digest_at: mark })],
+			pending: [row],
+		});
+		const zephyr = createZephyr(false);
+
+		await run(createEnv(db, zephyr));
+		await run(createEnv(db, zephyr));
+
 		expect(zephyr.sentRequests).toHaveLength(2);
-		expect(db.pending).toHaveLength(0);
-	});
-
-	it("keeps the post and counts an attempt when a send fails", async () => {
-		const db = createFakeDB({ pending: [pendingRow()] });
-		const zephyr = createZephyr(false);
-
-		await run(createEnv(db, zephyr));
-
-		expect(db.pending).toHaveLength(1);
-		expect(db.pending[0].attempts).toBe(1);
-	});
-
-	it("gives up on a post after MAX_ATTEMPTS failed runs", async () => {
-		const db = createFakeDB({ pending: [pendingRow({ attempts: 2 })] });
-		const zephyr = createZephyr(false);
-
-		await run(createEnv(db, zephyr));
-
-		expect(db.pending).toHaveLength(0);
+		expect(zephyr.sentRequests[1].idempotencyKey).toBe(zephyr.sentRequests[0].idempotencyKey);
 	});
 
 	it("gives a different batch a different idempotency key", async () => {
-		const first = createFakeDB({ pending: [pendingRow({ post_slug: "monday" })] });
+		const first = createFakeDB({
+			subscriptions: [subscriptionRow()],
+			pending: [pendingRow({ published_at: NOW_SECONDS - 60 })],
+		});
 		const zephyrFirst = createZephyr(true);
 		await run(createEnv(first, zephyrFirst));
 
-		const second = createFakeDB({ pending: [pendingRow({ post_slug: "monday-again" })] });
+		const second = createFakeDB({
+			subscriptions: [subscriptionRow()],
+			pending: [pendingRow({ published_at: NOW_SECONDS - 60 })],
+		});
 		const zephyrSecond = createZephyr(true);
 		await run(createEnv(second, zephyrSecond));
 
-		const [keyOne] = zephyrFirst.sentRequests.map((request) => request.idempotencyKey);
-		const [keyTwo] = zephyrSecond.sentRequests.map((request) => request.idempotencyKey);
+		const keyOne = zephyrFirst.sentRequests[0].idempotencyKey;
+		const keyTwo = zephyrSecond.sentRequests[0].idempotencyKey;
 
 		expect(keyOne).toMatch(/^sub-digest:user-1:tenant-1:/);
 		expect(keyTwo).toMatch(/^sub-digest:user-1:tenant-1:/);
 		expect(keyTwo).not.toBe(keyOne);
 	});
 
-	it("retries the same batch with the same idempotency key", async () => {
-		const row = pendingRow({ post_slug: "same-post" });
-		const zephyr = createZephyr(false);
+	it("ages out posts past the retention window", async () => {
+		const db = createFakeDB({
+			subscriptions: [subscriptionRow()],
+			pending: [
+				pendingRow({ post_title: "Ancient", published_at: NOW_SECONDS - 400 * DAY }),
+				pendingRow({ post_title: "Recent", published_at: NOW_SECONDS - 60 }),
+			],
+		});
 
-		// First run fails, so the row survives.
-		const db = createFakeDB({ pending: [row] });
-		await run(createEnv(db, zephyr));
-		const failedKey = zephyr.sentRequests[0].idempotencyKey;
+		await run(createEnv(db, createZephyr(true)));
 
-		// Second run, same row, still failing. Same key means Resend dedupes
-		// rather than delivering the post twice if the first attempt half-landed.
-		await run(createEnv(db, zephyr));
-		const retriedKey = zephyr.sentRequests[1].idempotencyKey;
-
-		expect(db.pending[0].attempts).toBe(2);
-		expect(retriedKey).toBe(failedKey);
+		expect(db.pending.map((row) => row.post_title)).toEqual(["Recent"]);
 	});
 });
