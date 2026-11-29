@@ -325,12 +325,6 @@ export interface Env {
 
 	/** Environment name */
 	ENVIRONMENT?: string;
-
-	/** Default sender email */
-	DEFAULT_FROM_EMAIL?: string;
-
-	/** Default sender name */
-	DEFAULT_FROM_NAME?: string;
 }
 
 // =============================================================================
