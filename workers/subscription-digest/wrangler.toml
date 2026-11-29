@@ -26,10 +26,23 @@ database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
 binding = "ZEPHYR"
 service = "grove-zephyr"
 
+# Ships a run that could not send to pulse_events (grove-obs-db), so a missing key
+# or a rejected send is visible in Arbor's /arbor/pulse/errors instead of only in
+# ephemeral `wrangler tail` output.
+[[services]]
+binding = "PULSE"
+service = "grove-pulse-collector"
+
 # Environment variables
 [vars]
 ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev"
 UNSUBSCRIBE_BASE_URL = "https://grove.place/unsubscribe/grove"
 
-# Secrets (set via wrangler secret put)
-# - ZEPHYR_API_KEY: API key for authenticating with Zephyr
+# =============================================================================
+# Secrets (configured via: gw secret apply ZEPHYR_API_KEY --worker grove-subscription-digest)
+# =============================================================================
+# ZEPHYR_API_KEY - Shared secret for authenticating with Zephyr. Every other Zephyr
+#                  caller (heartwood, aspen, landing) has it; this worker did not,
+#                  so an empty-string hash made every send a 401 and the worker
+#                  logged it and moved on (#1858). A run now refuses to start
+#                  without it instead of reporting a clean zero.
