@@ -78,6 +78,71 @@ export async function getSubscriptionTarget(
 	return { id: row.id, name: row.name, ownerEmail: row.owner_email };
 }
 
+export interface DigestPostInput {
+	targetTenantId: string;
+	slug: string;
+	title: string;
+	excerpt?: string | null;
+	image?: string | null;
+	/** Unix seconds. Defaults to now. */
+	publishedAt?: number;
+}
+
+/**
+ * Queue a published post for the next digest run.
+ *
+ * This is the only writer of `pending_notifications`. Subscriptions v1 put the
+ * insert inside Meadow's FeedQueue consumer; the Great Grove Refactor deleted
+ * that consumer, and nothing took over — so the digest cron has been reading a
+ * table no code writes (#1857).
+ *
+ * `INSERT OR IGNORE` on (target_tenant_id, post_slug) makes it idempotent while a
+ * post is waiting for a run. It is not a permanent "already announced" record:
+ * sent rows are deleted, so a post published again weeks later would queue
+ * again. Whether that is news is the caller's decision — republishing an edited
+ * post is not.
+ *
+ * Never throws. It runs after the post is already written, and a missing email is
+ * better than a failed publish.
+ */
+export async function queueDigestPost(db: D1Database, post: DigestPostInput): Promise<boolean> {
+	try {
+		// The grove's name and address are denormalised into the row so the digest
+		// worker needs no join to say who the post is from.
+		const tenant = await db
+			.prepare(`SELECT display_name, subdomain FROM tenants WHERE id = ?`)
+			.bind(post.targetTenantId)
+			.first<{ display_name: string; subdomain: string }>();
+
+		if (!tenant) return false;
+
+		const result = await db
+			.prepare(
+				`INSERT OR IGNORE INTO pending_notifications
+				 (id, target_tenant_id, tenant_name, tenant_subdomain, post_slug,
+				  post_title, post_excerpt, post_image, published_at)
+				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			)
+			.bind(
+				crypto.randomUUID(),
+				post.targetTenantId,
+				tenant.display_name,
+				tenant.subdomain,
+				post.slug,
+				post.title,
+				post.excerpt || null,
+				post.image || null,
+				post.publishedAt ?? Math.floor(Date.now() / 1000),
+			)
+			.run();
+
+		return ((result.meta as Record<string, number>)?.changes ?? 0) > 0;
+	} catch (err) {
+		console.error("[Subscriptions] Could not queue a pending notification:", err);
+		return false;
+	}
+}
+
 /**
  * Subscribe a user to a grove's email notifications.
  * INSERT OR IGNORE — safe to call multiple times.

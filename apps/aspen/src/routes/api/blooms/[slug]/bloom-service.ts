@@ -11,6 +11,7 @@ import { getTenantDb, queryOne } from "@autumnsgrove/lattice/server/services/dat
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import * as cache from "@autumnsgrove/lattice/server/services/cache";
 import { invalidatePostCaches } from "$lib/server/post-cache";
+import { queueDigestPost } from "@autumnsgrove/lattice/server/services/subscriptions";
 import { moderatePublishedContent } from "@autumnsgrove/thorn/hooks";
 import { updateLastActivity } from "@autumnsgrove/lattice/server/activity-tracking";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";
@@ -332,6 +333,23 @@ export async function updatePost(
 	}
 
 	updateLastActivity(db, tenantId);
+
+	// Queue the digest for a draft that has just gone live (#1857). Not for a
+	// republish: that bumps published_at for recency, but subscribers were promised
+	// mail when the writer publishes, not every time a live post is edited. It never
+	// throws, and waitUntil keeps it off the save path.
+	if (isFirstPublish && waitUntil) {
+		waitUntil(
+			queueDigestPost(db, {
+				targetTenantId: tenantId,
+				slug: newSlug || slug,
+				title,
+				excerpt: data.description,
+				image: data.featured_image,
+				publishedAt: published_at,
+			}),
+		);
+	}
 
 	// The post carries its attribution; now record the acceptance behind it. A lost
 	// update here leaves the post true and the session still `drafted`.

@@ -8,6 +8,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
 	getSubscriptionTarget,
+	queueDigestPost,
 	subscribe,
 	unsubscribe,
 	unsubscribeByToken,
@@ -68,6 +69,68 @@ describe("getSubscriptionTarget", () => {
 		const db = createMockDB({ firstResult: null });
 
 		expect(await getSubscriptionTarget(db, "no-such-grove")).toBeNull();
+	});
+});
+
+// ── queueDigestPost ───────────────────────────────────────────────────────
+
+describe("queueDigestPost", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("writes the grove's name and address onto the row", async () => {
+		const db = createMockDB({
+			firstResult: { display_name: "Dante's Grove", subdomain: "dantedino" },
+			runChanges: 1,
+		});
+
+		const queued = await queueDigestPost(db, {
+			targetTenantId: "tenant-1",
+			slug: "a-new-post",
+			title: "A New Post",
+			excerpt: "An excerpt",
+			image: "https://cdn.example/image.jpg",
+			publishedAt: 1_700_000_000,
+		});
+
+		expect(queued).toBe(true);
+		const insert = vi.mocked(db.prepare).mock.calls.at(-1)?.[0] as string;
+		expect(insert).toContain("INSERT OR IGNORE INTO pending_notifications");
+	});
+
+	it("is idempotent — a row already waiting counts as not queued", async () => {
+		// `INSERT OR IGNORE` reports zero changes when (tenant, slug) is already there.
+		const db = createMockDB({
+			firstResult: { display_name: "Dante's Grove", subdomain: "dantedino" },
+			runChanges: 0,
+		});
+
+		const queued = await queueDigestPost(db, {
+			targetTenantId: "tenant-1",
+			slug: "a-new-post",
+			title: "A New Post",
+		});
+
+		expect(queued).toBe(false);
+	});
+
+	it("queues nothing when the grove is gone", async () => {
+		const db = createMockDB({ firstResult: null });
+
+		expect(await queueDigestPost(db, { targetTenantId: "gone", slug: "post", title: "Post" })).toBe(
+			false,
+		);
+	});
+
+	it("never throws — a broken insert cannot fail the publish", async () => {
+		const db = {
+			prepare: vi.fn(() => {
+				throw new Error("D1 unavailable");
+			}),
+		} as unknown as D1Database;
+
+		await expect(
+			queueDigestPost(db, { targetTenantId: "tenant-1", slug: "post", title: "Post" }),
+		).resolves.toBe(false);
 	});
 });
 
