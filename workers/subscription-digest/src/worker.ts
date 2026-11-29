@@ -117,9 +117,17 @@ async function getPendingForTenant(db: D1Database, tenantId: string): Promise<Pe
 /**
  * How many failed runs a post survives before it stops being retried.
  *
- * Three hourly attempts, then the digest gives up and says so in the run
- * summary. Without a ceiling, a broken template or a revoked key would leave
- * rows accumulating forever with nothing looking wrong.
+ * Counted per run, not per subscriber. A run that could not reach everyone adds
+ * one attempt to each row it failed to deliver, whoever the unreachable
+ * subscriber was — so these are three failing runs, which may span different
+ * subscriber hours rather than one subscriber's three windows. A grove whose
+ * readers keep different hours can therefore spend the budget before the
+ * subscriber who actually failed is eligible again.
+ *
+ * That is coarse on purpose: a per-subscriber budget needs per-subscriber
+ * delivery state, which is #1893. This ceiling exists only so a permanently
+ * broken send stops growing the table and says so in the summary, instead of
+ * retrying silently forever.
  */
 const MAX_ATTEMPTS = 3;
 
@@ -137,6 +145,12 @@ function chunk<T>(items: T[], size = 100): T[][] {
  * same key and Zephyr — Resend underneath — silently dropped the second one
  * (#1862). Hashing the post IDs keeps the key short, different for a different
  * batch, and identical when the same batch is retried.
+ *
+ * Because the hash covers the whole batch, a post that arrives between a partial
+ * failure and its retry changes the key, and subscribers already reached get a
+ * second digest. Rare — it needs a failure and a publish in the same window — and
+ * the alternative is a per-post key, which belongs with #1893's per-subscriber
+ * delivery model rather than here.
  */
 async function batchKey(posts: PendingPost[]): Promise<string> {
 	const ids = posts
