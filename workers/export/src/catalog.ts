@@ -37,7 +37,8 @@ interface PostRow {
 	title: string;
 	tags: string | null;
 	status: string;
-	published_at: number | null;
+	/** INTEGER unix seconds by contract; ISO text in a few rows (#1880). */
+	published_at: number | string | null;
 }
 
 interface PageRow {
