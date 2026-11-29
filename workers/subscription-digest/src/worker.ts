@@ -20,14 +20,18 @@ import { TZDate } from "@date-fns/tz";
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
 import { emitPulseEvent, flushPulse, initPulse } from "@autumnsgrove/lattice/pulse";
 import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config/emails";
-import { getOrCreateUnsubscribeToken } from "@autumnsgrove/lattice/server/services/subscriptions";
+import {
+	getOrCreateUnsubscribeToken,
+	unsubscribeByToken,
+} from "@autumnsgrove/lattice/server/services/subscriptions";
 
 interface Env {
 	DB: D1Database;
 	ZEPHYR: Fetcher;
 	ZEPHYR_API_KEY: string;
 	ZEPHYR_URL: string;
-	UNSUBSCRIBE_BASE_URL: string;
+	UNSUBSCRIBE_PAGE_URL: string;
+	UNSUBSCRIBE_ONE_CLICK_URL: string;
 	PULSE: { fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> };
 }
 
@@ -280,7 +284,61 @@ async function requireZephyrKey(env: Env): Promise<void> {
 	throw new Error(detail);
 }
 
+/** The one path this worker answers over HTTP. */
+const UNSUBSCRIBE_PATH = "/unsubscribe";
+
+/**
+ * One-click unsubscribe, as the mail headers advertise it (#1861).
+ *
+ * RFC 8058 says a client POSTs `List-Unsubscribe=One-Click` to the URL in
+ * `List-Unsubscribe` and that is the whole interaction: no form field, no cookie,
+ * no confirmation page. That POST arrives as a form content type with no Origin
+ * header — exactly what SvelteKit refuses before any application code runs — so
+ * the endpoint lives on the worker that sends the mail rather than on grove.place.
+ *
+ * The other half of the RFC is a person clicking the link, which is a GET. That
+ * one redirects to the page, where they can read who is emailing them before
+ * anything happens.
+ */
+async function handleUnsubscribe(request: Request, env: Env): Promise<Response> {
+	const url = new URL(request.url);
+	if (url.pathname !== UNSUBSCRIBE_PATH) {
+		return new Response("Not found", { status: 404 });
+	}
+
+	const token = url.searchParams.get("token");
+	if (!token) {
+		return new Response("Missing token", { status: 400 });
+	}
+
+	if (request.method === "GET") {
+		return Response.redirect(`${env.UNSUBSCRIBE_PAGE_URL}?token=${encodeURIComponent(token)}`, 302);
+	}
+
+	if (request.method !== "POST") {
+		return new Response("Method not allowed", {
+			status: 405,
+			headers: { Allow: "GET, POST" },
+		});
+	}
+
+	// The body is `List-Unsubscribe=One-Click`; the token is the whole credential,
+	// so the body only has to be ignored safely.
+	await unsubscribeByToken(env.DB, token);
+
+	// 200 even when nothing matched. The request has been honoured and there is
+	// nothing left to do; a 4xx would only make the client try again, and a token
+	// that never matched cannot mean "still subscribed".
+	return new Response("Unsubscribed", {
+		status: 200,
+		headers: { "Cache-Control": "no-store" },
+	});
+}
+
 export default {
+	async fetch(request: Request, env: Env): Promise<Response> {
+		return handleUnsubscribe(request, env);
+	},
 	async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
 		console.log("[Digest] Starting subscription digest run");
 
@@ -324,7 +382,7 @@ export default {
 
 				const batchId = await batchKey(posts);
 				const token = await getOrCreateUnsubscribeToken(env.DB, subscriber.subscription_id);
-				const unsubscribeUrl = `${env.UNSUBSCRIBE_BASE_URL}?token=${token}`;
+				const unsubscribeUrl = `${env.UNSUBSCRIBE_ONE_CLICK_URL}?token=${token}`;
 
 				const success = await sendDigestEmail(zephyr, subscriber, posts, unsubscribeUrl, batchId);
 

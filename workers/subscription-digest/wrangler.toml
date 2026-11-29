@@ -21,6 +21,13 @@ binding = "DB"
 database_name = "grove-engine-db"
 database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
 
+# Public hostname for the one-click unsubscribe the mail headers point at.
+#
+# It cannot live on grove.place: RFC 8058 requires answering a form POST with no
+# Origin header, and SvelteKit rejects that before any app code runs (#1861).
+# Everything except /unsubscribe 404s.
+routes = [{ pattern = "email.grove.place/*", custom_domain = true }]
+
 # Service binding for Zephyr email gateway
 [[services]]
 binding = "ZEPHYR"
@@ -36,7 +43,10 @@ service = "grove-pulse-collector"
 # Environment variables
 [vars]
 ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev"
-UNSUBSCRIBE_BASE_URL = "https://grove.place/unsubscribe/grove"
+# Where a person clicking unsubscribe lands: the page explains who is emailing.
+UNSUBSCRIBE_PAGE_URL = "https://grove.place/unsubscribe/grove"
+# Where the mail headers point: this worker, which answers the POST itself.
+UNSUBSCRIBE_ONE_CLICK_URL = "https://email.grove.place/unsubscribe"
 
 # =============================================================================
 # Secrets (configured via: gw secret apply ZEPHYR_API_KEY --worker grove-subscription-digest)
