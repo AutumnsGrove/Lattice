@@ -10,7 +10,8 @@
  * 1. Query subscriptions where current UTC hour = preferred_hour in their timezone
  * 2. For each eligible subscriber, query pending_notifications for their subscribed groves
  * 3. Group by grove, send one digest email per grove via Zephyr
- * 4. Clean up sent notifications
+ * 4. Clear a grove's posts only when every send in the run succeeded; otherwise
+ *    count the failure against them and retry them on a later run (#1862)
  */
 
 import { TZDate } from "@date-fns/tz";
@@ -114,6 +115,97 @@ async function getPendingForTenant(db: D1Database, tenantId: string): Promise<Pe
 }
 
 /**
+ * How many failed runs a post survives before it stops being retried.
+ *
+ * Counted per run, not per subscriber. A run that could not reach everyone adds
+ * one attempt to each row it failed to deliver, whoever the unreachable
+ * subscriber was — so these are three failing runs, which may span different
+ * subscriber hours rather than one subscriber's three windows. A grove whose
+ * readers keep different hours can therefore spend the budget before the
+ * subscriber who actually failed is eligible again.
+ *
+ * That is coarse on purpose: a per-subscriber budget needs per-subscriber
+ * delivery state, which is #1893. This ceiling exists only so a permanently
+ * broken send stops growing the table and says so in the summary, instead of
+ * retrying silently forever.
+ */
+const MAX_ATTEMPTS = 3;
+
+/** D1 caps a statement at 100 bound parameters. */
+function chunk<T>(items: T[], size = 100): T[][] {
+	const batches: T[][] = [];
+	for (let i = 0; i < items.length; i += size) batches.push(items.slice(i, i + size));
+	return batches;
+}
+
+/**
+ * A key identifying this exact batch of posts.
+ *
+ * The key used to be the date, so two posts published the same day produced the
+ * same key and Zephyr — Resend underneath — silently dropped the second one
+ * (#1862). Hashing the post IDs keeps the key short, different for a different
+ * batch, and identical when the same batch is retried.
+ *
+ * Because the hash covers the whole batch, a post that arrives between a partial
+ * failure and its retry changes the key, and subscribers already reached get a
+ * second digest. Rare — it needs a failure and a publish in the same window — and
+ * the alternative is a per-post key, which belongs with #1893's per-subscriber
+ * delivery model rather than here.
+ */
+async function batchKey(posts: PendingPost[]): Promise<string> {
+	const ids = posts
+		.map((post) => post.id)
+		.sort()
+		.join(",");
+	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ids));
+	return [...new Uint8Array(digest)]
+		.slice(0, 8)
+		.map((byte) => byte.toString(16).padStart(2, "0"))
+		.join("");
+}
+
+/** Remove rows that were delivered to everyone this run. */
+async function clearPending(db: D1Database, ids: string[]): Promise<void> {
+	for (const batch of chunk(ids)) {
+		const placeholders = batch.map(() => "?").join(",");
+		await db
+			.prepare(`DELETE FROM pending_notifications WHERE id IN (${placeholders})`)
+			.bind(...batch)
+			.run();
+	}
+}
+
+/**
+ * Count a failed run against the posts it could not deliver, and drop the ones
+ * that have run out of retries.
+ *
+ * Returns how many gave up.
+ */
+async function recordFailure(db: D1Database, ids: string[]): Promise<number> {
+	for (const batch of chunk(ids)) {
+		const placeholders = batch.map(() => "?").join(",");
+		await db
+			.prepare(
+				`UPDATE pending_notifications SET attempts = attempts + 1 WHERE id IN (${placeholders})`,
+			)
+			.bind(...batch)
+			.run();
+	}
+
+	let gaveUp = 0;
+	for (const batch of chunk(ids)) {
+		const placeholders = batch.map(() => "?").join(",");
+		const result = await db
+			.prepare(`DELETE FROM pending_notifications WHERE attempts >= ? AND id IN (${placeholders})`)
+			.bind(MAX_ATTEMPTS, ...batch)
+			.run();
+		gaveUp += (result.meta as Record<string, number>)?.changes ?? 0;
+	}
+
+	return gaveUp;
+}
+
+/**
  * Send a digest email for one subscriber + one grove's pending posts.
  */
 async function sendDigestEmail(
@@ -121,10 +213,10 @@ async function sendDigestEmail(
 	subscriber: EligibleSubscriber,
 	posts: PendingPost[],
 	unsubscribeUrl: string,
+	batchId: string,
 ): Promise<boolean> {
 	const groveName = posts[0].tenant_name;
 	const groveSubdomain = posts[0].tenant_subdomain;
-	const today = new Date().toISOString().split("T")[0];
 
 	try {
 		const result = await zephyr.send({
@@ -153,7 +245,7 @@ async function sendDigestEmail(
 				unsubscribeUrl,
 			},
 			source: "subscription-digest",
-			idempotencyKey: `sub-digest:${subscriber.user_id}:${subscriber.target_tenant_id}:${today}`,
+			idempotencyKey: `sub-digest:${subscriber.user_id}:${subscriber.target_tenant_id}:${batchId}`,
 			headers: {
 				"List-Unsubscribe": `<${unsubscribeUrl}>`,
 				"List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
@@ -233,46 +325,53 @@ export default {
 		// 3. For each tenant, get pending posts and send digests
 		let sent = 0;
 		let failed = 0;
-		const processedNotificationIds = new Set<string>();
+		let cleared = 0;
+		const undeliveredPostIds: string[] = [];
 
 		for (const [tenantId, subscribers] of byTenant) {
 			const posts = await getPendingForTenant(env.DB, tenantId);
 			if (!posts.length) continue;
 
-			// Track notification IDs for cleanup
-			for (const post of posts) {
-				processedNotificationIds.add(post.id);
-			}
+			const batchId = await batchKey(posts);
+			let undelivered = 0;
 
 			// Send to each subscriber for this tenant
 			for (const subscriber of subscribers) {
 				const token = await getOrCreateUnsubscribeToken(env.DB, subscriber.subscription_id);
 				const unsubscribeUrl = `${env.UNSUBSCRIBE_BASE_URL}?token=${token}`;
 
-				const success = await sendDigestEmail(zephyr, subscriber, posts, unsubscribeUrl);
+				const success = await sendDigestEmail(zephyr, subscriber, posts, unsubscribeUrl, batchId);
 				if (success) {
 					sent++;
 				} else {
 					failed++;
+					undelivered++;
 				}
 			}
-		}
 
-		// 4. Clean up processed pending notifications
-		if (processedNotificationIds.size > 0) {
-			const ids = [...processedNotificationIds];
-			// D1 doesn't support IN with > 100 binds, batch if needed
-			for (let i = 0; i < ids.length; i += 100) {
-				const batch = ids.slice(i, i + 100);
-				const placeholders = batch.map(() => "?").join(",");
-				await env.DB.prepare(`DELETE FROM pending_notifications WHERE id IN (${placeholders})`)
-					.bind(...batch)
-					.run();
+			// Only a run in which every send succeeded may clear these posts. One
+			// unreachable mailbox used to delete the row and lose the post for
+			// everyone (#1862).
+			const postIds = posts.map((post) => post.id);
+			if (undelivered === 0) {
+				await clearPending(env.DB, postIds);
+				cleared += postIds.length;
+			} else {
+				undeliveredPostIds.push(...postIds);
 			}
 		}
 
+		// 4. Rows nobody could be reached for are retried on a later run, until
+		// they run out of attempts and are dropped on purpose.
+		let gaveUp = 0;
+		if (undeliveredPostIds.length) {
+			gaveUp = await recordFailure(env.DB, undeliveredPostIds);
+		}
+		const retrying = undeliveredPostIds.length - gaveUp;
+
 		console.log(
-			`[Digest] Complete: ${sent} sent, ${failed} failed, ${processedNotificationIds.size} notifications cleared`,
+			`[Digest] Complete: ${sent} sent, ${failed} failed, ${cleared} notifications cleared, ` +
+				`${retrying} retrying, ${gaveUp} gave up`,
 		);
 	},
 };
