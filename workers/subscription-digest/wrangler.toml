@@ -15,13 +15,16 @@ compatibility_date = "2025-12-01"
 #
 # It cannot live on grove.place: RFC 8058 requires answering a form POST with no
 # Origin header, and SvelteKit rejects that before any app code runs (#1861).
-# Everything except /unsubscribe 404s.
+#
+# A zone route, not a custom domain, on purpose. grove-router owns
+# `*.grove.place/*`, and a custom domain on this worker did not take precedence
+# over it — email.grove.place answered with Aspen's tenant 404 while the deploy
+# reported the custom domain attached. A more specific route wins where a custom
+# domain did not, which is the same shape amber-api.grove.place uses.
 #
 # Top-level on purpose: a key written after a [[table]] header belongs to that
-# table, so this must stay above the bindings. No path or wildcard either —
-# wrangler rejects both in a custom domain, and a custom domain covers every path
-# on the host anyway.
-routes = [{ pattern = "email.grove.place", custom_domain = true }]
+# table, so this must stay above the bindings.
+routes = [{ pattern = "email.grove.place/*", zone_name = "grove.place" }]
 
 # Hourly — checks which subscribers' local time matches their preferred hour
 [triggers]
