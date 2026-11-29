@@ -15,6 +15,7 @@
 
 import { TZDate } from "@date-fns/tz";
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { emitPulseEvent, flushPulse, initPulse } from "@autumnsgrove/lattice/pulse";
 import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config/emails";
 import { getOrCreateUnsubscribeToken } from "@autumnsgrove/lattice/server/services/subscriptions";
 
@@ -24,6 +25,7 @@ interface Env {
 	ZEPHYR_API_KEY: string;
 	ZEPHYR_URL: string;
 	UNSUBSCRIBE_BASE_URL: string;
+	PULSE: { fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> };
 }
 
 interface EligibleSubscriber {
@@ -168,9 +170,43 @@ async function sendDigestEmail(
 	}
 }
 
+/**
+ * Refuse to start a run that cannot send.
+ *
+ * An unset key hashes the empty string, so every send came back 401 — and the
+ * worker caught it, logged it under `failed`, and reported a finished run. That
+ * is why this never showed up anywhere (#1858). Throwing fails the cron invocation
+ * itself, and the Pulse event is the copy that outlives `wrangler tail`.
+ */
+async function requireZephyrKey(env: Env): Promise<void> {
+	if (env.ZEPHYR_API_KEY) return;
+
+	const detail =
+		"ZEPHYR_API_KEY is not set, so no digest can be sent. Set it with " +
+		"`gw secret apply ZEPHYR_API_KEY --worker grove-subscription-digest`.";
+
+	// A run summary that counts the failure, because the run never gets to the end.
+	console.error(`[Digest] Aborted: 0 sent, 0 failed, 0 notifications cleared. ${detail}`);
+
+	try {
+		initPulse(env.PULSE);
+		emitPulseEvent("error.server", {
+			app: "subscription-digest",
+			metadata: { message: detail, reason: "missing_zephyr_api_key" },
+		});
+		await flushPulse();
+	} catch {
+		// Observability must never break the product it observes.
+	}
+
+	throw new Error(detail);
+}
+
 export default {
 	async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
 		console.log("[Digest] Starting subscription digest run");
+
+		await requireZephyrKey(env);
 
 		const zephyr = new ZephyrClient({
 			baseUrl: env.ZEPHYR_URL,
