@@ -11,6 +11,16 @@ name = "grove-subscription-digest"
 main = "src/worker.ts"
 compatibility_date = "2025-12-01"
 
+# Public hostname for the one-click unsubscribe the mail headers point at.
+#
+# It cannot live on grove.place: RFC 8058 requires answering a form POST with no
+# Origin header, and SvelteKit rejects that before any app code runs (#1861).
+# Everything except /unsubscribe 404s.
+#
+# Top-level on purpose: a key written after a [[table]] header belongs to that
+# table, so this must stay above the bindings.
+routes = [{ pattern = "email.grove.place/*", custom_domain = true }]
+
 # Hourly — checks which subscribers' local time matches their preferred hour
 [triggers]
 crons = ["0 * * * *"]
@@ -20,13 +30,6 @@ crons = ["0 * * * *"]
 binding = "DB"
 database_name = "grove-engine-db"
 database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
-
-# Public hostname for the one-click unsubscribe the mail headers point at.
-#
-# It cannot live on grove.place: RFC 8058 requires answering a form POST with no
-# Origin header, and SvelteKit rejects that before any app code runs (#1861).
-# Everything except /unsubscribe 404s.
-routes = [{ pattern = "email.grove.place/*", custom_domain = true }]
 
 # Service binding for Zephyr email gateway
 [[services]]

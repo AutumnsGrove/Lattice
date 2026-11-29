@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import worker from "./worker";
 
@@ -428,5 +429,33 @@ describe("one-click unsubscribe", () => {
 		);
 
 		expect(response.status).toBe(404);
+	});
+});
+
+/** Vitest runs from this package's root, so the config is a plain relative path. */
+const WRANGLER_CONFIG = "wrangler.toml";
+
+describe("wrangler config", () => {
+	/**
+	 * The custom domain is the only thing serving the one-click endpoint, and in
+	 * TOML a key written after a `[[table]]` header belongs to that table. A
+	 * `routes` line under `[[d1_databases]]` is accepted by every parser and read
+	 * by none, so the worker would deploy without the hostname while every digest
+	 * pointed at it (#1861).
+	 */
+	it("declares the unsubscribe route above the first table header", () => {
+		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+		const firstTableHeader = config.search(/^\s*\[/m);
+		const routeLine = config.indexOf("routes =");
+
+		expect(routeLine).toBeGreaterThan(-1);
+		expect(routeLine).toBeLessThan(firstTableHeader);
+	});
+
+	it("points the mail headers at that hostname", () => {
+		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+
+		expect(config).toContain('pattern = "email.grove.place/*"');
+		expect(config).toContain('UNSUBSCRIBE_ONE_CLICK_URL = "https://email.grove.place/unsubscribe"');
 	});
 });
