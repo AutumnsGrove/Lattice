@@ -34,7 +34,7 @@ export function createMockEnv(overrides: Record<string, unknown> = {}) {
 		SITE_NAME: "Grove Domains",
 		SITE_URL: "https://domains.grove.place",
 		RESEND_API_KEY: "re_test_key",
-		ADMIN_EMAILS: "admin@grove.place",
+		WAYFINDER_EMAILS: "admin@grove.place",
 		DOMAIN_WORKER_URL: "https://forage.grove.place",
 		...overrides,
 	};

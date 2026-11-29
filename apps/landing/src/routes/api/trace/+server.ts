@@ -8,6 +8,7 @@
 import { json, error } from "@sveltejs/kit";
 import { validateTracePath, sanitizeObject } from "@autumnsgrove/lattice/utils";
 import { checkRateLimit, getClientIP } from "@autumnsgrove/lattice/server";
+import { wayfinderEmails } from "@autumnsgrove/lattice/platform/config/wayfinder";
 import {
   generateId,
   sendTraceNotification,
@@ -127,13 +128,11 @@ export const POST: RequestHandler = async ({ request, platform }) => {
     // Send email notification in background
     const zephyrApiKey = platform.env.ZEPHYR_API_KEY;
     const zephyrUrl = platform.env.ZEPHYR_URL;
-    const adminEmails = platform.env.ADMIN_EMAILS;
+    // The Wayfinder's own address is first in the one list.
+    const adminEmail = wayfinderEmails()[0];
 
-    if (zephyrApiKey && adminEmails && platform.context) {
-      const adminEmail = adminEmails.split(",")[0]?.trim();
-
-      if (adminEmail) {
-        platform.context.waitUntil(
+    if (zephyrApiKey && adminEmail && platform.context) {
+      platform.context.waitUntil(
           sendTraceNotification(zephyrUrl, zephyrApiKey, adminEmail, {
             id,
             sourcePath: input.sourcePath,
@@ -143,7 +142,6 @@ export const POST: RequestHandler = async ({ request, platform }) => {
             console.error("[Trace API] Email notification failed:", err);
           }),
         );
-      }
     }
 
     return json({ success: true, id });

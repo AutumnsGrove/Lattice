@@ -17,6 +17,7 @@ import {
 	createPulseFlushHook,
 	createPulseErrorHook,
 } from "@autumnsgrove/lattice/pulse";
+import { configureWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
 
 /**
  * Environment variables required for core functionality.
@@ -69,6 +70,9 @@ function isTokenExpiringSoon(expiresAt: string | null): boolean {
 }
 
 const domainsHandle: Handle = async ({ event, resolve }) => {
+	// Seed the one Wayfinder list from this deployment's bindings.
+	configureWayfinder(event.platform?.env as { WAYFINDER_EMAILS?: string } | undefined);
+
 	// Validate environment on first request
 	if (event.platform?.env) {
 		try {

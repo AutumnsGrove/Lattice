@@ -19,6 +19,7 @@ import {
 } from "@autumnsgrove/lattice/server/services/turnstile";
 import type { TenantConfig } from "@autumnsgrove/lattice/durable-objects/TenantDO";
 import { TIERS, type TierKey } from "@autumnsgrove/lattice/platform/config/tiers";
+import { configureWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
 import {
 	getCookie,
 	extractSessionCookie,
@@ -444,6 +445,9 @@ function needsUnsafeEval(pathname: string): boolean {
 const LOCAL_SEED_IMAGE_HOSTS = ["https://images.unsplash.com", "https://images.pexels.com"];
 
 const aspenHandle: Handle = async ({ event, resolve }) => {
+	// Seed the one Wayfinder list from this deployment's bindings.
+	configureWayfinder(event.platform?.env as { WAYFINDER_EMAILS?: string } | undefined);
+
 	// Initialize context and user
 	event.locals.user = null;
 	event.locals.context = { type: "landing" };
