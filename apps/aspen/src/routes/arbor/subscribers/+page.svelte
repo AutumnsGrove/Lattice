@@ -6,14 +6,15 @@
 
 	interface Subscriber {
 		email: string;
-		created_at: string;
-		source: string;
+		/** Unix seconds. */
+		subscribedAt: number;
+		timezone: string;
+		preferredHour: number;
 	}
 
 	interface PageData {
 		subscribers: Subscriber[];
 		totalActive: number;
-		totalUnsubscribed: number;
 	}
 
 	let { data }: { data: PageData } = $props();
@@ -22,14 +23,18 @@
 	let copiedAll = $state(false);
 	let copiedEmail = $state<string | null>(null);
 
-	function formatDate(dateStr: string): string {
-		return new Date(dateStr).toLocaleDateString("en-US", {
+	function formatDate(seconds: number): string {
+		return new Date(seconds * 1000).toLocaleDateString("en-US", {
 			month: "short",
 			day: "numeric",
 			year: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
 		});
+	}
+
+	/** When this reader's digest goes out, in their own timezone. */
+	function formatDelivery(subscriber: Subscriber): string {
+		const hour = `${String(subscriber.preferredHour).padStart(2, "0")}:00`;
+		return `${hour} ${subscriber.timezone}`;
 	}
 
 	async function copyAllEmails() {
@@ -62,8 +67,10 @@
 
 	async function exportAsCSV() {
 		const csv = [
-			"Email,Signed Up,Source",
-			...subscribers.map((s) => `${s.email},${s.created_at},${s.source}`),
+			"Email,Subscribed,Delivery",
+			...subscribers.map(
+				(s) => `${s.email},${new Date(s.subscribedAt * 1000).toISOString()},"${formatDelivery(s)}"`,
+			),
 		].join("\n");
 		const blob = new Blob([csv], { type: "text/csv" });
 		const url = URL.createObjectURL(blob);
@@ -83,10 +90,8 @@
 	<div>
 		<h1 class="flex items-center gap-3"><featureIcons.mail class="w-7 h-7" /> Email Subscribers</h1>
 		<p class="subtitle">
-			{data.totalActive} active subscriber{data.totalActive === 1 ? "" : "s"}
-			{#if data.totalUnsubscribed > 0}
-				· {data.totalUnsubscribed} unsubscribed
-			{/if}
+			{data.totalActive} subscriber{data.totalActive === 1 ? "" : "s"} — everyone who asked to hear from
+			you by email. They get one digest per grove when you publish.
 		</p>
 	</div>
 </div>
@@ -133,6 +138,9 @@
 				<featureIcons.mailOpen class="w-12 h-12 text-foreground-muted" />
 			</div>
 			<p>No subscribers yet</p>
+			<p class="empty-hint">
+				Readers subscribe from your grove's home page or the Lantern while visiting.
+			</p>
 		</div>
 	{:else}
 		<div class="table-container">
@@ -140,8 +148,8 @@
 				<thead>
 					<tr>
 						<th>Email</th>
-						<th>Signed Up</th>
-						<th>Source</th>
+						<th>Subscribed</th>
+						<th>Delivery</th>
 						<th class="text-right">Actions</th>
 					</tr>
 				</thead>
@@ -152,10 +160,10 @@
 								<span class="email">{subscriber.email}</span>
 							</td>
 							<td>
-								<span class="date">{formatDate(subscriber.created_at)}</span>
+								<span class="date">{formatDate(subscriber.subscribedAt)}</span>
 							</td>
 							<td>
-								<span class="badge">{subscriber.source}</span>
+								<span class="badge">{formatDelivery(subscriber)}</span>
 							</td>
 							<td class="text-right">
 								<button
@@ -265,6 +273,11 @@
 	.empty-icon {
 		font-size: 3rem;
 		margin-bottom: 1rem;
+	}
+
+	.empty-hint {
+		font-size: 0.875rem;
+		margin-top: 0.5rem;
 	}
 
 	.table-container {
