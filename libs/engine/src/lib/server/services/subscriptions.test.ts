@@ -7,8 +7,11 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+	getReplyToAddress,
 	getSubscriptionTarget,
 	queueDigestPost,
+	REPLY_TO_SETTING_KEY,
+	setReplyToAddress,
 	subscribe,
 	unsubscribe,
 	unsubscribeByToken,
@@ -482,5 +485,59 @@ describe("getOrCreateUnsubscribeToken", () => {
 		expect(typeof token).toBe("string");
 		// Should prepare twice: SELECT then INSERT
 		expect(db.prepare).toHaveBeenCalledTimes(2);
+	});
+});
+
+// ── reply-to address (#1865) ───────────────────────────────────────────────
+
+describe("getReplyToAddress", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("returns the address the author published", async () => {
+		const db = createMockDB({ firstResult: { setting_value: "dante@example.com" } });
+
+		expect(await getReplyToAddress(db, "tenant-1")).toBe("dante@example.com");
+	});
+
+	it("returns null when nothing is set, so no Reply-To is sent", async () => {
+		// The owner's account address is their login identity; it is never used here.
+		const db = createMockDB({ firstResult: null });
+
+		expect(await getReplyToAddress(db, "tenant-1")).toBeNull();
+	});
+
+	it("treats a blank value as unset", async () => {
+		const db = createMockDB({ firstResult: { setting_value: "   " } });
+
+		expect(await getReplyToAddress(db, "tenant-1")).toBeNull();
+	});
+});
+
+describe("setReplyToAddress", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("upserts the setting", async () => {
+		const db = createMockDB({ runChanges: 1 });
+
+		await setReplyToAddress(db, "tenant-1", " dante@example.com ");
+
+		const sql = vi.mocked(db.prepare).mock.calls[0]?.[0] as string;
+		expect(sql).toContain("INSERT INTO site_settings");
+		expect(sql).toContain("ON CONFLICT");
+		const statement = vi.mocked(db.prepare).mock.results[0].value;
+		expect(statement.bind.mock.calls[0]).toEqual([
+			"tenant-1",
+			REPLY_TO_SETTING_KEY,
+			"dante@example.com",
+		]);
+	});
+
+	it("clears the row rather than storing an empty string", async () => {
+		const db = createMockDB();
+
+		await setReplyToAddress(db, "tenant-1", "");
+
+		const sql = vi.mocked(db.prepare).mock.calls[0]?.[0] as string;
+		expect(sql).toContain("DELETE FROM site_settings");
 	});
 });

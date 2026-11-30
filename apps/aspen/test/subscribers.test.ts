@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { createTenant, page, signIn, tenantIdFor } from "./harness";
+import { createTenant, page, request, signIn, tenantIdFor } from "./harness";
 
 /**
  * The author's Subscribers page (#1860).
@@ -91,5 +91,66 @@ describe("Arbor subscribers page", () => {
 		const response = await page("/arbor/subscribers", { tenant, cookie: stranger });
 
 		expect(response.status).not.toBe(200);
+	});
+});
+
+describe("the reply-to address (#1865)", () => {
+	function saveReplyTo(tenant: string, cookie: string, value: string) {
+		return request("/arbor/subscribers?/saveReplyTo", {
+			tenant,
+			cookie,
+			method: "POST",
+			headers: {
+				origin: `https://${tenant}.grove.place`,
+				"content-type": "application/x-www-form-urlencoded",
+			},
+			body: `replyTo=${encodeURIComponent(value)}`,
+		});
+	}
+
+	async function storedReplyTo(tenantId: string) {
+		const row = await env.DB.prepare(
+			`SELECT setting_value FROM site_settings WHERE tenant_id = ? AND setting_key = 'reply_to_email'`,
+		)
+			.bind(tenantId)
+			.first<{ setting_value: string }>();
+		return row?.setting_value ?? null;
+	}
+
+	it("stores the address an author publishes", async () => {
+		const { tenant, cookie, tenantId } = await authorTenant();
+
+		const response = await saveReplyTo(tenant, cookie, "dante@example.com");
+		expect(response.status).toBe(200);
+		expect(await storedReplyTo(tenantId)).toBe("dante@example.com");
+
+		// And the page reads it back, so the field is filled in next time.
+		const loaded = await page("/arbor/subscribers", { tenant, cookie });
+		expect(loaded.text).toContain("dante@example.com");
+	});
+
+	it("refuses something that is not an address", async () => {
+		const { tenant, cookie, tenantId } = await authorTenant();
+
+		const response = await saveReplyTo(tenant, cookie, "not-an-address");
+		// Without an `Accept: text/html`, SvelteKit answers a form action with the
+		// result as JSON — always 200, with the real status inside, and the action
+		// data devalue-serialised, so the message is asserted on the raw body.
+		const body = await response.text();
+		const result = JSON.parse(body) as { type: string; status?: number };
+
+		expect(result).toMatchObject({ type: "failure", status: 400 });
+		expect(body).toContain("look like an email address");
+		expect(await storedReplyTo(tenantId)).toBeNull();
+	});
+
+	it("clears it when the author empties the field", async () => {
+		const { tenant, cookie, tenantId } = await authorTenant();
+		await saveReplyTo(tenant, cookie, "dante@example.com");
+
+		const response = await saveReplyTo(tenant, cookie, "");
+
+		expect(response.status).toBe(200);
+		expect(await storedReplyTo(tenantId)).toBeNull();
 	});
 });

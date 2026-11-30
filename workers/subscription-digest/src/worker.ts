@@ -22,6 +22,7 @@ import { emitPulseEvent, flushPulse, initPulse } from "@autumnsgrove/lattice/pul
 import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config/emails";
 import {
 	getOrCreateUnsubscribeToken,
+	getReplyToAddress,
 	unsubscribeByToken,
 } from "@autumnsgrove/lattice/server/services/subscriptions";
 
@@ -204,6 +205,7 @@ async function sendDigestEmail(
 	posts: PendingPost[],
 	unsubscribeUrl: string,
 	batchId: string,
+	replyTo: string | null,
 ): Promise<boolean> {
 	const groveName = posts[0].tenant_name;
 	const groveSubdomain = posts[0].tenant_subdomain;
@@ -218,6 +220,10 @@ async function sendDigestEmail(
 			// reply-to are #1865.
 			from: GROVE_EMAILS.notifications.address,
 			fromName: `${groveName} (via Grove)`,
+			// Only when the author published one (#1865). Otherwise a reader who
+			// hits reply reaches Grove, which is honest, rather than an address
+			// nobody chose to share.
+			...(replyTo ? { replyTo } : {}),
 			subject:
 				posts.length === 1
 					? `New from ${groveName}: ${posts[0].post_title}`
@@ -373,6 +379,9 @@ export default {
 		let advanced = 0;
 
 		for (const [tenantId, subscribers] of byTenant) {
+			// One lookup per grove per run, not per subscriber.
+			const replyTo = await getReplyToAddress(env.DB, tenantId);
+
 			for (const subscriber of subscribers) {
 				// A null mark predates migration 132; the subscription's own creation is
 				// the honest floor, so a reader is never handed a backlog.
@@ -384,7 +393,14 @@ export default {
 				const token = await getOrCreateUnsubscribeToken(env.DB, subscriber.subscription_id);
 				const unsubscribeUrl = `${env.UNSUBSCRIBE_ONE_CLICK_URL}?token=${token}`;
 
-				const success = await sendDigestEmail(zephyr, subscriber, posts, unsubscribeUrl, batchId);
+				const success = await sendDigestEmail(
+					zephyr,
+					subscriber,
+					posts,
+					unsubscribeUrl,
+					batchId,
+					replyTo,
+				);
 
 				if (!success) {
 					// The mark stays put, so these posts come back at this subscriber's
