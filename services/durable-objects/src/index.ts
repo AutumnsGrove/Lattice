@@ -995,7 +995,12 @@ interface FeedQueueMessage {
 		excerpt?: string | null;
 		image?: string | null;
 		publishedAt: number;
-		_offset?: number;
+		/**
+		 * Keyset cursor: the last subscription id this fan-out has delivered.
+		 * Paging by OFFSET would skip or repeat subscribers when someone
+		 * unsubscribes mid-fan-out (#1548 review).
+		 */
+		_after?: string;
 	};
 	timestamp: string;
 }
@@ -1088,13 +1093,17 @@ async function handleFeedQueue(
 				continue;
 			}
 
-			// Find subscribers in bounded batches
-			const offset = payload._offset || 0;
+			// Find subscribers in bounded batches, ordered by id so a page boundary
+			// means the same thing on a retry as it did the first time.
+			const after = payload._after ?? "";
 			const subscribers = await env.DB.prepare(
-				"SELECT user_id FROM subscriptions WHERE target_tenant_id = ? LIMIT ? OFFSET ?",
+				`SELECT id, user_id FROM subscriptions
+				 WHERE target_tenant_id = ? AND id > ?
+				 ORDER BY id
+				 LIMIT ?`,
 			)
-				.bind(payload.tenantId, FAN_OUT_BATCH_SIZE + 1, offset)
-				.all<{ user_id: string }>();
+				.bind(payload.tenantId, after, FAN_OUT_BATCH_SIZE + 1)
+				.all<{ id: string; user_id: string }>();
 
 			if (!subscribers.results.length) {
 				message.ack();
@@ -1121,32 +1130,37 @@ async function handleFeedQueue(
 			const delivered = await fanOutToSubscribers(batchSubscribers, ingestPayload, env);
 			const failed = batchSubscribers.length - delivered;
 
-			// If more subscribers remain, re-enqueue with the next offset. Throw on
-			// send failure so the message retries instead of silently truncating.
+			// Retry the whole message if any deliveries failed. INSERT OR IGNORE in
+			// the DO makes redelivery to this slice safe.
+			//
+			// The continuation is deliberately sent *after* this check. Sending it
+			// before meant a failed slice both queued the next page and retried this
+			// one, so every retry forked another chain and the later pages were
+			// fanned out several times over.
+			if (failed > 0) {
+				console.warn(
+					`[FeedQueue] ${failed}/${batchSubscribers.length} deliveries failed for "${payload.title}" from ${tenant.subdomain} (after=${after || "start"}) — retrying`,
+				);
+				message.retry();
+				continue;
+			}
+
 			if (hasMore) {
 				if (!env.FEED_QUEUE) {
 					throw new Error("[FeedQueue] FEED_QUEUE binding missing — cannot send continuation");
 				}
+				const lastId = batchSubscribers[batchSubscribers.length - 1].id;
 				await env.FEED_QUEUE.send({
 					type: "post.published",
-					payload: { ...payload, _offset: offset + FAN_OUT_BATCH_SIZE },
+					payload: { ...payload, _after: lastId },
 					timestamp: new Date().toISOString(),
 				});
 			}
 
-			// Retry the whole message if any deliveries failed. INSERT OR IGNORE in
-			// the DO makes retries safe for subscribers already delivered.
-			if (failed > 0) {
-				console.warn(
-					`[FeedQueue] ${failed}/${batchSubscribers.length} deliveries failed for "${payload.title}" from ${tenant.subdomain} (offset=${offset}) — retrying`,
-				);
-				message.retry();
-			} else {
-				message.ack();
-				console.log(
-					`[FeedQueue] Delivered "${payload.title}" from ${tenant.subdomain} to ${delivered} subscribers (offset=${offset}${hasMore ? ", continuation queued" : ""})`,
-				);
-			}
+			message.ack();
+			console.log(
+				`[FeedQueue] Delivered "${payload.title}" from ${tenant.subdomain} to ${delivered} subscribers (after=${after || "start"}${hasMore ? ", continuation queued" : ""})`,
+			);
 		} catch (err) {
 			console.error("[FeedQueue] Error processing message:", err);
 			message.retry();
