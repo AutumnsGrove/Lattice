@@ -1,5 +1,13 @@
+import { fail } from "@sveltejs/kit";
 import { ARBOR_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
-import type { PageServerLoad } from "./$types";
+import {
+	getReplyToAddress,
+	setReplyToAddress,
+} from "@autumnsgrove/lattice/server/services/subscriptions";
+import type { Actions, PageServerLoad } from "./$types";
+
+/** Deliberately loose: one @, something either side, a dot in the domain. */
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Who follows this grove by email.
@@ -32,6 +40,8 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 
 	try {
 		// SECURITY: scoped by target_tenant_id — an author sees their own readers.
+		const replyTo = await getReplyToAddress(platform.env.DB, tenantId);
+
 		const { results } = await platform.env.DB.prepare(
 			`SELECT email, created_at, timezone, preferred_hour
 			 FROM subscriptions
@@ -49,8 +59,44 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			preferredHour: row.preferred_hour,
 		}));
 
-		return { subscribers, totalActive: subscribers.length };
+		return { subscribers, totalActive: subscribers.length, replyTo };
 	} catch (err) {
 		throwGroveError(500, ARBOR_ERRORS.LOAD_FAILED, "Arbor", { cause: err });
 	}
+};
+
+/**
+ * Where replies to this grove's email updates go (#1865).
+ *
+ * Grove holds exactly one address per grove — the owner's login identity — and
+ * publishing that to every subscriber is not something to do on someone's behalf.
+ * So it is opt-in: an address the author chooses to publish, or none at all, in
+ * which case replies reach Grove.
+ */
+export const actions: Actions = {
+	saveReplyTo: async ({ request, locals, platform }) => {
+		if (!platform?.env?.DB) return fail(503, { replyToError: "Database unavailable" });
+
+		const tenantId = locals.tenantId;
+		if (!tenantId) return fail(400, { replyToError: "No grove in context" });
+
+		const form = await request.formData();
+		const raw = form.get("replyTo")?.toString().trim() ?? "";
+
+		if (raw && !EMAIL_SHAPE.test(raw)) {
+			return fail(400, {
+				replyToError: "That doesn't look like an email address.",
+				replyTo: raw,
+			});
+		}
+
+		await setReplyToAddress(platform.env.DB, tenantId, raw || null);
+
+		return {
+			replyToSaved: raw
+				? `Replies to your email updates now go to ${raw}.`
+				: "Replies now reach Grove.",
+			replyTo: raw,
+		};
+	},
 };

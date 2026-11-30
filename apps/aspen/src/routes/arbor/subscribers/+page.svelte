@@ -15,6 +15,11 @@
 	interface PageData {
 		subscribers: Subscriber[];
 		totalActive: number;
+		/** Where replies go, when the author has published an address. */
+		replyTo: string | null;
+		/** Set by the saveReplyTo action. */
+		replyToSaved?: string;
+		replyToError?: string;
 	}
 
 	let { data }: { data: PageData } = $props();
@@ -95,6 +100,33 @@
 		</p>
 	</div>
 </div>
+
+<!-- Replies -->
+<GlassCard variant="default" class="mb-6">
+	<h2>Replies</h2>
+	<p class="reply-hint">
+		When a reader hits reply on your email updates, where should it go? Leave this empty and replies
+		reach Grove instead — your account address is never published.
+	</p>
+	<form method="POST" action="?/saveReplyTo" class="reply-form">
+		<label for="replyTo">Reply-to address</label>
+		<input
+			id="replyTo"
+			name="replyTo"
+			type="email"
+			placeholder="hello@your-domain.com"
+			value={data.replyTo ?? ""}
+			autocomplete="email"
+		/>
+		<button type="submit" class="btn-secondary">Save</button>
+	</form>
+	{#if data.replyToSaved}
+		<p class="reply-status" role="status">{data.replyToSaved}</p>
+	{/if}
+	{#if data.replyToError}
+		<p class="reply-error" role="alert">{data.replyToError}</p>
+	{/if}
+</GlassCard>
 
 <!-- Danger Zone -->
 <Glass variant="accent" class="error-bg border-error/30 p-6 rounded-lg mb-8">
@@ -273,6 +305,46 @@
 	.empty-icon {
 		font-size: 3rem;
 		margin-bottom: 1rem;
+	}
+
+	.reply-hint {
+		color: var(--color-text-muted);
+		font-size: 0.875rem;
+		margin: 0.25rem 0 1rem;
+		max-width: 60ch;
+	}
+
+	.reply-form {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+	}
+
+	.reply-form label {
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
+
+	.reply-form input {
+		flex: 1 1 18rem;
+		min-height: 44px;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--color-border, rgba(0, 0, 0, 0.15));
+		background: transparent;
+		color: inherit;
+	}
+
+	.reply-status {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+	}
+
+	.reply-error {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+		color: hsl(var(--destructive, 0 84% 60%));
 	}
 
 	.empty-hint {

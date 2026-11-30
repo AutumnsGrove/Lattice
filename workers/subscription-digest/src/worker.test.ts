@@ -74,6 +74,8 @@ function pendingRow(overrides: Partial<PendingRow> = {}): PendingRow {
 interface FakeDBOptions {
 	subscriptions?: SubscriptionRow[];
 	pending?: PendingRow[];
+	/** What site_settings holds for this grove's reply-to address (#1865). */
+	replyTo?: string | null;
 }
 
 /**
@@ -115,6 +117,9 @@ function createFakeDB(options: FakeDBOptions = {}) {
 					return { results: [] };
 				},
 				async first() {
+					if (sql.includes("FROM site_settings")) {
+						return options.replyTo ? { setting_value: options.replyTo } : null;
+					}
 					if (sql.includes("SELECT token FROM subscription_unsubscribe_tokens")) {
 						return { token: "unsubscribe-token" };
 					}
@@ -168,17 +173,24 @@ function createFakeDB(options: FakeDBOptions = {}) {
 
 /** A Zephyr stand-in: every send answers `succeeds`, and the requests are recorded. */
 function createZephyr(succeeds = true) {
-	const sentRequests: { to: string; idempotencyKey?: string; posts?: string[] }[] = [];
+	const sentRequests: {
+		to: string;
+		idempotencyKey?: string;
+		posts?: string[];
+		replyTo?: string;
+	}[] = [];
 	const fetch = vi.fn(async (_input: unknown, init?: RequestInit) => {
 		const body = JSON.parse(String(init?.body ?? "{}")) as {
 			to: string;
 			idempotencyKey?: string;
+			replyTo?: string;
 			data?: { posts?: { title: string }[] };
 		};
 		sentRequests.push({
 			to: body.to,
 			idempotencyKey: body.idempotencyKey,
 			posts: body.data?.posts?.map((post) => post.title),
+			replyTo: body.replyTo,
 		});
 		return new Response(JSON.stringify({ success: succeeds, messageId: "msg-1" }), {
 			status: succeeds ? 200 : 502,
@@ -469,5 +481,30 @@ describe("wrangler config", () => {
 		const config = readFileSync(WRANGLER_CONFIG, "utf8");
 
 		expect(config).toContain('UNSUBSCRIBE_ONE_CLICK_URL = "https://email.grove.place/unsubscribe"');
+	});
+});
+
+describe("replies reach the author, not the platform (#1865)", () => {
+	it("sets Reply-To when the grove published an address", async () => {
+		const db = createFakeDB({
+			pending: [pendingRow()],
+			replyTo: "dante@example.com",
+		});
+		const zephyr = createZephyr(true);
+
+		await run(createEnv(db, zephyr));
+
+		expect(zephyr.sentRequests[0].replyTo).toBe("dante@example.com");
+	});
+
+	it("sends no Reply-To when it has not, so replies reach Grove", async () => {
+		// The owner's account address is the login identity. Publishing it to every
+		// subscriber is not something to do on their behalf.
+		const db = createFakeDB({ pending: [pendingRow()], replyTo: null });
+		const zephyr = createZephyr(true);
+
+		await run(createEnv(db, zephyr));
+
+		expect(zephyr.sentRequests[0].replyTo).toBeUndefined();
 	});
 });

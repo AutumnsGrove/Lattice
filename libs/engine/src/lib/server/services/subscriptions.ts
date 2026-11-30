@@ -142,6 +142,56 @@ export async function queueDigestPost(db: D1Database, post: DigestPostInput): Pr
 }
 
 /**
+ * Where replies to a grove's digests should go (#1865).
+ *
+ * One home for the key: the subscribers page writes it, the digest worker reads
+ * it. A grove with nothing set sends no Reply-To, so a reader who hits reply
+ * reaches Grove rather than an address the author never published.
+ */
+export const REPLY_TO_SETTING_KEY = "reply_to_email";
+
+/** The author's published reply address, or null when they have not set one. */
+export async function getReplyToAddress(db: D1Database, tenantId: string): Promise<string | null> {
+	const row = await db
+		.prepare(`SELECT setting_value FROM site_settings WHERE tenant_id = ? AND setting_key = ?`)
+		.bind(tenantId, REPLY_TO_SETTING_KEY)
+		.first<{ setting_value: string }>();
+
+	const value = row?.setting_value?.trim();
+	return value ? value : null;
+}
+
+/**
+ * Store it, or clear it. An empty address deletes the row rather than storing
+ * `""` — the difference between "no reply address" and "a broken one".
+ */
+export async function setReplyToAddress(
+	db: D1Database,
+	tenantId: string,
+	email: string | null,
+): Promise<void> {
+	const value = email?.trim() ?? "";
+
+	if (!value) {
+		await db
+			.prepare(`DELETE FROM site_settings WHERE tenant_id = ? AND setting_key = ?`)
+			.bind(tenantId, REPLY_TO_SETTING_KEY)
+			.run();
+		return;
+	}
+
+	await db
+		.prepare(
+			`INSERT INTO site_settings (tenant_id, setting_key, setting_value, updated_at)
+			 VALUES (?, ?, ?, unixepoch())
+			 ON CONFLICT(tenant_id, setting_key)
+			 DO UPDATE SET setting_value = excluded.setting_value, updated_at = unixepoch()`,
+		)
+		.bind(tenantId, REPLY_TO_SETTING_KEY, value)
+		.run();
+}
+
+/**
  * Subscribe a user to a grove's email notifications.
  * INSERT OR IGNORE — safe to call multiple times.
  */
