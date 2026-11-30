@@ -20,3 +20,4 @@ export { PostMetaDO } from "../../../services/durable-objects/src/PostMetaDO";
 export { PostContentDO } from "../../../services/durable-objects/src/PostContentDO";
 export { SentinelDO } from "../../../services/durable-objects/src/sentinel/SentinelDO";
 export { ThresholdDO } from "../../../services/durable-objects/src/ThresholdDO";
+export { FeedDO } from "../../../services/durable-objects/src/FeedDO";

@@ -99,6 +99,9 @@ declare global {
 				/** TenantDO - Per-tenant Durable Object for config, drafts, analytics */
 				TENANTS: DurableObjectNamespace;
 
+				/** FeedDO - this reader's following feed (#1548) */
+				FEED?: DurableObjectNamespace;
+
 				/** PostMetaDO - Per-post reactions, views, real-time presence */
 				POST_META: DurableObjectNamespace;
 

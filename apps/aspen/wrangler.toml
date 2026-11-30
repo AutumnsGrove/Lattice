@@ -165,6 +165,12 @@ name = "THRESHOLD"
 class_name = "ThresholdDO"
 script_name = "grove-durable-objects"
 
+# FeedDO: the following feed, one per reader (#1548)
+[[durable_objects.bindings]]
+name = "FEED"
+class_name = "FeedDO"
+script_name = "grove-durable-objects"
+
 # =============================================================================
 # Queues — a published post fans out to each subscriber's FeedDO (#1548)
 # =============================================================================
