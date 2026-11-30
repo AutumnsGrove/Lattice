@@ -41,6 +41,28 @@ class_name = "SentinelDO"
 name = "THRESHOLD"
 class_name = "ThresholdDO"
 
+# FeedDO: per-user following feed (#1548). The class was created in v8, so this
+# binding does not need a migration — the migrations block was removed in
+# 8ca1d4a73 after a dashboard reset, and re-declaring a class that exists fails.
+[[durable_objects.bindings]]
+name = "FEED"
+class_name = "FeedDO"
+
+# =============================================================================
+# Queues — post.published fans out to each subscriber's FeedDO
+# =============================================================================
+# The queue resource already exists (created for #1549, April 2026) and already
+# lists this worker as its consumer; declaring both here makes that reproducible
+# instead of living in the dashboard.
+[[queues.producers]]
+binding = "FEED_QUEUE"
+queue = "grove-feed-events"
+
+[[queues.consumers]]
+queue = "grove-feed-events"
+max_batch_size = 10
+max_batch_timeout = 5
+
 # =============================================================================
 # DO Migrations
 # =============================================================================

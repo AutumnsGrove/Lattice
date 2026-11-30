@@ -166,6 +166,13 @@ class_name = "ThresholdDO"
 script_name = "grove-durable-objects"
 
 # =============================================================================
+# Queues — a published post fans out to each subscriber's FeedDO (#1548)
+# =============================================================================
+[[queues.producers]]
+binding = "FEED_QUEUE"
+queue = "grove-feed-events"
+
+# =============================================================================
 # Environment Variables (non-sensitive)
 # =============================================================================
 [vars]

@@ -12,6 +12,7 @@ import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import * as cache from "@autumnsgrove/lattice/server/services/cache";
 import { invalidatePostCaches } from "$lib/server/post-cache";
 import { queueDigestPost } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { queueFeedPost } from "@autumnsgrove/lattice/server/services/feed";
 import { moderatePublishedContent } from "@autumnsgrove/thorn/hooks";
 import { updateLastActivity } from "@autumnsgrove/lattice/server/activity-tracking";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";
@@ -149,6 +150,8 @@ export async function updatePost(
 		AI?: Ai;
 		OPENROUTER_API_KEY?: string;
 		CACHE_KV?: KVNamespace;
+		/** Feed queue (#1548) — absent locally, so the feed is simply empty. */
+		FEED_QUEUE?: Queue;
 	},
 	waitUntil?: (promise: Promise<unknown>) => void,
 ): Promise<{ slug: string }> {
@@ -339,6 +342,19 @@ export async function updatePost(
 	// mail when the writer publishes, not every time a live post is edited. It never
 	// throws, and waitUntil keeps it off the save path.
 	if (isFirstPublish && waitUntil) {
+		// The feed's copy of the same event (#1548): the same transition, the same
+		// subscribers, a different destination.
+		waitUntil(
+			queueFeedPost(platformEnv.FEED_QUEUE, {
+				tenantId,
+				slug: newSlug || slug,
+				title,
+				excerpt: data.description || null,
+				image: data.featured_image || null,
+				publishedAt: published_at ?? unixNow,
+			}),
+		);
+
 		waitUntil(
 			queueDigestPost(db, {
 				targetTenantId: tenantId,

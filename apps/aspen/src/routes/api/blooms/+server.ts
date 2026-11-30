@@ -3,6 +3,7 @@ import { sanitizeObject } from "@autumnsgrove/lattice/utils/validation";
 import { renderMarkdown } from "@autumnsgrove/grove-markdown";
 import { getTenantDb } from "@autumnsgrove/lattice/server/services/database";
 import { queueDigestPost } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { queueFeedPost } from "@autumnsgrove/lattice/server/services/feed";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
@@ -432,6 +433,17 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		// publish. Only a post created as published counts; a draft published later
 		// goes through the update route.
 		if (isPublishing && platform.context) {
+			platform.context.waitUntil(
+				queueFeedPost(platform.env.FEED_QUEUE, {
+					tenantId,
+					slug,
+					title,
+					excerpt: data.description || null,
+					image: data.featured_image || null,
+					publishedAt: Math.floor(Date.now() / 1000),
+				}),
+			);
+
 			platform.context.waitUntil(
 				queueDigestPost(platform.env.DB, {
 					targetTenantId: tenantId,
