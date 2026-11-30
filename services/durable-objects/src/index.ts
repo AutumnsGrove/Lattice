@@ -60,6 +60,22 @@ export class FeedDO {
 		return new Response("gone", { status: 410 });
 	}
 }
+/**
+ * ExportDO was deleted in #1876 (`25f1240f4`), but Cloudflare still has live
+ * Durable Objects implemented by the class and refuses every deploy without it:
+ *
+ *   New version of script does not export class 'ExportDO' which is depended on
+ *   by existing Durable Objects. [code: 10064]
+ *
+ * The stub keeps `grove-durable-objects` deployable. Retiring the class for real
+ * is #1882's `deleted_classes` migration, not a file deletion — the same gap in
+ * the other direction.
+ */
+export class ExportDO {
+	fetch() {
+		return new Response("gone", { status: 410 });
+	}
+}
 
 // ============================================================================
 // Worker Export
