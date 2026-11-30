@@ -55,11 +55,7 @@ export class ChatDO {
 		return new Response("gone", { status: 410 });
 	}
 }
-export class FeedDO {
-	fetch() {
-		return new Response("gone", { status: 410 });
-	}
-}
+export { FeedDO } from "./FeedDO.js";
 /**
  * ExportDO was deleted in #1876 (`25f1240f4`), but Cloudflare still has live
  * Durable Objects implemented by the class and refuses every deploy without it:
@@ -84,6 +80,10 @@ export class ExportDO {
 interface Env {
 	THRESHOLD: DurableObjectNamespace;
 	TENANTS: DurableObjectNamespace;
+	/** Per-user following feed (#1548). */
+	FEED: DurableObjectNamespace;
+	/** Producer side of the feed pipeline, for continuation batches. */
+	FEED_QUEUE?: Queue;
 	DB: D1Database;
 	/** Tenant rows also live in these two; the removal registry knows which. */
 	CURIO_DB: D1Database;
@@ -982,13 +982,185 @@ async function handleTenantRemove(request: Request, env: Env): Promise<Response>
 	}
 }
 
+// ============================================================================
+// Feed queue — fan a published post out to the FeedDO of every subscriber
+// ============================================================================
+
+interface FeedQueueMessage {
+	type: string;
+	payload: {
+		tenantId: string;
+		slug: string;
+		title: string;
+		excerpt?: string | null;
+		image?: string | null;
+		publishedAt: number;
+		_offset?: number;
+	};
+	timestamp: string;
+}
+
+interface QueueEnv {
+	DB: D1Database;
+	FEED: DurableObjectNamespace;
+	FEED_QUEUE?: Queue;
+}
+
+/**
+ * Maximum subscribers to fan out per queue message.
+ *
+ * CF Workers have a 1000 subrequest limit; we stay well under with batched
+ * concurrency. A grove with more subscribers than this is finished by a
+ * continuation message.
+ */
+const FAN_OUT_BATCH_SIZE = 200;
+
+/** Concurrent DO fetches per batch — prevents a subrequest burst. */
+const FAN_OUT_CONCURRENCY = 50;
+
+/**
+ * Fan out to a slice of subscribers with bounded concurrency.
+ * Returns the number of successful deliveries.
+ */
+async function fanOutToSubscribers(
+	subscribers: { user_id: string }[],
+	ingestPayload: string,
+	env: QueueEnv,
+): Promise<number> {
+	let delivered = 0;
+
+	for (let i = 0; i < subscribers.length; i += FAN_OUT_CONCURRENCY) {
+		const chunk = subscribers.slice(i, i + FAN_OUT_CONCURRENCY);
+		const results = await Promise.allSettled(
+			chunk.map(async (subscriber) => {
+				const feedId = env.FEED.idFromName(`feed:${subscriber.user_id}`);
+				const feedDO = env.FEED.get(feedId);
+				const res = await feedDO.fetch(
+					new Request("http://do/ingest", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: ingestPayload,
+					}),
+				);
+				if (!res.ok) {
+					console.warn(`[FeedQueue] Ingest failed for user ${subscriber.user_id}: ${res.status}`);
+				}
+				return res.ok;
+			}),
+		);
+		delivered += results.filter((r) => r.status === "fulfilled" && r.value).length;
+	}
+
+	return delivered;
+}
+
+/**
+ * Deliver a published post to everyone subscribed to that grove by email.
+ *
+ * `subscriptions` is the relationship (#1548): the same list that decides who gets
+ * the digest, so unfollowing in the feed and unsubscribing from email are one
+ * action instead of two. It used to read `friends`, which was Meadow's list and
+ * left the feed and the email disagreeing about who follows whom.
+ */
+async function handleFeedQueue(
+	batch: MessageBatch<FeedQueueMessage>,
+	env: QueueEnv,
+): Promise<void> {
+	for (const message of batch.messages) {
+		const { type, payload } = message.body;
+
+		if (type !== "post.published") {
+			message.ack();
+			continue;
+		}
+
+		try {
+			// Look up tenant info for enrichment
+			const tenant = await env.DB.prepare(
+				"SELECT id, subdomain, display_name FROM tenants WHERE id = ? AND active = 1",
+			)
+				.bind(payload.tenantId)
+				.first<{ id: string; subdomain: string; display_name: string }>();
+
+			if (!tenant) {
+				console.warn(`[FeedQueue] Tenant ${payload.tenantId} not found or inactive`);
+				message.ack();
+				continue;
+			}
+
+			// Find subscribers in bounded batches
+			const offset = payload._offset || 0;
+			const subscribers = await env.DB.prepare(
+				"SELECT user_id FROM subscriptions WHERE target_tenant_id = ? LIMIT ? OFFSET ?",
+			)
+				.bind(payload.tenantId, FAN_OUT_BATCH_SIZE + 1, offset)
+				.all<{ user_id: string }>();
+
+			if (!subscribers.results.length) {
+				message.ack();
+				continue;
+			}
+
+			// Check if there are more subscribers beyond this batch
+			const hasMore = subscribers.results.length > FAN_OUT_BATCH_SIZE;
+			const batchSubscribers = hasMore
+				? subscribers.results.slice(0, FAN_OUT_BATCH_SIZE)
+				: subscribers.results;
+
+			const ingestPayload = JSON.stringify({
+				tenantId: tenant.id,
+				tenantName: tenant.display_name || tenant.subdomain,
+				tenantSubdomain: tenant.subdomain,
+				postSlug: payload.slug,
+				postTitle: payload.title,
+				postExcerpt: payload.excerpt || null,
+				postImage: payload.image || null,
+				publishedAt: payload.publishedAt,
+			});
+
+			const delivered = await fanOutToSubscribers(batchSubscribers, ingestPayload, env);
+			const failed = batchSubscribers.length - delivered;
+
+			// If more subscribers remain, re-enqueue with the next offset. Throw on
+			// send failure so the message retries instead of silently truncating.
+			if (hasMore) {
+				if (!env.FEED_QUEUE) {
+					throw new Error("[FeedQueue] FEED_QUEUE binding missing — cannot send continuation");
+				}
+				await env.FEED_QUEUE.send({
+					type: "post.published",
+					payload: { ...payload, _offset: offset + FAN_OUT_BATCH_SIZE },
+					timestamp: new Date().toISOString(),
+				});
+			}
+
+			// Retry the whole message if any deliveries failed. INSERT OR IGNORE in
+			// the DO makes retries safe for subscribers already delivered.
+			if (failed > 0) {
+				console.warn(
+					`[FeedQueue] ${failed}/${batchSubscribers.length} deliveries failed for "${payload.title}" from ${tenant.subdomain} (offset=${offset}) — retrying`,
+				);
+				message.retry();
+			} else {
+				message.ack();
+				console.log(
+					`[FeedQueue] Delivered "${payload.title}" from ${tenant.subdomain} to ${delivered} subscribers (offset=${offset}${hasMore ? ", continuation queued" : ""})`,
+				);
+			}
+		} catch (err) {
+			console.error("[FeedQueue] Error processing message:", err);
+			message.retry();
+		}
+	}
+}
+
 export default {
 	/** Daily gallery_images reconcile so storage usage and quota never depend on a manual sync. */
 	async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
 		ctx.waitUntil(syncAllTenantGalleries(env.IMAGES, env.DB));
 	},
-	async queue(_batch: MessageBatch<unknown>): Promise<void> {
-		// Stub — queue consumer configured via CF dashboard
+	async queue(batch: MessageBatch<FeedQueueMessage>, env: QueueEnv): Promise<void> {
+		await handleFeedQueue(batch, env);
 	},
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const url = new URL(request.url);

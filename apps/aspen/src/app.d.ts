@@ -78,6 +78,12 @@ declare global {
 				/** KV Namespace for caching */
 				CACHE_KV: KVNamespace;
 
+				/**
+				 * Feed queue — a published post fans out to each subscriber's FeedDO
+				 * (#1548). Optional so a local stack without the queue still boots.
+				 */
+				FEED_QUEUE?: Queue;
+
 				/** R2 Bucket for images and media */
 				IMAGES: R2Bucket;
 
