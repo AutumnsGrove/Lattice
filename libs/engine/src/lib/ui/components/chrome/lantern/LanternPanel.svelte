@@ -4,12 +4,11 @@
 	import { friendsStore } from "$lib/ui/stores/friends.svelte";
 	import { wandererStore, getArborHref, buildGroveHref } from "$lib/ui/stores/wanderer.svelte";
 	import { getDestinations, getServices } from "./destinations";
-	import LanternFriendCard from "./LanternFriendCard.svelte";
 	import LanternAddFriends from "./LanternAddFriends.svelte";
-	import LanternVisitingCard from "./LanternVisitingCard.svelte";
+	import LanternFollowing from "./LanternFollowing.svelte";
 	import LanternTermHelp from "./LanternTermHelp.svelte";
 	import type { LanternLayoutData } from "./types";
-	import { authIcons, actionIcons } from "@autumnsgrove/prism/icons";
+	import { actionIcons } from "@autumnsgrove/prism/icons";
 	import { api } from "$lib/utils/api";
 
 	interface Props {
@@ -27,21 +26,13 @@
 	// visited grove's admin panel.
 	const services = $derived(getServices(data.homeGrove, wandererStore.currentGrove));
 	// Settings cog at the top of the panel uses the same rule.
-	const settingsHref = $derived(
-		getArborHref(data.homeGrove, wandererStore.currentGrove),
-	);
+	const settingsHref = $derived(getArborHref(data.homeGrove, wandererStore.currentGrove));
 	const activeItems = $derived(lanternStore.activeTab === "destinations" ? destinations : services);
 	const homeLabel = $derived(groveModeStore.current ? "Return to Your Grove" : "Back to My Site");
 
 	/** The grove the user is visiting (not their own), if any.
 	 *  Uses wandererStore for reliable home-vs-visiting detection (#1524). */
-	const visiting = $derived(
-		wandererStore.isVisiting ? data.visitingGrove : null,
-	);
-	/** Whether the user already follows the visited grove */
-	const alreadyFollowing = $derived(
-		visiting ? friendsStore.isFriend(visiting.tenantId) : false,
-	);
+	const visiting = $derived(wandererStore.isVisiting ? data.visitingGrove : null);
 
 	// Local dev only — switch which seeded tenant's owner the demo session
 	// acts as (independent of which grove is being viewed). See
@@ -81,7 +72,7 @@
 <div
 	bind:this={panelRef}
 	class="lantern-panel z-grove-overlay bg-surface/90 backdrop-blur-xl border border-default shadow-lg"
-	class:has-friends={friendsStore.hasFriends}
+	class:has-following={friendsStore.loaded}
 	class:has-demo-identities={!!data.demoIdentities}
 	role="dialog"
 	aria-modal="true"
@@ -189,30 +180,11 @@
 					</div>
 				</div>
 
-				<!-- Right column: friends (only when user has friends) -->
-				{#if friendsStore.hasFriends}
-					<div class="friends-column border-l border-default pl-3">
-						<div class="flex items-center justify-between">
-							<h3 class="text-[0.8125rem] font-semibold text-foreground m-0">Friends</h3>
-							<button
-								type="button"
-								class="add-friends-btn flex items-center justify-center min-w-[44px] min-h-[44px] -m-[9px] rounded-md border-none bg-transparent text-foreground-muted cursor-pointer transition-colors hover:text-accent-muted hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
-								onclick={() => lanternStore.setView("add-friends")}
-								aria-label="Add friends"
-							>
-								<authIcons.userPlus size={14} />
-							</button>
-						</div>
-
-						{#if visiting && !alreadyFollowing}
-							<LanternVisitingCard grove={visiting} />
-						{/if}
-
-						<div class="friends-list flex-1 overflow-y-auto flex flex-col gap-0.5 max-h-60">
-							{#each friendsStore.friends as friend (friend.tenantId)}
-								<LanternFriendCard {friend} visiting={visiting?.tenantId === friend.tenantId} />
-							{/each}
-						</div>
+				<!-- Right column: the following feed (#1548). It replaced the friends
+				     column, so Add Friend and the visiting card live inside it. -->
+				{#if friendsStore.loaded}
+					<div class="following-column">
+						<LanternFollowing {visiting} />
 					</div>
 				{/if}
 
@@ -244,23 +216,6 @@
 				{/if}
 			</div>
 
-			<!-- Visiting grove prompt when no friends yet -->
-			{#if visiting && !alreadyFollowing && !friendsStore.hasFriends && friendsStore.loaded}
-				<LanternVisitingCard grove={visiting} />
-			{/if}
-
-			<!-- Add friends CTA when no friends yet (hide while loading) -->
-			{#if !friendsStore.hasFriends && friendsStore.loaded}
-				<button
-					type="button"
-					class="add-friends-cta flex items-center justify-center gap-2 py-2 px-2 rounded-lg border border-dashed border-default bg-transparent text-foreground-muted text-[0.8125rem] cursor-pointer transition-colors hover:text-accent-muted hover:border-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
-					onclick={() => lanternStore.setView("add-friends")}
-				>
-					<authIcons.userPlus size={16} />
-					<span>Add Friends</span>
-				</button>
-			{/if}
-
 			{#if friendsStore.loading}
 				<p
 					class="text-center text-foreground-muted text-[0.8125rem] py-2 m-0"
@@ -286,7 +241,7 @@
 		animation: lantern-open 200ms ease both;
 	}
 
-	.lantern-panel.has-friends {
+	.lantern-panel.has-following {
 		width: 520px;
 	}
 
@@ -294,7 +249,7 @@
 		width: 480px;
 	}
 
-	.lantern-panel.has-friends.has-demo-identities {
+	.lantern-panel.has-following.has-demo-identities {
 		width: 680px;
 	}
 
@@ -334,7 +289,7 @@
 		gap: 0.5rem;
 	}
 
-	.friends-column {
+	.following-column {
 		width: 180px;
 		flex-shrink: 0;
 		display: flex;
@@ -385,7 +340,7 @@
 			animation: none;
 		}
 
-		.friends-column {
+		.following-column {
 			animation: none;
 		}
 	}
@@ -393,9 +348,9 @@
 	/* Responsive: collapse to single column on narrow screens */
 	@media (max-width: 560px) {
 		.lantern-panel,
-		.lantern-panel.has-friends,
+		.lantern-panel.has-following,
 		.lantern-panel.has-demo-identities,
-		.lantern-panel.has-friends.has-demo-identities {
+		.lantern-panel.has-following.has-demo-identities {
 			width: calc(100vw - 2rem);
 			max-width: 400px;
 		}
@@ -404,7 +359,7 @@
 			flex-direction: column;
 		}
 
-		.friends-column,
+		.following-column,
 		.identity-column {
 			width: 100%;
 			border-left: none;
