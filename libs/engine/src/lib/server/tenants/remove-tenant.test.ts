@@ -35,7 +35,16 @@ function fakeDb(seed: Record<string, string[]> = {}): { db: RemovalDatabase; sta
 					return {
 						async first<T>() {
 							state.counts++;
-							const match = /FROM (\w+) WHERE (\w+) = \?/.exec(trimmed);
+							// The subscriber-token statements reach through a subquery, which
+							// the generic shape cannot read. They are counted against the email
+							// they were issued for, which is what the removal cares about.
+							if (/subscription_unsubscribe_tokens/.test(trimmed) && /IN \(SELECT/.test(trimmed)) {
+								const n = (state.rows.subscription_unsubscribe_tokens ?? []).filter(
+									(row) => row === `email=${value}`,
+								).length;
+								return { n } as T;
+							}
+							const match = /FROM (\w+) WHERE (?:LOWER\()?(\w+)\)? = \?/.exec(trimmed);
 							if (!match) return { n: 0 } as T;
 							const [, table, column] = match;
 							const mine = state.rows[table] ?? [];
@@ -52,7 +61,21 @@ function fakeDb(seed: Record<string, string[]> = {}): { db: RemovalDatabase; sta
 								state.auditInserts++;
 								return {};
 							}
-							const match = /DELETE FROM (\w+) WHERE (\w+) = \?/.exec(trimmed);
+							if (
+								/DELETE FROM subscription_unsubscribe_tokens/.test(trimmed) &&
+								/IN \(SELECT/.test(trimmed)
+							) {
+								state.deletes.push({
+									table: "subscription_unsubscribe_tokens",
+									column: "email",
+									value,
+								});
+								state.rows.subscription_unsubscribe_tokens = (
+									state.rows.subscription_unsubscribe_tokens ?? []
+								).filter((row) => row !== `email=${value}`);
+								return {};
+							}
+							const match = /DELETE FROM (\w+) WHERE (?:LOWER\()?(\w+)\)? = \?/.exec(trimmed);
 							if (!match) return {};
 							const [, table, column] = match;
 							if (state.failDeleteOn === table) throw new Error(`boom: ${table}`);
@@ -91,11 +114,12 @@ describe("planTenantRemoval", () => {
 		const plan = await planTenantRemoval({ engine: engine.db, curios: curios.db }, target);
 
 		// One count per tenant column per registered table, plus the tenants row
-		// itself (keyed on id, so a tenant_id sweep would never reach it).
+		// itself (keyed on id, so a tenant_id sweep would never reach it), plus the
+		// two person-scoped counts: their subscriptions and their tokens (#1866).
 		const expectedCounts =
 			TENANT_TABLE_REGISTRY.filter(
 				(e) => e.database === "engine" || e.database === "curios",
-			).reduce((sum, e) => sum + e.columns.length, 0) + 1;
+			).reduce((sum, e) => sum + e.columns.length, 0) + 3;
 		expect(engine.state.counts + curios.state.counts).toBe(expectedCounts);
 	});
 
@@ -600,5 +624,77 @@ describe("formatting", () => {
 			dryRun: false,
 		});
 		expect(formatRemovalResult(result)).toContain("NO — the site may still serve");
+	});
+});
+
+describe("a deleted account stops receiving mail (#1866)", () => {
+	/**
+	 * The tenant sweep is keyed on the tenant, so it removes this grove's *readers*
+	 * and leaves the rows where this person is the reader in someone else's grove.
+	 * Those keep the digest cron sending to an address we were asked to forget.
+	 */
+	function seedWithSubscriptions(): Record<string, string[]> {
+		return {
+			...seedForTenant(),
+			// One reader of this grove, and the owner's own subscription elsewhere.
+			subscriptions: ["target_tenant_id=t-1", "email=spam@example.com"],
+			subscription_unsubscribe_tokens: ["email=spam@example.com"],
+		};
+	}
+
+	it("counts them in the plan, so the operator sees them before they go", async () => {
+		const engine = fakeDb(seedWithSubscriptions());
+
+		const plan = await planTenantRemoval({ engine: engine.db }, target);
+		const mine = plan.tables.filter((entry) => entry.columns.includes("email (as reader)"));
+
+		expect(mine.map((entry) => [entry.table, entry.rows])).toEqual([
+			["subscriptions", 1],
+			["subscription_unsubscribe_tokens", 1],
+		]);
+	});
+
+	it("deletes their tokens and subscriptions, not only this grove's readers", async () => {
+		const engine = fakeDb(seedWithSubscriptions());
+
+		const result = await removeTenant({ engine: engine.db }, target, {
+			reason: "account closed",
+			dryRun: false,
+		});
+
+		expect(engine.state.deletes).toEqual(
+			expect.arrayContaining([
+				{ table: "subscription_unsubscribe_tokens", column: "email", value: "spam@example.com" },
+				{ table: "subscriptions", column: "email", value: "spam@example.com" },
+			]),
+		);
+		// Tokens before the subscriptions they belong to: D1 has foreign keys off,
+		// so nothing cascades and the order is what makes it complete.
+		const tokenIndex = engine.state.deletes.findIndex(
+			(entry) => entry.table === "subscription_unsubscribe_tokens",
+		);
+		const subIndex = engine.state.deletes.findIndex(
+			(entry) => entry.table === "subscriptions" && entry.column === "email",
+		);
+		expect(tokenIndex).toBeLessThan(subIndex);
+
+		expect(result.leftovers).toEqual([]);
+	});
+
+	it("verifies it, so a removal that left mail flowing cannot report success", async () => {
+		const engine = fakeDb(seedWithSubscriptions());
+		// Simulate the cleanup failing: the delete throws, and the sweep cannot
+		// pretend the account is gone.
+		engine.state.failDeleteOn = "subscriptions";
+
+		const result = await removeTenant({ engine: engine.db }, target, {
+			reason: "account closed",
+			dryRun: false,
+		});
+
+		expect(result.failures.some((failure) => /subscriber cleanup failed/.test(failure.error))).toBe(
+			true,
+		);
+		expect(result.leftovers.length).toBeGreaterThan(0);
 	});
 });
