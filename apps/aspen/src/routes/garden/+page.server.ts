@@ -1,5 +1,6 @@
 import { getAllPosts } from "@autumnsgrove/grove-markdown";
 import * as cache from "@autumnsgrove/lattice/server/services/cache";
+import { postListCacheKey, readPostCacheGeneration } from "$lib/server/post-cache";
 import { emailsMatch } from "@autumnsgrove/lattice/utils/user";
 import type { PageServerLoad } from "./$types.js";
 
@@ -83,12 +84,14 @@ export const load: PageServerLoad = async ({ locals, platform, setHeaders }) => 
 	const db = platform?.env?.DB;
 	const kv = platform?.env?.CACHE_KV;
 
-	// Try to get from cache first, or compute from D1
-	if (kv && db && tenantId) {
-		const cacheKey = `garden:list:${tenantId}`;
+	// The key carries the tenant's current generation, so a purge in flight
+	// cannot be re-cached underneath it — see lib/server/post-cache.ts.
+	// `null` generation means the counter could not be read: skip the cache.
+	const generation = kv && db && tenantId ? await readPostCacheGeneration(kv, tenantId) : null;
 
+	if (kv && db && tenantId && generation !== null) {
 		try {
-			posts = await cache.getOrSet<PostMeta[]>(kv, cacheKey, {
+			posts = await cache.getOrSet<PostMeta[]>(kv, postListCacheKey(tenantId, generation), {
 				ttl: CACHE_TTL_SECONDS,
 				compute: async () => {
 					const result = await db.prepare(POSTS_WITH_BLAZES_SQL).bind(tenantId).all<PostRow>();
