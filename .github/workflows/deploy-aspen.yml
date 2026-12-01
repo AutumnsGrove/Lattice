@@ -37,5 +37,5 @@ jobs:
       # the deploy, removes the window where new code is live against an old
       # schema. Serialised by the `concurrency` group above.
       run-migrations: true
-      migration-db: grove-engine-db
+      migration-db: grove-engine-db,grove-curios-db
     secrets: inherit
