@@ -5,7 +5,7 @@
       "name": "DeepSeek V4.1 Flash (1017)",
       "category": "generation",
       "provider": "openrouter",
-      "cost": { "input": 0.04, "output": 0.1 },
+      "cost": { "input": 0.02, "output": 0.2 },
       "quality": "high",
       "speed": "fast",
       "supportsTools": true,
