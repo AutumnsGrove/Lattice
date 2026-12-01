@@ -259,12 +259,22 @@ export const actions: Actions = {
 		const { pollId } = parsed.data;
 
 		try {
-			await db
+			const archived = await db
 				.prepare(
 					`UPDATE polls SET status = 'archived', updated_at = datetime('now') WHERE id = ? AND tenant_id = ?`,
 				)
 				.bind(pollId, tenantId)
 				.run();
+
+			// The WHERE clause already scopes by tenant, so a poll that is not
+			// theirs changes nothing — and still used to answer "Poll archived."
+			// A toast for a no-op is a lie the owner cannot see through.
+			if ((archived.meta?.changes ?? 0) === 0) {
+				return fail(404, {
+					error: CURIO_ERRORS.POLL_NOT_FOUND.userMessage,
+					error_code: CURIO_ERRORS.POLL_NOT_FOUND.code,
+				});
+			}
 
 			return { success: true, message: "Poll archived." };
 		} catch (error) {
@@ -398,10 +408,17 @@ export const actions: Actions = {
 				.bind(pollId, tenantId)
 				.run();
 
-			await db
+			const removed = await db
 				.prepare(`DELETE FROM polls WHERE id = ? AND tenant_id = ?`)
 				.bind(pollId, tenantId)
 				.run();
+
+			if ((removed.meta?.changes ?? 0) === 0) {
+				return fail(404, {
+					error: CURIO_ERRORS.POLL_NOT_FOUND.userMessage,
+					error_code: CURIO_ERRORS.POLL_NOT_FOUND.code,
+				});
+			}
 
 			return { success: true, message: "Poll deleted." };
 		} catch (error) {
