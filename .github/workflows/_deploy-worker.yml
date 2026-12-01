@@ -79,7 +79,7 @@ on:
         type: boolean
         default: false
       migration-db:
-        description: "D1 database name for migrations"
+        description: "D1 database name(s) for migrations, comma-separated"
         required: false
         type: string
         default: ""
@@ -199,19 +199,34 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          for attempt in 1 2; do
-            if pnpm exec wrangler d1 migrations apply "${{ inputs.migration-db }}" --remote; then
-              exit 0
-            fi
-            if [ "$attempt" = "1" ]; then
-              echo "::warning::migrations failed on attempt 1 — retrying in 10s"
-              echo "A concurrent runner may be applying the same migration."
-              sleep 10
+          # A worker can own more than one database — aspen keeps its pages in
+          # grove-engine-db and its curios in grove-curios-db — so this takes a
+          # list. Accepting one name keeps every existing caller working.
+          failed=""
+          for db in $(echo "${{ inputs.migration-db }}" | tr ',' ' '); do
+            applied=0
+            for attempt in 1 2; do
+              if pnpm exec wrangler d1 migrations apply "$db" --remote; then
+                applied=1
+                break
+              fi
+              if [ "$attempt" = "1" ]; then
+                echo "::warning::migrations for $db failed on attempt 1 — retrying in 10s"
+                echo "A concurrent runner may be applying the same migration."
+                sleep 10
+              fi
+            done
+            if [ "$applied" = "0" ]; then
+              echo "::error::migrations for $db did not apply after two attempts"
+              failed="$failed $db"
             fi
           done
 
-          echo "::error::migrations for ${{ inputs.migration-db }} did not apply after two attempts"
-          exit 1
+          # One database failing should not hide another's result: both are
+          # reported, then the step fails.
+          if [ -n "$failed" ]; then
+            exit 1
+          fi
 
       - name: Run pre-deploy command
         if: inputs.pre-deploy-command != ''
