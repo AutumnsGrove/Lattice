@@ -210,8 +210,14 @@ export const CACHE_KEYS = {
 	post: (tenantId: string, slug: string, generation: string) =>
 		`grove:garden:${tenantId}:g${generation}:${slug}`,
 	list: (tenantId: string, generation: string) => `grove:garden:list:${tenantId}:g${generation}`,
-	/** The counter a purge moves. */
-	generation: (tenantId: string) => `grove:garden:gen:${tenantId}`,
+	/**
+	 * The counter a purge moves.
+	 *
+	 * The one key here without the cache service's `grove:` prefix: it is a
+	 * pointer, not a cached value, so it is written with raw KV and no TTL —
+	 * see `lib/server/post-cache.ts`.
+	 */
+	generation: (tenantId: string) => `garden:gen:${tenantId}`,
 };
 
 /**

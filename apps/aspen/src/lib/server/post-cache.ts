@@ -33,7 +33,14 @@
 
 import * as cache from "@autumnsgrove/lattice/server/services/cache";
 
-/** Where a tenant's current cache generation lives. */
+/**
+ * Where a tenant's current cache generation lives.
+ *
+ * Written with raw KV rather than the cache service, so it carries no `grove:`
+ * prefix and no TTL. It is a pointer, not a cached value: expiring it would
+ * silently reset a tenant to generation 0, and the cache service's default TTL
+ * is the one thing this key must not have.
+ */
 const GENERATION_KEY = (tenantId: string) => `garden:gen:${tenantId}`;
 
 /** The generation a tenant starts at, before any purge has happened. */
