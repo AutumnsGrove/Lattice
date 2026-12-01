@@ -108,11 +108,10 @@ describe("site settings", () => {
 
 			expect(features.status).toBe(200);
 
-			// Svelte's SSR markers wrap the number, so read the rendered text
-			// rather than the markup.
-			const text = features.html.replace(/<!--.*?-->/g, "");
-			expect(text).not.toContain("19 curios");
-			expect(text).toContain("4 curios");
+			// The count and the noun are one expression in the markup, so Svelte's SSR
+			// markers wrap both and "4 curios" reads contiguously in the raw HTML.
+			expect(features.html).not.toContain("19 curios");
+			expect(features.html).toContain("4 curios");
 		});
 	});
 
