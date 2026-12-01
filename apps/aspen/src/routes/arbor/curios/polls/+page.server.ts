@@ -3,6 +3,7 @@ import { fail } from "@sveltejs/kit";
 import { z } from "zod";
 import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import { stripHtml } from "@autumnsgrove/curios/sanitize";
+import { requireTenantOwner } from "$lib/server/tenant-access";
 import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	generatePollId,
@@ -124,6 +125,14 @@ const PollIdSchema = z.object({
 
 export const actions: Actions = {
 	create: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
@@ -216,6 +225,14 @@ export const actions: Actions = {
 	},
 
 	archive: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
@@ -252,6 +269,14 @@ export const actions: Actions = {
 	},
 
 	duplicate: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
@@ -325,6 +350,14 @@ export const actions: Actions = {
 	},
 
 	remove: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 

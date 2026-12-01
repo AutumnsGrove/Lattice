@@ -23,6 +23,7 @@ import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import { createSecretsManager } from "@autumnsgrove/lattice/server/secrets";
 import { AI_SECRETS } from "@autumnsgrove/lyra-lumen/secrets";
 import { readAiKeySource } from "$lib/server/ai-key";
+import { requireTenantOwner } from "$lib/server/tenant-access";
 import type { Actions, PageServerLoad } from "./$types";
 
 /** Lumen refuses a longer key at its own boundary; refuse it here first. */
@@ -39,10 +40,11 @@ export const actions: Actions = {
 	save: async ({ request, locals, platform }) => {
 		const env = platform?.env;
 
-		if (!locals.user || !locals.tenantId) {
-			return fail(403, {
-				error: ARBOR_ERRORS.UNAUTHORIZED.userMessage,
-				error_code: ARBOR_ERRORS.UNAUTHORIZED.code,
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
 			});
 		}
 
@@ -96,10 +98,11 @@ export const actions: Actions = {
 	remove: async ({ locals, platform }) => {
 		const env = platform?.env;
 
-		if (!locals.user || !locals.tenantId) {
-			return fail(403, {
-				error: ARBOR_ERRORS.UNAUTHORIZED.userMessage,
-				error_code: ARBOR_ERRORS.UNAUTHORIZED.code,
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
 			});
 		}
 
