@@ -112,6 +112,20 @@ describe("invalidatePostCaches", () => {
 		expect(cache.del).not.toHaveBeenCalled();
 	});
 
+	it("moves the generation even when the previous one cannot be read", async () => {
+		// A read failure must not turn a purge into a no-op: the bump does not
+		// depend on knowing the old generation. What is lost is only the tidy-up,
+		// and those keys fall out of reach on their own — no reader will look at
+		// them again.
+		const kv = fakeKv("1000");
+		kv.get.mockRejectedValueOnce(new Error("KV unavailable"));
+
+		await invalidatePostCaches(asKv(kv), TENANT, SLUG);
+
+		expect(kv.store.get(GENERATION_KEY)).not.toBe("1000");
+		expect(cache.del).not.toHaveBeenCalled();
+	});
+
 	it("swallows a failure to delete the stale keys", async () => {
 		// The caller is usually a writer that has already committed. A cache that
 		// cannot be cleaned is not a reason to fail the write.

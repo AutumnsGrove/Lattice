@@ -108,6 +108,10 @@ export async function invalidatePostCaches(
 ): Promise<void> {
 	if (!kv) return;
 
+	// The bump has already happened inside `bumpGeneration` — it does not depend
+	// on reading the previous generation. A null here means only that we cannot
+	// name the keys worth deleting, so the tidy-up is skipped and the bump
+	// stands on its own.
 	const previous = await bumpGeneration(kv, tenantId);
 	if (previous === null) return;
 
