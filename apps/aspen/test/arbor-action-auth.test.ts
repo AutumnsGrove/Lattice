@@ -200,36 +200,34 @@ describe("arbor form actions ask who is writing", () => {
 // ── what landed ─────────────────────────────────────────────────────────────
 
 async function galleryTitle(tenantId: string) {
-	const row = await env.CURIO_DB.prepare(
-		"SELECT gallery_title FROM gallery_curio_config WHERE tenant_id = ?",
-	)
+	const row = await env
+		.CURIO_DB!.prepare("SELECT gallery_title FROM gallery_curio_config WHERE tenant_id = ?")
 		.bind(tenantId)
 		.first<{ gallery_title: string | null }>();
 	return row?.gallery_title ?? null;
 }
 
 async function guestbookPrompt(tenantId: string) {
-	const row = await env.CURIO_DB.prepare(
-		"SELECT custom_prompt FROM guestbook_config WHERE tenant_id = ?",
-	)
+	const row = await env
+		.CURIO_DB!.prepare("SELECT custom_prompt FROM guestbook_config WHERE tenant_id = ?")
 		.bind(tenantId)
 		.first<{ custom_prompt: string | null }>();
 	return row?.custom_prompt ?? null;
 }
 
 async function timelineOwnerName(tenantId: string) {
-	const row = await env.CURIO_DB.prepare(
-		"SELECT owner_name FROM timeline_curio_config WHERE tenant_id = ?",
-	)
+	const row = await env
+		.CURIO_DB!.prepare("SELECT owner_name FROM timeline_curio_config WHERE tenant_id = ?")
 		.bind(tenantId)
 		.first<{ owner_name: string | null }>();
 	return row?.owner_name ?? null;
 }
 
 async function replyTo(tenantId: string) {
-	const row = await env.DB.prepare(
-		"SELECT setting_value FROM site_settings WHERE tenant_id = ? AND setting_key = 'reply_to_email'",
-	)
+	const row = await env
+		.DB!.prepare(
+			"SELECT setting_value FROM site_settings WHERE tenant_id = ? AND setting_key = 'reply_to_email'",
+		)
 		.bind(tenantId)
 		.first<{ setting_value: string }>();
 	return row?.setting_value ?? null;

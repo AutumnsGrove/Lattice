@@ -78,7 +78,7 @@ export const actions: Actions = {
 
 		try {
 			const secrets = await createSecretsManager(env);
-			await secrets.setSecret(locals.tenantId, AI_SECRETS.openRouterKey, key);
+			await secrets.setSecret(access.tenantId, AI_SECRETS.openRouterKey, key);
 
 			return {
 				success: "Saved. Every AI feature in your grove will use this key.",
@@ -117,8 +117,8 @@ export const actions: Actions = {
 			const secrets = await createSecretsManager(env);
 
 			// Both names, because "there is one key" has to be true on the way out too.
-			await secrets.deleteSecret(locals.tenantId, AI_SECRETS.openRouterKey);
-			await secrets.deleteSecret(locals.tenantId, AI_SECRETS.legacyOpenRouterKey);
+			await secrets.deleteSecret(access.tenantId, AI_SECRETS.openRouterKey);
+			await secrets.deleteSecret(access.tenantId, AI_SECRETS.legacyOpenRouterKey);
 
 			return {
 				success: "Removed. AI features will ask you to add a key before they run again.",
