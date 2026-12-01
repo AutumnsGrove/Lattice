@@ -5,6 +5,7 @@
  * POST — Create a new poll (admin)
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
@@ -110,18 +111,10 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "polls");
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
-	}
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
 	let body: Record<string, unknown>;

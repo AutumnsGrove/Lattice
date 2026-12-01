@@ -37,6 +37,17 @@ const {
 	thresholdCheckMock: vi.fn().mockResolvedValue(null),
 }));
 
+/**
+ * The ownership guard is proven in `test/curio-api-gates.test.ts` against the
+ * real worker. Here it would need a database this unit test does not have, so it
+ * is stubbed to the tenant the fixture already carries.
+ */
+vi.mock("$lib/server/tenant-access", () => ({
+	assertTenantOwner: vi.fn(async (_platform: unknown, locals: { tenantId: string }) => {
+		return locals.tenantId;
+	}),
+}));
+
 vi.mock("@sveltejs/kit", () => ({
 	json: (data: unknown, init?: { status?: number }) => ({
 		status: init?.status ?? 200,

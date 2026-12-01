@@ -13,6 +13,7 @@
  * 2. Commits API (backfill) - Complete history, per-repo queries
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import type { Commit } from "@autumnsgrove/curios/timeline";
@@ -63,15 +64,11 @@ interface BackfillRequest {
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.DB; // Core DB for SecretsManager (tenant_secrets, tenants)
 	const curioDb = platform?.env?.CURIO_DB; // Curio DB for timeline_* tables
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "timeline-backfill");
 	const user = locals.user;
 
 	if (!db || !curioDb) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	if (!user) {

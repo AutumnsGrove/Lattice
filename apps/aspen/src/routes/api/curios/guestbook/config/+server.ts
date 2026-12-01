@@ -5,6 +5,7 @@
  * POST — Update guestbook config
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
@@ -41,6 +42,14 @@ interface ConfigRow {
 // GET — Fetch config
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * The guestbook's display settings, for the public page.
+ *
+ * Deliberately open: `CurioGuestbook` fetches this to render a grove's guestbook
+ * for a visitor who is not signed in. It carries only what the page shows —
+ * style, page size, approval and emoji preferences, the prompt — and nothing an
+ * owner alone should see. The write in this file is guarded.
+ */
 export const GET: RequestHandler = async ({ platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = locals.tenantId;
@@ -51,10 +60,6 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 
 	if (!tenantId) {
 		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
-	}
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
 	const config = await db
@@ -123,18 +128,10 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "guestbook-config");
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
-	}
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
 	let body: Record<string, unknown>;
