@@ -85,8 +85,7 @@
 							<Waystone slug="what-are-reeds" label="Learn about Reeds comments" />
 						</div>
 						<p class="feature-description">
-							Threaded comments that let <GroveTerm interactive term="wanderer"
-								>Wanderers</GroveTerm
+							Threaded comments that let <GroveTerm interactive term="wanderer">Wanderers</GroveTerm
 							> leave thoughts on your <GroveTerm interactive term="bloom">blooms</GroveTerm>.
 						</p>
 					</div>
@@ -107,8 +106,9 @@
 							<Waystone slug="what-are-curios" label="Learn about Curios" />
 						</div>
 						<p class="feature-description">
-							Guestbooks, counters, polls, shrines, ambient sounds, and more — 19 curios
-							that make your site feel alive.
+							Guestbooks, polls, galleries, and a timeline of your work —
+							{#if data.curiosTotal > 0}{data.curiosTotal + " curios"}{:else}curios{/if} that make your
+							site feel alive.
 							{#if data.curiosCount > 0}
 								<span class="curio-count">{data.curiosCount} active</span>
 							{/if}
