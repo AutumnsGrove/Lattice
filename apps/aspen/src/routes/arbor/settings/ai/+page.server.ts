@@ -23,6 +23,7 @@ import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import { createSecretsManager } from "@autumnsgrove/lattice/server/secrets";
 import { AI_SECRETS } from "@autumnsgrove/lyra-lumen/secrets";
 import { readAiKeySource } from "$lib/server/ai-key";
+import { requireTenantOwner } from "$lib/server/tenant-access";
 import type { Actions, PageServerLoad } from "./$types";
 
 /** Lumen refuses a longer key at its own boundary; refuse it here first. */
@@ -39,10 +40,11 @@ export const actions: Actions = {
 	save: async ({ request, locals, platform }) => {
 		const env = platform?.env;
 
-		if (!locals.user || !locals.tenantId) {
-			return fail(403, {
-				error: ARBOR_ERRORS.UNAUTHORIZED.userMessage,
-				error_code: ARBOR_ERRORS.UNAUTHORIZED.code,
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
 			});
 		}
 
@@ -76,7 +78,7 @@ export const actions: Actions = {
 
 		try {
 			const secrets = await createSecretsManager(env);
-			await secrets.setSecret(locals.tenantId, AI_SECRETS.openRouterKey, key);
+			await secrets.setSecret(access.tenantId, AI_SECRETS.openRouterKey, key);
 
 			return {
 				success: "Saved. Every AI feature in your grove will use this key.",
@@ -96,10 +98,11 @@ export const actions: Actions = {
 	remove: async ({ locals, platform }) => {
 		const env = platform?.env;
 
-		if (!locals.user || !locals.tenantId) {
-			return fail(403, {
-				error: ARBOR_ERRORS.UNAUTHORIZED.userMessage,
-				error_code: ARBOR_ERRORS.UNAUTHORIZED.code,
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
 			});
 		}
 
@@ -114,8 +117,8 @@ export const actions: Actions = {
 			const secrets = await createSecretsManager(env);
 
 			// Both names, because "there is one key" has to be true on the way out too.
-			await secrets.deleteSecret(locals.tenantId, AI_SECRETS.openRouterKey);
-			await secrets.deleteSecret(locals.tenantId, AI_SECRETS.legacyOpenRouterKey);
+			await secrets.deleteSecret(access.tenantId, AI_SECRETS.openRouterKey);
+			await secrets.deleteSecret(access.tenantId, AI_SECRETS.legacyOpenRouterKey);
 
 			return {
 				success: "Removed. AI features will ask you to add a key before they run again.",

@@ -11,6 +11,8 @@ import {
 } from "@autumnsgrove/curios/gallery";
 import { z } from "zod";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
+import { requireTenantOwner } from "$lib/server/tenant-access";
+import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
 
 // ─── Zod schema for gallery config form (Rootwork Phase 3) ──────────
 const GalleryConfigSchema = z.object({
@@ -185,6 +187,14 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 
 export const actions: Actions = {
 	save: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 

@@ -4,6 +4,8 @@ import { z } from "zod";
 import { logGroveError } from "@autumnsgrove/lattice/errors";
 import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
+import { requireTenantOwner } from "$lib/server/tenant-access";
+import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	DEFAULT_GUESTBOOK_CONFIG,
 	GUESTBOOK_STYLE_OPTIONS,
@@ -166,6 +168,14 @@ const SaveGuestbookSchema = z.object({
 
 export const actions: Actions = {
 	save: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 

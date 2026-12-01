@@ -4,6 +4,7 @@ import {
 	getReplyToAddress,
 	setReplyToAddress,
 } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { requireTenantOwner } from "$lib/server/tenant-access";
 import type { Actions, PageServerLoad } from "./$types";
 
 /** Deliberately loose: one @, something either side, a dot in the domain. */
@@ -75,6 +76,11 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
  */
 export const actions: Actions = {
 	saveReplyTo: async ({ request, locals, platform }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, { replyToError: access.error.userMessage });
+		}
+
 		if (!platform?.env?.DB) return fail(503, { replyToError: "Database unavailable" });
 
 		const tenantId = locals.tenantId;

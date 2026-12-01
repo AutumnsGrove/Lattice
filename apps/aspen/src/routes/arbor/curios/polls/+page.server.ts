@@ -5,6 +5,8 @@ import { logGroveError } from "@autumnsgrove/lattice/errors";
 import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import { stripHtml } from "@autumnsgrove/curios/sanitize";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
+import { requireTenantOwner } from "$lib/server/tenant-access";
+import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	generatePollId,
 	generateOptionId,
@@ -126,6 +128,14 @@ const PollIdSchema = z.object({
 
 export const actions: Actions = {
 	create: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
@@ -221,6 +231,14 @@ export const actions: Actions = {
 	},
 
 	archive: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
@@ -260,6 +278,14 @@ export const actions: Actions = {
 	},
 
 	duplicate: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
@@ -339,6 +365,14 @@ export const actions: Actions = {
 	},
 
 	remove: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
