@@ -6,7 +6,6 @@ import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import { stripHtml } from "@autumnsgrove/curios/sanitize";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import { requireTenantOwner } from "$lib/server/tenant-access";
-import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	generatePollId,
 	generateOptionId,
