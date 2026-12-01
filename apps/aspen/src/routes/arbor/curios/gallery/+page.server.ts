@@ -9,23 +9,23 @@ import {
 	sanitizeCustomCss,
 } from "@autumnsgrove/curios/gallery";
 import { z } from "zod";
-import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
+import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 
 // ─── Zod schema for gallery config form (Rootwork Phase 3) ──────────
 const GalleryConfigSchema = z.object({
-	enabled: z.string().optional().default("false"),
+	enabled: zCheckbox(),
 	r2Bucket: z.string().optional().default("grove-media"),
 	cdnBaseUrl: z.string().optional().default("https://cdn.grove.place"),
 	galleryTitle: z.string().optional().default(""),
 	galleryDescription: z.string().optional().default(""),
 	itemsPerPage: z.coerce.number().int().min(10).max(100).default(30),
 	sortOrder: z.string().optional().default(DEFAULT_GALLERY_CONFIG.sortOrder),
-	showDescriptions: z.string().optional().default("false"),
-	showDates: z.string().optional().default("false"),
-	showTags: z.string().optional().default("false"),
-	enableLightbox: z.string().optional().default("false"),
-	enableSearch: z.string().optional().default("false"),
-	enableFilters: z.string().optional().default("false"),
+	showDescriptions: zCheckbox(),
+	showDates: zCheckbox(),
+	showTags: zCheckbox(),
+	enableLightbox: zCheckbox(),
+	enableSearch: zCheckbox(),
+	enableFilters: zCheckbox(),
 	gridStyle: z.string().optional().default(DEFAULT_GALLERY_CONFIG.gridStyle),
 	thumbnailSize: z.string().optional().default(DEFAULT_GALLERY_CONFIG.thumbnailSize),
 	customCss: z.string().optional().default(""),
@@ -203,17 +203,17 @@ export const actions: Actions = {
 		}
 
 		const d = parsed.data;
-		const enabled = d.enabled === "true";
+		const enabled = d.enabled;
 		const r2Bucket = d.r2Bucket;
 		const galleryTitle = d.galleryTitle || null;
 		const galleryDescription = d.galleryDescription || null;
 		const sortOrder = d.sortOrder;
-		const showDescriptions = d.showDescriptions === "true";
-		const showDates = d.showDates === "true";
-		const showTags = d.showTags === "true";
-		const enableLightbox = d.enableLightbox === "true";
-		const enableSearch = d.enableSearch === "true";
-		const enableFilters = d.enableFilters === "true";
+		const showDescriptions = d.showDescriptions;
+		const showDates = d.showDates;
+		const showTags = d.showTags;
+		const enableLightbox = d.enableLightbox;
+		const enableSearch = d.enableSearch;
+		const enableFilters = d.enableFilters;
 		const gridStyle = d.gridStyle;
 		const thumbnailSize = d.thumbnailSize;
 		const customCss = d.customCss || null;

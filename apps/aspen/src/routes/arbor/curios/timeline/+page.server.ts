@@ -2,7 +2,7 @@ import type { PageServerLoad, Actions } from "./$types";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
 import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
-import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
+import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	getAllVoices,
 	getOpenRouterModels,
@@ -137,7 +137,7 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 };
 
 const SaveTimelineSchema = z.object({
-	enabled: z.string().optional(),
+	enabled: zCheckbox(),
 	githubUsername: z.string().nullable().optional(),
 	githubToken: z.string().nullable().optional(),
 	openrouterKey: z.string().nullable().optional(),
@@ -175,7 +175,7 @@ export const actions: Actions = {
 		const d = parsed.data;
 		console.warn("[Timeline Config] Form data received, enabled:", d.enabled);
 
-		const enabled = d.enabled === "true";
+		const enabled = d.enabled;
 		const githubUsername = d.githubUsername ?? null;
 		const githubToken = d.githubToken ?? null;
 		const openrouterKey = d.openrouterKey ?? null;

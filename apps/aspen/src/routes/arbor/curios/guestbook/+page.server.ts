@@ -2,7 +2,7 @@ import type { PageServerLoad, Actions } from "./$types";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
 import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
-import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
+import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	DEFAULT_GUESTBOOK_CONFIG,
 	GUESTBOOK_STYLE_OPTIONS,
@@ -148,11 +148,11 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 };
 
 const SaveGuestbookSchema = z.object({
-	enabled: z.string().optional(),
+	enabled: zCheckbox(),
 	style: z.string().optional().default("cozy"),
 	entriesPerPage: z.string().optional().default("20"),
-	requireApproval: z.string().optional(),
-	allowEmoji: z.string().optional(),
+	requireApproval: zCheckbox(),
+	allowEmoji: zCheckbox(),
 	maxMessageLength: z.string().optional().default("500"),
 	customPrompt: z.string().nullable().optional(),
 	wallBacking: z.string().optional().default(""),
@@ -181,11 +181,11 @@ export const actions: Actions = {
 		}
 		const d = parsed.data;
 
-		const enabled = d.enabled === "true";
+		const enabled = d.enabled;
 		const style = d.style;
 		const entriesPerPage = parseInt(d.entriesPerPage) || 20;
-		const requireApproval = d.requireApproval === "true";
-		const allowEmoji = d.allowEmoji === "true";
+		const requireApproval = d.requireApproval;
+		const allowEmoji = d.allowEmoji;
 		const maxMessageLength = parseInt(d.maxMessageLength) || 500;
 		const customPrompt = d.customPrompt ?? null;
 

@@ -3,7 +3,7 @@ import { fail } from "@sveltejs/kit";
 import { z } from "zod";
 import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import { stripHtml } from "@autumnsgrove/curios/sanitize";
-import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
+import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	generatePollId,
 	generateOptionId,
@@ -180,7 +180,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const isPinned = d.isPinned === "true";
+		const isPinned = d.isPinned;
 		const closeDate = d.closeDate || null;
 
 		const id = generatePollId();

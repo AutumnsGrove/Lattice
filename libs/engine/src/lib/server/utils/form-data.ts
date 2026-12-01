@@ -47,6 +47,36 @@ export type FormDataResult<T> =
  * };
  * ```
  */
+/**
+ * A checkbox as the browser actually sends it.
+ *
+ * An unchecked box sends nothing at all, so every panel that reads one ends up
+ * writing `formData.get("enabled") === "true"` by hand — and that comparison is
+ * quietly wrong in both directions. A box with `value="yes"` reads as `false`
+ * rather than prompting anyone; a hidden-input pair sending `"false"` reads as
+ * `false` for the right reason but through the same accident.
+ *
+ * This accepts the values a real form sends and rejects the rest, so a typo in
+ * the markup is a validation error naming the field instead of a setting that
+ * silently never turns on.
+ *
+ * @example
+ * ```ts
+ * const Schema = z.object({
+ *   enabled: zCheckbox(),          // absent → false
+ *   showDates: zCheckbox(true),    // absent → true
+ * });
+ * ```
+ */
+export function zCheckbox(defaultValue = false) {
+	return z
+		.enum(["true", "on", "1", "false", "off", "0"])
+		.optional()
+		.transform((value) =>
+			value === undefined ? defaultValue : value === "true" || value === "on" || value === "1",
+		);
+}
+
 export function parseFormData<T extends ZodSchema>(
 	formData: FormData,
 	schema: T,
