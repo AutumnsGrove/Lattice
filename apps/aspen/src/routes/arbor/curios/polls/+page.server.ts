@@ -116,7 +116,7 @@ const CreatePollSchema = z.object({
 	pollType: z.string().optional().default("single"),
 	resultsVisibility: z.string().optional().default("after-vote"),
 	containerStyle: z.string().optional().default("glass"),
-	isPinned: z.string().optional(),
+	isPinned: zCheckbox(),
 	closeDate: z.string().optional().default(""),
 });
 
