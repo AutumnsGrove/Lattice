@@ -54,10 +54,6 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	const config = await db
 		.prepare(
 			`SELECT enabled, style, entries_per_page, require_approval,
@@ -128,10 +124,6 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
 	let body: Record<string, unknown>;

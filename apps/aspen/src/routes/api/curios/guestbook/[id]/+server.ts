@@ -22,10 +22,6 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	const entryId = params.id;
 
 	// Verify entry belongs to this tenant
@@ -75,10 +71,6 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
 	const entryId = params.id;

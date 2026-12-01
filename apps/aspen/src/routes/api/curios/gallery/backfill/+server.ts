@@ -30,10 +30,6 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = locals.tenantId;
 
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	if (!db || !tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
@@ -90,10 +86,6 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const images = platform?.env?.IMAGES as R2Bucket | undefined;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-backfill");
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
 
 	if (!db || !tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");

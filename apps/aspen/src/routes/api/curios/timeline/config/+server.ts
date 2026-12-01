@@ -54,17 +54,12 @@ interface ConfigUpdateRequest {
 export const GET: RequestHandler = async ({ platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "timeline-config");
-	const user = locals.user;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
 	// Require authentication for config access
-	if (!user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	const config = await db
 		.prepare(
 			`SELECT
@@ -143,14 +138,9 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 export const PUT: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "timeline-config");
-	const user = locals.user;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
 	const body = (await request.json()) as ConfigUpdateRequest;

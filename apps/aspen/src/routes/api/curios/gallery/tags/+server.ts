@@ -66,10 +66,6 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	// Check authentication
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
@@ -138,10 +134,6 @@ export const DELETE: RequestHandler = async ({ url, platform, locals }) => {
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	// Check authentication
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
@@ -185,10 +177,6 @@ export const PATCH: RequestHandler = async ({ request, platform, locals }) => {
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	// Check authentication
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}

@@ -22,10 +22,6 @@ export const POST: RequestHandler = async ({ platform, locals }) => {
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-sync");
 
 	// Check authentication (admin only)
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}

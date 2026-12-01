@@ -254,10 +254,6 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
-
 	const existing = await db
 		.prepare(`SELECT id FROM polls WHERE id = ? AND tenant_id = ?`)
 		.bind(params.id, tenantId)
