@@ -1,6 +1,7 @@
 import type { PageServerLoad, Actions } from "./$types";
 import { fail } from "@sveltejs/kit";
-import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
+import { logGroveError } from "@autumnsgrove/lattice/errors";
+import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import {
 	DEFAULT_GALLERY_CONFIG,
 	GRID_STYLE_OPTIONS,
@@ -68,7 +69,8 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 			gridStyles: GRID_STYLE_OPTIONS,
 			sortOrders: SORT_ORDER_OPTIONS,
 			thumbnailSizes: THUMBNAIL_SIZE_OPTIONS,
-			error: "Database not available",
+			error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+			error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 		};
 	}
 
@@ -188,8 +190,8 @@ export const actions: Actions = {
 
 		if (!db || !tenantId) {
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
@@ -197,8 +199,8 @@ export const actions: Actions = {
 		const parsed = parseFormData(formData, GalleryConfigSchema);
 		if (!parsed.success) {
 			return fail(400, {
-				error: "Invalid gallery configuration",
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.GALLERY_CONFIG_INVALID.userMessage,
+				error_code: CURIO_ERRORS.GALLERY_CONFIG_INVALID.code,
 			});
 		}
 
@@ -289,10 +291,10 @@ export const actions: Actions = {
 
 			return { success: true };
 		} catch (error) {
-			logGroveError("Arbor", ARBOR_ERRORS.SAVE_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.SAVE_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.SAVE_FAILED.code,
 			});
 		}
 	},

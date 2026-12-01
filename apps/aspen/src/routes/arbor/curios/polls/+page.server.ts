@@ -1,7 +1,8 @@
 import type { PageServerLoad, Actions } from "./$types";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
-import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
+import { logGroveError } from "@autumnsgrove/lattice/errors";
+import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import { stripHtml } from "@autumnsgrove/curios/sanitize";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
@@ -55,7 +56,8 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 			pollTypeOptions: POLL_TYPE_OPTIONS,
 			visibilityOptions: RESULTS_VISIBILITY_OPTIONS,
 			containerStyleOptions: CONTAINER_STYLE_OPTIONS,
-			error: "Database not available",
+			error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+			error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 		};
 	}
 
@@ -129,15 +131,18 @@ export const actions: Actions = {
 
 		if (!db || !tenantId) {
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
 		const formData = await request.formData();
 		const parsed = parseFormData(formData, CreatePollSchema);
 		if (!parsed.success) {
-			return fail(400, { error: "Invalid form data", error_code: "INVALID_INPUT" });
+			return fail(400, {
+				error: CURIO_ERRORS.INVALID_FORM.userMessage,
+				error_code: CURIO_ERRORS.INVALID_FORM.code,
+			});
 		}
 		const d = parsed.data;
 
@@ -145,8 +150,8 @@ export const actions: Actions = {
 
 		if (!question) {
 			return fail(400, {
-				error: "Question is required",
-				error_code: "MISSING_QUESTION",
+				error: CURIO_ERRORS.POLL_QUESTION_REQUIRED.userMessage,
+				error_code: CURIO_ERRORS.POLL_QUESTION_REQUIRED.code,
 			});
 		}
 
@@ -175,8 +180,8 @@ export const actions: Actions = {
 
 		if (options.length < MIN_OPTIONS) {
 			return fail(400, {
-				error: `At least ${MIN_OPTIONS} options are required`,
-				error_code: "TOO_FEW_OPTIONS",
+				error: CURIO_ERRORS.POLL_TOO_FEW_OPTIONS.userMessage,
+				error_code: CURIO_ERRORS.POLL_TOO_FEW_OPTIONS.code,
 			});
 		}
 
@@ -207,10 +212,10 @@ export const actions: Actions = {
 
 			return { success: true, pollCreated: true };
 		} catch (error) {
-			logGroveError("Arbor", ARBOR_ERRORS.SAVE_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.SAVE_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.SAVE_FAILED.code,
 			});
 		}
 	},
@@ -221,15 +226,18 @@ export const actions: Actions = {
 
 		if (!db || !tenantId) {
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
 		const formData = await request.formData();
 		const parsed = parseFormData(formData, PollIdSchema);
 		if (!parsed.success) {
-			return fail(400, { error: "Invalid form data", error_code: "INVALID_INPUT" });
+			return fail(400, {
+				error: CURIO_ERRORS.INVALID_FORM.userMessage,
+				error_code: CURIO_ERRORS.INVALID_FORM.code,
+			});
 		}
 		const { pollId } = parsed.data;
 
@@ -243,10 +251,10 @@ export const actions: Actions = {
 
 			return { success: true, pollArchived: true };
 		} catch (error) {
-			logGroveError("Arbor", ARBOR_ERRORS.OPERATION_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.OPERATION_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.OPERATION_FAILED.code,
+				error: CURIO_ERRORS.SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.SAVE_FAILED.code,
 			});
 		}
 	},
@@ -257,15 +265,18 @@ export const actions: Actions = {
 
 		if (!db || !tenantId) {
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
 		const formData = await request.formData();
 		const parsed = parseFormData(formData, PollIdSchema);
 		if (!parsed.success) {
-			return fail(400, { error: "Invalid form data", error_code: "INVALID_INPUT" });
+			return fail(400, {
+				error: CURIO_ERRORS.INVALID_FORM.userMessage,
+				error_code: CURIO_ERRORS.INVALID_FORM.code,
+			});
 		}
 		const sourcePollId = parsed.data.pollId;
 
@@ -284,7 +295,10 @@ export const actions: Actions = {
 			}>();
 
 		if (!source) {
-			return fail(404, { error: "Poll not found", error_code: "NOT_FOUND" });
+			return fail(404, {
+				error: CURIO_ERRORS.POLL_NOT_FOUND.userMessage,
+				error_code: CURIO_ERRORS.POLL_NOT_FOUND.code,
+			});
 		}
 
 		// Re-generate option IDs for the duplicate
@@ -316,10 +330,10 @@ export const actions: Actions = {
 
 			return { success: true, pollDuplicated: true };
 		} catch (error) {
-			logGroveError("Arbor", ARBOR_ERRORS.SAVE_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.SAVE_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.SAVE_FAILED.code,
 			});
 		}
 	},
@@ -330,15 +344,18 @@ export const actions: Actions = {
 
 		if (!db || !tenantId) {
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
 		const formData = await request.formData();
 		const parsed = parseFormData(formData, PollIdSchema);
 		if (!parsed.success) {
-			return fail(400, { error: "Invalid form data", error_code: "INVALID_INPUT" });
+			return fail(400, {
+				error: CURIO_ERRORS.INVALID_FORM.userMessage,
+				error_code: CURIO_ERRORS.INVALID_FORM.code,
+			});
 		}
 		const { pollId } = parsed.data;
 
@@ -355,10 +372,10 @@ export const actions: Actions = {
 
 			return { success: true, pollRemoved: true };
 		} catch (error) {
-			logGroveError("Arbor", ARBOR_ERRORS.OPERATION_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.OPERATION_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.OPERATION_FAILED.code,
+				error: CURIO_ERRORS.SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.SAVE_FAILED.code,
 			});
 		}
 	},

@@ -1,7 +1,8 @@
 import type { PageServerLoad, Actions } from "./$types";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
-import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
+import { logGroveError } from "@autumnsgrove/lattice/errors";
+import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	DEFAULT_GUESTBOOK_CONFIG,
@@ -45,7 +46,8 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 			config: null,
 			stats: { totalEntries: 0, pendingEntries: 0, approvedEntries: 0 },
 			styleOptions: GUESTBOOK_STYLE_OPTIONS,
-			error: "Database not available",
+			error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+			error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 		};
 	}
 
@@ -169,15 +171,18 @@ export const actions: Actions = {
 
 		if (!db || !tenantId) {
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
 		const formData = await request.formData();
 		const parsed = parseFormData(formData, SaveGuestbookSchema);
 		if (!parsed.success) {
-			return fail(400, { error: "Invalid form data", error_code: "INVALID_INPUT" });
+			return fail(400, {
+				error: CURIO_ERRORS.INVALID_FORM.userMessage,
+				error_code: CURIO_ERRORS.INVALID_FORM.code,
+			});
 		}
 		const d = parsed.data;
 
@@ -286,10 +291,10 @@ export const actions: Actions = {
 
 			return { success: true };
 		} catch (error) {
-			logGroveError("Arbor", ARBOR_ERRORS.SAVE_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.GUESTBOOK_SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.SAVE_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.GUESTBOOK_SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.GUESTBOOK_SAVE_FAILED.code,
 			});
 		}
 	},
