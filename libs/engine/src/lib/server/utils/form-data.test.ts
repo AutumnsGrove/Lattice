@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
-import { parseFormData } from "./form-data";
+import { parseFormData, zCheckbox } from "./form-data";
 
 function makeFormData(entries: Record<string, string>): FormData {
 	const fd = new FormData();
@@ -81,5 +81,51 @@ describe("parseFormData", () => {
 		if (result.success) {
 			expect(result.data.enabled).toBe(true);
 		}
+	});
+});
+
+describe("zCheckbox", () => {
+	const Schema = z.object({ enabled: zCheckbox() });
+
+	function parse(entries: Record<string, string>) {
+		return parseFormData(makeFormData(entries), Schema);
+	}
+
+	it("reads an absent box as false, because that is what the browser sends", () => {
+		const result = parse({});
+		expect(result.success).toBe(true);
+		if (result.success) expect(result.data.enabled).toBe(false);
+	});
+
+	it("reads the value a checked box actually carries", () => {
+		for (const value of ["true", "on", "1"]) {
+			const result = parse({ enabled: value });
+			expect(result.success).toBe(true);
+			if (result.success) expect(result.data.enabled, value).toBe(true);
+		}
+	});
+
+	it("reads the value a hidden-input pair sends when the box is unchecked", () => {
+		for (const value of ["false", "off", "0"]) {
+			const result = parse({ enabled: value });
+			expect(result.success).toBe(true);
+			if (result.success) expect(result.data.enabled, value).toBe(false);
+		}
+	});
+
+	it("honours a different default when the field is absent", () => {
+		const Defaulted = z.object({ showDates: zCheckbox(true) });
+		const result = parseFormData(makeFormData({}), Defaulted);
+		expect(result.success).toBe(true);
+		if (result.success) expect(result.data.showDates).toBe(true);
+	});
+
+	it("rejects a value it cannot read as a checkbox", () => {
+		// The old hand-written `=== "true"` comparison read this as false, so a
+		// `value="yes"` in the markup was a setting that never turned on and said
+		// nothing about it.
+		const result = parse({ enabled: "yes" });
+		expect(result.success).toBe(false);
+		if (!result.success) expect(result.errors.enabled).toBeDefined();
 	});
 });

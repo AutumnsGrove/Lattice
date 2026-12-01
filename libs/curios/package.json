@@ -15,6 +15,10 @@
 			"types": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./errors": {
+			"types": "./src/errors.ts",
+			"default": "./src/errors.ts"
+		},
 		"./gallery": {
 			"types": "./src/gallery/index.ts",
 			"default": "./src/gallery/index.ts"

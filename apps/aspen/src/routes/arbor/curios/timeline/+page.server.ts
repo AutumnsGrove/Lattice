@@ -1,9 +1,10 @@
 import type { PageServerLoad, Actions } from "./$types";
 import { fail } from "@sveltejs/kit";
 import { z } from "zod";
-import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
+import { logGroveError } from "@autumnsgrove/lattice/errors";
+import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
+import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import { requireTenantOwner } from "$lib/server/tenant-access";
-import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
 import {
 	getAllVoices,
 	getOpenRouterModels,
@@ -46,7 +47,8 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 			config: null,
 			voices: getAllVoices(),
 			models: getOpenRouterModels(),
-			error: "Database not available",
+			error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+			error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 		};
 	}
 
@@ -138,7 +140,7 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 };
 
 const SaveTimelineSchema = z.object({
-	enabled: z.string().optional(),
+	enabled: zCheckbox(),
 	githubUsername: z.string().nullable().optional(),
 	githubToken: z.string().nullable().optional(),
 	openrouterKey: z.string().nullable().optional(),
@@ -171,20 +173,23 @@ export const actions: Actions = {
 		if (!db || !tenantId) {
 			console.warn("[Timeline Config] Missing db or tenantId");
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
 		const formData = await request.formData();
 		const parsed = parseFormData(formData, SaveTimelineSchema);
 		if (!parsed.success) {
-			return fail(400, { error: "Invalid form data", error_code: "INVALID_INPUT" });
+			return fail(400, {
+				error: CURIO_ERRORS.INVALID_FORM.userMessage,
+				error_code: CURIO_ERRORS.INVALID_FORM.code,
+			});
 		}
 		const d = parsed.data;
 		console.warn("[Timeline Config] Form data received, enabled:", d.enabled);
 
-		const enabled = d.enabled === "true";
+		const enabled = d.enabled;
 		const githubUsername = d.githubUsername ?? null;
 		const githubToken = d.githubToken ?? null;
 		const openrouterKey = d.openrouterKey ?? null;
@@ -202,8 +207,8 @@ export const actions: Actions = {
 		if (enabled) {
 			if (!githubUsername?.trim()) {
 				return fail(400, {
-					error: ARBOR_ERRORS.FIELD_REQUIRED.userMessage,
-					error_code: ARBOR_ERRORS.FIELD_REQUIRED.code,
+					error: CURIO_ERRORS.TIMELINE_GITHUB_USERNAME_REQUIRED.userMessage,
+					error_code: CURIO_ERRORS.TIMELINE_GITHUB_USERNAME_REQUIRED.code,
 				});
 			}
 			// Note: We'd also validate tokens exist (either new or previously saved)
@@ -340,10 +345,10 @@ export const actions: Actions = {
 			return { success: true };
 		} catch (error) {
 			console.error("[Timeline Config] Failed to save:", error);
-			logGroveError("Arbor", ARBOR_ERRORS.SAVE_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.TIMELINE_SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.SAVE_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.TIMELINE_SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.TIMELINE_SAVE_FAILED.code,
 			});
 		}
 	},
