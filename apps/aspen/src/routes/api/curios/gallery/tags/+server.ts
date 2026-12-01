@@ -65,7 +65,6 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
-	// Check authentication
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
@@ -133,7 +132,6 @@ export const DELETE: RequestHandler = async ({ url, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
-	// Check authentication
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
@@ -176,7 +174,6 @@ export const PATCH: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
-	// Check authentication
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}

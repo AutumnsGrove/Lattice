@@ -240,7 +240,46 @@ describe("curio API gates", () => {
 		});
 	});
 
+	describe("admin reads", () => {
+		it("refuses the gallery backfill list to a stranger", async () => {
+			// Admin-only: it names the tenant's unprocessed images and their CDN URLs.
+			const g = await grove();
+			const stranger = await signIn(undefined, { email: STRANGER });
+
+			const response = await request("/api/curios/gallery/backfill", {
+				tenant: g.tenant,
+				cookie: stranger,
+			});
+
+			expect(await refused(response)).toBe(true);
+		});
+
+		it("refuses the gallery backfill list with no session", async () => {
+			const g = await grove();
+
+			const response = await request("/api/curios/gallery/backfill", { tenant: g.tenant });
+
+			expect(await refused(response)).toBe(true);
+		});
+	});
+
 	describe("open on purpose", () => {
+		it("lets a signed-out visitor read the guestbook config", async () => {
+			// `CurioGuestbook` fetches this to render a grove's guestbook for a
+			// visitor, so it has to answer without a session. It used to require
+			// one, which is a check this PR removed rather than added — pinned here
+			// so nobody puts it back.
+			const g = await grove();
+			await env
+				.CURIO_DB!.prepare("INSERT INTO guestbook_config (tenant_id, enabled) VALUES (?, 1)")
+				.bind(g.tenantId)
+				.run();
+
+			const response = await request("/api/curios/guestbook/config", { tenant: g.tenant });
+
+			expect(response.status).toBe(200);
+		});
+
 		it("still lets a visitor read the guestbook", async () => {
 			const g = await grove();
 			// A grove that has not switched the guestbook on 404s, which is the

@@ -42,6 +42,14 @@ interface ConfigRow {
 // GET — Fetch config
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * The guestbook's display settings, for the public page.
+ *
+ * Deliberately open: `CurioGuestbook` fetches this to render a grove's guestbook
+ * for a visitor who is not signed in. It carries only what the page shows —
+ * style, page size, approval and emoji preferences, the prompt — and nothing an
+ * owner alone should see. The write in this file is guarded.
+ */
 export const GET: RequestHandler = async ({ platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const tenantId = locals.tenantId;

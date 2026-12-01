@@ -26,9 +26,15 @@ interface BackfillRow {
  * Returns gallery images that are missing thumbnails, dominant colors, or dimensions.
  * The admin page uses this list to process each image client-side.
  */
+/**
+ * The backlog of images with no thumbnail or dominant colour yet.
+ *
+ * Admin-only: it names the tenant's unprocessed images and their CDN URLs, and
+ * its only caller is the Arbor image panel.
+ */
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-backfill");
 
 	if (!db || !tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
