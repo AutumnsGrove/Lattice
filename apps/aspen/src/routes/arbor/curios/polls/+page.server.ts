@@ -210,7 +210,7 @@ export const actions: Actions = {
 				)
 				.run();
 
-			return { success: true, pollCreated: true };
+			return { success: true, message: "Poll created!", pollCreated: true };
 		} catch (error) {
 			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
@@ -249,7 +249,7 @@ export const actions: Actions = {
 				.bind(pollId, tenantId)
 				.run();
 
-			return { success: true, pollArchived: true };
+			return { success: true, message: "Poll archived." };
 		} catch (error) {
 			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
@@ -328,7 +328,7 @@ export const actions: Actions = {
 				)
 				.run();
 
-			return { success: true, pollDuplicated: true };
+			return { success: true, message: "Poll duplicated!" };
 		} catch (error) {
 			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
@@ -370,7 +370,7 @@ export const actions: Actions = {
 				.bind(pollId, tenantId)
 				.run();
 
-			return { success: true, pollRemoved: true };
+			return { success: true, message: "Poll deleted." };
 		} catch (error) {
 			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
