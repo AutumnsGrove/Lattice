@@ -4,6 +4,7 @@
  * Manage tags for the gallery curio.
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { error, json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import {
@@ -62,7 +63,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 // POST - Create a new tag
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	// Check authentication
 	if (!locals.user) {
@@ -71,10 +72,6 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	const body = (await request.json()) as {
@@ -138,7 +135,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 // DELETE - Delete a tag
 export const DELETE: RequestHandler = async ({ url, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	// Check authentication
 	if (!locals.user) {
@@ -147,10 +144,6 @@ export const DELETE: RequestHandler = async ({ url, platform, locals }) => {
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	const tagId = url.searchParams.get("id");
@@ -189,7 +182,7 @@ export const DELETE: RequestHandler = async ({ url, platform, locals }) => {
 // PATCH - Update a tag
 export const PATCH: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	// Check authentication
 	if (!locals.user) {
@@ -198,10 +191,6 @@ export const PATCH: RequestHandler = async ({ request, platform, locals }) => {
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	const body = (await request.json()) as {

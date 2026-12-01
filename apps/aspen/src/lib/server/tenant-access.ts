@@ -16,7 +16,7 @@
  */
 
 import { getVerifiedTenantId, type SessionError } from "@autumnsgrove/lattice/auth/session";
-import { ARBOR_ERRORS, type GroveErrorDef } from "@autumnsgrove/lattice/errors";
+import { ARBOR_ERRORS, throwGroveError, type GroveErrorDef } from "@autumnsgrove/lattice/errors";
 
 export type TenantAccess =
 	| { ok: true; tenantId: string }
@@ -58,4 +58,25 @@ export async function requireTenantOwner(
 	}
 
 	return { ok: true, tenantId };
+}
+
+/**
+ * The same check, for an API route.
+ *
+ * `throwGroveError` renders through the error page, which is what a `+server.ts`
+ * wants; a form action wants `fail()` with data the page can read. One guard,
+ * two exits.
+ *
+ * @returns the verified tenant id
+ */
+export async function assertTenantOwner(
+	platform: App.Platform | undefined,
+	locals: App.Locals,
+	route: string,
+): Promise<string> {
+	const access = await requireTenantOwner(platform, locals);
+	if (!access.ok) {
+		throwGroveError(access.status, access.error, route, { userId: locals.user?.id });
+	}
+	return access.tenantId;
 }

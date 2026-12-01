@@ -5,6 +5,7 @@
  * This endpoint requires authentication.
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { syncTenantGallery } from "@autumnsgrove/lattice/server/services/gallery-sync";
@@ -18,7 +19,7 @@ interface ConfigRow {
 
 export const POST: RequestHandler = async ({ platform, locals }) => {
 	const db = platform?.env?.DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-sync");
 
 	// Check authentication (admin only)
 	if (!locals.user) {
@@ -27,10 +28,6 @@ export const POST: RequestHandler = async ({ platform, locals }) => {
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	// Get gallery config to find R2 bucket

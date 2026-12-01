@@ -9,6 +9,7 @@
  * just stores the results. This keeps costs at zero (no CF Image Resizing needed).
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
@@ -88,7 +89,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const images = platform?.env?.IMAGES as R2Bucket | undefined;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-backfill");
 
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");

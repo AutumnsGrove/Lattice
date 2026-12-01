@@ -14,6 +14,7 @@
  * the recipe's model slot speaks to.
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import {
@@ -52,15 +53,11 @@ interface ConfigRow {
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.DB;
 	const curioDb = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "timeline-generate");
 	const user = locals.user;
 
 	if (!db || !curioDb) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	if (!user) {

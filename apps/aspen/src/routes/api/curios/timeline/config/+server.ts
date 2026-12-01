@@ -7,6 +7,7 @@
  * Admin-only endpoint for managing Timeline Curio settings.
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { DEFAULT_TIMELINE_CONFIG, CLEAR_TOKEN_VALUE } from "@autumnsgrove/curios/timeline";
@@ -52,15 +53,11 @@ interface ConfigUpdateRequest {
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "timeline-config");
 	const user = locals.user;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	// Require authentication for config access
@@ -145,15 +142,11 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 
 export const PUT: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "timeline-config");
 	const user = locals.user;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
 	if (!user) {
