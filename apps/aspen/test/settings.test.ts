@@ -93,6 +93,26 @@ describe("site settings", () => {
 			expect(hub.status).toBe(200);
 			expect(hub.html.length).toBeGreaterThan(1000);
 		});
+
+		it("names the number of curios the platform actually has", async () => {
+			// #1619: the Features card said "19 curios" long after the junk drawer
+			// took the extras, and the count beside it only looked at Timeline and
+			// Gallery — so a tenant with a Guestbook read as having none. Both now
+			// come from the one list that defines a kept curio.
+			const tenant = await createTenant({ ownerEmail: OWNER_EMAIL });
+
+			const features = await page("/arbor/settings/features", {
+				tenant,
+				cookie: await ownerSession(),
+			});
+
+			expect(features.status).toBe(200);
+
+			// The count and the noun are one expression in the markup, so Svelte's SSR
+			// markers wrap both and "4 curios" reads contiguously in the raw HTML.
+			expect(features.html).not.toContain("19 curios");
+			expect(features.html).toContain("4 curios");
+		});
 	});
 
 	describe("bad", () => {
