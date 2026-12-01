@@ -1,7 +1,17 @@
 import { evictDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { CACHE_KEYS, TENANTS, createTenant, page, tenantIdFor, waitForCacheKey } from "./harness";
+import {
+	CACHE_KEYS,
+	TENANTS,
+	cacheGeneration,
+	createTenant,
+	json,
+	page,
+	signIn,
+	tenantIdFor,
+	waitForCacheKey,
+} from "./harness";
 
 /**
  * The pages a stranger sees: home, the listing, a post, about, and a 404.
@@ -165,7 +175,8 @@ describe("reading pages", () => {
 
 			const published = await page("/garden/cache-me", { tenant });
 			expect(published.status).toBe(200);
-			expect(await waitForCacheKey(CACHE_KEYS.post(tenantId, "cache-me"))).toBe(true);
+			const generation = await cacheGeneration(tenantId);
+			expect(await waitForCacheKey(CACHE_KEYS.post(tenantId, "cache-me", generation))).toBe(true);
 
 			await env.DB.prepare("UPDATE posts SET status = 'draft' WHERE tenant_id = ? AND slug = ?")
 				.bind(tenantId, "cache-me")
@@ -195,6 +206,55 @@ describe("reading pages", () => {
 			expect(post.status).toBe(404);
 			expect(post.html).not.toContain("words nobody should see yet");
 			expect(listing.html).not.toContain("/garden/hidden-draft");
+		});
+
+		it("does not serve a post whose cached copy landed after the unpublish", async () => {
+			// #1855: `cache.getOrSet` writes without waiting, so a read that missed
+			// can land its write *after* a writer unpublished the post and purged
+			// the key — and then the post answers 200 at its public slug until the
+			// TTL runs out. Awaiting the write would not fix it either: the compute
+			// still ran before the purge.
+			//
+			// The purge moves the tenant's cache generation instead, so that late
+			// write lands under a generation nobody reads. This is that ordering,
+			// forced rather than hoped for: the stale generation's key is written
+			// back by hand, exactly as the late `set` would have.
+			const OWNER = "late-write@example.test";
+			const tenant = await createTenant({
+				ownerEmail: OWNER,
+				posts: [{ slug: "late-write", title: "Late Write", body: "words that were withdrawn" }],
+			});
+			const tenantId = await tenantIdFor(tenant);
+
+			// The generation a reader who missed would have computed under.
+			const stale = await cacheGeneration(tenantId);
+			expect((await page("/garden/late-write", { tenant })).status).toBe(200);
+			const published = await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "late-write", stale));
+			expect(published).not.toBeNull();
+
+			// The writer unpublishes through the real API, which purges.
+			const cookie = await signIn(undefined, { email: OWNER });
+			const withdrawn = await json(`/api/blooms/late-write`, {
+				tenant,
+				cookie,
+				method: "PUT",
+				headers: {
+					origin: `https://${tenant}.grove.place`,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({ status: "draft" }),
+			});
+			expect(withdrawn.status).toBe(200);
+			expect(await cacheGeneration(tenantId)).not.toBe(stale);
+
+			// The late write: the published payload, landing after the purge.
+			await env.CACHE_KV.put(CACHE_KEYS.post(tenantId, "late-write", stale), published as string);
+
+			const after = await page("/garden/late-write", { tenant });
+
+			// Nobody reads that generation, so the withdrawn post stays withdrawn.
+			expect(after.status).toBe(404);
+			expect(after.html).not.toContain("words that were withdrawn");
 		});
 	});
 
