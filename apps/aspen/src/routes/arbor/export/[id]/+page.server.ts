@@ -31,6 +31,8 @@ interface ExportRow {
 	file_size_bytes: number | null;
 	item_counts: string | null;
 	error_message: string | null;
+	notified_at: number | null;
+	notification_error: string | null;
 	created_at: number;
 	updated_at: number | null;
 	completed_at: number | null;
@@ -56,8 +58,8 @@ export const load: PageServerLoad = async ({ params, locals, platform }) => {
 
 	const row = await platform.env.DB.prepare(
 		`SELECT id, status, progress, items_done, items_kind, include_images, delivery_method,
-		        file_size_bytes, item_counts, error_message, created_at, updated_at,
-		        completed_at, expires_at
+		        file_size_bytes, item_counts, error_message, notified_at, notification_error,
+		        created_at, updated_at, completed_at, expires_at
 		   FROM storage_exports
 		  WHERE id = ? AND tenant_id = ?`,
 	)
@@ -93,6 +95,11 @@ export const load: PageServerLoad = async ({ params, locals, platform }) => {
 			fileSize: row.file_size_bytes,
 			itemCounts,
 			error: row.error_message,
+			// The email is a courtesy and the archive is the product, so a failed send
+			// never changes `status`. These two are what let the page stop promising
+			// an email that is not coming (#1883).
+			notifiedAt: row.notified_at ? new Date(row.notified_at * 1000).toISOString() : null,
+			notificationError: row.notification_error,
 			stalled:
 				ACTIVE_PHASES.includes(row.status) && now - (row.updated_at ?? row.created_at) > 5 * 60,
 			createdAt: new Date(row.created_at * 1000).toISOString(),

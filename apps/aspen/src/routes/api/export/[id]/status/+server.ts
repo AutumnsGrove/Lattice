@@ -35,6 +35,8 @@ interface WorkerStatus {
 	itemCounts: { posts: number; pages: number; images: number } | null;
 	skipped: string[];
 	errorMessage: string | null;
+	notifiedAt: number | null;
+	notificationError: string | null;
 	fileSizeBytes: number | null;
 	expiresAt: number | null;
 	stalled: boolean;
@@ -111,6 +113,8 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 			skipped: status.skipped,
 			stalled: status.stalled,
 			error: status.errorMessage,
+			notifiedAt: status.notifiedAt,
+			notificationError: status.notificationError,
 			fileSize: status.fileSizeBytes,
 			createdAt: owned.created_at,
 			updatedAt: owned.updated_at,

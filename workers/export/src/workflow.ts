@@ -40,7 +40,15 @@ import {
 	type PostRecord,
 } from "./content";
 import { EXPIRY_DAYS, PROGRESS_EVERY_ITEMS } from "./limits";
-import { completeExport, failExport, getExport, recordUpload, reportProgress } from "./rows";
+import {
+	completeExport,
+	failExport,
+	getExport,
+	nowSeconds,
+	recordNotification,
+	recordUpload,
+	reportProgress,
+} from "./rows";
 
 export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 	async run(event: WorkflowEvent<ExportParams>, step: WorkflowStep): Promise<ArchiveResult> {
@@ -85,9 +93,11 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 				return archive;
 			});
 
-			await step.do("notify", { retries: { limit: 3, delay: "10 seconds" } }, () =>
-				this.notify(params, result),
-			);
+			// One attempt, and its outcome goes on the row. The step used to declare
+			// three retries that could never fire — `notify` swallows its own errors —
+			// and making it throw instead would exhaust the retries and then fail an
+			// export whose archive is perfectly good.
+			await step.do("notify", () => this.notify(params, result));
 
 			return result;
 		} catch (err) {
@@ -321,9 +331,10 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 				.split("T")[0],
 		});
 
-		// Deliberately swallowed: the archive is finished and downloadable whether
+		// Deliberately non-fatal: the archive is finished and downloadable whether
 		// or not an email goes out, and failing the step here would mark a working
-		// export as broken.
+		// export as broken. What must not happen is the failure vanishing — the row
+		// records it so the page and support can both see there is no email coming.
 		try {
 			const response = await zephyr.sendRaw({
 				to: params.userEmail,
@@ -335,17 +346,25 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 				idempotencyKey: `export-ready-${params.exportId}`,
 			});
 
-			if (!response.success) {
-				console.warn("export: email not sent", {
-					exportId: params.exportId,
-					errorCode: response.errorCode,
-					errorMessage: response.errorMessage,
-				});
+			if (response.success) {
+				await recordNotification(this.env.DB, params.exportId, { sentAt: nowSeconds() });
+				return;
 			}
-		} catch (err) {
-			console.warn("export: email threw", {
+
+			const reason = response.errorMessage || response.errorCode || "no reason given";
+			console.warn("export: email not sent", {
 				exportId: params.exportId,
-				message: messageOf(err),
+				errorCode: response.errorCode,
+				errorMessage: response.errorMessage,
+			});
+			await recordNotification(this.env.DB, params.exportId, {
+				error: `The email provider refused it: ${reason}`,
+			});
+		} catch (err) {
+			const message = messageOf(err);
+			console.warn("export: email threw", { exportId: params.exportId, message });
+			await recordNotification(this.env.DB, params.exportId, {
+				error: `The email could not be sent: ${message}`,
 			});
 		}
 	}

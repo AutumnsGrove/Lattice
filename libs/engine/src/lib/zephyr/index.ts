@@ -5,15 +5,15 @@
  */
 
 export { ZephyrClient, zephyr } from "./client";
-export { createZephyrClient } from "./factory";
+export { createZephyrClient, ZephyrConfigError } from "./factory";
 export type {
-  ZephyrRequest,
-  ZephyrResponse,
-  ZephyrConfig,
-  EmailType,
-  ZephyrErrorCode,
-  BroadcastRequest,
-  BroadcastResponse,
-  SocialDelivery,
-  SocialPlatform,
+	ZephyrRequest,
+	ZephyrResponse,
+	ZephyrConfig,
+	EmailType,
+	ZephyrErrorCode,
+	BroadcastRequest,
+	BroadcastResponse,
+	SocialDelivery,
+	SocialPlatform,
 } from "./types";

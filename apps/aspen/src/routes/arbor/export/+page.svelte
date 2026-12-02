@@ -192,6 +192,8 @@
 				itemCounts: { posts: number; pages: number; images: number } | null;
 				stalled: boolean;
 				error: string | null;
+				notifiedAt: number | null;
+				notificationError: string | null;
 				fileSize: number | null;
 			}>(`/api/export/${activeExportId}/status`);
 
@@ -206,7 +208,13 @@
 
 			if (result.status === "complete") {
 				stopPolling();
-				if (deliveryMethod === "email") {
+				// "Check your email" is a promise the row may not be able to keep — a
+				// complete export with no email sent is still a complete export (#1883).
+				if (result.notificationError) {
+					toast.success(
+						"Your export is ready! The email didn't go out, but you can download it here.",
+					);
+				} else if (deliveryMethod === "email") {
 					toast.success("Your export is ready! Check your email for the download link.");
 				} else {
 					toast.success("Your export is ready to download!");

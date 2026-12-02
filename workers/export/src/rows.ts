@@ -198,6 +198,38 @@ export async function completeExport(
 	return ((written.meta as D1Meta).changes ?? 0) > 0;
 }
 
+/**
+ * Record what became of the ready email.
+ *
+ * Separate from `error_message` on purpose: that column means the export broke,
+ * and a mail server saying no leaves an archive that is entirely fine (#1883).
+ * Best effort like `reportProgress` — the row is bookkeeping, and a failed write
+ * here must never be the reason a finished export is reported as broken.
+ *
+ * `sentAt` and `error` are mutually exclusive by construction; passing neither
+ * would say nothing, so it is not an accepted shape.
+ */
+export async function recordNotification(
+	db: D1Database,
+	id: string,
+	outcome: { sentAt: number } | { error: string },
+): Promise<void> {
+	const sentAt = "sentAt" in outcome ? outcome.sentAt : null;
+	const error = "error" in outcome ? outcome.error.slice(0, 500) : null;
+
+	try {
+		await db
+			.prepare(
+				`UPDATE storage_exports SET notified_at = ?, notification_error = ?, updated_at = ?
+         WHERE id = ?`,
+			)
+			.bind(sentAt, error, nowSeconds(), id)
+			.run();
+	} catch {
+		// Nothing to do about it here, and nothing worth failing an export over.
+	}
+}
+
 /** Fail with the real reason. "Please try again" is not a diagnosis. */
 export async function failExport(
 	db: D1Database,
