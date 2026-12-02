@@ -61,21 +61,30 @@
 		<span class="visiting-name">{grove.name}</span>
 	</div>
 	<div class="visiting-actions">
-		<button
-			type="button"
-			class="visiting-add"
-			disabled={adding}
-			onclick={addFriend}
-			aria-label={adding ? `Adding ${grove.name}…` : `Add ${grove.name} as a friend`}
-			aria-busy={adding}
-		>
-			{#if adding}
-				<span class="visiting-spinner" aria-hidden="true"></span>
-			{:else}
-				<authIcons.userPlus size={14} aria-hidden="true" />
-			{/if}
-			<span>Add Friend</span>
-		</button>
+		{#if friendsStore.isFriend(grove.tenantId)}
+			<!-- A friend is a state, not an action. The card used to hide itself entirely -->
+			<!-- in this case, which left a friend's grove with nothing to offer (#1907). -->
+			<span class="visiting-friend">
+				<authIcons.users size={14} aria-hidden="true" />
+				<span>Friend</span>
+			</span>
+		{:else}
+			<button
+				type="button"
+				class="visiting-add"
+				disabled={adding}
+				onclick={addFriend}
+				aria-label={adding ? `Adding ${grove.name}…` : `Add ${grove.name} as a friend`}
+				aria-busy={adding}
+			>
+				{#if adding}
+					<span class="visiting-spinner" aria-hidden="true"></span>
+				{:else}
+					<authIcons.userPlus size={14} aria-hidden="true" />
+				{/if}
+				<span>Add Friend</span>
+			</button>
+		{/if}
 		<button
 			type="button"
 			class="visiting-subscribe"
@@ -171,6 +180,20 @@
 
 	.visiting-subscribe {
 		background: var(--grove-accent-25, var(--grove-accent));
+	}
+
+	.visiting-friend {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.375rem 0.625rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--grove-accent-25);
+		background: var(--grove-accent-6);
+		color: hsl(var(--foreground));
+		font-size: 0.75rem;
+		font-weight: 500;
+		min-height: 44px;
 	}
 
 	.visiting-subscribe.subscribed {

@@ -1,13 +1,12 @@
 <!--
-	LanternFollowing — recent posts from the groves this reader follows (#1548).
+	LanternFollowing — the panel's right-hand column: Posts, and People (#1548, #1907).
 
-	This is the panel's right-hand column. It used to hold the friends list; the
-	feed replaced it, so "Add Friend" and the visiting card live here now — the
-	visiting card is how you follow a grove you are reading, and it cannot simply
-	disappear with the column.
-
-	Following is the email subscription, so unfollowing here stops the digest too.
-	The button says so.
+	Following is the email subscription, so unfollowing stops the digest too. But a
+	friend is not a subscription, and for one release this column said otherwise by
+	omission: it was the feed alone, and a reader with two friendships and no
+	subscriptions read "you're not following anyone yet" (#1907). Two tabs answer two
+	different questions — what you read, and who you know — and People shows both
+	relationships on one row per grove.
 -->
 <script lang="ts">
 	import { onMount } from "svelte";
@@ -15,7 +14,8 @@
 	import { friendsStore } from "$lib/ui/stores/friends.svelte";
 	import { lanternStore } from "$lib/ui/stores/lantern.svelte";
 	import LanternVisitingCard from "./LanternVisitingCard.svelte";
-	import { authIcons, actionIcons, stateIcons, featureIcons } from "@autumnsgrove/prism/icons";
+	import LanternPeople from "./LanternPeople.svelte";
+	import { authIcons, stateIcons, featureIcons } from "@autumnsgrove/prism/icons";
 	import type { VisitingGrove } from "./types";
 
 	interface Props {
@@ -24,6 +24,9 @@
 	}
 
 	let { visiting }: Props = $props();
+
+	type Tab = "posts" | "people";
+	let tab = $state<Tab>("posts");
 
 	let unfollowError = $state("");
 	let unfollowing = $state<string | null>(null);
@@ -34,7 +37,11 @@
 		feedStore.load().then(() => feedStore.markRead());
 	});
 
-	let showVisitingCard = $derived(visiting !== null && !friendsStore.isFriend(visiting.tenantId));
+	// The visiting card used to hide itself when you were already friends with the
+	// grove you were reading — and with the friends list gone, that left the panel
+	// offering nothing at all on a friend's page (#1907). It now always appears; the
+	// card states the relationship and offers the action that is still missing.
+	let showVisitingCard = $derived(visiting !== null);
 
 	async function unfollow(tenantId: string, groveName: string) {
 		if (unfollowing) return;
@@ -78,44 +85,86 @@
 		<LanternVisitingCard grove={visiting} />
 	{/if}
 
-	{#if feedStore.loading && !feedStore.hasEntries}
-		<div class="following-status" role="status">
-			<span class="spinner" aria-hidden="true"></span>
-			Loading your feed…
+	<div class="tabs" role="tablist" aria-label="Posts and people">
+		<button
+			type="button"
+			role="tab"
+			id="lantern-tab-posts"
+			aria-selected={tab === "posts"}
+			aria-controls="lantern-posts"
+			class="tab"
+			class:active={tab === "posts"}
+			onclick={() => (tab = "posts")}
+		>
+			Posts
+		</button>
+		<button
+			type="button"
+			role="tab"
+			id="lantern-tab-people"
+			aria-selected={tab === "people"}
+			aria-controls="lantern-people"
+			class="tab"
+			class:active={tab === "people"}
+			onclick={() => (tab = "people")}
+		>
+			People
+			{#if friendsStore.friends.length > 0}
+				<span class="people-count">{friendsStore.friends.length}</span>
+			{/if}
+		</button>
+	</div>
+
+	{#if tab === "people"}
+		<div id="lantern-people" role="tabpanel" aria-labelledby="lantern-tab-people">
+			<LanternPeople />
 		</div>
-	{:else if feedStore.hasEntries}
-		<ul class="feed-list">
-			{#each feedStore.entries as entry (entry.id)}
-				<li class="feed-row">
-					<a href={entry.url} class="feed-link">
-						<span class="feed-grove">{entry.tenantName}</span>
-						<span class="feed-post">{entry.postTitle}</span>
-						<span class="feed-date">{formatDate(entry.publishedAt)}</span>
-					</a>
-					<button
-						type="button"
-						class="unfollow-btn"
-						disabled={unfollowing === entry.tenantId}
-						onclick={() => unfollow(entry.tenantId, entry.tenantName)}
-						aria-label="Unfollow {entry.tenantName} (also stops email)"
-						title="Unfollow (also stops email)"
-					>
-						{#if unfollowing === entry.tenantId}
-							<span class="spinner" aria-hidden="true"></span>
-						{:else}
-							<stateIcons.x size={13} />
-						{/if}
-					</button>
-				</li>
-			{/each}
-		</ul>
 	{:else}
-		<div class="following-empty">
-			<featureIcons.mailOpen size={20} aria-hidden="true" />
-			<p>You're not following anyone yet.</p>
-			<p class="empty-hint">
-				Subscribe to a grove's email updates and their new posts show up here.
-			</p>
+		<div id="lantern-posts" role="tabpanel" aria-labelledby="lantern-tab-posts">
+			{#if feedStore.loading && !feedStore.hasEntries}
+				<div class="following-status" role="status">
+					<span class="spinner" aria-hidden="true"></span>
+					Loading your feed…
+				</div>
+			{:else if feedStore.hasEntries}
+				<ul class="feed-list">
+					{#each feedStore.entries as entry (entry.id)}
+						<li class="feed-row">
+							<a href={entry.url} class="feed-link">
+								<span class="feed-grove">{entry.tenantName}</span>
+								<span class="feed-post">{entry.postTitle}</span>
+								<span class="feed-date">{formatDate(entry.publishedAt)}</span>
+							</a>
+							<button
+								type="button"
+								class="unfollow-btn"
+								disabled={unfollowing === entry.tenantId}
+								onclick={() => unfollow(entry.tenantId, entry.tenantName)}
+								aria-label="Unfollow {entry.tenantName} (also stops email)"
+								title="Unfollow (also stops email)"
+							>
+								{#if unfollowing === entry.tenantId}
+									<span class="spinner" aria-hidden="true"></span>
+								{:else}
+									<stateIcons.x size={13} />
+								{/if}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<div class="following-empty">
+					<featureIcons.mailOpen size={20} aria-hidden="true" />
+					<p>No grove is sending you email updates yet.</p>
+					<p class="empty-hint">
+						People you've added are in the People tab. Subscribe to a grove's email updates and
+						their new posts show up here.
+					</p>
+					<button type="button" class="empty-link" onclick={() => (tab = "people")}>
+						See who you know
+					</button>
+				</div>
+			{/if}
 		</div>
 	{/if}
 
@@ -156,6 +205,59 @@
 		border-radius: 9999px;
 		background: var(--grove-accent-25, rgba(0, 0, 0, 0.08));
 		color: hsl(var(--foreground));
+	}
+
+	.tabs {
+		display: flex;
+		gap: 0.125rem;
+		padding: 0.125rem;
+		border-radius: 0.5rem;
+		background: var(--grove-accent-6, rgba(0, 0, 0, 0.03));
+	}
+
+	.tab {
+		flex: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.3125rem;
+		min-height: 32px;
+		border: none;
+		border-radius: 0.375rem;
+		background: transparent;
+		color: hsl(var(--foreground-muted));
+		font-size: 0.75rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition:
+			background 0.15s ease,
+			color 0.15s ease;
+	}
+
+	.tab:hover {
+		color: hsl(var(--foreground));
+	}
+
+	.tab.active {
+		background: hsl(var(--background, 0 0% 100%));
+		color: hsl(var(--foreground));
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+	}
+
+	.people-count {
+		font-size: 0.625rem;
+		font-weight: 600;
+		color: hsl(var(--foreground-muted));
+	}
+
+	.empty-link {
+		margin-top: 0.5rem;
+		border: none;
+		background: transparent;
+		color: hsl(var(--foreground));
+		font-size: 0.75rem;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 
 	.icon-btn {
