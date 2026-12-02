@@ -112,6 +112,10 @@ export interface ExportRow {
 	skipped_images: string | null;
 	upload_id: string | null;
 	error_message: string | null;
+	/** Unix seconds Zephyr accepted the ready email. NULL means none was sent. */
+	notified_at: number | null;
+	/** Why the ready email did not go out. The archive is fine either way. */
+	notification_error: string | null;
 	created_at: number;
 	updated_at: number | null;
 	completed_at: number | null;

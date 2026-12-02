@@ -9,6 +9,11 @@
 	const exportId = $derived(data.export.id);
 	const ready = $derived(data.export.status === "complete");
 	const downloadUrl = $derived(`/api/export/${exportId}/download`);
+	// Three honest states for the ready email: it went, it did not, or nobody asked
+	// for one. "Check your email" is only true in the first.
+	const emailFailed = $derived(!!data.export.notificationError);
+	const emailSent = $derived(!!data.export.notifiedAt);
+	const wantedEmail = $derived(data.export.deliveryMethod === "email");
 
 	function formatDate(dateValue: string | null): string {
 		if (!dateValue) return "—";
@@ -93,6 +98,18 @@
 			{#if data.export.expiresAt}
 				<p class="note">Available until {formatDate(data.export.expiresAt)}.</p>
 			{/if}
+
+			{#if wantedEmail && emailFailed}
+				<div class="state-banner" role="alert">
+					<stateIcons.warning class="state-icon" aria-hidden="true" />
+					<span
+						>The archive is ready and yours to download, but the email didn't go out. Use
+						the button above — nothing is missing.</span
+					>
+				</div>
+			{:else if wantedEmail && emailSent}
+				<p class="note">We emailed the link to you as well.</p>
+			{/if}
 		{:else if data.export.status === "expired"}
 			<div class="state-banner">
 				<metricIcons.clock class="state-icon" aria-hidden="true" />
@@ -119,7 +136,9 @@
 				<div class="progress-bar-fill" style="width: {data.export.progress}%"></div>
 			</div>
 			<p class="note">
-				{data.export.progress}% — you'll get an email when it's ready.
+				{data.export.progress}% — {wantedEmail
+					? "you'll get an email when it's ready."
+					: "it'll be waiting here when it's done."}
 			</p>
 			<Button variant="secondary" href="/arbor/export">Watch it on the exports page</Button>
 		{/if}

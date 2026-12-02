@@ -238,6 +238,10 @@ async function describe(env: Env, row: ExportRow) {
 		r2Key: row.r2_key,
 		fileSizeBytes: row.file_size_bytes,
 		errorMessage: row.error_message,
+		// The ready email is a courtesy; whether it happened is a separate fact from
+		// whether the export worked (#1883).
+		notifiedAt: row.notified_at,
+		notificationError: row.notification_error,
 		expiresAt: row.expires_at,
 		stalled,
 		workflow,
