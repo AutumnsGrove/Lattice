@@ -168,4 +168,24 @@ describe("the timeline recipe, end to end", () => {
 		expect(result.reason).toBe("done");
 		expect(state.page.projects[0]?.lines).toHaveLength(2);
 	});
+
+	// The safeguard that Lyra 0.4.0's new `ending: "reply"` must not have loosened
+	// for everyone else (#1872). Timeline never sets an ending, so it stays on the
+	// default done-check — and a model that answers in prose and never calls
+	// `finish` has not finished, however confident the prose sounds. It is nudged
+	// `stuck.reminders` times and then parks for a person, rather than a day being
+	// accepted because the model stopped talking.
+	it("parks a run whose model replies with prose and never finishes", async () => {
+		// Three nudges (the recipe's `stuck.reminders`) and then the park, so four
+		// identical prose turns: the scripted model reads by conversation position.
+		const proseOnly: readonly ScriptedTurn[] = Array.from({ length: 4 }, () => ({
+			text: "The day went well — lots of small fixes, nothing worth a paragraph.",
+		}));
+
+		const { result } = await runDay(proseOnly);
+
+		expect(result.reason).toBe("parked");
+		expect(result.parkedReason).toBe("stuck");
+		expect(result.parkedDetail).toBe("stopped_without_finishing");
+	});
 });

@@ -19,7 +19,7 @@ describe("errorForResponse", () => {
 		const cases: Array<[string, string, boolean]> = [
 			["AUTH_REQUIRED", "permission_denied", false],
 			["INVALID_PARAMS", "bad_request", false],
-			["QUOTA_EXCEEDED", "permission_denied", false],
+			["QUOTA_EXCEEDED", "limit", false],
 			["SONGBIRD_REJECTED", "permission_denied", false],
 			["RATE_LIMITED", "busy", true],
 			["PROVIDER_ERROR", "provider_error", true],
