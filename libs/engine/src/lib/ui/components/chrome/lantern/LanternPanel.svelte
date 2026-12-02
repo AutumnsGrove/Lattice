@@ -180,8 +180,9 @@
 					</div>
 				</div>
 
-				<!-- Right column: the following feed (#1548). It replaced the friends
-				     column, so Add Friend and the visiting card live inside it. -->
+				<!-- Right column: Posts and People (#1548, #1907). The feed replaced the
+				     friends column, and then the People tab gave the friends somewhere to
+				     be again — so Add Friend and the visiting card live inside it. -->
 				{#if friendsStore.loaded}
 					<div class="following-column">
 						<LanternFollowing {visiting} />

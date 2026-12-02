@@ -12,6 +12,7 @@ export { default as LanternFriendCard } from "./LanternFriendCard.svelte";
 export { default as LanternAddFriends } from "./LanternAddFriends.svelte";
 export { default as LanternVisitingCard } from "./LanternVisitingCard.svelte";
 export { default as LanternFollowing } from "./LanternFollowing.svelte";
+export { default as LanternPeople } from "./LanternPeople.svelte";
 export { default as LanternTermHelp } from "./LanternTermHelp.svelte";
 export type {
 	LanternLayoutData,
