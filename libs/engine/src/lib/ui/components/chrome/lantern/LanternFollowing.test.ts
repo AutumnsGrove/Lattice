@@ -164,13 +164,26 @@ describe("LanternFollowing — People", () => {
 		expect(screen.getByText("friend")).toBeTruthy();
 	});
 
-	it("says a friend's posts will not appear until they subscribe", async () => {
+	it("says a friend's posts are not in the feed yet", async () => {
 		apiReturns([]);
 		friendsStore.setFriends([friend()]);
 
 		await openPeople();
 
-		expect(await screen.findByText(/posts won't appear until you subscribe/i)).toBeTruthy();
+		expect(await screen.findByText(/their posts aren't in your feed yet/i)).toBeTruthy();
+	});
+
+	// #1921: the name is the row. It used to share a line with the buttons and a
+	// hint phrase, in a column narrow enough that the name was ellipsised to
+	// nothing — the list showed relationships and no people.
+	it("shows the tenant name and subdomain beside a friend", async () => {
+		apiReturns([]);
+		friendsStore.setFriends([friend({ name: "Dante's Grove", subdomain: "dantedino" })]);
+
+		await openPeople();
+
+		expect(await screen.findByText("Dante's Grove")).toBeTruthy();
+		expect(screen.getByText("dantedino.grove.place")).toBeTruthy();
 	});
 
 	it("marks a grove once, even when you are both friend and subscriber", async () => {
@@ -183,7 +196,7 @@ describe("LanternFollowing — People", () => {
 		// One row for one person: the name appears once, with both markers.
 		expect(screen.getAllByText("a2a0")).toHaveLength(1);
 		expect(screen.getByText("friend")).toBeTruthy();
-		expect(screen.queryByText(/posts won't appear until you subscribe/i)).toBeNull();
+		expect(screen.queryByText(/their posts aren't in your feed yet/i)).toBeNull();
 	});
 
 	it("offers the subscription from a friend's own grove instead of nothing", async () => {

@@ -152,78 +152,83 @@
 		<ul class="people-list">
 			{#each people as person (person.tenantId)}
 				<li class="person-row">
-					<a
-						href={buildGroveHref(person.subdomain)}
-						class="person-link"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<span class="person-name">{person.name}</span>
-						<span class="person-host">{person.subdomain}.grove.place</span>
-						<span class="person-markers">
-							{#if person.friend}
-								<span class="marker marker-friend">
-									<authIcons.users size={10} aria-hidden="true" />
-									friend
-								</span>
-							{/if}
-							{#if person.subscribed}
-								<span class="marker marker-subscribed">
-									<featureIcons.mail size={10} aria-hidden="true" />
-									subscribed
-								</span>
-							{/if}
-						</span>
-					</a>
+					<!-- The name is the row. A narrow column, two icon buttons and a hint
+					     phrase sharing one line is how the names disappeared (#1921). -->
+					<div class="person-main">
+						<a
+							href={buildGroveHref(person.subdomain)}
+							class="person-link"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="{person.name} · {person.subdomain}.grove.place"
+						>
+							<span class="person-name">{person.name}</span>
+							<span class="person-host">{person.subdomain}.grove.place</span>
+						</a>
 
-					<div class="person-actions">
-						{#if person.friend && !person.subscribed}
-							<!-- The whole reason this list exists (#1907): a friend whose posts -->
-							<!-- will never reach the feed has to say so, and offer the fix. -->
-							<span class="person-hint">posts won't appear until you subscribe</span>
+						<div class="person-actions">
+							{#if person.subscribed}
+								<button
+									type="button"
+									class="person-btn"
+									disabled={busy === person.tenantId}
+									onclick={() => toggleSubscription(person)}
+									aria-label="Unsubscribe from {person.name} (also stops email)"
+									title="Unsubscribe (also stops email)"
+								>
+									{#if busy === person.tenantId}
+										<span class="spinner" aria-hidden="true"></span>
+									{:else}
+										<stateIcons.x size={13} />
+									{/if}
+								</button>
+							{:else}
+								<button
+									type="button"
+									class="person-btn person-btn-add"
+									disabled={busy === person.tenantId}
+									onclick={() => toggleSubscription(person)}
+									aria-label="Subscribe to {person.name}'s email updates"
+									title="Subscribe"
+								>
+									{#if busy === person.tenantId}
+										<span class="spinner" aria-hidden="true"></span>
+									{:else}
+										<featureIcons.mail size={13} />
+									{/if}
+								</button>
+							{/if}
+							{#if person.friend}
+								<button
+									type="button"
+									class="person-btn"
+									disabled={busy === person.tenantId}
+									onclick={() => removeFriend(person)}
+									aria-label="Remove {person.name} as a friend"
+									title="Remove friend"
+								>
+									<authIcons.userMinus size={13} />
+								</button>
+							{/if}
+						</div>
+					</div>
+
+					<div class="person-meta">
+						{#if person.friend}
+							<span class="marker marker-friend">
+								<authIcons.users size={10} aria-hidden="true" />
+								friend
+							</span>
 						{/if}
 						{#if person.subscribed}
-							<button
-								type="button"
-								class="person-btn"
-								disabled={busy === person.tenantId}
-								onclick={() => toggleSubscription(person)}
-								aria-label="Unsubscribe from {person.name} (also stops email)"
-								title="Unsubscribe (also stops email)"
-							>
-								{#if busy === person.tenantId}
-									<span class="spinner" aria-hidden="true"></span>
-								{:else}
-									<stateIcons.x size={13} />
-								{/if}
-							</button>
+							<span class="marker marker-subscribed">
+								<featureIcons.mail size={10} aria-hidden="true" />
+								subscribed
+							</span>
 						{:else}
-							<button
-								type="button"
-								class="person-btn person-btn-add"
-								disabled={busy === person.tenantId}
-								onclick={() => toggleSubscription(person)}
-								aria-label="Subscribe to {person.name}'s email updates"
-								title="Subscribe"
-							>
-								{#if busy === person.tenantId}
-									<span class="spinner" aria-hidden="true"></span>
-								{:else}
-									<featureIcons.mail size={13} />
-								{/if}
-							</button>
-						{/if}
-						{#if person.friend}
-							<button
-								type="button"
-								class="person-btn"
-								disabled={busy === person.tenantId}
-								onclick={() => removeFriend(person)}
-								aria-label="Remove {person.name} as a friend"
-								title="Remove friend"
-							>
-								<authIcons.userMinus size={13} />
-							</button>
+							<!-- The reason this list exists (#1907): a friend whose posts never
+							     reach the feed has to say so where the name can still be read. -->
+							<span class="marker marker-quiet">their posts aren't in your feed yet</span>
 						{/if}
 					</div>
 				</li>
@@ -255,12 +260,27 @@
 		overflow-y: auto;
 	}
 
+	/* The row is two lines, not one squeezed line: the name gets the whole width
+	   above, and the relationship and its buttons live beneath it. */
 	.person-row {
 		display: flex;
-		align-items: flex-start;
-		gap: 0.25rem;
+		flex-direction: column;
+		gap: 0.125rem;
 		padding: 0.375rem 0.5rem;
 		border-radius: 0.375rem;
+	}
+
+	.person-main {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.person-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem;
 	}
 
 	.person-row:hover {
@@ -269,7 +289,9 @@
 
 	.person-link {
 		flex: 1;
-		min-width: 0;
+		/* 4.5rem is the floor the name keeps even with two buttons beside it, so a
+		   look at the list always says who is in it (#1921). */
+		min-width: 4.5rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.125rem;
@@ -293,13 +315,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-
-	.person-markers {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-		margin-top: 0.125rem;
 	}
 
 	.marker {
@@ -330,12 +345,13 @@
 		flex-shrink: 0;
 	}
 
-	.person-hint {
+	/* Not a pill: an explanation is not a state, and it must not be mistaken for
+	   one. Quiet, small, and underneath the name it belongs to. */
+	.marker-quiet {
 		font-size: 0.625rem;
 		color: hsl(var(--foreground-muted));
-		max-width: 8rem;
-		line-height: 1.2;
-		text-align: right;
+		line-height: 1.3;
+		padding: 0;
 	}
 
 	.person-btn {
