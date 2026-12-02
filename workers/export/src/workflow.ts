@@ -93,11 +93,11 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 				return archive;
 			});
 
-			// One attempt, and its outcome goes on the row. The step used to declare
-			// three retries that could never fire — `notify` swallows its own errors —
-			// and making it throw instead would exhaust the retries and then fail an
-			// export whose archive is perfectly good.
-			await step.do("notify", () => this.notify(params, result));
+			// `sendReadyEmail` cannot throw — every path inside it is caught and written
+			// to the row — so this step's retry budget is unreachable either way. It
+			// declares none rather than pretending: a retry here would only re-send an
+			// email, and exhausting retries would fail an export whose archive is fine.
+			await step.do("notify", () => sendReadyEmail(this.env, params, result));
 
 			return result;
 		} catch (err) {
@@ -311,65 +311,6 @@ export class ExportWorkflow extends WorkflowEntrypoint<Env, ExportParams> {
 	}
 
 	// ════════════════════════════════════════════════════════════════════
-	// notify — courtesy, not a gate
-	// ════════════════════════════════════════════════════════════════════
-
-	private async notify(params: ExportParams, archive: ArchiveResult): Promise<void> {
-		if (params.deliveryMethod !== "email") return;
-
-		const zephyr = createZephyrClient(this.env);
-		// The link opens the export's own page, and the download button is on it.
-		// Pointing an email straight at the zip works only as well as the mail
-		// client's link handling (#1884).
-		const email = getExportReadyEmail({
-			name: params.username,
-			exportUrl: `https://${params.username}.grove.place/arbor/export/${params.exportId}`,
-			itemCounts: archive.itemCounts,
-			fileSize: formatBytes(archive.bytes),
-			expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000)
-				.toISOString()
-				.split("T")[0],
-		});
-
-		// Deliberately non-fatal: the archive is finished and downloadable whether
-		// or not an email goes out, and failing the step here would mark a working
-		// export as broken. What must not happen is the failure vanishing — the row
-		// records it so the page and support can both see there is no email coming.
-		try {
-			const response = await zephyr.sendRaw({
-				to: params.userEmail,
-				...sendAs("support"),
-				subject: email.subject,
-				html: email.html,
-				text: email.text,
-				tenant: params.username,
-				idempotencyKey: `export-ready-${params.exportId}`,
-			});
-
-			if (response.success) {
-				await recordNotification(this.env.DB, params.exportId, { sentAt: nowSeconds() });
-				return;
-			}
-
-			const reason = response.errorMessage || response.errorCode || "no reason given";
-			console.warn("export: email not sent", {
-				exportId: params.exportId,
-				errorCode: response.errorCode,
-				errorMessage: response.errorMessage,
-			});
-			await recordNotification(this.env.DB, params.exportId, {
-				error: `The email provider refused it: ${reason}`,
-			});
-		} catch (err) {
-			const message = messageOf(err);
-			console.warn("export: email threw", { exportId: params.exportId, message });
-			await recordNotification(this.env.DB, params.exportId, {
-				error: `The email could not be sent: ${message}`,
-			});
-		}
-	}
-
-	// ════════════════════════════════════════════════════════════════════
 	// cleanup
 	// ════════════════════════════════════════════════════════════════════
 
@@ -411,4 +352,78 @@ export function archiveKey(params: ExportParams): string {
 export function messageOf(err: unknown): string {
 	if (err instanceof Error) return err.message;
 	return String(err);
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// notify — courtesy, not a gate
+// ════════════════════════════════════════════════════════════════════════
+
+/**
+ * Send the ready email, and record what happened to it.
+ *
+ * Resolves on every path: the archive is the product, and the email is a courtesy
+ * that must never be able to fail a finished export (#1883).
+ *
+ * Module-level rather than a private method because the case that matters most —
+ * a `ZEPHYR` binding with no key — needs an `Env` a workflow test cannot build.
+ * A function that takes the env can be handed one.
+ */
+export async function sendReadyEmail(
+	env: Env,
+	params: ExportParams,
+	archive: ArchiveResult,
+): Promise<void> {
+	if (params.deliveryMethod !== "email") return;
+
+	// Everything that can fail lives inside this `try`, including the client.
+	// `createZephyrClient` now throws when a binding has no key — the very
+	// misconfiguration this change exists for — and a throw here would escape
+	// the step, exhaust its retries, and fail an export whose archive is fine.
+	// The courtesy must not be able to do that: it records the reason instead.
+	try {
+		const zephyr = createZephyrClient(env);
+		// The link opens the export's own page, and the download button is on it.
+		// Pointing an email straight at the zip works only as well as the mail
+		// client's link handling (#1884).
+		const email = getExportReadyEmail({
+			name: params.username,
+			exportUrl: `https://${params.username}.grove.place/arbor/export/${params.exportId}`,
+			itemCounts: archive.itemCounts,
+			fileSize: formatBytes(archive.bytes),
+			expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000)
+				.toISOString()
+				.split("T")[0],
+		});
+
+		const response = await zephyr.sendRaw({
+			to: params.userEmail,
+			...sendAs("support"),
+			subject: email.subject,
+			html: email.html,
+			text: email.text,
+			tenant: params.username,
+			idempotencyKey: `export-ready-${params.exportId}`,
+		});
+
+		if (response.success) {
+			await recordNotification(env.DB, params.exportId, { sentAt: nowSeconds() });
+			return;
+		}
+
+		const reason = response.errorMessage || response.errorCode || "no reason given";
+		console.warn("export: email not sent", {
+			exportId: params.exportId,
+			errorCode: response.errorCode,
+			errorMessage: response.errorMessage,
+		});
+		await recordNotification(env.DB, params.exportId, {
+			error: `The email provider refused it: ${reason}`,
+		});
+	} catch (err) {
+		const message = messageOf(err);
+		console.warn("export: email threw", { exportId: params.exportId, message });
+		await recordNotification(env.DB, params.exportId, {
+			error: `The email could not be sent: ${message}`,
+		});
+	}
 }
