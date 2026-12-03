@@ -4,7 +4,7 @@ description: Architecture, subsystems, and implementation details for @autumnsgr
 category: specs
 specCategory: core-infrastructure
 icon: codesandbox
-lastUpdated: "2026-02-17"
+lastUpdated: "2026-12-03"
 aliases: []
 tags:
   - core
@@ -885,28 +885,35 @@ These have full implementations including Svelte components exported from `./cur
 
 AI-powered daily summaries of GitHub activity. The most complex curio.
 
+A day is written by a Lyra recipe with tools, not by one long prompt: the day is
+fetched up front with handles (`c1`, `pr3`, `i7`), the model writes lines and asides
+through tools that validate what it cites, and `finish` refuses until the day is
+covered. The prompt path this replaced (`buildVoicedPrompt`, the presets' JSON
+prompts, keyword streaks) is deleted.
+
 ```typescript
+// Write a day, from either entry point (the nightly worker, the Arbor route).
+import { generateDay } from "@autumnsgrove/curios/timeline/generate";
+import { d1DayRun } from "@autumnsgrove/curios/timeline/record";
+import { writeDaySummary } from "@autumnsgrove/curios/timeline/summary";
+
+// The surface around a day: the voices a tenant picks, and the config defaults.
 import {
-	getOpenRouterModels,
-	validateOpenRouterKey,
-	buildVoicedPrompt,
 	getAllVoices,
 	getVoice,
-	parseAIResponse,
-	DEFAULT_TIMELINE_CONFIG,
-} from "@autumnsgrove/lattice/curios/timeline";
-
-// Voice presets for generating summaries
-import {
+	VOICE_PRESETS,
+	DEFAULT_VOICE,
 	professional,
 	quest,
 	casual,
 	poetic,
 	minimal,
-} from "@autumnsgrove/lattice/curios/timeline";
+	DEFAULT_TIMELINE_CONFIG,
+	CLEAR_TOKEN_VALUE,
+} from "@autumnsgrove/curios/timeline";
 
-// Build a voiced prompt for the AI
-const prompt = buildVoicedPrompt(activity, getVoice("poetic"));
+// The model picker comes from the registry, which owns prices and pickability.
+import { listPickableModels } from "@autumnsgrove/lumen-registry";
 ```
 
 **Gallery** (`./curios/gallery`)

@@ -32,7 +32,32 @@ describe("resolvePersona", () => {
 
 	it("gives a custom voice with no prompt the professional voice", () => {
 		expect(resolvePersona({ preset: "custom", custom: null })).toBe(
-			VOICE_PRESETS.professional.systemPrompt,
+			VOICE_PRESETS.professional.persona,
 		);
+	});
+
+	// Until #1924 these two were saved and never reached the model at all.
+	it("appends a custom voice's summary instructions and gutter style", () => {
+		const persona = resolvePersona({
+			preset: "custom",
+			custom: {
+				systemPrompt: "Write like a tired lighthouse keeper.",
+				summaryInstructions: "Lead with the thing that broke.",
+				gutterStyle: "Dry, one or two words.",
+			},
+		});
+
+		expect(persona.startsWith("Write like a tired lighthouse keeper.")).toBe(true);
+		expect(persona).toContain("Lead with the thing that broke.");
+		expect(persona).toContain("Dry, one or two words.");
+	});
+
+	it("ignores the custom fields when the voice is a preset", () => {
+		expect(
+			resolvePersona({
+				preset: "casual",
+				custom: { systemPrompt: "never used", summaryInstructions: "never used either" },
+			}),
+		).toBe(VOICE_PRESETS.casual.persona);
 	});
 });

@@ -1,22 +1,17 @@
 /**
- * Voice Presets Type Definitions
+ * A voice, and how one is chosen (#1798, #1924).
+ *
+ * The one-shot prompt used to live here too: a `Commit` list, a rendered JSON
+ * request and a `VoicePromptResult` to carry it. None of that has a reader since
+ * the cutover — the recipe takes the `persona` lines and owns everything else —
+ * so it went with the prompt path.
+ *
+ * What is left is what still has a reader: the identity a tenant picks from
+ * (`id`, `name`, `description`, `preview`) and the voice lines the instructions
+ * carry.
  */
 
-export interface Commit {
-	repo: string;
-	message: string;
-	additions: number;
-	deletions: number;
-	/** Git commit SHA hash */
-	sha?: string;
-	/** @deprecated Use sha instead */
-	hash?: string;
-	/** ISO8601 timestamp of the commit */
-	timestamp?: string;
-	/** @deprecated Use timestamp instead */
-	date?: string;
-}
-
+/** One aside, in the shape `timeline_summaries.gutter_content` stores it. */
 export interface GutterComment {
 	anchor: string;
 	type: "comment";
@@ -29,28 +24,13 @@ export interface VoicePreset {
 	description: string;
 	preview: string;
 	/**
-	 * The voice lines on their own, without the one-shot prompt's JSON rules. What
-	 * the Lyra recipe's instructions carry, so both paths sound like the same person
-	 * while they coexist.
+	 * The voice lines on their own, without a prompt's JSON rules. What the Lyra
+	 * recipe's instructions carry.
 	 */
 	persona: string;
-	systemPrompt: string;
-	buildPrompt: (commits: Commit[], date: string, ownerName?: string) => string;
 }
 
-export interface VoicePromptResult {
-	systemPrompt: string;
-	userPrompt: string;
-	voiceId: string;
-	voiceName: string;
-}
-
-/** Context for long-horizon awareness (optional) */
-export interface PromptContextInput {
-	historicalContext?: string;
-	continuationNote?: string;
-}
-
+/** A tenant's own voice, as the config row stores it. */
 export interface CustomVoiceConfig {
 	systemPrompt?: string;
 	summaryInstructions?: string;

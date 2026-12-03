@@ -169,6 +169,9 @@ importers:
       '@autumnsgrove/lattice':
         specifier: workspace:*
         version: link:../../libs/engine
+      '@autumnsgrove/lumen-registry':
+        specifier: workspace:*
+        version: link:../../libs/lumen-registry
       '@autumnsgrove/lyra':
         specifier: ^0.4.0
         version: 0.4.0

@@ -16,7 +16,6 @@
 import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import type { Commit } from "@autumnsgrove/curios/timeline";
 import {
 	getTimelineToken,
 	TIMELINE_SECRET_KEYS,
@@ -53,6 +52,16 @@ interface GitHubCommitDetail {
 		additions: number;
 		deletions: number;
 	};
+}
+
+/** One commit as the backfill stores it: the heatmap only wants its date and repo. */
+interface BackfillCommit {
+	sha: string;
+	message: string;
+	repo: string;
+	timestamp: string;
+	additions: number;
+	deletions: number;
 }
 
 interface BackfillRequest {
@@ -150,7 +159,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		);
 
 		// Step 2: For each repo, fetch commits in date range
-		const commitsByDate = new Map<string, Commit[]>();
+		const commitsByDate = new Map<string, BackfillCommit[]>();
 		let totalCommits = 0;
 		let processedRepos = 0;
 
@@ -166,9 +175,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			totalCommits += repoCommits.length;
 			processedRepos++;
 
-			// Group commits by date
+			// Group commits by date. The backfill stores the author date it fetched,
+			// which is the only date it has — no deprecated alias to fall back to.
 			for (const commit of repoCommits) {
-				const commitDate = (commit.timestamp ?? commit.date ?? "").split("T")[0];
+				const commitDate = commit.timestamp.split("T")[0];
 				if (!commitDate) continue; // Skip commits without dates
 				if (!commitsByDate.has(commitDate)) {
 					commitsByDate.set(commitDate, []);
@@ -276,8 +286,8 @@ async function fetchRepoCommits(
 	token: string,
 	since: string,
 	until: string,
-): Promise<Commit[]> {
-	const commits: Commit[] = [];
+): Promise<BackfillCommit[]> {
+	const commits: BackfillCommit[] = [];
 	let page = 1;
 	const perPage = 100;
 

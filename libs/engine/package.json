@@ -755,5 +755,5 @@
 	"svelte": "./dist/index.js",
 	"type": "module",
 	"types": "./dist/index.d.ts",
-	"version": "1.2.2"
+	"version": "1.2.3"
 }
