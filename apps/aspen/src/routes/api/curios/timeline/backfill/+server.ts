@@ -175,9 +175,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			totalCommits += repoCommits.length;
 			processedRepos++;
 
-			// Group commits by date
+			// Group commits by date. The backfill stores the author date it fetched,
+			// which is the only date it has — no deprecated alias to fall back to.
 			for (const commit of repoCommits) {
-				const commitDate = (commit.timestamp ?? commit.date ?? "").split("T")[0];
+				const commitDate = commit.timestamp.split("T")[0];
 				if (!commitDate) continue; // Skip commits without dates
 				if (!commitsByDate.has(commitDate)) {
 					commitsByDate.set(commitDate, []);
