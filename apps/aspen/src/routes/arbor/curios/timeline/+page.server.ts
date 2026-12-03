@@ -7,10 +7,13 @@ import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/for
 import { requireTenantOwner } from "$lib/server/tenant-access";
 import {
 	getAllVoices,
-	getOpenRouterModels,
 	DEFAULT_TIMELINE_CONFIG,
 	CLEAR_TOKEN_VALUE,
 } from "@autumnsgrove/curios/timeline";
+// The picker's list comes from the model registry, which is the one place a model,
+// its price and whether it belongs in a picker are decided (#1602). The curios
+// shim that used to sit in front of it went with the old prompt path (#1924).
+import { listPickableModels } from "@autumnsgrove/lumen-registry";
 import {
 	setTimelineToken,
 	deleteTimelineToken,
@@ -46,7 +49,7 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 		return {
 			config: null,
 			voices: getAllVoices(),
-			models: getOpenRouterModels(),
+			models: listPickableModels(),
 			error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
 			error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 		};
@@ -135,7 +138,7 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 			hasOpenrouterKey: false,
 		},
 		voices: getAllVoices(),
-		models: getOpenRouterModels(),
+		models: listPickableModels(),
 	};
 };
 

@@ -63,17 +63,17 @@ export type { CanopyCategory } from "./platform/config/canopy-categories.js";
 
 // =============================================================================
 // Curios — re-exported from @autumnsgrove/curios for backward compat
+//
+// The timeline's one-shot prompt API used to be here too (buildVoicedPrompt,
+// parseAIResponse, the OpenRouter model table). It was replaced by the Lyra recipe
+// in #1798 and deleted in #1924, so what remains is the surface that still exists:
+// the voices a tenant picks and the config defaults the screens share. The day's
+// own entry points live in @autumnsgrove/curios/timeline/{generate,summary}.
 // =============================================================================
 
 export {
-	getOpenRouterModels,
-	validateOpenRouterKey,
-	OPENROUTER_MODELS,
-	DEFAULT_OPENROUTER_MODEL,
-	buildVoicedPrompt,
 	getAllVoices,
 	getVoice,
-	buildCustomVoice,
 	VOICE_PRESETS,
 	DEFAULT_VOICE,
 	professional,
@@ -81,21 +81,13 @@ export {
 	casual,
 	poetic,
 	minimal,
-	parseAIResponse,
 	DEFAULT_TIMELINE_CONFIG,
+	CLEAR_TOKEN_VALUE,
 } from "@autumnsgrove/curios/timeline";
 
 export type {
-	OpenRouterModel,
-	OpenRouterResponse,
-	OpenRouterOptions,
-	OpenRouterKeyValidation,
 	VoicePreset,
-	VoicePromptResult,
+	VoiceChoice,
 	CustomVoiceConfig,
-	Commit,
 	GutterComment,
-	TimelineCurioConfig,
-	TimelineSummary,
-	TimelineActivity,
 } from "@autumnsgrove/curios/timeline";
