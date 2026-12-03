@@ -17,7 +17,6 @@
 		navIcons,
 		featureIcons,
 		stateIcons,
-		natureIcons,
 	} from "@autumnsgrove/prism/icons";
 	import GlassCard from "@autumnsgrove/lattice/ui/components/ui/GlassCard.svelte";
 	import GlassButton from "@autumnsgrove/lattice/ui/components/ui/GlassButton.svelte";
@@ -34,8 +33,6 @@
 		repos_active: string[];
 		total_additions: number;
 		total_deletions: number;
-		detected_focus?: { task: string } | null;
-		focus_streak?: number;
 	}
 
 	interface ActivityDay {
@@ -136,13 +133,6 @@
 		return dateStr === today;
 	}
 
-	// Format focus streak for display
-	function formatFocusStreak(summary: Summary): string | null {
-		if (!summary.focus_streak || summary.focus_streak < 2) return null;
-		const task = summary.detected_focus?.task || "focused work";
-		return `Day ${summary.focus_streak} of ${task}`;
-	}
-
 	function toggleCard(id: string): void {
 		if (expandedCards.has(id)) {
 			expandedCards.delete(id);
@@ -186,7 +176,6 @@
 				{@const isRestDay = summary.commit_count === 0}
 				{@const isExpanded = expandedCards.has(summary.id)}
 				{@const gutterItems = summary.gutter_content || []}
-				{@const focusStreak = formatFocusStreak(summary)}
 
 				<GlassCard
 					variant={isRestDay ? "muted" : "default"}
@@ -211,12 +200,6 @@
 										<span>Rest Day</span>
 									</Badge>
 								{:else}
-									{#if focusStreak}
-										<Badge class="focus-badge">
-											<natureIcons.flame class="w-[14px] h-[14px]" />
-											<span>{focusStreak}</span>
-										</Badge>
-									{/if}
 									<Badge class="commit-badge">
 										<featureIcons.gitCommit class="w-3.5 h-3.5" />
 										<span>{summary.commit_count} commit{summary.commit_count !== 1 ? "s" : ""}</span
@@ -424,30 +407,6 @@
 	}
 
 	/* Focus streak badge */
-	:global(.focus-badge) {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		background: linear-gradient(135deg, #fff5e6 0%, #ffe4c4 100%);
-		color: #b35900;
-		padding: 0.35rem 0.65rem;
-		border-radius: 16px;
-		font-size: 0.8rem;
-		font-weight: 500;
-		border: 1px solid #ffcc80;
-	}
-	:global(.dark) :global(.focus-badge) {
-		background: linear-gradient(135deg, #3d2800 0%, #4d3200 100%);
-		color: #ffb74d;
-		border-color: #5c4000;
-	}
-	:global(.focus-badge svg) {
-		color: #ff9800;
-	}
-	:global(.dark) :global(.focus-badge svg) {
-		color: #ffb74d;
-	}
-
 	/* Card Content */
 	.rest-message {
 		font-style: italic;

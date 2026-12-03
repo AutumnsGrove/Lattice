@@ -19,8 +19,6 @@ interface SummaryRow {
 	repos_active: string | null;
 	total_additions: number;
 	total_deletions: number;
-	detected_focus: string | null;
-	focus_streak: number | null;
 }
 
 interface ActivityRow {
@@ -84,9 +82,7 @@ export const load: PageServerLoad = async ({ url, platform, locals }) => {
             commit_count,
             repos_active,
             total_additions,
-            total_deletions,
-            detected_focus,
-            focus_streak
+            total_deletions
           FROM timeline_summaries
           WHERE tenant_id = ? AND summary_date IS NOT NULL
           ORDER BY summary_date DESC
@@ -132,8 +128,6 @@ export const load: PageServerLoad = async ({ url, platform, locals }) => {
 		repos_active: row.repos_active ? JSON.parse(row.repos_active) : [],
 		total_additions: row.total_additions,
 		total_deletions: row.total_deletions,
-		detected_focus: row.detected_focus ? JSON.parse(row.detected_focus) : null,
-		focus_streak: row.focus_streak,
 	}));
 
 	const activity = (activityResult.results ?? []).map((row) => ({
