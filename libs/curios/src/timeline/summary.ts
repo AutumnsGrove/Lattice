@@ -11,13 +11,18 @@
  * three upserts (decision 61). After the cutover both call this, so a column
  * added here cannot be a column forgotten there.
  *
- * Two fields are deliberately left null rather than guessed:
+ * Two fields this used to write are gone with the columns behind them (#1925):
  *
  * - `context_brief` and `detected_focus` were keyword matches over commit prose
  *   (#1798). The new path has the actual day — commits, pull requests, issues —
- *   and nothing on the page reads those two columns, so writing a guess into them
- *   would only make the row look more certain than it is. They are cleared on an
- *   upsert for the same reason: a stale guess is worse than a null.
+ *   and nothing on the page read those two, so a guess there only made the row
+ *   look more certain than it was.
+ * - `focus_streak` was written as 1 whenever a day continued another. The site
+ *   rendered it as "Day N of X" only from 2 upward, so the new path could never
+ *   show it, and the badge it fed is gone too.
+ *
+ * `continuation_of` stays: `mark_continuation` is the real thing, and it is the
+ * honest version of what the streak was trying to guess.
  */
 
 import type { TimelineDay } from "./day/types";
@@ -87,12 +92,9 @@ export async function writeDaySummary(db: D1Database, input: DaySummaryInput): P
           input_tokens,
           output_tokens,
           voice_preset,
-          context_brief,
-          detected_focus,
           continuation_of,
-          focus_streak,
           created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, strftime('%s', 'now'))
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%s', 'now'))
         ON CONFLICT(tenant_id, summary_date) DO UPDATE SET
           brief_summary = excluded.brief_summary,
           detailed_timeline = excluded.detailed_timeline,
@@ -106,10 +108,7 @@ export async function writeDaySummary(db: D1Database, input: DaySummaryInput): P
           input_tokens = excluded.input_tokens,
           output_tokens = excluded.output_tokens,
           voice_preset = excluded.voice_preset,
-          context_brief = excluded.context_brief,
-          detected_focus = excluded.detected_focus,
           continuation_of = excluded.continuation_of,
-          focus_streak = excluded.focus_streak,
           created_at = strftime('%s', 'now')`,
 			)
 			.bind(
@@ -129,7 +128,6 @@ export async function writeDaySummary(db: D1Database, input: DaySummaryInput): P
 				usage?.outputTokens ?? 0,
 				input.voice,
 				input.page.continuation?.day ?? null,
-				input.page.continuation === null ? 0 : 1,
 			),
 
 		db

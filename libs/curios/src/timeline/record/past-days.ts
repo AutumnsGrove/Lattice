@@ -1,15 +1,14 @@
 /**
  * Earlier days, for `search_past_days` (#1798, slice 3).
  *
- * The tool's rule (from #1798) is that it must not trust what is stored: no
- * `detected_focus`, no `focus_streak`, and not the stored commit lists. Those are
- * keyword guesses and repo names. What it may search is the days themselves, so this
- * reads both places a day's own words live:
+ * The tool's rule (from #1798) is that it must not trust what is stored: not the
+ * keyword guesses at a day's focus, and not the stored commit lists. What it may
+ * search is the days themselves, so this reads both places a day's own words live:
  *
  * - `timeline_runs`, the new path's page. Chosen first when both exist for a day,
  *   because a run keeps the exact data the model was given.
  * - `timeline_summaries`, the old path's page, which is still all there is for days
- *   written before the cutover — and during the comparison, the control group.
+ *   written before the cutover. (The guess columns themselves are gone — #1925.)
  *
  * Only finished runs are searched: a parked or failed run's half-written page is not
  * evidence of anything.

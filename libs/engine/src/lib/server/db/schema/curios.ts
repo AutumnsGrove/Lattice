@@ -56,13 +56,7 @@ export const timelineSummaries = sqliteTable(
 		voicePreset: text("voice_preset"),
 		inputTokens: integer("input_tokens").default(0),
 		outputTokens: integer("output_tokens").default(0),
-		generationTimeMs: integer("generation_time_ms"),
-		isRestDay: integer("is_rest_day").default(0),
-		restDayMessage: text("rest_day_message"),
-		contextBrief: text("context_brief"),
-		detectedFocus: text("detected_focus"),
 		continuationOf: text("continuation_of"),
-		focusStreak: integer("focus_streak").default(0),
 		createdAt: integer("created_at").default(sql`(strftime('%s', 'now'))`),
 	},
 	(table) => [
