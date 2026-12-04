@@ -97,12 +97,19 @@ if [ -z "$PREVIOUS_TAG" ]; then
     fi
 
     if [ -z "$PREV_TAG" ]; then
-        echo -e "${YELLOW}No previous tag found. Using initial commit.${NC}"
+        echo -e "${YELLOW}No previous tag found. Using the initial commit.${NC}"
+        # The range is built from PREVIOUS_TAG, and this branch used to set only
+        # PREV_TAG — so a first release measured `..<tag>`, which is empty. That
+        # exited 0 quietly until #1939 made it fatal, at which point every first
+        # release of a package would have failed the summary step.
+        #
+        # The root commit itself sits outside `root..tag`, so a first release is
+        # summarised from the second commit onward. Worth knowing, not worth the
+        # `${root}^` that does not exist.
         PREV_TAG=$(git rev-list --max-parents=0 HEAD)
-    else
-        PREVIOUS_TAG="$PREV_TAG"
-        echo -e "Previous tag: ${GREEN}$PREVIOUS_TAG${NC}"
     fi
+    PREVIOUS_TAG="$PREV_TAG"
+    echo -e "Previous ref: ${GREEN}$PREVIOUS_TAG${NC}"
 else
     echo -e "Using provided previous tag: ${GREEN}$PREVIOUS_TAG${NC}"
 fi
