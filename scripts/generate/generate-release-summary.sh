@@ -282,29 +282,89 @@ EOF
     # The body goes to a file and the status to a variable: a request that returns
     # nothing usable used to report "Unknown error", which says nothing about
     # whether the key was wrong, the payload was rejected, or the network failed.
-    RESPONSE_FILE=$(mktemp)
-    HTTP_STATUS=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' \
-        https://openrouter.ai/api/v1/chat/completions \
-        -H "Content-Type: application/json" \
-        -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-        -H "HTTP-Referer: https://grove.place" \
-        -H "X-Title: Grove Release Summary Generator" \
-        -d "{
-            \"model\": \"$MODEL_ID\",
-            \"messages\": [
-                {
-                    \"role\": \"user\",
-                    \"content\": $(echo "$PROMPT" | jq -Rs .)
-                }
-            ],
-            \"temperature\": 0.5,
-            \"max_tokens\": 900
-        }" || true)
-    RESPONSE=$(cat "$RESPONSE_FILE" 2>/dev/null || echo "")
-    rm -f "$RESPONSE_FILE"
+    #
+    # One attempt is not enough. On 2026-12-04 two runs came back HTTP 200 with an
+    # empty body, and a third came back with a summary cut off mid-word at 291
+    # characters — the same truncation, further along. Neither is a wrong key or a
+    # bad payload, so the answer is to ask again rather than report a failure
+    # nobody can act on. An error the API actually names is not retried.
+    ATTEMPT=1
+    MAX_ATTEMPTS=3
+    SUMMARY=""
+    HTTP_STATUS=""
+    RESPONSE=""
+    while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+        RESPONSE_FILE=$(mktemp)
+        HTTP_STATUS=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' --max-time 180 \
+            https://openrouter.ai/api/v1/chat/completions \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+            -H "HTTP-Referer: https://grove.place" \
+            -H "X-Title: Grove Release Summary Generator" \
+            -d "{
+                \"model\": \"$MODEL_ID\",
+                \"messages\": [
+                    {
+                        \"role\": \"user\",
+                        \"content\": $(echo "$PROMPT" | jq -Rs .)
+                    }
+                ],
+                \"temperature\": 0.5,
+                \"max_tokens\": 900
+            }" || true)
+        RESPONSE=$(cat "$RESPONSE_FILE" 2>/dev/null || true)
+        rm -f "$RESPONSE_FILE"
 
-    # Extract summary from response
-    SUMMARY=$(echo "$RESPONSE" | jq -r '.choices[0].message.content' 2>/dev/null || echo "")
+        SUMMARY=$(printf '%s' "$RESPONSE" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
+        ERROR_MESSAGE=$(printf '%s' "$RESPONSE" | jq -r '.error.message // empty' 2>/dev/null || true)
+        FINISH_REASON=$(printf '%s' "$RESPONSE" | jq -r '.choices[0].finish_reason // empty' 2>/dev/null || true)
+
+        # A named error will say the same thing however many times we ask.
+        if [ -n "$ERROR_MESSAGE" ]; then break; fi
+
+        # `finish_reason` is the provider's own answer to "did this finish", so it
+        # is believed first: `length` means it hit a cap and the text is cut, and
+        # anything else it names means it is done. Judgment only takes over when
+        # the provider gave no signal at all, and then narrowly — text ending on a
+        # word character stopped mid-word, while prose ends on punctuation, a
+        # bracket, or an emoji (#1941 review: the earlier check rejected valid
+        # summaries that ended in `)`, `*` or `…`).
+        if [ -n "$SUMMARY" ] && [ "$SUMMARY" != "null" ]; then
+            if [ "$FINISH_REASON" = "length" ]; then
+                : # hit the cap; ask again
+            elif [ -n "$FINISH_REASON" ]; then
+                break
+            else
+                case "$SUMMARY" in
+                    *[a-zA-Z0-9]) : ;; # ends mid-word, with nothing else to go on
+                    *) break ;;
+                esac
+            fi
+        fi
+
+        ATTEMPT=$((ATTEMPT + 1))
+        if [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; then
+            echo -e "${YELLOW}Attempt $((ATTEMPT - 1))/$MAX_ATTEMPTS came back incomplete (HTTP $HTTP_STATUS); asking again${NC}"
+            SUMMARY=""
+            sleep 5
+        fi
+    done
+
+    # Every attempt came back cut off. The last one is still in SUMMARY, and
+    # leaving it there counted as success — so --strict would have accepted half
+    # a sentence, and a release page would have shown one. Nothing whole is the
+    # same as nothing.
+    # Same rule as the loop, applied to whatever the last attempt left behind, so
+    # an exhausted run cannot hand half a sentence to strict (or to a page).
+    if [ -n "$SUMMARY" ]; then
+        if [ "$FINISH_REASON" = "length" ]; then
+            SUMMARY=""
+        elif [ -z "$FINISH_REASON" ]; then
+            case "$SUMMARY" in
+                *[a-zA-Z0-9]) SUMMARY="" ;;
+            esac
+        fi
+    fi
 
     if [ -z "$SUMMARY" ] || [ "$SUMMARY" = "null" ]; then
         echo -e "${RED}Error: Failed to generate summary${NC}"
