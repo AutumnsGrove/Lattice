@@ -282,29 +282,61 @@ EOF
     # The body goes to a file and the status to a variable: a request that returns
     # nothing usable used to report "Unknown error", which says nothing about
     # whether the key was wrong, the payload was rejected, or the network failed.
-    RESPONSE_FILE=$(mktemp)
-    HTTP_STATUS=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' \
-        https://openrouter.ai/api/v1/chat/completions \
-        -H "Content-Type: application/json" \
-        -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-        -H "HTTP-Referer: https://grove.place" \
-        -H "X-Title: Grove Release Summary Generator" \
-        -d "{
-            \"model\": \"$MODEL_ID\",
-            \"messages\": [
-                {
-                    \"role\": \"user\",
-                    \"content\": $(echo "$PROMPT" | jq -Rs .)
-                }
-            ],
-            \"temperature\": 0.5,
-            \"max_tokens\": 900
-        }" || true)
-    RESPONSE=$(cat "$RESPONSE_FILE" 2>/dev/null || echo "")
-    rm -f "$RESPONSE_FILE"
+    #
+    # One attempt is not enough. On 2026-12-04 two runs came back HTTP 200 with an
+    # empty body, and a third came back with a summary cut off mid-word at 291
+    # characters — the same truncation, further along. Neither is a wrong key or a
+    # bad payload, so the answer is to ask again rather than report a failure
+    # nobody can act on. An error the API actually names is not retried.
+    ATTEMPT=1
+    MAX_ATTEMPTS=3
+    SUMMARY=""
+    HTTP_STATUS=""
+    RESPONSE=""
+    while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+        RESPONSE_FILE=$(mktemp)
+        HTTP_STATUS=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' --max-time 180 \
+            https://openrouter.ai/api/v1/chat/completions \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+            -H "HTTP-Referer: https://grove.place" \
+            -H "X-Title: Grove Release Summary Generator" \
+            -d "{
+                \"model\": \"$MODEL_ID\",
+                \"messages\": [
+                    {
+                        \"role\": \"user\",
+                        \"content\": $(echo "$PROMPT" | jq -Rs .)
+                    }
+                ],
+                \"temperature\": 0.5,
+                \"max_tokens\": 900
+            }" || true)
+        RESPONSE=$(cat "$RESPONSE_FILE" 2>/dev/null || true)
+        rm -f "$RESPONSE_FILE"
 
-    # Extract summary from response
-    SUMMARY=$(echo "$RESPONSE" | jq -r '.choices[0].message.content' 2>/dev/null || echo "")
+        SUMMARY=$(printf '%s' "$RESPONSE" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
+        ERROR_MESSAGE=$(printf '%s' "$RESPONSE" | jq -r '.error.message // empty' 2>/dev/null || true)
+
+        # A named error will say the same thing however many times we ask.
+        if [ -n "$ERROR_MESSAGE" ]; then break; fi
+
+        # A whole answer ends with a closing mark. Anything else — nothing, or a
+        # sentence that stops mid-word — was cut off, and is worth asking for
+        # again.
+        if [ -n "$SUMMARY" ] && [ "$SUMMARY" != "null" ]; then
+            case "$SUMMARY" in
+                *[.!?\"\'\`]) break ;;
+            esac
+        fi
+
+        ATTEMPT=$((ATTEMPT + 1))
+        if [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; then
+            echo -e "${YELLOW}Attempt $((ATTEMPT - 1))/$MAX_ATTEMPTS came back incomplete (HTTP $HTTP_STATUS); asking again${NC}"
+            SUMMARY=""
+            sleep 5
+        fi
+    done
 
     if [ -z "$SUMMARY" ] || [ "$SUMMARY" = "null" ]; then
         echo -e "${RED}Error: Failed to generate summary${NC}"
