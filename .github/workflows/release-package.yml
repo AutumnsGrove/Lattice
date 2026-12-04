@@ -54,8 +54,11 @@ permissions:
   contents: read
 
 concurrency:
-  # One release per package at a time. Two tags for the same package pushed in a
-  # minute would otherwise race on the registry and on the snapshot commit.
+  # One run per tag: a re-run of the same tag queues rather than replacing the
+  # run that is already publishing. Not per package — a `concurrency` group
+  # cannot be computed from the tag's package, because nothing here has run yet.
+  # The one thing that genuinely races across packages is the snapshot commit to
+  # `main`, and each of those jobs serialises itself (see `snapshot` below).
   group: release-${{ github.event.inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
@@ -268,6 +271,14 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write
+    # Every snapshot commits to `main`, whichever package released. Two packages
+    # releasing in the same minute would measure the tree twice and then race on
+    # the same CSV; the rebase would absorb the push, but only one run should be
+    # doing this at a time. Publishing stays parallel — it is per package and
+    # touches nothing shared.
+    concurrency:
+      group: release-snapshot
+      cancel-in-progress: false
     steps:
       # `main`, not the tag: this job commits the snapshot back to `main`, and a
       # detached HEAD at the tag would either be pushed straight at `main` or
