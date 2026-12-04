@@ -37,7 +37,7 @@
 	},
 	"description": "The shared framework powering Grove — blogging platform, glassmorphism UI components, Loom Durable Objects SDK, Lumen AI routing, auth utilities, feature flags, and email infrastructure for SvelteKit on Cloudflare Workers.",
 	"devDependencies": {
-		"@autumnsgrove/gossamer": "workspace:*",
+		"@autumnsgrove/gossamer": "workspace:^",
 		"@cloudflare/workers-types": "^4.20260317.1",
 		"@lucide/svelte": "^1.33.0",
 		"@sveltejs/adapter-cloudflare": "^7.2.6",
@@ -709,7 +709,7 @@
 	"license": "AGPL-3.0-only",
 	"name": "@autumnsgrove/lattice",
 	"peerDependencies": {
-		"@autumnsgrove/gossamer": "workspace:*",
+		"@autumnsgrove/gossamer": "workspace:^",
 		"@sveltejs/kit": "^2.50.2",
 		"svelte": "^5.50.1",
 		"tailwindcss": "^3.4.0"
@@ -755,5 +755,5 @@
 	"svelte": "./dist/index.js",
 	"type": "module",
 	"types": "./dist/index.d.ts",
-	"version": "1.2.3"
+	"version": "2.0.0"
 }

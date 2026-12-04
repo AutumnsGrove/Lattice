@@ -637,10 +637,10 @@ importers:
         version: 0.4.0
     devDependencies:
       '@autumnsgrove/lattice':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../engine
       '@autumnsgrove/prism':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../prism
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
@@ -764,7 +764,7 @@ importers:
         version: 4.3.6
     devDependencies:
       '@autumnsgrove/gossamer':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../gossamer
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1

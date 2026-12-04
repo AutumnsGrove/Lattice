@@ -1,6 +1,10 @@
 {
 	"name": "@autumnsgrove/gossamer",
-	"version": "0.2.0",
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org"
+	},
+	"version": "0.2.1",
 	"description": "ASCII visual effects library - Threads of light for your web applications",
 	"type": "module",
 	"main": "./dist/index.js",

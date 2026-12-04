@@ -1,6 +1,6 @@
 {
 	"name": "@autumnsgrove/loom",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Loom — Durable Object framework for Grove. Structured routing, storage, alarms, WebSockets, and logging for Cloudflare Durable Objects.",
 	"author": "AutumnsGrove",
 	"license": "AGPL-3.0-only",
