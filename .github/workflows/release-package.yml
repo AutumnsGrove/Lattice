@@ -473,12 +473,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # The snapshot takes minutes and `main` does not stand still for it.
-          # Catching up before committing is what keeps the push a fast-forward;
-          # the files this job writes are its own, so nothing here conflicts.
-          git fetch origin main
-          git rebase origin/main
-
           git add snapshots/ apps/landing/static/data/
 
           if git diff --staged --quiet; then
@@ -487,6 +481,16 @@ jobs:
           fi
 
           git commit -m "docs: add snapshot and summary for $LABEL"
+
+          # Commit first, then catch up. The snapshot takes minutes and `main`
+          # does not stand still for it, but by this point the tree already has
+          # the snapshot's own edits in it — `git rebase` refuses to run on
+          # unstaged changes, so catching up before committing would fail this
+          # step on every engine release (#1934 review). Nothing in this commit
+          # is a file anybody else writes, so the rebase does not conflict.
+          git fetch origin main
+          git rebase origin/main
+
           git push origin HEAD:main
 
   # ============================================
