@@ -319,6 +319,16 @@ jobs:
       - name: Test the engine export resolver
         run: node --test .github/scripts/engine-exports.test.mjs
 
+      # A release tag has to name a package and agree with its version, and a
+      # publish that disagrees with its tag cannot be taken back (#1927).
+      - name: Test the release tag resolver
+        run: node --test .github/scripts/release-tag.test.mjs
+
+      # A release page is the only thing most people read about a version, and
+      # two of the three ways it is written are fallbacks (#1927).
+      - name: Test the release body builder
+        run: node --test .github/scripts/release-body.test.mjs
+
       # README had meadow, terrarium and ivy in its tables for a year after they
       # were gone, and Aspen missing entirely (#1705). Cheaper to check than to
       # rediscover.

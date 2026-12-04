@@ -42,7 +42,7 @@ tags:
 **Package:** `@autumnsgrove/lattice`
 **Version:** `1.0.0`
 **License:** AGPL-3.0-only
-**Registry:** Dual — `npmjs.com` (public releases) + `npm.pkg.github.com` (monorepo/CI default)
+**Registry:** `npmjs.com` — one registry for every published package. See `docs/developer/decisions/package-releases.md` for which packages are public and how a release happens (#1927).
 
 A lattice is the framework that supports growth. Vines climb it. Gardens are built around it. The lattice stays invisible; what matters is everything it supports.
 
