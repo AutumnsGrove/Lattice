@@ -268,8 +268,11 @@ EOF
         ERROR_MSG=$(echo "$RESPONSE" | jq -r '.error.message // "Unknown error"' 2>/dev/null || echo "API call failed")
         echo -e "${YELLOW}Error: $ERROR_MSG${NC}"
 
-        # Fallback to basic summary
+        # Fallback to basic summary. Nothing answered, so the record must not
+        # credit the model that was asked — a summary attributed to a model that
+        # never wrote it is worse than one attributed to nothing.
         SUMMARY="Version $VERSION_TAG includes $FEAT_COUNT new features, $FIX_COUNT bug fixes, and $REFACTOR_COUNT refactoring changes."
+        MODEL_ID=""
     else
         echo -e "${GREEN}✓ Summary generated${NC}"
     fi
@@ -335,6 +338,14 @@ echo -e "Creating JSON summary..."
 
 OUTPUT_FILE="$SUMMARIES_DIR/${LABEL}.json"
 
+# `null` when nothing answered, the id when something did. An empty string would
+# read as "a model with no name wrote this", which is not what happened.
+if [ -n "${MODEL_ID:-}" ]; then
+    MODEL_JSON=$(printf '%s' "$MODEL_ID" | jq -Rs .)
+else
+    MODEL_JSON=null
+fi
+
 # Build JSON arrays for each type
 to_json_array() {
     local input="$1"
@@ -359,7 +370,7 @@ SCOPES_JSON=$(to_json_array "$ALL_SCOPES")
 cat > "$OUTPUT_FILE" <<EOF
 {
   "version": "${LABEL}",
-  "model": $(printf '%s' "${MODEL_ID:-}" | jq -Rs .),
+  "model": ${MODEL_JSON},
   "date": "${COMMIT_DATE}",
   "commitHash": "${COMMIT_HASH}",
   "summary": $(echo "$SUMMARY" | jq -Rs .),
