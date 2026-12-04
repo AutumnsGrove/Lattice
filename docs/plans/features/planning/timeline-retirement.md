@@ -57,11 +57,23 @@ The old path is already unreachable:
 2. **The comparison tool is deleted.** The judgement is made; it costs a real run every time it is hit and git keeps it.
 3. **The engine barrel is narrowed**, not removed: keep the symbols that still exist, drop the prompt ones, version 1.2.3. Autumn: no external consumers, and package versioning is its own problem — filed as #1927.
 4. **The custom voice's ignored fields are folded into the persona.** `customSummaryInstructions` and `customGutterStyle` are saved, shown in Arbor, and never reach the model today. They are how-to-write instructions, so `resolvePersona` appends them.
-5. **The backfill's own fetcher is a follow-up**, not part of this: it builds heatmap history rather than pages, and reusing the per-day fetch would multiply GitHub calls. Filed as #1928.
+5. **The backfill's own fetcher is a follow-up**, not part of this: it builds heatmap history rather than pages, and reusing the per-day fetch would multiply GitHub calls. Filed as #1928, and done as slice 4 below — by sharing the *reads* rather than the day.
 
-## The slices
+## The slices (1–3)
 
 Three PRs, merged in sequence. Each is one branch off `main` and one PR — no stacking, because CI only runs on PRs that target `main`.
+
+### 4. The backfill shares the reader (#1928)
+
+Landed after the three above. `day/fetch.ts` became a range read — `createGitHubClient` with `repos()`, `commits(window)` and `threads(since)` — because a day is a range of one day. The backfill route now asks for a range and groups it with `tallyDays`, which uses the same `activityOn` the night uses, so a backfilled day and a nightly day count the same things. `grep api.github.com` in `apps/aspen/src/routes/api/curios/timeline/` finds nothing.
+
+The three things that changed in the backfill's arithmetic, each of which was a real disagreement with the nightly path:
+
+- A commit's date is its author date **in the tenant's timezone**, not `timestamp.split("T")[0]`. A commit at 23:30 Pacific used to land on tomorrow's row.
+- A pull request's own merge, squash or rebase commit is **folded** into the pull request. Five commits and a merge used to be six commits; it is now one merged pull request and four commits.
+- Pull requests and issues are **counted as themselves**: `timeline_activity` gained `pulls_opened`, `pulls_merged`, `issues_opened` and `issues_closed` (`curios/013`), written by both paths, read by `/api/curios/timeline/activity` and shown in the heatmap's tooltips and totals. The day already knew this; only the prose ever said it.
+
+Line counts stay zero unless `withLineStats` is set on the request, because the per-commit detail call is one GitHub call per commit and a year of history does not fit in an hour's allowance. A narrow backfill can ask for them.
 
 ### 1. Delete the prompt path (#1924)
 
@@ -104,7 +116,6 @@ Verify: migration applies to a local `grove-curios-db`; old days and new days bo
 
 ## Out of scope
 
-- #1928 — the backfill route's own GitHub fetcher.
 - #1927 — how packages get versions and reach npm.
 - #1803 — counting work in repos you contribute to, not only repos you own.
 - #1800 — GitHub access through Warden.

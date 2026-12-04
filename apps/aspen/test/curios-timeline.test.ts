@@ -11,7 +11,7 @@
 
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { createTenant, page, request, signIn, tenantIdFor } from "./harness";
+import { createTenant, json, page, request, signIn, tenantIdFor } from "./harness";
 import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 
 const OWNER = "timeline-panel@example.test";
@@ -119,6 +119,84 @@ describe("the timeline panel", () => {
 
 			expect(saved.type).toBe("success");
 			expect((await stored(g.tenantId))?.voice_preset).toBe("poetic");
+		});
+	});
+
+	describe("the heatmap's days", () => {
+		/** Turn the timeline on and give it a day's activity, the way a backfill would. */
+		async function seed(g: Grove) {
+			await save(g, {
+				enabled: "true",
+				githubUsername: "autumnsgrove",
+				timezone: "America/Los_Angeles",
+			});
+			await env
+				.CURIO_DB!.prepare(
+					`INSERT INTO timeline_activity (
+						tenant_id, activity_date, commit_count, repos_active,
+						lines_added, lines_deleted,
+						pulls_opened, pulls_merged, issues_opened, issues_closed
+					) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				)
+				.bind(g.tenantId, "2026-11-21", 4, '["Lattice"]', 120, 30, 2, 1, 1, 3)
+				.run();
+			// The heatmap sits above the day's cards, so the page needs one day to
+			// have a page. Its prose is not what this is testing.
+			await env
+				.CURIO_DB!.prepare(
+					`INSERT INTO timeline_summaries (
+						id, tenant_id, summary_date, brief_summary, detailed_timeline,
+						commit_count, repos_active, total_additions, total_deletions
+					) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				)
+				.bind(
+					`${g.tenantId}-2026-11-21`,
+					g.tenantId,
+					"2026-11-21",
+					"A day with one pull request in it.",
+					"### Lattice\n\n- the line",
+					4,
+					'["Lattice"]',
+					120,
+					30,
+				)
+				.run();
+		}
+
+		it("reads the pull requests and issues a day was made of", async () => {
+			const g = await grove();
+			await seed(g);
+
+			const { status, body } = await json<{
+				activity: Array<Record<string, number | string>>;
+				stats: Record<string, number>;
+			}>("/api/curios/timeline/activity", { tenant: g.tenant });
+
+			expect(status).toBe(200);
+			// The migration applied on a real D1, and the row reads back whole.
+			expect(body.activity[0]).toMatchObject({
+				date: "2026-11-21",
+				commits: 4,
+				pullsOpened: 2,
+				pullsMerged: 1,
+				issuesOpened: 1,
+				issuesClosed: 3,
+			});
+			expect(body.stats.totalPullsMerged).toBe(1);
+			expect(body.stats.totalIssuesClosed).toBe(3);
+		});
+
+		it("shows the heatmap with the day's threads in its totals", async () => {
+			const g = await grove();
+			await seed(g);
+
+			const loaded = await page("/timeline", { tenant: g.tenant });
+
+			expect(loaded.status).toBe(200);
+			// Rendered from the day, not from an empty grid: a heatmap that only
+			// counted commits would show four and nothing else.
+			expect(loaded.html).toContain("pull requests merged");
+			expect(loaded.html).toContain("issues closed");
 		});
 	});
 

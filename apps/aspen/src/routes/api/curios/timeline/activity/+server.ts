@@ -16,6 +16,10 @@ interface ActivityRow {
 	repos_active: string | null;
 	lines_added: number;
 	lines_deleted: number;
+	pulls_opened: number;
+	pulls_merged: number;
+	issues_opened: number;
+	issues_closed: number;
 }
 
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
@@ -58,7 +62,11 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
         commit_count,
         repos_active,
         lines_added,
-        lines_deleted
+        lines_deleted,
+        pulls_opened,
+        pulls_merged,
+        issues_opened,
+        issues_closed
       FROM timeline_activity
       WHERE tenant_id = ?
         AND activity_date >= ?
@@ -75,6 +83,10 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 		repos: row.repos_active ? JSON.parse(row.repos_active) : [],
 		additions: row.lines_added,
 		deletions: row.lines_deleted,
+		pullsOpened: row.pulls_opened,
+		pullsMerged: row.pulls_merged,
+		issuesOpened: row.issues_opened,
+		issuesClosed: row.issues_closed,
 		// Intensity level for heatmap coloring (0-4)
 		level: getIntensityLevel(row.commit_count),
 	}));
@@ -83,6 +95,10 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	const totalCommits = activity.reduce((sum, d) => sum + d.commits, 0);
 	const totalAdditions = activity.reduce((sum, d) => sum + d.additions, 0);
 	const totalDeletions = activity.reduce((sum, d) => sum + d.deletions, 0);
+	const totalPullsMerged = activity.reduce((sum, d) => sum + d.pullsMerged, 0);
+	const totalPullsOpened = activity.reduce((sum, d) => sum + d.pullsOpened, 0);
+	const totalIssuesOpened = activity.reduce((sum, d) => sum + d.issuesOpened, 0);
+	const totalIssuesClosed = activity.reduce((sum, d) => sum + d.issuesClosed, 0);
 	const activeDays = activity.filter((d) => d.commits > 0).length;
 	const longestStreak = calculateLongestStreak(activity);
 	const currentStreak = calculateCurrentStreak(activity, endDate);
@@ -94,6 +110,10 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 				totalCommits,
 				totalAdditions,
 				totalDeletions,
+				totalPullsOpened,
+				totalPullsMerged,
+				totalIssuesOpened,
+				totalIssuesClosed,
 				activeDays,
 				totalDays: days,
 				longestStreak,
