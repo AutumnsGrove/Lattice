@@ -192,8 +192,17 @@ if [ -z "$OPENROUTER_API_KEY" ]; then
     echo -e "${RED}Error: OPENROUTER_API_KEY environment variable not set${NC}"
     echo -e "${YELLOW}Skipping LLM summary generation${NC}"
 
+    # No key is the same outcome as a failed call, and strict has to cover it: a
+    # renamed or unset secret would otherwise quietly replace a real summary with
+    # a generated sentence, which is the one thing --strict is for.
+    if [ "$STRICT" = "true" ]; then
+        echo -e "${RED}--strict: refusing to write a fallback summary${NC}"
+        exit 1
+    fi
+
     # Create basic summary without LLM
     SUMMARY="Version $VERSION_TAG includes $FEAT_COUNT new features, $FIX_COUNT bug fixes, and $REFACTOR_COUNT refactoring changes."
+    MODEL_ID=""
 else
     # The cap used to be 100 "to avoid token limits", which was true for the model
     # this was written for and is not for the registry's (a million-token window).
@@ -290,7 +299,7 @@ EOF
             ],
             \"temperature\": 0.5,
             \"max_tokens\": 900
-        }" || echo "000")
+        }" || true)
     RESPONSE=$(cat "$RESPONSE_FILE" 2>/dev/null || echo "")
     rm -f "$RESPONSE_FILE"
 
