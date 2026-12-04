@@ -136,6 +136,20 @@ describe("resolveRelease", () => {
 		assert.throws(() => resolveRelease("gw/v2.0.0", root), /release-tools\.yml/);
 	});
 
+	test("refuses an older tag by default, but resolves it with --any-version", () => {
+		const root = workspace([lib("curios", CURIOS)]);
+
+		// curios is at 0.2.0; 0.1.1 was released before that bump.
+		assert.throws(() => resolveRelease("curios/v0.1.1", root), /is at 0\.2\.0/);
+
+		const older = resolveRelease("curios/v0.1.1", root, { requireVersion: false });
+		assert.equal(older.dir, "libs/curios");
+		// The tag names that release, so it is the version to report — the
+		// package has moved on since.
+		assert.equal(older.version, "0.1.1");
+		assert.equal(older.snapshotLabel, "curios-v0.1.1");
+	});
+
 	test("does not confuse the repo's lyra-lumen for the published lyra", () => {
 		const root = workspace([
 			lib("engine", ENGINE),

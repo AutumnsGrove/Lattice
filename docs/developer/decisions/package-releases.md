@@ -184,8 +184,23 @@ page never records a version that never reached anyone. It was moved here from
 version — two release pages for one release, one of them with a body the other
 did not have.
 
-The one thing that stays behind is
-`.github/workflows/release-summaries-backfill.yml`, which re-reads history for
+**The summary's model comes from the registry.** `generate-release-summary.sh`
+reads `DEEPSEEK_V4_1_FLASH_1017` out of `libs/lumen-registry/src/data/models.json`
+rather than naming an id itself, and records what answered in the summary's
+`model` field. It did neither before #1938: the id was hardcoded, it was still
+`deepseek-v3.2` long after the rest of the platform had moved on, and the output
+did not say which model wrote it. A model id in a shell script rots with nothing
+to notice it.
+
+**A summary can be regenerated.** Actions → Backfill Release Summaries → Run
+workflow, with `confirm` ticked and `tag` set to the release
+(`lattice/v2.0.0`). It rewrites the summary, the copy on the landing page, and
+the release page from the same body builder the release run uses. Leave `tag`
+empty to fill in every version in `history.csv` that has none. `previous` exists
+because a version can be tagged and never published — `v1.2.3` was, so measuring
+`v2.0.0` from it would have described one day of work instead of six months'.
+
+The one other thing that stays behind is the same workflow's backfill mode, which re-reads history for
 versions that predate the summaries. It is dispatch-only: nothing about a release
 should run it, it costs a model call per version, and a run that lands after the
 fact rewrites files the journey page has already read.

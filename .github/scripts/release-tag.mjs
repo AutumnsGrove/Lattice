@@ -73,7 +73,7 @@ export function publishablePackages(root = REPO_ROOT) {
  * A tag that names a version the package is not at is either a forgotten bump or
  * a tag pushed at the wrong commit; either way there is nothing to publish.
  */
-export function resolveRelease(tag, root = REPO_ROOT) {
+export function resolveRelease(tag, root = REPO_ROOT, options = {}) {
 	const parsed = parseTag(tag);
 	const packages = publishablePackages(root);
 	const pkg = packages.find((candidate) => candidate.short === parsed.short);
@@ -95,7 +95,10 @@ export function resolveRelease(tag, root = REPO_ROOT) {
 		);
 	}
 
-	if (pkg.version !== parsed.version) {
+	// A release reads the version as a promise the publish keeps. Regenerating a
+	// summary for an older release is the one job that must work when the tag and
+	// the tree have diverged — the version it names is in the past on purpose.
+	if (options.requireVersion !== false && pkg.version !== parsed.version) {
 		throw new Error(
 			`${pkg.dir} is at ${pkg.version}, but the tag says ${parsed.version}. ` +
 				`Bump the version in a pull request, merge it, and tag the merge commit — ` +
@@ -107,7 +110,10 @@ export function resolveRelease(tag, root = REPO_ROOT) {
 		tag,
 		dir: pkg.dir,
 		name: pkg.name,
-		version: pkg.version,
+		// The tag names the release. When the version check ran this is the same
+		// number; with `--any-version` it is the only honest answer, because the
+		// package moved on after that release.
+		version: parsed.version,
 		// The engine's history is the one `snapshots/history.csv` and the journey
 		// page have kept since v0.9.x, labelled by version alone. Every other
 		// package is new to the page, so it keeps its tag as the label.
@@ -149,11 +155,15 @@ function main(argv) {
 	const index = argv.indexOf("--tag");
 	const tag = index === -1 ? undefined : argv[index + 1];
 	if (tag === undefined) {
-		console.error("usage: release-tag.mjs --tag <package>/v<version> | --list");
+		console.error("usage: release-tag.mjs --tag <package>/v<version> [--any-version] | --list");
 		return 2;
 	}
 
-	const release = resolveRelease(tag, root);
+	const release = resolveRelease(tag, root, {
+		// `--any-version` is for regenerating something that was already released:
+		// an older summary is measured against an older version by definition.
+		requireVersion: !argv.includes("--any-version"),
+	});
 	console.log(`${release.name} ${release.version} from ${release.dir}`);
 
 	if (argv.includes("--github-output")) {
