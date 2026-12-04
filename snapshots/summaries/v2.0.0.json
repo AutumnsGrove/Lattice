@@ -3,7 +3,7 @@
   "model": "deepseek/deepseek-v4.1-flash-1017",
   "date": "2026-12-04 15:01:27 -0500",
   "commitHash": "49e74b4ff",
-  "summary": "Fireside's six routes are in behind the beta gate — you can have an AI conversation, publish it or take it back, and the transcript renders as data a reader can actually see. Export got its own worker: archives stream out of R2, the ready email links to a real download, and a retried final\n",
+  "summary": "Fireside is real now: conversations have a home, six beta-gated routes, a nightly sweep for unpublished drafts, and a publish/take-back flow so the writer decides what readers see. Export got rebuilt as its own worker that streams archives through R2 multipart, sends the ready email as Grove with a download link, and handles retries and cancels without losing the archive. Timeline now fits each day’s run to a budget, charges the model that answered, and keeps the day’s run beside the page; subscriptions feed the Loom pipeline again, and deleting an account stops its subscriptions. Under the hood, Lyra 0.4.0 is in, the model registry is linked into Aspen, and CI runs on Node 24 with checks scoped to what changed.\n",
   "stats": {
     "totalCommits": 626,
     "features": 112,
