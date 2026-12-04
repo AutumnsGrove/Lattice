@@ -157,8 +157,16 @@ bug #1927 was filed about, and it is now the expected state between tags: the
 registry says what was published, and the workflow says what a publish would be.
 
 **Dry run.** Actions → Release Package → Run workflow, with `tag`
-`lattice/v1.3.0` and `dry_run` ticked. It resolves and gates and stops. Use it
+`lattice/v2.0.0` and `dry_run` ticked. It resolves and gates and stops. Use it
 before the first release of a package whose trust relationship you are unsure of.
+
+**Push one tag at a time.** `git push origin a/v1.0.0 b/v1.0.0` puts every tag on
+the remote but triggers the workflow **once** — found on the first real release,
+where seven tags went up and only one ran. Push each tag separately, or use
+`gh workflow run release-package.yml -f tag=<package>/v<version>`, which is what
+the `tag` input is for. A dispatch reads the workflow from `main` and the code
+from the tag, so it is also the way to re-run a release whose workflow has since
+been fixed.
 
 ### The snapshot, and why it is the engine's alone
 
