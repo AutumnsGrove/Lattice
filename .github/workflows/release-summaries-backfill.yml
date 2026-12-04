@@ -15,18 +15,118 @@ on:
     inputs:
       confirm:
         description: >
-          Write a summary for every version in snapshots/history.csv that does not
-          have one, and commit them.
+          Write the summaries and commit them. Nothing happens without this.
         required: true
         default: false
         type: boolean
+      tag:
+        description: >
+          Regenerate one release instead, by its tag (e.g. lattice/v2.0.0).
+          Leave empty to backfill every version in snapshots/history.csv that
+          has no summary yet.
+        required: false
+        type: string
+      previous:
+        description: >
+          Measure from this tag instead of the nearest earlier one. Useful when
+          the version before was tagged but never published, which leaves a gap
+          a release should not be measured against.
+        required: false
+        type: string
 
 permissions:
   contents: write
 
 jobs:
+  # One release, re-written. The summary is the only thing a release page says
+  # that a machine wrote, so being able to regenerate it is the difference
+  # between a bad summary and a bad summary forever.
+  regenerate:
+    if: inputs.confirm == true && inputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The range is measured from the previous tag, so every tag has to be here.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Resolve the tag to a package
+        id: resolve
+        env:
+          TAG: ${{ inputs.tag }}
+        # `--any-version`: an older summary names an older version by definition,
+        # so a tag that no longer matches the package is the normal case here.
+        run: node .github/scripts/release-tag.mjs --tag "$TAG" --any-version --github-output
+
+      - name: Regenerate the summary
+        env:
+          # CI's key, not a laptop's: the summary should be reproducible from the
+          # repository, and its model is read from the registry by the script.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TAG: ${{ inputs.tag }}
+          LABEL: ${{ steps.resolve.outputs.snapshot_label }}
+          PREVIOUS: ${{ inputs.previous }}
+        run: |
+          set -eu
+          chmod +x ./scripts/generate/generate-release-summary.sh
+          ./scripts/generate/generate-release-summary.sh "$TAG" "$PREVIOUS" "$LABEL"
+
+      - name: Sync to the landing page
+        env:
+          LABEL: ${{ steps.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          mkdir -p apps/landing/static/data/summaries
+          cp "snapshots/summaries/${LABEL}.json" \
+            "apps/landing/static/data/summaries/${LABEL}.json"
+
+      - name: Commit
+        env:
+          LABEL: ${{ steps.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add snapshots/summaries/ apps/landing/static/data/summaries/
+          if git diff --staged --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git commit -m "docs: regenerate the release summary for $LABEL"
+          git push origin HEAD:main
+
+      # The page people read is the release, not the file, so it is rewritten
+      # from the new summary with the same body builder the release run uses.
+      - name: Rewrite the release page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          NAME: ${{ steps.resolve.outputs.name }}
+          VERSION: ${{ steps.resolve.outputs.version }}
+          LABEL: ${{ steps.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::no release page for $TAG; nothing to rewrite"
+            exit 0
+          fi
+          node .github/scripts/release-body.mjs \
+            --tag "$TAG" \
+            --name "$NAME" \
+            --version "$VERSION" \
+            --summary "snapshots/summaries/${LABEL}.json" \
+            --out "$RUNNER_TEMP/body.md"
+          gh release edit "$TAG" --notes-file "$RUNNER_TEMP/body.md"
+          echo "Rewrote the release page for $TAG"
+
   backfill:
-    if: inputs.confirm == true
+    if: inputs.confirm == true && inputs.tag == ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -226,15 +226,28 @@ GOOD EXAMPLES:
 Respond with ONLY the summary text. No labels, no markdown formatting.
 EOF
 
-    # Call OpenRouter API
-    # Using deepseek-v3.2 for cost-effectiveness (~$0.55/million tokens)
+    # The model comes from the registry, never from here. Grove's standing
+    # decision is that the registry owns model choice, prices and fallbacks, and
+    # a hardcoded id in a shell script rots silently — this one was still naming
+    # deepseek-v3.2 long after the timeline had moved to v4.1 (#1938).
+    #
+    # The fallback is the same id, so a missing registry file degrades to a
+    # pinned model rather than to no summary at all.
+    MODEL_ID=$(jq -r '.models.DEEPSEEK_V4_1_FLASH_1017.id // empty' \
+        "$PROJECT_ROOT/libs/lumen-registry/src/data/models.json" 2>/dev/null || true)
+    if [ -z "$MODEL_ID" ]; then
+        MODEL_ID="deepseek/deepseek-v4.1-flash-1017"
+        echo -e "${YELLOW}Registry unreadable; falling back to $MODEL_ID${NC}"
+    fi
+    echo -e "  Model: ${GREEN}$MODEL_ID${NC}"
+
     RESPONSE=$(curl -s https://openrouter.ai/api/v1/chat/completions \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $OPENROUTER_API_KEY" \
         -H "HTTP-Referer: https://grove.place" \
         -H "X-Title: Grove Release Summary Generator" \
         -d "{
-            \"model\": \"deepseek/deepseek-v3.2\",
+            \"model\": \"$MODEL_ID\",
             \"messages\": [
                 {
                     \"role\": \"user\",
@@ -242,7 +255,7 @@ EOF
                 }
             ],
             \"temperature\": 0.5,
-            \"max_tokens\": 300
+            \"max_tokens\": 900
         }")
 
     # Extract summary from response
@@ -255,8 +268,11 @@ EOF
         ERROR_MSG=$(echo "$RESPONSE" | jq -r '.error.message // "Unknown error"' 2>/dev/null || echo "API call failed")
         echo -e "${YELLOW}Error: $ERROR_MSG${NC}"
 
-        # Fallback to basic summary
+        # Fallback to basic summary. Nothing answered, so the record must not
+        # credit the model that was asked — a summary attributed to a model that
+        # never wrote it is worse than one attributed to nothing.
         SUMMARY="Version $VERSION_TAG includes $FEAT_COUNT new features, $FIX_COUNT bug fixes, and $REFACTOR_COUNT refactoring changes."
+        MODEL_ID=""
     else
         echo -e "${GREEN}✓ Summary generated${NC}"
     fi
@@ -322,6 +338,14 @@ echo -e "Creating JSON summary..."
 
 OUTPUT_FILE="$SUMMARIES_DIR/${LABEL}.json"
 
+# `null` when nothing answered, the id when something did. An empty string would
+# read as "a model with no name wrote this", which is not what happened.
+if [ -n "${MODEL_ID:-}" ]; then
+    MODEL_JSON=$(printf '%s' "$MODEL_ID" | jq -Rs .)
+else
+    MODEL_JSON=null
+fi
+
 # Build JSON arrays for each type
 to_json_array() {
     local input="$1"
@@ -346,6 +370,7 @@ SCOPES_JSON=$(to_json_array "$ALL_SCOPES")
 cat > "$OUTPUT_FILE" <<EOF
 {
   "version": "${LABEL}",
+  "model": ${MODEL_JSON},
   "date": "${COMMIT_DATE}",
   "commitHash": "${COMMIT_HASH}",
   "summary": $(echo "$SUMMARY" | jq -Rs .),
