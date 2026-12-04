@@ -51,14 +51,35 @@ interface Totals {
 	additions: number;
 	deletions: number;
 	repos: string[];
+	/** Pull requests and issues worked on the day (#1928). */
+	pullsOpened: number;
+	pullsMerged: number;
+	issuesOpened: number;
+	issuesClosed: number;
 }
 
+/**
+ * The day's counts.
+ *
+ * `commits` is the count after the fold, so a pull request's own merge, squash or
+ * rebase commit is not counted here beside the pull request — it is counted as
+ * `pullsMerged` instead. A thread that was only commented on counts zero: a
+ * comment is the day's work in the prose, and a column that counted it would
+ * need a fifth number nobody asked for.
+ */
 function totalsOf(day: TimelineDay): Totals {
+	const did = (threads: readonly { activity: readonly string[] }[], what: string): number =>
+		threads.filter((thread) => thread.activity.includes(what)).length;
+
 	return {
 		commits: day.commits.length,
 		repos: [...day.repos],
 		additions: day.commits.reduce((sum, commit) => sum + (commit.additions ?? 0), 0),
 		deletions: day.commits.reduce((sum, commit) => sum + (commit.deletions ?? 0), 0),
+		pullsOpened: did(day.pulls, "opened"),
+		pullsMerged: did(day.pulls, "merged"),
+		issuesOpened: did(day.issues, "opened"),
+		issuesClosed: did(day.issues, "closed"),
 	};
 }
 
@@ -138,13 +159,21 @@ export async function writeDaySummary(db: D1Database, input: DaySummaryInput): P
           commit_count,
           repos_active,
           lines_added,
-          lines_deleted
-        ) VALUES (?, ?, ?, ?, ?, ?)
+          lines_deleted,
+          pulls_opened,
+          pulls_merged,
+          issues_opened,
+          issues_closed
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(tenant_id, activity_date) DO UPDATE SET
           commit_count = excluded.commit_count,
           repos_active = excluded.repos_active,
           lines_added = excluded.lines_added,
-          lines_deleted = excluded.lines_deleted`,
+          lines_deleted = excluded.lines_deleted,
+          pulls_opened = excluded.pulls_opened,
+          pulls_merged = excluded.pulls_merged,
+          issues_opened = excluded.issues_opened,
+          issues_closed = excluded.issues_closed`,
 			)
 			.bind(
 				input.tenantId,
@@ -153,6 +182,10 @@ export async function writeDaySummary(db: D1Database, input: DaySummaryInput): P
 				JSON.stringify(totals.repos),
 				totals.additions,
 				totals.deletions,
+				totals.pullsOpened,
+				totals.pullsMerged,
+				totals.issuesOpened,
+				totals.issuesClosed,
 			),
 
 		db

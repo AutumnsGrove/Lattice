@@ -2,15 +2,44 @@
  * Timeline Curio API - Historical Backfill Endpoint
  *
  * POST /api/curios/timeline/backfill
- * Backfill historical commit data using the GitHub Commits API.
- * Unlike the Events API (90 days/300 events limit), this can go back
- * to the beginning of repo history.
  *
- * Admin-only endpoint for initial setup and historical data capture.
+ * Fills in the heatmap's history. The nightly run writes one day at a time; this
+ * writes a season, by reading each repo's commits, pull requests and issues once
+ * and grouping them by the tenant's local date.
  *
- * Strategy:
- * 1. Events API (daily cron) - Fast, efficient for recent commits
- * 2. Commits API (backfill) - Complete history, per-repo queries
+ * Admin-only endpoint for initial setup and for re-reading history.
+ *
+ * ## What it is not
+ *
+ * It does not call a model, and it does not write a page: the backfill exists to
+ * give `timeline_activity` the numbers the heatmap colours from, so a year of
+ * work shows up without a year of nightlies and a year of model spend.
+ *
+ * ## One reader (#1928)
+ *
+ * This route used to carry its own GitHub fetcher — the third copy of the same
+ * code, after #1798 retired the other two. It counted raw commits, dated them in
+ * UTC, and never asked whether a commit was the one a merged pull request
+ * already accounts for. It now reads through `createGitHubClient` from
+ * `@autumnsgrove/curios/timeline/day`, which is what the nightly run reads
+ * through, and totals the result with `tallyDays`, which uses the same
+ * `activityOn` the day uses. So a backfilled day and a nightly day count the same
+ * things:
+ *
+ * - a commit's date is its author date in the tenant's timezone, not UTC;
+ * - a pull request's own merge, squash or rebase commit is folded into the pull
+ *   request, so five commits and a merge is one merged pull request, not six
+ *   commits;
+ * - pull requests and issues opened, merged and closed are counted as themselves.
+ *
+ * ## Why it does not reuse `fetchTimelineDay`
+ *
+ * That function is per day and expensive by design: one commit-detail call per
+ * commit for line counts, plus the issue and pull request calls of that one day.
+ * Across a ninety-day range it multiplies GitHub calls by an order of magnitude.
+ * So the range loop stays here and asks the same reader for a range without the
+ * per-commit detail — which is why the line counts are zero unless
+ * `withLineStats` asks for them. See that field below.
  */
 
 import { assertTenantOwner } from "$lib/server/tenant-access";
@@ -20,6 +49,14 @@ import {
 	getTimelineToken,
 	TIMELINE_SECRET_KEYS,
 } from "@autumnsgrove/curios/timeline/secrets.server";
+import {
+	createGitHubClient,
+	tallyDays,
+	threadSinceFor,
+	type DayCommit,
+	type ReadWindow,
+	type ThreadRecord,
+} from "@autumnsgrove/curios/timeline/day";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
@@ -29,46 +66,26 @@ interface ConfigRow {
 	github_token_encrypted: string;
 	repos_include: string | null;
 	repos_exclude: string | null;
-}
-
-interface GitHubRepo {
-	name: string;
-	full_name: string;
-	fork: boolean;
-	pushed_at: string;
-}
-
-interface GitHubCommitDetail {
-	sha: string;
-	commit: {
-		message: string;
-		author: {
-			date: string;
-			name: string;
-			email: string;
-		};
-	};
-	stats?: {
-		additions: number;
-		deletions: number;
-	};
-}
-
-/** One commit as the backfill stores it: the heatmap only wants its date and repo. */
-interface BackfillCommit {
-	sha: string;
-	message: string;
-	repo: string;
-	timestamp: string;
-	additions: number;
-	deletions: number;
+	timezone: string | null;
 }
 
 interface BackfillRequest {
 	startDate: string;
 	endDate?: string;
 	repoLimit?: number;
+	/**
+	 * Read each commit's detail for its line counts. Off by default because it
+	 * costs one GitHub call per commit, which is more than the hourly allowance
+	 * for a year of history. Worth turning on for a narrow range.
+	 */
+	withLineStats?: boolean;
 }
+
+/** Pages per list endpoint. A backfill reads once per repo, not once per day. */
+const BACKFILL_MAX_PAGES = 30;
+
+/** GitHub's own answer to an empty repository, which is not a failure. */
+const EMPTY_REPOSITORY = 409;
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.DB; // Core DB for SecretsManager (tenant_secrets, tenants)
@@ -103,9 +120,11 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		startDate, // YYYY-MM-DD - how far back to go
 		endDate, // YYYY-MM-DD - defaults to today
 		repoLimit = 10, // Max repos to process (rate limiting)
+		withLineStats = false,
 	} = body;
+	const end = endDate ?? new Date().toISOString().split("T")[0];
 
-	if (!startDate) {
+	if (!isCalendarDay(startDate) || !isCalendarDay(end) || end < startDate) {
 		throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 	}
 
@@ -116,7 +135,8 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
         github_username,
         github_token_encrypted,
         repos_include,
-        repos_exclude
+        repos_exclude,
+        timezone
       FROM timeline_curio_config
       WHERE tenant_id = ?`,
 		)
@@ -146,57 +166,91 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	const includeRepos = config.repos_include ? JSON.parse(config.repos_include) : null;
 	const excludeRepos = config.repos_exclude ? JSON.parse(config.repos_exclude) : null;
-	const end = endDate ?? new Date().toISOString().split("T")[0];
+
+	// The day is a calendar day in the tenant's zone, exactly as the nightly run
+	// reads it. A zone this runtime cannot format would date every commit wrongly,
+	// so it is checked once and falls back to UTC out loud rather than silently.
+	const warnings: string[] = [];
+	const timezone = usableTimezone(config.timezone, warnings);
+
+	const client = createGitHubClient({
+		username: config.github_username,
+		token: githubToken,
+		userAgent: "Lattice-Timeline-Curio",
+		maxPages: BACKFILL_MAX_PAGES,
+	});
 
 	try {
-		// Step 1: Get user's repos
-		const repos = await fetchUserRepos(
-			config.github_username,
-			githubToken,
-			includeRepos,
-			excludeRepos,
-			repoLimit,
-		);
+		// Step 1: her repos, in GitHub's pushed order, then the same include /
+		// exclude policy the nightly run applies. Limiting is by most recently
+		// pushed, which is what "the repos I actually work in" means.
+		const discovered = await client.repos();
+		warnings.push(...discovered.warnings.map(describe));
 
-		// Step 2: For each repo, fetch commits in date range
-		const commitsByDate = new Map<string, BackfillCommit[]>();
-		let totalCommits = 0;
+		let fullNames = discovered.items;
+		if (includeRepos) {
+			fullNames = fullNames.filter((fullName) => includeRepos.includes(shortName(fullName)));
+		}
+		if (excludeRepos) {
+			fullNames = fullNames.filter((fullName) => !excludeRepos.includes(shortName(fullName)));
+		}
+		fullNames = fullNames.slice(0, Math.max(1, repoLimit));
+
+		// Step 2: one read per repo for the whole range — commits as a window, and
+		// every thread touched since the range began. A repo that cannot be read is
+		// written down and the rest of the range survives; only discovery throws.
+		const commits: DayCommit[] = [];
+		const threads: ThreadRecord[] = [];
+		const window: ReadWindow = {
+			since: `${startDate}T00:00:00Z`,
+			until: `${end}T23:59:59Z`,
+		};
+		const threadSince = threadSinceFor(startDate);
+
 		let processedRepos = 0;
+		let unreadableRepos = 0;
 
-		for (const repo of repos) {
-			const repoCommits = await fetchRepoCommits(
-				repo.full_name,
-				config.github_username,
-				githubToken,
-				startDate,
-				end,
-			);
+		for (const fullName of fullNames) {
+			const repo = shortName(fullName);
+			let read = 0;
 
-			totalCommits += repoCommits.length;
-			processedRepos++;
-
-			// Group commits by date. The backfill stores the author date it fetched,
-			// which is the only date it has — no deprecated alias to fall back to.
-			for (const commit of repoCommits) {
-				const commitDate = commit.timestamp.split("T")[0];
-				if (!commitDate) continue; // Skip commits without dates
-				if (!commitsByDate.has(commitDate)) {
-					commitsByDate.set(commitDate, []);
+			try {
+				const found = await client.commits(fullName, window, { stats: withLineStats });
+				warnings.push(...found.warnings.map(describe));
+				commits.push(...found.items);
+				read += found.items.length;
+			} catch (error) {
+				if (!isEmptyRepository(error)) {
+					warnings.push(`could not read ${repo}'s commits: ${reasonOf(error)}`);
 				}
-				commitsByDate.get(commitDate)!.push(commit);
 			}
 
-			// Rate limit: 1 repo per second to avoid hitting GitHub limits
+			try {
+				const found = await client.threads(fullName, threadSince);
+				warnings.push(...found.warnings.map(describe));
+				threads.push(...found.items);
+				read += found.items.length;
+			} catch (error) {
+				warnings.push(`could not read ${repo}'s pull requests and issues: ${reasonOf(error)}`);
+			}
+
+			if (read === 0) unreadableRepos++;
+			processedRepos++;
+
+			// Rate limit: 1 repo per second to stay clear of GitHub's secondary limits.
 			await new Promise((resolve) => setTimeout(resolve, 1000));
 		}
 
-		// Step 3: Store activity data for each date
-		let datesStored = 0;
-		for (const [date, commits] of commitsByDate) {
-			const repos = [...new Set(commits.map((c) => c.repo))];
-			const totalAdditions = commits.reduce((sum, c) => sum + (c.additions ?? 0), 0);
-			const totalDeletions = commits.reduce((sum, c) => sum + (c.deletions ?? 0), 0);
+		// Step 3: group by the tenant's local date and store. `MAX(...)` on the
+		// conflict clause, as this route has always done, so a backfill can never
+		// lower a night's real count.
+		const days = tallyDays(commits, threads, {
+			username: config.github_username,
+			timezone,
+			range: { start: startDate, end },
+		});
 
+		for (const day of days) {
 			await curioDb
 				.prepare(
 					`INSERT INTO timeline_activity (
@@ -205,28 +259,64 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
             commit_count,
             repos_active,
             lines_added,
-            lines_deleted
-          ) VALUES (?, ?, ?, ?, ?, ?)
+            lines_deleted,
+            pulls_opened,
+            pulls_merged,
+            issues_opened,
+            issues_closed
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(tenant_id, activity_date) DO UPDATE SET
             commit_count = MAX(timeline_activity.commit_count, excluded.commit_count),
             repos_active = excluded.repos_active,
             lines_added = MAX(timeline_activity.lines_added, excluded.lines_added),
-            lines_deleted = MAX(timeline_activity.lines_deleted, excluded.lines_deleted)`,
+            lines_deleted = MAX(timeline_activity.lines_deleted, excluded.lines_deleted),
+            pulls_opened = MAX(timeline_activity.pulls_opened, excluded.pulls_opened),
+            pulls_merged = MAX(timeline_activity.pulls_merged, excluded.pulls_merged),
+            issues_opened = MAX(timeline_activity.issues_opened, excluded.issues_opened),
+            issues_closed = MAX(timeline_activity.issues_closed, excluded.issues_closed)`,
 				)
-				.bind(tenantId, date, commits.length, JSON.stringify(repos), totalAdditions, totalDeletions)
+				.bind(
+					tenantId,
+					day.date,
+					day.commits,
+					JSON.stringify(day.repos),
+					day.additions,
+					day.deletions,
+					day.pullsOpened,
+					day.pullsMerged,
+					day.issuesOpened,
+					day.issuesClosed,
+				)
 				.run();
-
-			datesStored++;
 		}
+
+		const totals = days.reduce(
+			(sum, day) => ({
+				commits: sum.commits + day.commits,
+				pullsOpened: sum.pullsOpened + day.pullsOpened,
+				pullsMerged: sum.pullsMerged + day.pullsMerged,
+				issuesOpened: sum.issuesOpened + day.issuesOpened,
+				issuesClosed: sum.issuesClosed + day.issuesClosed,
+			}),
+			{ commits: 0, pullsOpened: 0, pullsMerged: 0, issuesOpened: 0, issuesClosed: 0 },
+		);
 
 		return json({
 			success: true,
-			message: `Backfilled ${totalCommits} commits across ${processedRepos} repos`,
+			message: `Backfilled ${totals.commits} commits, ${totals.pullsMerged} merged pull requests and ${totals.issuesClosed} closed issues across ${processedRepos} repos`,
 			stats: {
-				totalCommits,
+				totalCommits: totals.commits,
+				totalPullsOpened: totals.pullsOpened,
+				totalPullsMerged: totals.pullsMerged,
+				totalIssuesOpened: totals.issuesOpened,
+				totalIssuesClosed: totals.issuesClosed,
 				processedRepos,
-				datesWithActivity: datesStored,
+				unreadableRepos,
+				datesWithActivity: days.length,
 				dateRange: { start: startDate, end },
+				timezone,
+				withLineStats,
+				warnings,
 			},
 		});
 	} catch (err) {
@@ -235,124 +325,44 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 };
 
-/**
- * Fetch user's repositories, filtered by include/exclude lists.
- */
-async function fetchUserRepos(
-	username: string,
-	token: string,
-	includeRepos: string[] | null,
-	excludeRepos: string[] | null,
-	limit: number,
-): Promise<GitHubRepo[]> {
-	const response = await fetch(
-		`https://api.github.com/users/${username}/repos?per_page=100&sort=pushed&type=owner`,
-		{
-			headers: {
-				Authorization: `Bearer ${token}`,
-				Accept: "application/vnd.github.v3+json",
-				"User-Agent": "Lattice-Timeline-Curio",
-			},
-		},
-	);
+// =============================================================================
+// Small things
+// =============================================================================
 
-	if (!response.ok) {
-		throw new Error(`Failed to fetch repos: ${response.status}`);
-	}
-
-	let repos = (await response.json()) as GitHubRepo[];
-
-	// Filter by include/exclude
-	if (includeRepos) {
-		repos = repos.filter((r) => includeRepos.includes(r.name));
-	}
-	if (excludeRepos) {
-		repos = repos.filter((r) => !excludeRepos.includes(r.name));
-	}
-
-	// Exclude forks by default
-	repos = repos.filter((r) => !r.fork);
-
-	return repos.slice(0, limit);
+function isCalendarDay(date: string): boolean {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+	const parsed = new Date(`${date}T00:00:00Z`);
+	return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date);
 }
 
-/**
- * Fetch commits for a specific repo within a date range.
- * Uses the Commits API which has no 90-day limit.
- */
-async function fetchRepoCommits(
-	repoFullName: string,
-	authorUsername: string,
-	token: string,
-	since: string,
-	until: string,
-): Promise<BackfillCommit[]> {
-	const commits: BackfillCommit[] = [];
-	let page = 1;
-	const perPage = 100;
-
-	// The Commits API uses ISO8601 dates
-	const sinceDate = `${since}T00:00:00Z`;
-	const untilDate = `${until}T23:59:59Z`;
-
-	while (true) {
-		const url = new URL(`https://api.github.com/repos/${repoFullName}/commits`);
-		url.searchParams.set("author", authorUsername);
-		url.searchParams.set("since", sinceDate);
-		url.searchParams.set("until", untilDate);
-		url.searchParams.set("per_page", String(perPage));
-		url.searchParams.set("page", String(page));
-
-		const response = await fetch(url.toString(), {
-			headers: {
-				Authorization: `Bearer ${token}`,
-				Accept: "application/vnd.github.v3+json",
-				"User-Agent": "Lattice-Timeline-Curio",
-			},
-		});
-
-		if (!response.ok) {
-			// Repo might be empty or inaccessible
-			if (response.status === 409) {
-				// Empty repository
-				break;
-			}
-			console.warn(`Failed to fetch commits for ${repoFullName}: ${response.status}`);
-			break;
-		}
-
-		const pageCommits = (await response.json()) as GitHubCommitDetail[];
-
-		if (pageCommits.length === 0) {
-			break;
-		}
-
-		// Extract repo name from full name
-		const repoName = repoFullName.split("/")[1];
-
-		for (const commit of pageCommits) {
-			commits.push({
-				sha: commit.sha,
-				message: commit.commit.message,
-				repo: repoName,
-				timestamp: commit.commit.author.date,
-				// Note: stats require an additional API call per commit
-				// For backfill we skip this to avoid rate limits
-				additions: 0,
-				deletions: 0,
-			});
-		}
-
-		// Check if there are more pages
-		if (pageCommits.length < perPage) {
-			break;
-		}
-
-		page++;
-
-		// Rate limit between pages
-		await new Promise((resolve) => setTimeout(resolve, 100));
+function usableTimezone(configured: string | null, warnings: string[]): string {
+	const zone = configured?.trim() || "UTC";
+	try {
+		new Intl.DateTimeFormat("en-CA", { timeZone: zone });
+		return zone;
+	} catch {
+		warnings.push(
+			`"${zone}" is not a timezone this runtime knows, so the backfill dated commits in UTC`,
+		);
+		return "UTC";
 	}
+}
 
-	return commits;
+function shortName(fullName: string): string {
+	const slash = fullName.indexOf("/");
+	return slash === -1 ? fullName : fullName.slice(slash + 1);
+}
+
+function describe(warning: { repo: string | null; message: string }): string {
+	return warning.repo === null ? warning.message : `${warning.repo}: ${warning.message}`;
+}
+
+function isEmptyRepository(error: unknown): boolean {
+	return typeof error === "object" && error !== null && "status" in error
+		? (error as { status: unknown }).status === EMPTY_REPOSITORY
+		: false;
+}
+
+function reasonOf(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
 }

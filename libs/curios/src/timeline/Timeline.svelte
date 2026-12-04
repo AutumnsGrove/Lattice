@@ -38,6 +38,12 @@
 	interface ActivityDay {
 		date: string;
 		commits: number;
+		/** Pull requests and issues the day held (#1928). Optional: a caller with
+		 * only commits still renders, the tooltips just say less. */
+		pullsOpened?: number;
+		pullsMerged?: number;
+		issuesOpened?: number;
+		issuesClosed?: number;
 	}
 
 	interface Props {

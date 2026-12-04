@@ -73,6 +73,12 @@ export const timelineActivity = sqliteTable(
 		reposActive: text("repos_active"),
 		linesAdded: integer("lines_added").default(0),
 		linesDeleted: integer("lines_deleted").default(0),
+		// Pull requests and issues worked on the day (#1928). A merge is an outcome,
+		// so it counts in `pullsMerged` and not in a closed column beside it.
+		pullsOpened: integer("pulls_opened").notNull().default(0),
+		pullsMerged: integer("pulls_merged").notNull().default(0),
+		issuesOpened: integer("issues_opened").notNull().default(0),
+		issuesClosed: integer("issues_closed").notNull().default(0),
 		activityLevel: integer("activity_level").default(0),
 		createdAt: integer("created_at").default(sql`(strftime('%s', 'now'))`),
 	},

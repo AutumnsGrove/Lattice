@@ -24,6 +24,10 @@ interface SummaryRow {
 interface ActivityRow {
 	activity_date: string;
 	commit_count: number;
+	pulls_opened: number;
+	pulls_merged: number;
+	issues_opened: number;
+	issues_closed: number;
 }
 
 interface ConfigRow {
@@ -99,10 +103,12 @@ export const load: PageServerLoad = async ({ url, platform, locals }) => {
 				.bind(tenantId)
 				.first<{ total: number }>(),
 
-			// Fetch activity data for heatmap (last 365 days)
+			// Fetch activity data for heatmap (last 365 days). The thread counts are
+			// what makes a tooltip a day rather than a commit list (#1928).
 			db
 				.prepare(
-					`SELECT activity_date, commit_count
+					`SELECT activity_date, commit_count,
+                pulls_opened, pulls_merged, issues_opened, issues_closed
            FROM timeline_activity
            WHERE tenant_id = ?
              AND activity_date >= date('now', '-365 days')
@@ -133,6 +139,10 @@ export const load: PageServerLoad = async ({ url, platform, locals }) => {
 	const activity = (activityResult.results ?? []).map((row) => ({
 		date: row.activity_date,
 		commits: row.commit_count,
+		pullsOpened: row.pulls_opened,
+		pullsMerged: row.pulls_merged,
+		issuesOpened: row.issues_opened,
+		issuesClosed: row.issues_closed,
 	}));
 
 	return {

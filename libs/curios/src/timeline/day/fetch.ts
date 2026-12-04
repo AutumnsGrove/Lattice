@@ -1,28 +1,42 @@
 /**
- * Fetching the day (#1798, slice 1).
+ * Fetching GitHub (#1798, slice 1; #1928 made it a range read).
  *
- * One function, one day: the repos she owns that had activity, and then the
- * commits, pull requests and issues that *happened* on the date. Nothing here
- * talks to a model and nothing writes: the result is plain JSON, which is what
- * the record keeps and what the recipe's `setup` receives.
+ * One client, three reads — the repos she owns, a window of commits, and the
+ * issues and pull requests touched in a window — and then the pure functions
+ * that decide what happened on one calendar day. Nothing here talks to a model
+ * and nothing writes: the result is plain JSON, which is what the record keeps
+ * and what the recipe's `setup` receives.
  *
- * Three rules the code keeps to, each of which was a bug somewhere else first:
+ * The split exists because there were three copies of this code (#1798 retired
+ * two, #1928 the last one, the Arbors' backfill route). The backfill cannot
+ * call `fetchTimelineDay` — that is per day, and one commit-detail call per
+ * commit across a ninety-day range is an order of magnitude more GitHub calls
+ * than a backfill needs — but it can read the same way and then group by date
+ * itself. So the reads are range reads and the day is a range of one day.
+ *
+ * Four rules the code keeps to, each of which was a bug somewhere else first:
  *
  * - **A day is a local calendar day.** GitHub reports UTC timestamps, so every
  *   item is attributed by formatting its timestamp in the tenant's timezone
- *   (`localDateOf`). Commits are the careful case: GitHub's `since`/`until`
- *   filter on *committer* date, so the query is widened by a few days and the
- *   result is filtered on *author* date — otherwise a commit written today and
- *   merged tomorrow vanishes from both days.
+ *   (`localDateOf`, and `activityOn` for threads). Commits are the careful case:
+ *   GitHub's `since`/`until` filter on *committer* date, so the query is widened
+ *   by a few days and the caller filters on *author* date — otherwise a commit
+ *   written today and merged tomorrow vanishes from both days. The backfill
+ *   groups by the same `localDateOf`, so a backfilled day and a nightly day
+ *   count the same commits.
  * - **A pull request carries its own merge.** A merge, squash or rebase commit
  *   is the pull request's diff in commit form. Counting it as a commit too
  *   would put the same work on the page twice, so the commit is folded into the
- *   pull request (`foldMergeCommits`) and only git housekeeping merges are left
+ *   pull request (`mergedCommitKeys`) and only git housekeeping merges are left
  *   flagged as commits.
  * - **A repo that fails does not lose the day.** Repo discovery failing throws,
  *   because there is nothing to fetch; a single repo's failure becomes a
  *   `DayWarning` and the rest of the day survives. The record is an audit
  *   trail, so a gap in it is written down rather than smoothed over.
+ * - **A thread is read once per window, not once per day.** The list endpoints
+ *   take a `since` and return everything updated after it, so a ninety-day
+ *   backfill reads one page set per repo and interprets it per date, instead of
+ *   ninety round trips for the same rows.
  *
  * Pull requests and issues are read from the repos she owns (`/users/{u}/repos`).
  * Contributions to other people's repos are #1803, deliberately not here yet.
@@ -33,10 +47,21 @@ import type { DayActivity, DayCommit, DayIssue, DayPull, DayWarning, TimelineDay
 /** The same shape as the global `fetch`, injectable so tests can fake GitHub. */
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-export interface DayFetchOptions {
-	/** The GitHub login whose repos, commits and threads make up the day. */
+/** Options that do not depend on a day: who is reading, and how patiently. */
+export interface GitHubReadOptions {
+	/** The GitHub login whose work this is: the commit author filter, and whose comments count. */
 	username: string;
 	token: string;
+	fetch?: FetchLike;
+	/** Pause between repos, to stay clear of secondary rate limits. Default 100ms. */
+	delayMs?: number;
+	/** Pages one list endpoint may return before it gives up with a warning. Default 10. */
+	maxPages?: number;
+	userAgent?: string;
+}
+
+/** Reading one day, which is a range read plus the day it is being read for. */
+export interface DayFetchOptions extends GitHubReadOptions {
 	/** The day, `YYYY-MM-DD` in `timezone`. */
 	date: string;
 	/** IANA timezone the day is measured in, such as `America/Los_Angeles`. */
@@ -46,16 +71,86 @@ export interface DayFetchOptions {
 	/** Repos to leave out, by short name. */
 	exclude?: readonly string[] | null;
 	/**
-	 * Short repo names already known to have activity (the backfill fast path, from
+	 * Short repo names already known to have activity (the nightly fast path, from
 	 * `timeline_activity.repos_active`). Given, discovery is skipped.
 	 */
 	repos?: readonly string[] | null;
-	fetch?: FetchLike;
-	/** Pause between repos, to stay clear of secondary rate limits. Default 100ms. */
-	delayMs?: number;
-	/** Pages one list endpoint may return before it gives up with a warning. Default 10. */
-	maxPages?: number;
-	userAgent?: string;
+}
+
+/** A window of GitHub history, as ISO 8601 bounds. Both are passed through as-is. */
+export interface ReadWindow {
+	since: string;
+	until?: string | null;
+}
+
+/** What one read returned, and where it had to stop. */
+export interface GitHubRead<T> {
+	items: T[];
+	warnings: DayWarning[];
+	/** True when the page cap was hit with more left to read. */
+	capped: boolean;
+}
+
+/**
+ * One issue or pull request, read once for a window so any date inside it can
+ * ask what happened. Everything a day needs is already answered here; deciding
+ * *which* day is `activityOn`'s job.
+ */
+export interface ThreadRecord {
+	repo: string;
+	number: number;
+	/** True for a pull request, false for an issue. */
+	pull: boolean;
+	/** The GitHub login that opened it, so a close by somebody else is not her work. */
+	author: string;
+	title: string;
+	url: string;
+	state: "open" | "closed";
+	createdAt: string;
+	closedAt: string | null;
+	/** Set only for a pull request that merged; the reason `closedAt` means "merged". */
+	mergedAt: string | null;
+	/** How many comments the thread carries, for `get_issue_thread` to be worth calling. */
+	comments: number;
+	/** When she commented in the window, ISO 8601. Empty when she did not. */
+	herComments: string[];
+	/** A merged pull request's diff. Zero for anything else. */
+	additions: number;
+	deletions: number;
+	changedFiles: number;
+	/**
+	 * The commit this pull request produced — the merge, squash or last rebased
+	 * commit. It is *not* listed in the day's commits: the pull request carries its
+	 * diff, so counting both would count the same work twice.
+	 */
+	mergeCommit: string | null;
+}
+
+/**
+ * The GitHub reads, as one object.
+ *
+ * `repos` throws, because discovery failing leaves nothing to read. The two
+ * window reads return their warnings instead of throwing per page, and a caller
+ * that cannot read one repo at all (a 404, a 500) catches and writes down the
+ * repo.
+ */
+export interface GitHubClient {
+	/** Repos she owns, forks removed, in GitHub's pushed order. */
+	repos(): Promise<GitHubRead<string>>;
+	/**
+	 * Commits she authored in the window, with their line counts unless `stats`
+	 * is false. Unfiltered by day: the author date is on every item, and the
+	 * caller decides which date it belongs to.
+	 */
+	commits(
+		fullName: string,
+		window: ReadWindow,
+		options?: { stats?: boolean },
+	): Promise<GitHubRead<DayCommit>>;
+	/** Issues and pull requests touched since `since`, with merged pull details read. */
+	threads(fullName: string, since: string): Promise<GitHubRead<ThreadRecord>>;
+	/** The pause between repos, so a caller looping over many can keep it. */
+	readonly delayMs: number;
 }
 
 const API_BASE = "https://api.github.com";
@@ -68,8 +163,8 @@ const STATS_CONCURRENCY = 5;
 /**
  * How many days of merge/rebase lag to absorb on each side of the target date.
  * GitHub's commit list filters on committer date, so this is what keeps a commit
- * written today and merged tomorrow from vanishing; the author-date filter below
- * then narrows the result back to the one day.
+ * written today and merged tomorrow from vanishing; the author-date filter then
+ * narrows the result back to the one day.
  */
 const AUTHOR_DATE_WINDOW_DAYS = 3;
 
@@ -90,6 +185,33 @@ export class GitHubRequestError extends Error {
 }
 
 /**
+ * The commits that could belong to `date`, widened for merge and rebase lag.
+ *
+ * Both bounds are committer-date bounds, so a commit whose author date is the
+ * target day but which landed days later is still returned; the caller's
+ * author-date check is what narrows it.
+ */
+export function commitWindowFor(date: string): ReadWindow {
+	const target = Date.parse(`${date}T00:00:00Z`);
+	return {
+		since: new Date(target - AUTHOR_DATE_WINDOW_DAYS * 86_400_000).toISOString(),
+		until: new Date(target + (AUTHOR_DATE_WINDOW_DAYS + 1) * 86_400_000).toISOString(),
+	};
+}
+
+/**
+ * The `since` an issue or comment list needs to cover `date`.
+ *
+ * Slack on both sides of the day, because a close or a comment posted near
+ * midnight local time is earlier in UTC. Everything is filtered on the real
+ * timestamp afterwards, so a wider window costs calls, not correctness.
+ */
+export function threadSinceFor(date: string): string {
+	const target = Date.parse(`${date}T00:00:00Z`);
+	return new Date(target - SINCE_SLACK_DAYS * 86_400_000).toISOString();
+}
+
+/**
  * Read one day of GitHub activity.
  *
  * Throws only when the day cannot be read at all — a bad date, or repo discovery
@@ -99,16 +221,21 @@ export async function fetchTimelineDay(options: DayFetchOptions): Promise<Timeli
 	if (!isCalendarDay(options.date)) {
 		throw new TypeError(`a day is YYYY-MM-DD, not "${options.date.slice(0, 40)}"`);
 	}
+	// Checked once, and thrown, because an unusable timezone makes every timestamp
+	// unattributable: a day that reads as empty would look like a quiet day rather
+	// than a broken configuration.
+	assertTimezone(options.timezone);
 
+	const client = createGitHubClient(options);
 	const warnings: DayWarning[] = [];
-	const client = createClient(options);
 
 	let fullNames: string[];
 	if (options.repos !== null && options.repos !== undefined && options.repos.length > 0) {
 		fullNames = options.repos.map((name) => `${options.username}/${name}`);
 	} else {
-		const discovered = await discoverRepos(client, options.username, warnings);
-		fullNames = discovered;
+		const discovered = await client.repos();
+		warnings.push(...discovered.warnings);
+		fullNames = [...discovered.items].sort(compare);
 	}
 
 	fullNames = fullNames.filter((fullName) => passesFilters(shortName(fullName), options));
@@ -121,17 +248,22 @@ export async function fetchTimelineDay(options: DayFetchOptions): Promise<Timeli
 		const repo = shortName(fullName);
 
 		try {
-			const repoCommits = await fetchRepoCommits(client, fullName, repo, options, warnings);
-			await enrichCommitStats(client, fullName, repoCommits);
-			commits.push(...repoCommits);
+			const read = await client.commits(fullName, commitWindowFor(options.date));
+			warnings.push(...read.warnings);
+			commits.push(...read.items.filter((commit) => onDay(commit.authorDate, options)));
 		} catch (error) {
 			warnings.push(warningFor(repo, "commits", error));
 		}
 
 		try {
-			const activity = await fetchRepoActivity(client, fullName, repo, options, warnings);
-			pulls.push(...activity.pulls);
-			issues.push(...activity.issues);
+			const read = await client.threads(fullName, threadSinceFor(options.date));
+			warnings.push(...read.warnings);
+			for (const thread of read.items) {
+				const activity = activityOn(thread, options);
+				if (activity.length === 0) continue;
+				if (thread.pull) pulls.push(dayPullOf(thread, activity));
+				else issues.push(dayIssueOf(thread, activity));
+			}
 		} catch (error) {
 			warnings.push(warningFor(repo, "pull requests and issues", error));
 		}
@@ -152,7 +284,7 @@ export async function fetchTimelineDay(options: DayFetchOptions): Promise<Timeli
 		warnings,
 	};
 
-	foldMergeCommits(day);
+	day.commits = withoutMergedCommits(day.commits, day.pulls);
 
 	const active = new Set<string>();
 	for (const commit of day.commits) active.add(commit.repo);
@@ -163,11 +295,110 @@ export async function fetchTimelineDay(options: DayFetchOptions): Promise<Timeli
 	return day;
 }
 
+/**
+ * What one thread did on the day, as the day page reads it.
+ *
+ * Opening and closing are attributed only to the author, so a close by somebody
+ * else in her repo is not her day's work. A merge is attributed to the author
+ * too: in her own repos her pull requests are merged by her or by an automatic
+ * merge, and both are the day's outcome. A comment is activity whoever wrote the
+ * issue — commenting on somebody else's thread is work.
+ */
+export function activityOn(
+	thread: ThreadRecord,
+	day: { username: string; date: string; timezone: string },
+): DayActivity[] {
+	const activity: DayActivity[] = [];
+	const hers = thread.author === day.username;
+
+	if (hers && localDateOf(thread.createdAt, day.timezone) === day.date) {
+		activity.push("opened");
+	}
+	if (hers && thread.closedAt !== null && localDateOf(thread.closedAt, day.timezone) === day.date) {
+		activity.push(thread.mergedAt !== null ? "merged" : "closed");
+	}
+	if (thread.herComments.some((iso) => localDateOf(iso, day.timezone) === day.date)) {
+		activity.push("commented");
+	}
+	return activity;
+}
+
+/** The day-shaped pull request, from a thread and the activity `activityOn` found. */
+export function dayPullOf(thread: ThreadRecord, activity: DayActivity[]): DayPull {
+	return {
+		repo: thread.repo,
+		number: thread.number,
+		title: thread.title,
+		url: thread.url,
+		activity,
+		state: thread.state,
+		merged: thread.mergedAt !== null,
+		createdAt: thread.createdAt,
+		closedAt: thread.closedAt,
+		mergedAt: thread.mergedAt,
+		comments: thread.comments,
+		additions: thread.additions,
+		deletions: thread.deletions,
+		changedFiles: thread.changedFiles,
+		mergeCommit: thread.mergeCommit,
+	};
+}
+
+/** The day-shaped issue, from a thread and the activity `activityOn` found. */
+export function dayIssueOf(thread: ThreadRecord, activity: DayActivity[]): DayIssue {
+	return {
+		repo: thread.repo,
+		number: thread.number,
+		title: thread.title,
+		url: thread.url,
+		activity,
+		state: thread.state,
+		createdAt: thread.createdAt,
+		closedAt: thread.closedAt,
+		comments: thread.comments,
+	};
+}
+
+/**
+ * The commits a set of pull requests already accounts for, keyed `repo#sha`.
+ *
+ * A merge, squash or rebase commit is the pull request's diff in commit form.
+ * Whoever wants to count work rather than commits subtracts these first, so a
+ * pull request merged today is one pull request and not one pull request plus
+ * its commits (#1928: the backfill counted raw commits, so a five-commit pull
+ * request was a five-commit day).
+ */
+export function mergedCommitKeys(
+	pulls: readonly { repo: string; mergeCommit: string | null }[],
+): Set<string> {
+	const keys = new Set<string>();
+	for (const pull of pulls) {
+		if (pull.mergeCommit !== null) keys.add(`${pull.repo}#${pull.mergeCommit}`);
+	}
+	return keys;
+}
+
+/**
+ * Drop the commits a merged pull request already carries.
+ *
+ * What is left is git housekeeping — `Merge branch 'main' into feat/x` — which
+ * the model may skip and which nobody pressed a button to produce.
+ */
+export function withoutMergedCommits<T extends { repo: string; sha: string }>(
+	commits: readonly T[],
+	pulls: readonly { repo: string; mergeCommit: string | null }[],
+): T[] {
+	const folded = mergedCommitKeys(pulls);
+	if (folded.size === 0) return [...commits];
+	return commits.filter((commit) => !folded.has(`${commit.repo}#${commit.sha}`));
+}
+
 // =============================================================================
 // Client
 // =============================================================================
 
 interface Client {
+	username: string;
 	token: string;
 	fetch: FetchLike;
 	userAgent: string;
@@ -175,7 +406,8 @@ interface Client {
 	delayMs: number;
 }
 
-function createClient(options: DayFetchOptions): Client {
+/** Build the reads. One client per run, so the pause and the page cap are set once. */
+export function createGitHubClient(options: GitHubReadOptions): GitHubClient {
 	// `fetch` must be called with the global as its receiver. Under workerd, a
 	// detached `globalThis.fetch(...)` throws "Illegal invocation", so the platform
 	// function is bound rather than copied. Found by running the comparison route on
@@ -184,12 +416,21 @@ function createClient(options: DayFetchOptions): Client {
 	if (typeof fetchImpl !== "function") {
 		throw new Error("no fetch is available; pass one as `fetch`");
 	}
-	return {
+	const client: Client = {
+		username: options.username,
 		token: options.token,
 		fetch: fetchImpl,
 		userAgent: options.userAgent ?? DEFAULT_USER_AGENT,
 		maxPages: options.maxPages ?? DEFAULT_MAX_PAGES,
 		delayMs: options.delayMs ?? DEFAULT_DELAY_MS,
+	};
+
+	return {
+		delayMs: client.delayMs,
+		repos: () => discoverRepos(client),
+		commits: (fullName, window, readOptions) =>
+			fetchRepoCommits(client, fullName, window, readOptions),
+		threads: (fullName, since) => fetchRepoThreads(client, fullName, since),
 	};
 }
 
@@ -238,16 +479,13 @@ interface GitHubRepo {
 	fork: boolean;
 }
 
-async function discoverRepos(
-	client: Client,
-	username: string,
-	warnings: DayWarning[],
-): Promise<string[]> {
-	const url = new URL(`${API_BASE}/users/${encodeURIComponent(username)}/repos`);
+async function discoverRepos(client: Client): Promise<GitHubRead<string>> {
+	const url = new URL(`${API_BASE}/users/${encodeURIComponent(client.username)}/repos`);
 	url.searchParams.set("sort", "pushed");
 	url.searchParams.set("type", "owner");
 
 	const { items, capped } = await getPages<GitHubRepo>(client, url);
+	const warnings: DayWarning[] = [];
 	if (capped) {
 		warnings.push({
 			repo: null,
@@ -255,10 +493,13 @@ async function discoverRepos(
 		});
 	}
 
-	return items
-		.filter((repo) => !repo.fork)
-		.map((repo) => repo.full_name)
-		.sort(compare);
+	// GitHub's pushed order is kept: a caller that limits how many repos it reads
+	// means the ones worked on most recently, not the ones that sort first.
+	return {
+		items: items.filter((repo) => !repo.fork).map((repo) => repo.full_name),
+		warnings,
+		capped,
+	};
 }
 
 function passesFilters(shortRepoName: string, options: DayFetchOptions): boolean {
@@ -288,46 +529,42 @@ interface GitHubCommit {
 async function fetchRepoCommits(
 	client: Client,
 	fullName: string,
-	repo: string,
-	options: DayFetchOptions,
-	warnings: DayWarning[],
-): Promise<DayCommit[]> {
-	const target = Date.parse(`${options.date}T00:00:00Z`);
+	window: ReadWindow,
+	options: { stats?: boolean } = {},
+): Promise<GitHubRead<DayCommit>> {
+	const repo = shortName(fullName);
 	const url = new URL(`${API_BASE}/repos/${fullName}/commits`);
-	url.searchParams.set("author", options.username);
-	url.searchParams.set(
-		"since",
-		new Date(target - AUTHOR_DATE_WINDOW_DAYS * 86_400_000).toISOString(),
-	);
-	url.searchParams.set(
-		"until",
-		new Date(target + (AUTHOR_DATE_WINDOW_DAYS + 1) * 86_400_000).toISOString(),
-	);
+	url.searchParams.set("author", client.username);
+	url.searchParams.set("since", window.since);
+	if (window.until) url.searchParams.set("until", window.until);
 
 	const { items, capped } = await getPages<GitHubCommit>(client, url);
+	const warnings: DayWarning[] = [];
 	if (capped) {
 		warnings.push({
 			repo,
-			message: `commit history stopped after ${client.maxPages} pages; the day may be incomplete`,
+			message: `commit history stopped after ${client.maxPages} pages; the range may be incomplete`,
 		});
 	}
 
-	const commits: DayCommit[] = [];
-	for (const item of items) {
-		if (localDateOf(item.commit.author.date, options.timezone) !== options.date) {
-			continue;
-		}
-		commits.push({
-			repo,
-			sha: item.sha,
-			message: item.commit.message,
-			authorDate: item.commit.author.date,
-			additions: item.stats?.additions ?? 0,
-			deletions: item.stats?.deletions ?? 0,
-			merge: (item.parents?.length ?? 0) > 1,
-		});
+	const commits: DayCommit[] = items.map((item) => ({
+		repo,
+		sha: item.sha,
+		message: item.commit.message,
+		authorDate: item.commit.author.date,
+		additions: item.stats?.additions ?? 0,
+		deletions: item.stats?.deletions ?? 0,
+		merge: (item.parents?.length ?? 0) > 1,
+	}));
+
+	// A backfill reads a range wide enough that one detail call per commit would
+	// cost more than the GitHub allowance, so it asks for none and stores zeroes
+	// rather than trading a missing day for a number.
+	if (options.stats !== false) {
+		await enrichCommitStats(client, fullName, commits);
 	}
-	return commits;
+
+	return { items: commits, warnings, capped };
 }
 
 /**
@@ -389,22 +626,16 @@ interface GitHubPullDetail {
 	changed_files?: number;
 }
 
-interface RepoActivity {
-	pulls: DayPull[];
-	issues: DayIssue[];
-}
-
-async function fetchRepoActivity(
+async function fetchRepoThreads(
 	client: Client,
 	fullName: string,
-	repo: string,
-	options: DayFetchOptions,
-	warnings: DayWarning[],
-): Promise<RepoActivity> {
-	const since = sinceIso(options.date);
+	since: string,
+): Promise<GitHubRead<ThreadRecord>> {
+	const repo = shortName(fullName);
+	const warnings: DayWarning[] = [];
 
 	// A comment updates the issue's `updated_at`, so one list call covers every
-	// thread with activity that day: opened, closed, and commented on.
+	// thread with activity in the window: opened, closed, and commented on.
 	const issuesUrl = new URL(`${API_BASE}/repos/${fullName}/issues`);
 	issuesUrl.searchParams.set("state", "all");
 	issuesUrl.searchParams.set("since", since);
@@ -414,7 +645,7 @@ async function fetchRepoActivity(
 	if (listed.capped) {
 		warnings.push({
 			repo,
-			message: `issue activity stopped after ${client.maxPages} pages; the day may be incomplete`,
+			message: `issue activity stopped after ${client.maxPages} pages; the range may be incomplete`,
 		});
 	}
 
@@ -426,96 +657,62 @@ async function fetchRepoActivity(
 	if (comments.capped) {
 		warnings.push({
 			repo,
-			message: `comments stopped after ${client.maxPages} pages; the day may be incomplete`,
+			message: `comments stopped after ${client.maxPages} pages; the range may be incomplete`,
 		});
 	}
 
-	const commented = new Set<number>();
+	// Her comments, by thread, with the timestamp the day is decided from.
+	const herComments = new Map<number, string[]>();
 	for (const comment of comments.items) {
-		if (comment.user.login !== options.username) continue;
-		if (localDateOf(comment.created_at, options.timezone) !== options.date) continue;
+		if (comment.user.login !== client.username) continue;
 		const number = issueNumberFromUrl(comment.issue_url);
-		if (number !== null) commented.add(number);
+		if (number === null) continue;
+		const dates = herComments.get(number);
+		if (dates === undefined) herComments.set(number, [comment.created_at]);
+		else dates.push(comment.created_at);
 	}
 
-	const pulls = new Map<number, DayPull>();
-	const issues = new Map<number, DayIssue>();
-
-	for (const raw of listed.items) {
-		const activity = activityOf(raw, options, commented.has(raw.number));
-		if (activity.length === 0) continue;
-
-		if (raw.pull_request) {
-			pulls.set(raw.number, pullOf(repo, raw, activity));
-		} else {
-			issues.set(raw.number, issueOf(repo, raw, activity));
-		}
-	}
+	const records = listed.items.map((raw) => threadOf(repo, raw, herComments.get(raw.number) ?? []));
 
 	// A merged pull request's detail is where `merge_commit_sha` and the diff
 	// live; the list only says that it merged.
-	for (const pull of pulls.values()) {
-		if (!pull.activity.includes("merged")) continue;
+	for (const record of records) {
+		if (record.mergedAt === null) continue;
 		try {
 			const detail = await getJson<GitHubPullDetail>(
 				client,
-				`${API_BASE}/repos/${fullName}/pulls/${pull.number}`,
+				`${API_BASE}/repos/${fullName}/pulls/${record.number}`,
 			);
-			pull.mergeCommit = detail.merge_commit_sha ?? null;
-			pull.additions = detail.additions ?? 0;
-			pull.deletions = detail.deletions ?? 0;
-			pull.changedFiles = detail.changed_files ?? 0;
+			record.mergeCommit = detail.merge_commit_sha ?? null;
+			record.additions = detail.additions ?? 0;
+			record.deletions = detail.deletions ?? 0;
+			record.changedFiles = detail.changed_files ?? 0;
 		} catch (error) {
-			warnings.push(warningFor(repo, `pull request #${pull.number}`, error));
+			warnings.push(warningFor(repo, `pull request #${record.number}`, error));
 		}
 	}
 
-	return { pulls: [...pulls.values()], issues: [...issues.values()] };
+	return {
+		items: records.filter((record) => belongsInWindow(record, client.username, since)),
+		warnings,
+		capped: listed.capped || comments.capped,
+	};
 }
 
-/**
- * What one issue or pull request did on the day.
- *
- * Opening and closing are attributed only to the author, so a close by somebody
- * else in her repo is not her day's work. A merge is attributed to the author
- * too: in her own repos her pull requests are merged by her or by an automatic
- * merge, and both are the day's outcome. A comment is activity whoever wrote the
- * issue — commenting on somebody else's thread is work.
- */
-function activityOf(raw: GitHubIssue, options: DayFetchOptions, commented: boolean): DayActivity[] {
-	const activity: DayActivity[] = [];
-	const hers = raw.user.login === options.username;
-
-	if (hers && localDateOf(raw.created_at, options.timezone) === options.date) {
-		activity.push("opened");
-	}
-	if (
-		hers &&
-		raw.closed_at !== null &&
-		localDateOf(raw.closed_at, options.timezone) === options.date
-	) {
-		const merged = raw.pull_request !== undefined && raw.pull_request.merged_at !== null;
-		activity.push(merged ? "merged" : "closed");
-	}
-	if (commented) {
-		activity.push("commented");
-	}
-	return activity;
-}
-
-function pullOf(repo: string, raw: GitHubIssue, activity: DayActivity[]): DayPull {
+function threadOf(repo: string, raw: GitHubIssue, herComments: string[]): ThreadRecord {
 	return {
 		repo,
 		number: raw.number,
+		pull: raw.pull_request !== undefined,
+		author: raw.user.login,
 		title: raw.title,
 		url: raw.html_url,
-		activity,
 		state: raw.state,
-		merged: raw.pull_request?.merged_at != null,
 		createdAt: raw.created_at,
 		closedAt: raw.closed_at,
 		mergedAt: raw.pull_request?.merged_at ?? null,
 		comments: raw.comments,
+		herComments,
 		additions: 0,
 		deletions: 0,
 		changedFiles: 0,
@@ -523,18 +720,23 @@ function pullOf(repo: string, raw: GitHubIssue, activity: DayActivity[]): DayPul
 	};
 }
 
-function issueOf(repo: string, raw: GitHubIssue, activity: DayActivity[]): DayIssue {
-	return {
-		repo,
-		number: raw.number,
-		title: raw.title,
-		url: raw.html_url,
-		activity,
-		state: raw.state,
-		createdAt: raw.created_at,
-		closedAt: raw.closed_at,
-		comments: raw.comments,
-	};
+/**
+ * Is there anything on this thread worth carrying to a caller?
+ *
+ * The list is filtered on `updated_at` which the *last* change sets, so a thread
+ * can come back having been touched in the window by somebody else and by her
+ * months ago. Keeping only threads she opened, closed or commented in narrows
+ * it without deciding a date — that is the caller's job, and for the day's read
+ * it is `activityOn`.
+ *
+ * The bound is deliberately loose: `since` is slack by two days already, and
+ * the timestamps compared are the ones the date filter will use.
+ */
+function belongsInWindow(thread: ThreadRecord, username: string, since: string): boolean {
+	const hers = thread.author === username;
+	if (hers && thread.createdAt >= since) return true;
+	if (hers && thread.closedAt !== null && thread.closedAt >= since) return true;
+	return thread.herComments.length > 0;
 }
 
 function issueNumberFromUrl(url: string): number | null {
@@ -547,22 +749,6 @@ function issueNumberFromUrl(url: string): number | null {
 // =============================================================================
 // Assembling
 // =============================================================================
-
-/**
- * Give a pull request its own merge, squash or rebase commit instead of leaving
- * it in the commit list. The pull request's diff and the commit's diff are the
- * same work, and a day that says both is a day that says it twice.
- */
-function foldMergeCommits(day: TimelineDay): void {
-	const folded = new Set<string>();
-	for (const pull of day.pulls) {
-		if (pull.mergeCommit !== null) {
-			folded.add(`${pull.repo}#${pull.mergeCommit}`);
-		}
-	}
-	if (folded.size === 0) return;
-	day.commits = day.commits.filter((commit) => !folded.has(`${commit.repo}#${commit.sha}`));
-}
 
 function uniqueCommits(commits: DayCommit[]): DayCommit[] {
 	const byKey = new Map<string, DayCommit>();
@@ -602,9 +788,16 @@ export function localDateOf(iso: string, timezone: string): string {
 	}).format(new Date(iso));
 }
 
-function sinceIso(date: string): string {
-	const target = Date.parse(`${date}T00:00:00Z`);
-	return new Date(target - SINCE_SLACK_DAYS * 86_400_000).toISOString();
+function onDay(iso: string, options: { date: string; timezone: string }): boolean {
+	return localDateOf(iso, options.timezone) === options.date;
+}
+
+function assertTimezone(timezone: string): void {
+	try {
+		new Intl.DateTimeFormat("en-CA", { timeZone: timezone });
+	} catch {
+		throw new TypeError(`"${timezone.slice(0, 60)}" is not a timezone this runtime knows`);
+	}
 }
 
 function isCalendarDay(date: string): boolean {

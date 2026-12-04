@@ -12,7 +12,14 @@
 
 	interface PageData {
 		summaries: any[];
-		activity: { date: string; commits: number }[];
+		activity: {
+			date: string;
+			commits: number;
+			pullsOpened: number;
+			pullsMerged: number;
+			issuesOpened: number;
+			issuesClosed: number;
+		}[];
 		pagination: {
 			limit: number;
 			offset: number;

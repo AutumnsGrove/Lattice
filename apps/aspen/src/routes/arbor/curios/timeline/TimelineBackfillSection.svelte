@@ -12,13 +12,19 @@
 	let backfillStartDate = $state("");
 	let backfillEndDate = $state("");
 	let backfillRepoLimit = $state(10);
+	let withLineStats = $state(false);
 	let isBackfilling = $state(false);
 	let backfillResult = $state<BackfillResult | null>(null);
 
 	async function handleBackfill() {
 		isBackfilling = true;
 		backfillResult = null;
-		backfillResult = await startBackfillApi(backfillStartDate, backfillEndDate, backfillRepoLimit);
+		backfillResult = await startBackfillApi(
+			backfillStartDate,
+			backfillEndDate,
+			backfillRepoLimit,
+			withLineStats,
+		);
 		isBackfilling = false;
 	}
 </script>
@@ -30,8 +36,9 @@
 	</div>
 
 	<p class="backfill-description">
-		Pull historical commit data from GitHub to populate your Timeline. This uses the Commits API
-		(no 90-day limit) to fetch your full history.
+		Pull historical activity from GitHub to fill in your Timeline's heatmap. This reads commits,
+		pull requests and issues for the date range below and stores them a day at a time, in your
+		timezone. It does not write any pages, and it costs nothing in AI spend.
 	</p>
 
 	<div class="date-range-block">
@@ -81,6 +88,19 @@
 				Max repos to process (rate-limited to 1/second). Higher = more data but slower.
 			</p>
 		</div>
+
+		<div class="field-group">
+			<label for="backfillLineStats" class="field-label">Line counts</label>
+			<label class="field-checkbox">
+				<input type="checkbox" id="backfillLineStats" bind:checked={withLineStats} />
+				<span>Read each commit's diff</span>
+			</label>
+			<p class="field-help">
+				Adds the lines added and removed to each day. Off by default: it is one GitHub call per
+				commit, which a long range will not fit inside an hour's allowance. Worth turning on for a
+				month or two.
+			</p>
+		</div>
 	</div>
 
 	{#if backfillResult}
@@ -96,10 +116,32 @@
 					<div class="backfill-stats">
 						<span>{backfillResult.stats.totalCommits} commits</span>
 						<span>·</span>
+						<span>{backfillResult.stats.totalPullsMerged} pull requests merged</span>
+						<span>·</span>
+						<span>{backfillResult.stats.totalIssuesClosed} issues closed</span>
+						<span>·</span>
 						<span>{backfillResult.stats.processedRepos} repos</span>
 						<span>·</span>
 						<span>{backfillResult.stats.datesWithActivity} days with activity</span>
 					</div>
+					{#if backfillResult.stats.timezone === "UTC"}
+						<p class="backfill-note">
+							Your timeline timezone was unreadable, so days were measured in UTC. Set it on this
+							page and run the backfill again to correct them.
+						</p>
+					{/if}
+					{#if backfillResult.stats.warnings.length > 0}
+						<details class="backfill-warnings">
+							<summary>
+								{backfillResult.stats.warnings.length} thing(s) could not be read
+							</summary>
+							<ul>
+								{#each backfillResult.stats.warnings as warning}
+									<li>{warning}</li>
+								{/each}
+							</ul>
+						</details>
+					{/if}
 				{/if}
 			</div>
 		</div>
@@ -254,6 +296,41 @@
 		justify-content: flex-end;
 		gap: 1rem;
 		margin-top: 2rem;
+	}
+
+	.field-checkbox {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.9rem;
+		color: var(--color-text);
+		cursor: pointer;
+	}
+
+	.field-checkbox input {
+		accent-color: var(--grove-accent);
+	}
+
+	.backfill-note {
+		margin: 0.5rem 0 0;
+		font-size: 0.8rem;
+		color: var(--color-text-muted);
+	}
+
+	.backfill-warnings {
+		margin-top: 0.75rem;
+		font-size: 0.8rem;
+		color: var(--color-text-muted);
+	}
+
+	.backfill-warnings summary {
+		cursor: pointer;
+	}
+
+	.backfill-warnings ul {
+		margin: 0.5rem 0 0;
+		padding-left: 1.25rem;
+		line-height: 1.5;
 	}
 
 	@media (max-width: 640px) {
