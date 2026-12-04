@@ -125,10 +125,16 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
 
+      # The same three builds `ci.yml`'s typecheck job asks for. The engine
+      # imports `@autumnsgrove/gossamer/svelte` through gossamer's dist, so an
+      # engine typecheck with no gossamer build fails with "Cannot find module"
+      # — which is exactly what stopped the first 2.0.0 release at the gate.
       - name: Setup workspace
         uses: ./.github/actions/grove-setup
         with:
           build-engine: "true"
+          build-foliage: "true"
+          build-gossamer: "true"
 
       - name: Type check
         working-directory: ${{ needs.resolve.outputs.dir }}
