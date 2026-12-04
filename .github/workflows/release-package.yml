@@ -29,6 +29,13 @@ on:
   push:
     tags:
       - "*/v*"
+      # `*` does not cross a `/`, so `*/v*` also matches `gw/v2.0.0` — which
+      # `release-tools.yml` owns and builds binaries for. The negation has to
+      # come after the pattern it excludes, and it cannot be `tags-ignore`,
+      # which may not share an event with `tags`. Without it every gw release
+      # gets a second, red run beside the one that did the work; the resolver
+      # still refuses a `gw/…` tag on a dispatch, where there is no filter.
+      - "!gw/v*"
   workflow_dispatch:
     inputs:
       tag:
