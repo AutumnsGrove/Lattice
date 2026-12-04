@@ -338,6 +338,17 @@ EOF
         fi
     done
 
+    # Every attempt came back cut off. The last one is still in SUMMARY, and
+    # leaving it there counted as success — so --strict would have accepted half
+    # a sentence, and a release page would have shown one. Nothing whole is the
+    # same as nothing.
+    if [ -n "$SUMMARY" ]; then
+        case "$SUMMARY" in
+            *[.!?\"\'\`]) : ;;
+            *) SUMMARY="" ;;
+        esac
+    fi
+
     if [ -z "$SUMMARY" ] || [ "$SUMMARY" = "null" ]; then
         echo -e "${RED}Error: Failed to generate summary${NC}"
 
