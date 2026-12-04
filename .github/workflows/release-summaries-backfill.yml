@@ -75,7 +75,10 @@ jobs:
         run: |
           set -eu
           chmod +x ./scripts/generate/generate-release-summary.sh
-          ./scripts/generate/generate-release-summary.sh "$TAG" "$PREVIOUS" "$LABEL"
+          # `--strict`: this job replaces a summary that exists, so a model that
+          # does not answer must fail the job rather than write a generated
+          # sentence over a real one.
+          ./scripts/generate/generate-release-summary.sh "$TAG" "$PREVIOUS" "$LABEL" --strict
 
       - name: Sync to the landing page
         env:

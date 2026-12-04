@@ -49,6 +49,12 @@ VERSION_TAG="$1"
 LABEL="${3:-$1}"
 PREVIOUS_TAG="${2:-}"
 
+# `--strict` as any argument: refuse to write a fallback summary.
+STRICT=false
+for arg in "$@"; do
+    if [ "$arg" = "--strict" ]; then STRICT=true; fi
+done
+
 echo -e "${CYAN}🌲 Generating Release Summary for $LABEL (tag $VERSION_TAG)${NC}"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
@@ -264,7 +270,12 @@ EOF
     fi
     echo -e "  Model: ${GREEN}$MODEL_ID${NC}"
 
-    RESPONSE=$(curl -s https://openrouter.ai/api/v1/chat/completions \
+    # The body goes to a file and the status to a variable: a request that returns
+    # nothing usable used to report "Unknown error", which says nothing about
+    # whether the key was wrong, the payload was rejected, or the network failed.
+    RESPONSE_FILE=$(mktemp)
+    HTTP_STATUS=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' \
+        https://openrouter.ai/api/v1/chat/completions \
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $OPENROUTER_API_KEY" \
         -H "HTTP-Referer: https://grove.place" \
@@ -279,7 +290,9 @@ EOF
             ],
             \"temperature\": 0.5,
             \"max_tokens\": 900
-        }")
+        }" || echo "000")
+    RESPONSE=$(cat "$RESPONSE_FILE" 2>/dev/null || echo "")
+    rm -f "$RESPONSE_FILE"
 
     # Extract summary from response
     SUMMARY=$(echo "$RESPONSE" | jq -r '.choices[0].message.content' 2>/dev/null || echo "")
@@ -288,14 +301,28 @@ EOF
         echo -e "${RED}Error: Failed to generate summary${NC}"
 
         # Extract only error message (avoid logging sensitive data)
-        ERROR_MSG=$(echo "$RESPONSE" | jq -r '.error.message // "Unknown error"' 2>/dev/null || echo "API call failed")
-        echo -e "${YELLOW}Error: $ERROR_MSG${NC}"
+        echo -e "${YELLOW}HTTP $HTTP_STATUS${NC}"
+        ERROR_MSG=$(echo "$RESPONSE" | jq -r '.error.message // empty' 2>/dev/null || true)
+        if [ -n "$ERROR_MSG" ]; then
+            echo -e "${YELLOW}OpenRouter: $ERROR_MSG${NC}"
+        else
+            # Not JSON, or JSON we cannot read. The first few hundred bytes are
+            # what turns "Unknown error" into an answer.
+            echo -e "${YELLOW}Body: $(printf '%s' "$RESPONSE" | head -c 400)${NC}"
+        fi
 
         # Fallback to basic summary. Nothing answered, so the record must not
         # credit the model that was asked — a summary attributed to a model that
         # never wrote it is worse than one attributed to nothing.
         SUMMARY="Version $VERSION_TAG includes $FEAT_COUNT new features, $FIX_COUNT bug fixes, and $REFACTOR_COUNT refactoring changes."
         MODEL_ID=""
+        # The release run tolerates a fallback (a release page with a plain
+        # sentence beats a failed release). A regeneration does not: it would be
+        # replacing a real summary with a worse one and committing that.
+        if [ "$STRICT" = "true" ]; then
+            echo -e "${RED}--strict: refusing to write a fallback summary${NC}"
+            exit 1
+        fi
     else
         echo -e "${GREEN}✓ Summary generated${NC}"
     fi
