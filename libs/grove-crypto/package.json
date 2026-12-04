@@ -1,6 +1,6 @@
 {
 	"name": "@autumnsgrove/grove-crypto",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Grove envelope encryption — AES-256-GCM tokens and per-tenant SecretsManager.",
 	"author": "AutumnsGrove",
 	"license": "AGPL-3.0-only",

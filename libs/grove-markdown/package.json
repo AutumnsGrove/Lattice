@@ -1,6 +1,6 @@
 {
 	"name": "@autumnsgrove/grove-markdown",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Grove markdown content pipeline — parsing, sanitization, directives, hum embeds, mentions.",
 	"author": "AutumnsGrove",
 	"license": "AGPL-3.0-only",

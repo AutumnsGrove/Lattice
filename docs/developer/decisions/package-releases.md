@@ -19,28 +19,38 @@ is `.github/workflows/release-package.yml`.
 ## 1. Which packages are public
 
 **A package is public exactly when its `package.json` has a `publishConfig`.**
-Nine do:
+Ten do:
 
-| Package | Directory | On npm |
-| --- | --- | --- |
-| `@autumnsgrove/lattice` | `libs/engine` | 1.2.3 |
-| `@autumnsgrove/curios` | `libs/curios` | 0.2.0 |
-| `@autumnsgrove/prism` | `libs/prism` | — |
-| `@autumnsgrove/infra` | `libs/infra` | — |
-| `@autumnsgrove/loom` | `libs/loom` | — |
-| `@autumnsgrove/lumen-registry` | `libs/lumen-registry` | — |
-| `@autumnsgrove/grove-crypto` | `libs/grove-crypto` | — |
-| `@autumnsgrove/grove-errors` | `libs/grove-errors` | — |
-| `@autumnsgrove/grove-markdown` | `libs/grove-markdown` | — |
+| Package | Directory | On npm | Build |
+| --- | --- | --- | --- |
+| `@autumnsgrove/lattice` | `libs/engine` | 2.0.0 | `svelte-package` → `dist` |
+| `@autumnsgrove/curios` | `libs/curios` | 0.2.0 | ships `src` |
+| `@autumnsgrove/prism` | `libs/prism` | 0.1.1 | ships `src` |
+| `@autumnsgrove/infra` | `libs/infra` | 0.1.2 | ships `src` |
+| `@autumnsgrove/loom` | `libs/loom` | 0.1.2 | ships `src` |
+| `@autumnsgrove/lumen-registry` | `libs/lumen-registry` | 0.1.1 | ships `src` |
+| `@autumnsgrove/grove-crypto` | `libs/grove-crypto` | 0.1.1 | ships `src` |
+| `@autumnsgrove/grove-errors` | `libs/grove-errors` | 0.1.0 | ships `src` |
+| `@autumnsgrove/grove-markdown` | `libs/grove-markdown` | 0.2.0 | ships `src` |
+| `@autumnsgrove/gossamer` | `libs/gossamer` | 0.2.1 | `svelte-package` → `dist` |
 
-Everything else in `libs/` — `foliage`, `gossamer`, `grove-agent`, `lyra`,
-`thorn` — is workspace-only: it is consumed through pnpm's workspace protocol and
-never installed from a registry. That is a position, not a rule to be enforced by
+Everything else in `libs/` — `foliage`, `grove-agent`, `lyra`, `thorn` — is
+workspace-only: it is consumed through pnpm's workspace protocol and never
+installed from a registry. That is a position, not a rule to be enforced by
 `private: true`, because a private package cannot be a workspace dependency.
 
-A dash in the On npm column means the package is public by intent and has never
-been released. Being releasable is what the tag workflow needs; releasing is a
-decision about whether anybody wants it.
+**"Ships `src`" is a known limitation, not an accident.** Eight of these publish
+TypeScript entry points, which a SvelteKit or Vite consumer compiles happily and
+a plain Node consumer cannot. It is the arrangement these packages have always
+had on npm, so it is not a regression introduced here — but it does mean they are
+only genuinely installed by something with a bundler. Fixing it is a build step
+per package and its own piece of work.
+
+**Peers are a range, never a pin.** `pnpm pack` rewrites `workspace:*` to the
+*exact* version, and an exact peer conflicts for every consumer whose version
+moves — curios would have shipped `@autumnsgrove/lattice: "1.2.3"` as a peer and
+refused to install beside the 2.0.0 engine it was released with. Peer entries use
+`workspace:^`, which rewrites to a caret. `dependencies` stay exact on purpose.
 
 **The two names that look alike.** `@autumnsgrove/lyra` (0.4.0, on npm) is
 `AutumnsGrove/lyra`, a separate repository. `libs/lyra` here is
