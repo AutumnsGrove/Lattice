@@ -60,7 +60,8 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/AutumnsGrove/Gossamer.git"
+		"url": "git+https://github.com/AutumnsGrove/Lattice.git",
+		"directory": "libs/gossamer"
 	},
 	"peerDependencies": {
 		"svelte": "^5.50.1"
