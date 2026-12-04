@@ -97,12 +97,19 @@ if [ -z "$PREVIOUS_TAG" ]; then
     fi
 
     if [ -z "$PREV_TAG" ]; then
-        echo -e "${YELLOW}No previous tag found. Using initial commit.${NC}"
+        echo -e "${YELLOW}No previous tag found. Using the initial commit.${NC}"
+        # The range is built from PREVIOUS_TAG, and this branch used to set only
+        # PREV_TAG — so a first release measured `..<tag>`, which is empty. That
+        # exited 0 quietly until #1939 made it fatal, at which point every first
+        # release of a package would have failed the summary step.
+        #
+        # The root commit itself sits outside `root..tag`, so a first release is
+        # summarised from the second commit onward. Worth knowing, not worth the
+        # `${root}^` that does not exist.
         PREV_TAG=$(git rev-list --max-parents=0 HEAD)
-    else
-        PREVIOUS_TAG="$PREV_TAG"
-        echo -e "Previous tag: ${GREEN}$PREVIOUS_TAG${NC}"
     fi
+    PREVIOUS_TAG="$PREV_TAG"
+    echo -e "Previous ref: ${GREEN}$PREVIOUS_TAG${NC}"
 else
     echo -e "Using provided previous tag: ${GREEN}$PREVIOUS_TAG${NC}"
 fi
@@ -126,8 +133,10 @@ fi
 COMMITS=$(git log "$COMMIT_RANGE" --format="%s" --no-merges 2>/dev/null || echo "")
 
 if [ -z "$COMMITS" ]; then
-    echo -e "${YELLOW}No commits found in range${NC}"
-    exit 0
+    echo -e "${RED}No commits found in range $COMMIT_RANGE${NC}"
+    echo -e "${YELLOW}That means the previous ref is wrong, not that the release was quiet.${NC}"
+    echo -e "${YELLOW}Check it exists: git rev-parse $PREVIOUS_TAG${NC}"
+    exit 1
 fi
 
 COMMIT_COUNT=$(echo "$COMMITS" | wc -l | tr -d ' ')
@@ -180,8 +189,22 @@ if [ -z "$OPENROUTER_API_KEY" ]; then
     # Create basic summary without LLM
     SUMMARY="Version $VERSION_TAG includes $FEAT_COUNT new features, $FIX_COUNT bug fixes, and $REFACTOR_COUNT refactoring changes."
 else
-    # Prepare commit list for LLM (limit to 100 most recent to avoid token limits)
-    COMMIT_LIST=$(echo "$COMMITS" | head -100)
+    # The cap used to be 100 "to avoid token limits", which was true for the model
+    # this was written for and is not for the registry's (a million-token window).
+    # It was also throwing away the *oldest* commits, so a release covering months
+    # of work described the last few weeks of it.
+    #
+    # A range wider than the cap is sampled evenly rather than truncated: the newest
+    # 400 of 740 commits is a summary of the last few months wearing the label of a
+    # release that covers six.
+    COMMIT_TOTAL=$(echo "$COMMITS" | wc -l | tr -d ' ')
+    if [ "$COMMIT_TOTAL" -gt 400 ]; then
+        SAMPLE_STEP=$(( (COMMIT_TOTAL + 399) / 400 ))
+        COMMIT_LIST=$(echo "$COMMITS" | awk -v step="$SAMPLE_STEP" 'NR % step == 1')
+        echo -e "  Sampling ${GREEN}$(echo "$COMMIT_LIST" | wc -l | tr -d ' ')${NC} of $COMMIT_TOTAL commits (every ${SAMPLE_STEP}th)"
+    else
+        COMMIT_LIST="$COMMITS"
+    fi
 
     # Prepare architecturally significant chore commits for the prompt
     ARCH_CHORE_PROMPT=""
