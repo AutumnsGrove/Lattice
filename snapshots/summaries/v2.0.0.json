@@ -1,0 +1,55 @@
+{
+  "version": "v2.0.0",
+  "date": "2026-12-04 15:01:27 -0500",
+  "commitHash": "49e74b4ff",
+  "summary": "This release is mostly about improving how Grove packages are built and published, so the platform stays stable as it grows. I also added a way for Curios to show you how many pull requests and issues went into each day's work. Finally, I cleaned up some old, unused code from the timeline.\n",
+  "stats": {
+    "totalCommits": 15,
+    "features": 2,
+    "fixes": 7,
+    "refactoring": 2,
+    "docs": 1,
+    "tests": 0,
+    "performance": 0
+  },
+  "scopes": [
+  "ci",
+  "curios",
+  "timeline-sync",
+  "timeline",
+  "scripts",
+  "release",
+  "gossamer",
+  "aspen"
+],
+  "highlights": {
+    "features": [
+  "count the pull requests and issues a day was made of",
+  "release a package by pushing a tag"
+],
+    "fixes": [
+  "check out before the local action, and commit from main",
+  "keep gw tags out of the npm release run",
+  "find the previous release of the same package",
+  "commit the snapshot before catching up with main",
+  "serialise the snapshot, not the whole release",
+  "publish a prerelease under next, never latest",
+  "point repository at the monorepo, not the old repo"
+],
+    "refactoring": [
+  "make the GitHub reads range reads",
+  "read the backfill through one GitHub client"
+],
+    "docs": [
+  "add snapshot and summary for v1.2.3"
+],
+    "performance": [],
+    "tests": [],
+    "chores": [
+  "remove the comparison tool",
+  "drop the dead summary columns",
+  "bump every package that changed since June"
+],
+    "architecture": []
+  }
+}

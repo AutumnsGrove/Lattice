@@ -1,0 +1,90 @@
+{
+  "version": "v2.0.0",
+  "timestamp": "2026-12-04T20:14:30.681Z",
+  "topWords": [
+    {
+      "word": "grove",
+      "count": 6410,
+      "pct": 1.19
+    },
+    {
+      "word": "content",
+      "count": 2114,
+      "pct": 0.39
+    },
+    {
+      "word": "api",
+      "count": 1809,
+      "pct": 0.34
+    },
+    {
+      "word": "per",
+      "count": 1734,
+      "pct": 0.32
+    },
+    {
+      "word": "tenant",
+      "count": 1654,
+      "pct": 0.31
+    },
+    {
+      "word": "engine",
+      "count": 1558,
+      "pct": 0.29
+    },
+    {
+      "word": "email",
+      "count": 1550,
+      "pct": 0.29
+    },
+    {
+      "word": "post",
+      "count": 1524,
+      "pct": 0.28
+    },
+    {
+      "word": "status",
+      "count": 1524,
+      "pct": 0.28
+    },
+    {
+      "word": "system",
+      "count": 1401,
+      "pct": 0.26
+    },
+    {
+      "word": "cloudflare",
+      "count": 1343,
+      "pct": 0.25
+    },
+    {
+      "word": "blog",
+      "count": 1296,
+      "pct": 0.24
+    },
+    {
+      "word": "full",
+      "count": 1255,
+      "pct": 0.23
+    },
+    {
+      "word": "service",
+      "count": 1235,
+      "pct": 0.23
+    },
+    {
+      "word": "auth",
+      "count": 1213,
+      "pct": 0.23
+    }
+  ],
+  "totalWords": 538345,
+  "uniqueWords": 16857,
+  "totalFiles": 737,
+  "funFacts": {
+    "mostUsedWord": "grove",
+    "groveCount": 6410,
+    "wandererCount": 772,
+    "mostDocumentedTopic": "Content & Blogging"
+  }
+}
