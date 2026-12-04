@@ -317,17 +317,29 @@ EOF
 
         SUMMARY=$(printf '%s' "$RESPONSE" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
         ERROR_MESSAGE=$(printf '%s' "$RESPONSE" | jq -r '.error.message // empty' 2>/dev/null || true)
+        FINISH_REASON=$(printf '%s' "$RESPONSE" | jq -r '.choices[0].finish_reason // empty' 2>/dev/null || true)
 
         # A named error will say the same thing however many times we ask.
         if [ -n "$ERROR_MESSAGE" ]; then break; fi
 
-        # A whole answer ends with a closing mark. Anything else — nothing, or a
-        # sentence that stops mid-word — was cut off, and is worth asking for
-        # again.
+        # `finish_reason` is the provider's own answer to "did this finish", so it
+        # is believed first: `length` means it hit a cap and the text is cut, and
+        # anything else it names means it is done. Judgment only takes over when
+        # the provider gave no signal at all, and then narrowly — text ending on a
+        # word character stopped mid-word, while prose ends on punctuation, a
+        # bracket, or an emoji (#1941 review: the earlier check rejected valid
+        # summaries that ended in `)`, `*` or `…`).
         if [ -n "$SUMMARY" ] && [ "$SUMMARY" != "null" ]; then
-            case "$SUMMARY" in
-                *[.!?\"\'\`]) break ;;
-            esac
+            if [ "$FINISH_REASON" = "length" ]; then
+                : # hit the cap; ask again
+            elif [ -n "$FINISH_REASON" ]; then
+                break
+            else
+                case "$SUMMARY" in
+                    *[a-zA-Z0-9]) : ;; # ends mid-word, with nothing else to go on
+                    *) break ;;
+                esac
+            fi
         fi
 
         ATTEMPT=$((ATTEMPT + 1))
@@ -342,11 +354,16 @@ EOF
     # leaving it there counted as success — so --strict would have accepted half
     # a sentence, and a release page would have shown one. Nothing whole is the
     # same as nothing.
+    # Same rule as the loop, applied to whatever the last attempt left behind, so
+    # an exhausted run cannot hand half a sentence to strict (or to a page).
     if [ -n "$SUMMARY" ]; then
-        case "$SUMMARY" in
-            *[.!?\"\'\`]) : ;;
-            *) SUMMARY="" ;;
-        esac
+        if [ "$FINISH_REASON" = "length" ]; then
+            SUMMARY=""
+        elif [ -z "$FINISH_REASON" ]; then
+            case "$SUMMARY" in
+                *[a-zA-Z0-9]) SUMMARY="" ;;
+            esac
+        fi
     fi
 
     if [ -z "$SUMMARY" ] || [ "$SUMMARY" = "null" ]; then
