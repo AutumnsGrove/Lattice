@@ -1,0 +1,603 @@
+---
+name: Release Package
+
+# A release is a tag `<package>/v<version>` pushed at `main`. The tag is the
+# release: it runs the gate a pull request already ran, checks that the tag and
+# the package agree, publishes to npmjs, and writes the release page (#1927).
+#
+#   git tag -a lattice/v1.3.0 -m "..." && git push origin lattice/v1.3.0
+#   git tag -a curios/v0.2.0  -m "..." && git push origin curios/v0.2.0
+#
+# Descriptions:
+#   * `lattice` is `libs/engine`, because that is what `@autumnsgrove/lattice` is.
+#     The package name decides, not the directory — `.github/scripts/release-tag.mjs`
+#     reads the workspace, so a package added tomorrow is releasable the day it
+#     appears.
+#   * The binaries (`gw/v2.0.0`) belong to `release-tools.yml`, not here.
+#   * A package with no `publishConfig` is workspace-only and refuses to release.
+#
+# There is no npm token in this repository. Publishing uses npm trusted
+# publishing over OIDC, which means a per-package trust relationship set up on
+# npmjs.com against *this workflow file* — see
+# `docs/developer/decisions/package-releases.md` for the one-time setup and what
+# happens when it is missing (the publish fails loudly; there is no fallback).
+#
+# A version already on the registry is left alone, loudly, so a re-run of a tag
+# is a no-op rather than a failure.
+
+on:
+  push:
+    tags:
+      - "*/v*"
+      # `*` does not cross a `/`, so `*/v*` also matches `gw/v2.0.0` — which
+      # `release-tools.yml` owns and builds binaries for. The negation has to
+      # come after the pattern it excludes, and it cannot be `tags-ignore`,
+      # which may not share an event with `tags`. Without it every gw release
+      # gets a second, red run beside the one that did the work; the resolver
+      # still refuses a `gw/…` tag on a dispatch, where there is no filter.
+      - "!gw/v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, e.g. lattice/v1.3.0"
+        required: true
+        type: string
+      dry_run:
+        description: "Run the gate and the version check, but do not publish"
+        required: false
+        default: false
+        type: boolean
+
+# Nothing here reads the repository without asking; the two jobs that write say
+# so themselves.
+permissions:
+  contents: read
+
+concurrency:
+  # One run per tag: a re-run of the same tag queues rather than replacing the
+  # run that is already publishing. Not per package — a `concurrency` group
+  # cannot be computed from the tag's package, because nothing here has run yet.
+  # The one thing that genuinely races across packages is the snapshot commit to
+  # `main`, and each of those jobs serialises itself (see `snapshot` below).
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # ============================================
+  # RESOLVE — what does this tag mean?
+  # ============================================
+  resolve:
+    name: Resolve tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      dir: ${{ steps.resolve.outputs.dir }}
+      name: ${{ steps.resolve.outputs.name }}
+      version: ${{ steps.resolve.outputs.version }}
+      snapshot_label: ${{ steps.resolve.outputs.snapshot_label }}
+    steps:
+      # `inputs.tag` is empty on a tag push, and an empty ref means "the ref that
+      # triggered this run" — the pushed tag. On a dispatch it names the tag, so
+      # the version check and the build read the tree that is actually being
+      # released rather than whatever `main` has become since.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
+      # Before anything is built: a publish that disagrees with its tag is worse
+      # than a failed release, because the registry keeps it.
+      - name: Resolve the tag to a package
+        id: resolve
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: node .github/scripts/release-tag.mjs --tag "$TAG" --github-output
+
+      - name: Note what is being released
+        env:
+          NAME: ${{ steps.resolve.outputs.name }}
+          VERSION: ${{ steps.resolve.outputs.version }}
+          DIR: ${{ steps.resolve.outputs.dir }}
+        run: |
+          {
+            echo "## Releasing $NAME $VERSION"
+            echo ""
+            echo "- package: \`$DIR\`"
+            echo "- registry: npmjs (trusted publishing over OIDC)"
+            if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+              echo "- **dry run**: nothing will be published"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ============================================
+  # GATE — the check a pull request already ran
+  # ============================================
+  gate:
+    name: Gate
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # A local action (`./.github/actions/...`) is resolved from the workspace
+      # before any step runs, so the repository has to be here first. The action
+      # checks out again itself; that is what every other caller in `ci.yml`
+      # does too.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Setup workspace
+        uses: ./.github/actions/grove-setup
+        with:
+          build-engine: "true"
+
+      - name: Type check
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: pnpm check
+
+      - name: Test
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: pnpm test:run
+
+  # ============================================
+  # PUBLISH — the only job that may mint a token
+  # ============================================
+  publish:
+    name: Publish to npm
+    needs: [resolve, gate]
+    if: >-
+      github.event.inputs.dry_run != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The only job that publishes, so the only one that may mint an OIDC token.
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      published: ${{ steps.registry.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Setup workspace
+        uses: ./.github/actions/grove-setup
+
+      # Trusted publishing needs npm 11.5.1 or later, and there is no token to
+      # fall back to, so this is not optional.
+      - name: Upgrade npm for trusted publishing
+        run: |
+          set -eu
+          npm install -g npm@latest
+          npm --version
+
+      - name: Is this version already on the registry?
+        id: registry
+        env:
+          NAME: ${{ needs.resolve.outputs.name }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -eu
+          if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+            echo "::notice::${NAME}@${VERSION} is already on the registry; leaving it alone"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Built here rather than by `prepublishOnly`, because the publish is from a
+      # tarball: npm does not run the package's scripts for one, and the manifest
+      # is what `pnpm pack` resolves `workspace:*` against.
+      - name: Build the package
+        if: steps.registry.outputs.publish == 'true'
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: |
+          set -eu
+          if node -e "process.exit(require('./package.json').scripts?.package ? 0 : 1)"; then
+            pnpm run package
+          elif node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then
+            pnpm run build
+          else
+            echo "no package or build script; publishing what is in the tree"
+          fi
+
+      # `pnpm pack` rewrites `workspace:*` to the version it resolves to. npm
+      # would publish the protocol verbatim, and the package would be
+      # uninstallable outside this repository.
+      - name: Pack
+        if: steps.registry.outputs.publish == 'true'
+        id: pack
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/pack"
+          TARBALL="$(pnpm pack --pack-destination "$RUNNER_TEMP/pack" | tail -1)"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          tar -tzf "$TARBALL" | head -20
+
+      - name: Check the tarball's manifest
+        if: steps.registry.outputs.publish == 'true'
+        env:
+          NAME: ${{ needs.resolve.outputs.name }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -eu
+          TARBALL="${{ steps.pack.outputs.tarball }}"
+          MANIFEST="$(tar -xzOf "$TARBALL" package/package.json)"
+          echo "$MANIFEST" | jq -e --arg n "$NAME" --arg v "$VERSION" \
+            '.name == $n and .version == $v' >/dev/null \
+            || { echo "::error::the tarball is not $NAME@$VERSION"; exit 1; }
+          if echo "$MANIFEST" | grep -q 'workspace:'; then
+            echo "::error::the tarball still names a workspace: protocol dependency"
+            echo "$MANIFEST" | jq -r '
+              .dependencies // {}
+              | to_entries[]
+              | select(.value == "workspace:*")
+              | .key'
+            exit 1
+          fi
+          echo "tarball manifest agrees with the tag"
+
+      - name: Publish
+        if: steps.registry.outputs.publish == 'true'
+        env:
+          NAME: ${{ needs.resolve.outputs.name }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -eu
+          # A prerelease must never become `latest` — `0.2.0-rc.1` would install
+          # everywhere the moment it was tagged. npm also refuses (or, worse,
+          # quietly mistags) a prerelease published with no dist-tag of its own,
+          # so the tag is derived from the version rather than assumed.
+          case "$VERSION" in
+            *-*) DIST_TAG=next ;;
+            *) DIST_TAG=latest ;;
+          esac
+          echo "dist-tag: $DIST_TAG"
+
+          npm publish "${{ steps.pack.outputs.tarball }}" \
+            --access public --tag "$DIST_TAG"
+
+          {
+            echo ""
+            echo "\`$NAME@$VERSION\` published to npmjs under \`$DIST_TAG\`."
+            echo ""
+            echo "https://www.npmjs.com/package/$NAME/v/$VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ============================================
+  # SNAPSHOT — the engine's history, for the journey page
+  # ============================================
+  # Moved here from `auto-tag.yml` (#1927), which created its own tag and its own
+  # release for the same version. It runs after a successful publish, so the
+  # journey page never records a version that never reached anyone, and it runs
+  # for the engine only: `snapshots/history.csv` and `/journey` are the engine's
+  # story, and mixing curios' versions into it would say less about both.
+  snapshot:
+    name: Snapshot and summary
+    needs: [resolve, publish]
+    if: >-
+      !cancelled() &&
+      needs.publish.result == 'success' &&
+      needs.resolve.outputs.name == '@autumnsgrove/lattice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    # Every snapshot commits to `main`, whichever package released. Two packages
+    # releasing in the same minute would measure the tree twice and then race on
+    # the same CSV; the rebase would absorb the push, but only one run should be
+    # doing this at a time. Publishing stays parallel — it is per package and
+    # touches nothing shared.
+    concurrency:
+      group: release-snapshot
+      cancel-in-progress: false
+    steps:
+      # `main`, not the tag: this job commits the snapshot back to `main`, and a
+      # detached HEAD at the tag would either be pushed straight at `main` or
+      # rejected as non-fast-forward the moment `main` had moved (#1934 review).
+      # The tags still come with `fetch-depth: 0`, which is what the summary's
+      # commit range needs.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Generate repository snapshot
+        env:
+          LABEL: ${{ needs.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          chmod +x ./scripts/repo/repo-snapshot.sh
+          ./scripts/repo/repo-snapshot.sh "$LABEL"
+
+      - name: Generate release summary
+        # A summary is a courtesy and none of this may stop a release.
+        continue-on-error: true
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          LABEL: ${{ needs.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          chmod +x ./scripts/generate/generate-release-summary.sh
+          ./scripts/generate/generate-release-summary.sh "$TAG" "" "$LABEL" \
+            || echo "Warning: summary generation failed, continuing..."
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          cache-dependency-path: "**/pnpm-lock.yaml"
+
+      - name: Calculate total ecosystem size
+        env:
+          LABEL: ${{ needs.resolve.outputs.snapshot_label }}
+        run: |
+          set -e
+
+          echo "Calculating total ecosystem size for: $LABEL"
+
+          echo "Installing dependencies..."
+          pnpm install \
+            || { echo "Failed to install dependencies"; exit 1; }
+
+          TOTAL_SIZE=0
+          MEASURE_DIR="/tmp/pkg-measure"
+
+          measure_unpacked() {
+            local dir="$1"
+            if SIZE=$(du -sb "$dir" 2>/dev/null | cut -f1); then
+              echo "$SIZE"
+            elif SIZE_KB=$(du -sk "$dir" 2>/dev/null | cut -f1); then
+              echo "$((SIZE_KB * 1024))"
+            else
+              echo "0"
+            fi
+          }
+
+          fmt_bytes() {
+            numfmt --to=iec "$1" 2>/dev/null || echo "$1"
+          }
+
+          # --- Measure all npm packages in libs/ ---
+          for LIB_DIR in libs/*/; do
+            [ -f "$LIB_DIR/package.json" ] || continue
+            LIB_NAME=$(basename "$LIB_DIR")
+            echo ""
+            echo "=== libs/$LIB_NAME ==="
+
+            cd "$LIB_DIR"
+
+            if jq -e '.scripts.package' package.json >/dev/null 2>&1; then
+              echo "  Running pnpm run package..."
+              pnpm run package 2>&1 | tail -3 || true
+            elif jq -e '.scripts.build' package.json >/dev/null 2>&1; then
+              echo "  Running pnpm run build..."
+              pnpm run build 2>&1 | tail -3 || true
+            fi
+
+            TARBALL=$(pnpm pack 2>/dev/null | tail -1)
+            if [[ -n "$TARBALL" && -f "$TARBALL" ]]; then
+              rm -rf "$MEASURE_DIR"
+              mkdir -p "$MEASURE_DIR"
+              tar -xzf "$TARBALL" -C "$MEASURE_DIR"
+              PKG_SIZE=$(measure_unpacked "$MEASURE_DIR/package")
+              TOTAL_SIZE=$((TOTAL_SIZE + PKG_SIZE))
+              echo "  Unpacked: $PKG_SIZE bytes ($(fmt_bytes "$PKG_SIZE"))"
+              rm -f "$TARBALL"
+              rm -rf "$MEASURE_DIR"
+            else
+              echo "  Skipped (no tarball produced)"
+            fi
+
+            cd "$GITHUB_WORKSPACE"
+          done
+
+          # --- Measure Go tool source trees ---
+          for TOOL_DIR in tools/grove-wrap-go; do
+            [ -d "$TOOL_DIR" ] || continue
+            TOOL_NAME=$(basename "$TOOL_DIR")
+            echo ""
+            echo "=== tools/$TOOL_NAME ==="
+            TOOL_SIZE=$(measure_unpacked "$TOOL_DIR")
+            TOTAL_SIZE=$((TOTAL_SIZE + TOOL_SIZE))
+            echo "  Source: $TOOL_SIZE bytes ($(fmt_bytes "$TOOL_SIZE"))"
+          done
+
+          # --- Measure other tool directories with package manifests ---
+          for TOOL_DIR in tools/*/; do
+            TOOL_NAME=$(basename "$TOOL_DIR")
+            [[ "$TOOL_NAME" == "grove-wrap-go" ]] && continue
+            if [ -f "$TOOL_DIR/pyproject.toml" ] || [ -f "$TOOL_DIR/package.json" ]; then
+              echo ""
+              echo "=== tools/$TOOL_NAME ==="
+              TOOL_SIZE=$(measure_unpacked "$TOOL_DIR")
+              TOTAL_SIZE=$((TOTAL_SIZE + TOOL_SIZE))
+              echo "  Source: $TOOL_SIZE bytes ($(fmt_bytes "$TOOL_SIZE"))"
+            fi
+          done
+
+          echo ""
+          echo "========================================"
+          TOTAL_FMT=$(fmt_bytes "$TOTAL_SIZE")
+          echo "Total ecosystem size: $TOTAL_SIZE bytes ($TOTAL_FMT)"
+          echo "========================================"
+
+          # --- Update history.csv ---
+          CSV_FILE="snapshots/history.csv"
+
+          HEADER=$(head -1 "$CSV_FILE")
+          if [[ "$HEADER" != *"npm_unpacked_size"* ]]; then
+            echo "Adding npm_unpacked_size column to CSV..."
+            sed -i "1s/$/,npm_unpacked_size/" "$CSV_FILE"
+            sed -i "2,\$s/$/,0/" "$CSV_FILE"
+          fi
+
+          SIZE_COL=$(
+            head -1 "$CSV_FILE" | tr ',' '\n' |
+            grep -n "npm_unpacked_size" | cut -d: -f1
+          )
+          if [[ -z "$SIZE_COL" ]]; then
+            echo "Error: npm_unpacked_size column not found in header"
+            exit 1
+          fi
+          echo "Found npm_unpacked_size at column $SIZE_COL"
+
+          awk -F, -v tag="$LABEL" -v size="$TOTAL_SIZE" \
+            -v col="$SIZE_COL" \
+            'BEGIN {OFS=","} NR==1 {print; next} \
+             $2==tag {$col=size} {print}' \
+            "$CSV_FILE" > "$CSV_FILE.tmp" \
+            && mv "$CSV_FILE.tmp" "$CSV_FILE"
+
+          echo "Verifying update..."
+          grep "$LABEL" "$CSV_FILE" \
+            || { echo "Warning: Could not verify update"; }
+          echo "Ecosystem size updated in $CSV_FILE"
+
+      - name: Analyze documentation keywords
+        continue-on-error: true
+        env:
+          LABEL: ${{ needs.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          pnpm exec tsx scripts/generate/analyze-doc-keywords.ts "$LABEL"
+
+      - name: Sync data to the landing page
+        run: |
+          # The /journey page reads these three at build time, from the copy in
+          # the app rather than from `snapshots/`. Copying here is what makes a
+          # release visible without a second workflow.
+          mkdir -p apps/landing/static/data
+          cp snapshots/history.csv apps/landing/static/data/history.csv
+
+          if [ -d snapshots/summaries ]; then
+            mkdir -p apps/landing/static/data/summaries
+            cp -r snapshots/summaries/* apps/landing/static/data/summaries/ 2>/dev/null \
+              || echo "No summaries to copy"
+          fi
+
+          if [ -d snapshots/word-frequencies ]; then
+            mkdir -p apps/landing/static/data/word-frequencies
+            cp -r snapshots/word-frequencies/* \
+              apps/landing/static/data/word-frequencies/ 2>/dev/null \
+              || echo "No word frequencies to copy"
+          fi
+
+      - name: Commit the snapshot
+        env:
+          LABEL: ${{ needs.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add snapshots/ apps/landing/static/data/
+
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git commit -m "docs: add snapshot and summary for $LABEL"
+
+          # Commit first, then catch up. The snapshot takes minutes and `main`
+          # does not stand still for it, but by this point the tree already has
+          # the snapshot's own edits in it — `git rebase` refuses to run on
+          # unstaged changes, so catching up before committing would fail this
+          # step on every engine release (#1934 review). Nothing in this commit
+          # is a file anybody else writes, so the rebase does not conflict.
+          git fetch origin main
+          git rebase origin/main
+
+          git push origin HEAD:main
+
+  # ============================================
+  # RELEASE — the page people read
+  # ============================================
+  release:
+    name: Create release
+    needs: [resolve, publish, snapshot]
+    # The release page is the one thing a tag must always reach, so it does not
+    # wait on the snapshot: a failed summary is a missing paragraph, not a failed
+    # release.
+    if: >-
+      !cancelled() &&
+      needs.publish.result == 'success' &&
+      github.event.inputs.dry_run != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The annotated tag's body is the changelog, and the summary file is
+          # read from the tree the release was built from.
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Check whether the release already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::a release for $TAG already exists; leaving it alone"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the release body
+        id: body
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+          NAME: ${{ needs.resolve.outputs.name }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+          LABEL: ${{ needs.resolve.outputs.snapshot_label }}
+        run: |
+          set -eu
+          # The summary is written *after* the tag exists — the snapshot job
+          # generates it and commits it to `main` — so it is never in the tag's
+          # tree. Reading it from `origin/main` is what makes it available at all;
+          # a missing one is not an error, and the tag's changelog is the fallback.
+          SUMMARY="$RUNNER_TEMP/summary.json"
+          SUMMARY_PATH="origin/main:snapshots/summaries/${LABEL}.json"
+          if git fetch --quiet origin main \
+            && git show "$SUMMARY_PATH" > "$SUMMARY" 2>/dev/null; then
+            echo "using the summary the snapshot job wrote"
+          else
+            rm -f "$SUMMARY"
+            SUMMARY=""
+            echo "no summary on main; the body falls back to the tag's changelog"
+          fi
+
+          node .github/scripts/release-body.mjs \
+            --tag "$TAG" \
+            --name "$NAME" \
+            --version "$VERSION" \
+            --summary "$SUMMARY" \
+            --out "$RUNNER_TEMP/body.md"
+          echo "path=$RUNNER_TEMP/body.md" >> "$GITHUB_OUTPUT"
+          echo "--- body ---"
+          cat "$RUNNER_TEMP/body.md"
+
+      - name: Create the release
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          NAME: ${{ needs.resolve.outputs.name }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -eu
+          gh release create "$TAG" \
+            --title "${NAME} ${VERSION}" \
+            --notes-file "${{ steps.body.outputs.path }}"
+          echo "Created the release for $TAG"

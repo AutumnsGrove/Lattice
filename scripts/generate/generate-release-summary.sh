@@ -5,8 +5,15 @@
 # Generates meaningful release summaries using LLM analysis of git commits.
 # Integrates with the auto-tag workflow to create summaries for each version.
 #
-# Usage: ./scripts/generate-release-summary.sh <version-tag> [previous-tag]
+# Usage: ./scripts/generate-release-summary.sh <version-tag> [previous-tag] [label]
 # Example: ./scripts/generate-release-summary.sh v0.9.0 v0.8.6
+#
+# A release tag carries its package (`lattice/v1.3.0`, `curios/v0.2.0`), because
+# two packages can release on the same day (#1927). The tag is the git ref the
+# commit range is taken from; the label is what the summary is *called* — the
+# file name, the `version` field, and the row in `snapshots/history.csv` that the
+# journey page joins against. Without a label the tag is used for both, which is
+# what every release before #1927 did.
 #
 # Requirements:
 # - OPENROUTER_API_KEY environment variable
@@ -39,9 +46,10 @@ if [ -z "$1" ]; then
 fi
 
 VERSION_TAG="$1"
+LABEL="${3:-$1}"
 PREVIOUS_TAG="${2:-}"
 
-echo -e "${CYAN}🌲 Generating Release Summary for $VERSION_TAG${NC}"
+echo -e "${CYAN}🌲 Generating Release Summary for $LABEL (tag $VERSION_TAG)${NC}"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 
@@ -54,8 +62,39 @@ cd "$PROJECT_ROOT"
 if [ -z "$PREVIOUS_TAG" ]; then
     echo -e "Finding previous version tag..."
 
-    # Get all tags sorted by version
-    PREV_TAG=$(git tag -l 'v*' --sort=-v:refname | grep -v "^$VERSION_TAG$" | head -1)
+    # Previous release of the *same* package. A tag is `<package>/v<version>`
+    # (#1927), and the versions of two packages interleave; picking the highest
+    # tag in the repository would put curios' work in the engine's range.
+    #
+    # The engine is the exception: its releases up to and including 1.2.3 are
+    # bare `v<version>` tags, so a `lattice/v*` glob alone would find none of
+    # them and summarise the whole repository instead of one release.
+    #
+    # The two shapes are searched in order, never together: `--sort=-v:refname`
+    # compares the whole ref, and `v` sorts above `l`, so a combined list puts
+    # `v1.2.3` ahead of `lattice/v1.4.0` and every release after 1.3.0 would
+    # summarise 1.2.3's range again (#1934 review).
+    # Only tags reachable from this release count, so a tag pushed out of order
+    # cannot become the range's start.
+    MERGED=()
+    if git rev-parse --verify --quiet "$VERSION_TAG" >/dev/null 2>&1; then
+        MERGED=(--merged "$VERSION_TAG")
+    fi
+
+    PACKAGE="${VERSION_TAG%%/*}"
+    if [ "$PACKAGE" = "$VERSION_TAG" ]; then
+        PREV_TAG=$(git tag -l 'v*' --sort=-v:refname "${MERGED[@]}" \
+            | grep -v "^$VERSION_TAG$" | head -1)
+    else
+        PREV_TAG=$(git tag -l "$PACKAGE/v*" --sort=-v:refname "${MERGED[@]}" \
+            | grep -v "^$VERSION_TAG$" | head -1)
+        # Only the engine has a history in the older shape, and only until its
+        # first `<package>/v*` tag exists.
+        if [ -z "$PREV_TAG" ] && [ "$PACKAGE" = "lattice" ]; then
+            PREV_TAG=$(git tag -l 'v*' --sort=-v:refname "${MERGED[@]}" \
+                | grep -v "^$VERSION_TAG$" | head -1)
+        fi
+    fi
 
     if [ -z "$PREV_TAG" ]; then
         echo -e "${YELLOW}No previous tag found. Using initial commit.${NC}"
@@ -281,7 +320,7 @@ fi
 
 echo -e "Creating JSON summary..."
 
-OUTPUT_FILE="$SUMMARIES_DIR/${VERSION_TAG}.json"
+OUTPUT_FILE="$SUMMARIES_DIR/${LABEL}.json"
 
 # Build JSON arrays for each type
 to_json_array() {
@@ -306,7 +345,7 @@ SCOPES_JSON=$(to_json_array "$ALL_SCOPES")
 # Create JSON structure
 cat > "$OUTPUT_FILE" <<EOF
 {
-  "version": "${VERSION_TAG}",
+  "version": "${LABEL}",
   "date": "${COMMIT_DATE}",
   "commitHash": "${COMMIT_HASH}",
   "summary": $(echo "$SUMMARY" | jq -Rs .),

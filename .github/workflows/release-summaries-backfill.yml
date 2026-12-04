@@ -1,0 +1,83 @@
+---
+name: Backfill Release Summaries
+
+# Writing the summary for a *new* release is part of publishing a version, so it
+# lives in `release-package.yml` (#1927). This workflow is the other direction:
+# re-reading history, for the versions that were released before summaries
+# existed or whose summary failed at the time.
+#
+# It is dispatch-only on purpose. Nothing about a release should run it, it costs
+# a model call per version, and a run that lands after the fact rewrites files
+# that the journey page has already read.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: >
+          Write a summary for every version in snapshots/history.csv that does not
+          have one, and commit them.
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    if: inputs.confirm == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Show versions to process
+        run: |
+          echo "📋 Versions in history.csv:"
+          tail -n +2 snapshots/history.csv | cut -d',' -f2 | \
+            grep '^v' | sort -V
+          echo ""
+          echo "📦 Existing summaries:"
+          ls -1 snapshots/summaries/ 2>/dev/null \
+            || echo "  (none)"
+
+      - name: Run backfill script
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          chmod +x ./scripts/deploy/backfill-summaries.sh
+          chmod +x ./scripts/generate/generate-release-summary.sh
+          ./scripts/deploy/backfill-summaries.sh
+
+      - name: Sync to landing page
+        run: |
+          mkdir -p apps/landing/static/data/summaries
+          cp -r snapshots/summaries/* \
+            apps/landing/static/data/summaries/
+          echo "📦 Synced summaries to apps/landing/static/data/summaries/"
+          ls -1 apps/landing/static/data/summaries/
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "github-actions[bot]@users.noreply.github.com"
+          git add snapshots/summaries/ \
+            apps/landing/static/data/summaries/
+
+          if git diff --staged --quiet; then
+            echo "No new summaries generated"
+            exit 0
+          fi
+
+          NEW_COUNT=$(
+            git diff --staged --name-only | grep -c '\.json$' \
+              || echo "0"
+          )
+          git commit -m \
+            "docs: backfill $NEW_COUNT historical release summaries"
+          git push origin main
+          echo "Pushed $NEW_COUNT new summaries to main"
