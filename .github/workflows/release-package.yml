@@ -66,7 +66,13 @@ jobs:
       version: ${{ steps.resolve.outputs.version }}
       snapshot_label: ${{ steps.resolve.outputs.snapshot_label }}
     steps:
+      # `inputs.tag` is empty on a tag push, and an empty ref means "the ref that
+      # triggered this run" — the pushed tag. On a dispatch it names the tag, so
+      # the version check and the build read the tree that is actually being
+      # released rather than whatever `main` has become since.
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
 
       # Before anything is built: a publish that disagrees with its tag is worse
       # than a failed release, because the registry keeps it.
@@ -101,6 +107,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # A local action (`./.github/actions/...`) is resolved from the workspace
+      # before any step runs, so the repository has to be here first. The action
+      # checks out again itself; that is what every other caller in `ci.yml`
+      # does too.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
       - name: Setup workspace
         uses: ./.github/actions/grove-setup
         with:
@@ -131,6 +145,10 @@ jobs:
     outputs:
       published: ${{ steps.registry.outputs.publish }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
       - name: Setup workspace
         uses: ./.github/actions/grove-setup
 
@@ -244,10 +262,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      # `main`, not the tag: this job commits the snapshot back to `main`, and a
+      # detached HEAD at the tag would either be pushed straight at `main` or
+      # rejected as non-fast-forward the moment `main` had moved (#1934 review).
+      # The tags still come with `fetch-depth: 0`, which is what the summary's
+      # commit range needs.
       - uses: actions/checkout@v5
         with:
-          # The summary is written from the tag range, so every tag and the whole
-          # history have to be here.
+          ref: main
           fetch-depth: 0
 
       - name: Generate repository snapshot
@@ -443,6 +465,13 @@ jobs:
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # The snapshot takes minutes and `main` does not stand still for it.
+          # Catching up before committing is what keeps the push a fast-forward;
+          # the files this job writes are its own, so nothing here conflicts.
+          git fetch origin main
+          git rebase origin/main
+
           git add snapshots/ apps/landing/static/data/
 
           if git diff --staged --quiet; then
@@ -451,7 +480,7 @@ jobs:
           fi
 
           git commit -m "docs: add snapshot and summary for $LABEL"
-          git push origin main
+          git push origin HEAD:main
 
   # ============================================
   # RELEASE — the page people read
@@ -472,6 +501,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          # The annotated tag's body is the changelog, and the summary file is
+          # read from the tree the release was built from.
+          ref: ${{ inputs.tag }}
           fetch-depth: 0
 
       - name: Check whether the release already exists
@@ -497,11 +529,26 @@ jobs:
           LABEL: ${{ needs.resolve.outputs.snapshot_label }}
         run: |
           set -eu
+          # The summary is written *after* the tag exists — the snapshot job
+          # generates it and commits it to `main` — so it is never in the tag's
+          # tree. Reading it from `origin/main` is what makes it available at all;
+          # a missing one is not an error, and the tag's changelog is the fallback.
+          SUMMARY="$RUNNER_TEMP/summary.json"
+          SUMMARY_PATH="origin/main:snapshots/summaries/${LABEL}.json"
+          if git fetch --quiet origin main \
+            && git show "$SUMMARY_PATH" > "$SUMMARY" 2>/dev/null; then
+            echo "using the summary the snapshot job wrote"
+          else
+            rm -f "$SUMMARY"
+            SUMMARY=""
+            echo "no summary on main; the body falls back to the tag's changelog"
+          fi
+
           node .github/scripts/release-body.mjs \
             --tag "$TAG" \
             --name "$NAME" \
             --version "$VERSION" \
-            --summary "snapshots/summaries/${LABEL}.json" \
+            --summary "$SUMMARY" \
             --out "$RUNNER_TEMP/body.md"
           echo "path=$RUNNER_TEMP/body.md" >> "$GITHUB_OUTPUT"
           echo "--- body ---"
