@@ -67,16 +67,34 @@ if [ -z "$PREVIOUS_TAG" ]; then
     # tag in the repository would put curios' work in the engine's range.
     #
     # The engine is the exception: its releases up to and including 1.2.3 are
-    # bare `v<version>` tags, and a `lattice/v*` glob alone would find none of
+    # bare `v<version>` tags, so a `lattice/v*` glob alone would find none of
     # them and summarise the whole repository instead of one release.
-    PACKAGE="${VERSION_TAG%%/*}"
-    if [ "$PACKAGE" = "$VERSION_TAG" ] || [ "$PACKAGE" = "lattice" ]; then
-        TAG_GLOBS=('v*' 'lattice/v*')
-    else
-        TAG_GLOBS=("$PACKAGE/v*")
+    #
+    # The two shapes are searched in order, never together: `--sort=-v:refname`
+    # compares the whole ref, and `v` sorts above `l`, so a combined list puts
+    # `v1.2.3` ahead of `lattice/v1.4.0` and every release after 1.3.0 would
+    # summarise 1.2.3's range again (#1934 review).
+    # Only tags reachable from this release count, so a tag pushed out of order
+    # cannot become the range's start.
+    MERGED=()
+    if git rev-parse --verify --quiet "$VERSION_TAG" >/dev/null 2>&1; then
+        MERGED=(--merged "$VERSION_TAG")
     fi
-    PREV_TAG=$(git tag -l "${TAG_GLOBS[@]}" --sort=-v:refname \
-        | grep -v "^$VERSION_TAG$" | head -1)
+
+    PACKAGE="${VERSION_TAG%%/*}"
+    if [ "$PACKAGE" = "$VERSION_TAG" ]; then
+        PREV_TAG=$(git tag -l 'v*' --sort=-v:refname "${MERGED[@]}" \
+            | grep -v "^$VERSION_TAG$" | head -1)
+    else
+        PREV_TAG=$(git tag -l "$PACKAGE/v*" --sort=-v:refname "${MERGED[@]}" \
+            | grep -v "^$VERSION_TAG$" | head -1)
+        # Only the engine has a history in the older shape, and only until its
+        # first `<package>/v*` tag exists.
+        if [ -z "$PREV_TAG" ] && [ "$PACKAGE" = "lattice" ]; then
+            PREV_TAG=$(git tag -l 'v*' --sort=-v:refname "${MERGED[@]}" \
+                | grep -v "^$VERSION_TAG$" | head -1)
+        fi
+    fi
 
     if [ -z "$PREV_TAG" ]; then
         echo -e "${YELLOW}No previous tag found. Using initial commit.${NC}"
