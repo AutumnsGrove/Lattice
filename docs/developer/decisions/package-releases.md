@@ -72,6 +72,11 @@ Semver for all nine packages, with the usual meaning:
 to convene. What matters is not the ceremony but that the decision lands in a
 commit before the tag, which is what the next section enforces.
 
+**A prerelease never becomes `latest`.** A version with a hyphen
+(`0.2.0-rc.1`) publishes under the `next` dist-tag, so trying it out does not put
+it in front of everybody who runs `npm install @autumnsgrove/…`. Promoting it is
+a second release of the same code at `0.2.0`, not a retag.
+
 **Breaking changes in a 0.x package** are minor versions, as the spec allows,
 because nothing published has reached 1.0 except the engine. Every 0.x package
 here is either unreleased or has no known external caller.

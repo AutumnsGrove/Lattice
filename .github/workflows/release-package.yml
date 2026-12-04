@@ -244,10 +244,22 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           set -eu
-          npm publish "${{ steps.pack.outputs.tarball }}" --access public
+          # A prerelease must never become `latest` — `0.2.0-rc.1` would install
+          # everywhere the moment it was tagged. npm also refuses (or, worse,
+          # quietly mistags) a prerelease published with no dist-tag of its own,
+          # so the tag is derived from the version rather than assumed.
+          case "$VERSION" in
+            *-*) DIST_TAG=next ;;
+            *) DIST_TAG=latest ;;
+          esac
+          echo "dist-tag: $DIST_TAG"
+
+          npm publish "${{ steps.pack.outputs.tarball }}" \
+            --access public --tag "$DIST_TAG"
+
           {
             echo ""
-            echo "\`$NAME@$VERSION\` published to npmjs."
+            echo "\`$NAME@$VERSION\` published to npmjs under \`$DIST_TAG\`."
             echo ""
             echo "https://www.npmjs.com/package/$NAME/v/$VERSION"
           } >> "$GITHUB_STEP_SUMMARY"
