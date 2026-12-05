@@ -189,7 +189,7 @@
 						{/if}
 					</div>
 
-					{#if data.commentSettings?.comments_enabled}
+					{#if data.commentSettings?.comments_enabled && data.commentSettings?.show_comment_count}
 						<a
 							href="#reeds"
 							class="comment-count-badge"
