@@ -271,10 +271,10 @@ EOF
     #
     # The fallback is the same id, so a missing registry file degrades to a
     # pinned model rather than to no summary at all.
-    MODEL_ID=$(jq -r '.models.DEEPSEEK_V4_1_FLASH_1017.id // empty' \
+    MODEL_ID=$(jq -r '.models.DEEPSEEK_V4_1_FLASH_1214.id // empty' \
         "$PROJECT_ROOT/libs/lumen-registry/src/data/models.json" 2>/dev/null || true)
     if [ -z "$MODEL_ID" ]; then
-        MODEL_ID="deepseek/deepseek-v4.1-flash-1017"
+        MODEL_ID="deepseek/deepseek-v4.1-flash-1214"
         echo -e "${YELLOW}Registry unreadable; falling back to $MODEL_ID${NC}"
     fi
     echo -e "  Model: ${GREEN}$MODEL_ID${NC}"

@@ -1,11 +1,11 @@
 {
   "models": {
-    "DEEPSEEK_V4_1_FLASH_1017": {
-      "id": "deepseek/deepseek-v4.1-flash-1017",
-      "name": "DeepSeek V4.1 Flash (1017)",
+    "DEEPSEEK_V4_1_FLASH_1214": {
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "DeepSeek V4.1 Flash (1214)",
       "category": "generation",
       "provider": "openrouter",
-      "cost": { "input": 0.02, "output": 0.2 },
+      "cost": { "input": 0.02, "output": 0.1 },
       "quality": "high",
       "speed": "fast",
       "supportsTools": true,
@@ -19,7 +19,7 @@
       "name": "DeepSeek V4.1 Flash",
       "category": "generation",
       "provider": "openrouter",
-      "cost": { "input": 0.0507, "output": 0.2028 },
+      "cost": { "input": 0.15, "output": 0.2 },
       "quality": "highest",
       "speed": "fast",
       "supportsTools": true,
@@ -32,7 +32,7 @@
       "name": "DeepSeek V4 Flash",
       "category": "generation",
       "provider": "openrouter",
-      "cost": { "input": 0.04532, "output": 0.13596 },
+      "cost": { "input": 0.14, "output": 0.14 },
       "quality": "high",
       "speed": "fast",
       "supportsTools": true,
@@ -64,7 +64,7 @@
       "supportsTools": true,
       "toolChoice": ["auto", "required", "none", "function"],
       "contextWindow": 1048576,
-      "maxOutputTokens": 524288,
+      "maxOutputTokens": 943718,
       "picker": true
     },
     "GPT_OSS_120B": {
