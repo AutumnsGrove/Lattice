@@ -185,7 +185,7 @@ version — two release pages for one release, one of them with a body the other
 did not have.
 
 **The summary's model comes from the registry.** `generate-release-summary.sh`
-reads `DEEPSEEK_V4_1_FLASH_1017` out of `libs/lumen-registry/src/data/models.json`
+reads `DEEPSEEK_V4_1_FLASH_1214` out of `libs/lumen-registry/src/data/models.json`
 rather than naming an id itself, and records what answered in the summary's
 `model` field. It did neither before #1938: the id was hardcoded, it was still
 `deepseek-v3.2` long after the rest of the platform had moved on, and the output

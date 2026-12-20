@@ -12,8 +12,8 @@ import type { Catalog, Registry } from "./catalog.js";
 function payload(overrides: Record<string, unknown> = {}): unknown {
 	return {
 		data: {
-			id: "deepseek/deepseek-v4.1-flash-1017",
-			name: "DeepSeek: DeepSeek V4.1 Flash 1017",
+			id: "deepseek/deepseek-v4.1-flash-1214",
+			name: "DeepSeek: DeepSeek V4.1 Flash 1214",
 			endpoints: [
 				{
 					provider_name: "Expensive",
@@ -43,8 +43,8 @@ function registry(overrides: Partial<Registry["models"][string]> = {}): Registry
 	return {
 		models: {
 			FLASH: {
-				id: "deepseek/deepseek-v4.1-flash-1017",
-				name: "DeepSeek V4.1 Flash 1017",
+				id: "deepseek/deepseek-v4.1-flash-1214",
+				name: "DeepSeek V4.1 Flash 1214",
 				category: "generation",
 				provider: "openrouter",
 				cost: { input: 0.04, output: 0.1 },
@@ -64,7 +64,7 @@ function registry(overrides: Partial<Registry["models"][string]> = {}): Registry
 	};
 }
 
-const id = "deepseek/deepseek-v4.1-flash-1017";
+const id = "deepseek/deepseek-v4.1-flash-1214";
 
 /** One model's facts, wrapped as the catalog `findDrift` and `applyCatalog` read. */
 function catalogOf(facts = parseModelFacts(id, payload())): Catalog {
@@ -137,7 +137,7 @@ describe("parseModelFacts", () => {
 
 	it("refuses a model OpenRouter has dropped", () => {
 		expect(() => parseModelFacts(id, { data: { endpoints: [] } })).toThrow(
-			/OpenRouter no longer lists deepseek\/deepseek-v4.1-flash-1017/,
+			/OpenRouter no longer lists deepseek\/deepseek-v4.1-flash-1214/,
 		);
 	});
 });
@@ -242,7 +242,7 @@ describe("applyCatalog", () => {
 		expect(after.models.FLASH.maxOutputTokens).toBe(393_216);
 		// The decision stays hand-written.
 		expect(after.models.FLASH.provider).toBe("openrouter");
-		expect(after.models.FLASH.name).toBe("DeepSeek V4.1 Flash 1017");
+		expect(after.models.FLASH.name).toBe("DeepSeek V4.1 Flash 1214");
 	});
 
 	it("does not touch a provider the catalog lacks", () => {
@@ -300,7 +300,7 @@ describe("the committed files", () => {
 		// The regression this pins: recording the model owner's price made the
 		// timeline's agent runs look several times more expensive than they were.
 		const catalog = catalogData as Catalog;
-		const flash = catalog.models["deepseek/deepseek-v4.1-flash-1017"];
+		const flash = catalog.models["deepseek/deepseek-v4.1-flash-1214"];
 
 		expect(flash.pricing.input).toBeLessThan(0.1);
 		expect(flash.pricing.output).toBeLessThan(0.3);

@@ -158,7 +158,7 @@ export interface PickableModel {
  * The model a picker starts on: the timeline's default, and the one the
  * "recommended" badge marks.
  */
-export const DEFAULT_OPENROUTER_MODEL = MODELS.DEEPSEEK_V4_1_FLASH_1017;
+export const DEFAULT_OPENROUTER_MODEL = MODELS.DEEPSEEK_V4_1_FLASH_1214;
 
 /**
  * Models a person may choose between: the three the `picker` flag marks, cheapest
