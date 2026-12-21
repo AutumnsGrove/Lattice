@@ -25,6 +25,8 @@ export {
 	getModelCost,
 	getModelCapabilities,
 	getModelsForProvider,
+	resolveModelId,
+	RETIRED_MODELS,
 	getTaskConfig,
 	listPickableModels,
 	MODEL_COSTS,

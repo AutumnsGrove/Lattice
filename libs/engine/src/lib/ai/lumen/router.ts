@@ -5,7 +5,7 @@
  * Handles fallback logic when providers fail.
  */
 
-import { getModelCapabilities, getTaskConfig, type TaskConfig } from "./config.js";
+import { getModelCapabilities, getTaskConfig, resolveModelId, type TaskConfig } from "./config.js";
 import { AllProvidersFailedError, LumenError } from "./errors.js";
 import type {
 	LumenMessage,
@@ -77,12 +77,13 @@ export function routeTask(
 	modelOverride?: string,
 ): RouteResult {
 	const config = getTaskConfig(task);
+	const override = modelOverride ? resolveModelId(modelOverride) : undefined;
 
 	// Check if primary provider is available
 	const primaryAvailable = providers[config.primaryProvider] !== undefined;
 
 	// Use model override if specified, otherwise use primary model
-	const model = modelOverride ?? config.primaryModel;
+	const model = override ?? config.primaryModel;
 
 	// If primary is available, use it
 	if (primaryAvailable) {
@@ -98,7 +99,7 @@ export function routeTask(
 		if (providers[fallback.provider] !== undefined) {
 			return {
 				provider: fallback.provider,
-				model: modelOverride ?? fallback.model,
+				model: override ?? fallback.model,
 				config,
 			};
 		}
@@ -152,6 +153,9 @@ export async function executeWithFallback(
 	} = {},
 ): Promise<ExecuteResult> {
 	const config = getTaskConfig(task);
+	// A retired ID becomes the model that replaced it, so the provider gets a model
+	// it still serves and the answer is priced at the right rate.
+	const modelOverride = options.model ? resolveModelId(options.model) : undefined;
 	const attempts: Array<{
 		provider: LumenProviderName;
 		model: string;
@@ -164,13 +168,13 @@ export async function executeWithFallback(
 	// When model is explicitly specified OR tools are provided, skip fallback chain.
 	// Model override: user chose this model — don't silently switch.
 	// Tools: schemas are model-specific, falling back with the same tools is unpredictable.
-	const skipFallbacks = !!options.model || !!options.tools;
+	const skipFallbacks = !!modelOverride || !!options.tools;
 
 	// Add primary if available
 	if (providers[config.primaryProvider]) {
 		chain.push({
 			provider: config.primaryProvider,
-			model: options.model ?? config.primaryModel,
+			model: modelOverride ?? config.primaryModel,
 		});
 	}
 
@@ -198,7 +202,7 @@ export async function executeWithFallback(
 
 	// What the primary was supposed to be, so a fallback answer can say what it
 	// replaced.
-	const intendedModel = options.model ?? config.primaryModel;
+	const intendedModel = modelOverride ?? config.primaryModel;
 	const requestedMaxTokens = options.maxTokens ?? config.defaultMaxTokens;
 
 	// Try each provider in the chain
