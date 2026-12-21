@@ -18,6 +18,8 @@
 
 import { DEFAULT_OPENROUTER_MODEL } from "@autumnsgrove/lumen-registry";
 
+export { resolveTimelineModel, type TimelineModelChoice } from "./model";
+
 // =============================================================================
 // Svelte Components
 // =============================================================================

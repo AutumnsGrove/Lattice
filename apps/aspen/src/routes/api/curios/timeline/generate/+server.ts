@@ -27,6 +27,7 @@ import {
 	resolveOpenRouterKey,
 } from "@autumnsgrove/lyra-lumen/secrets";
 import { generateDay } from "@autumnsgrove/curios/timeline/generate";
+import { resolveTimelineModel } from "@autumnsgrove/curios/timeline/model";
 import { d1DayRun } from "@autumnsgrove/curios/timeline/record";
 import { writeDaySummary } from "@autumnsgrove/curios/timeline/summary";
 import { resolvePersona } from "@autumnsgrove/curios/timeline/voices";
@@ -196,6 +197,15 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(500, API_ERRORS.AI_SERVICE_NOT_CONFIGURED, "API");
 	}
 
+	// A stored model ID can outlive the registry entry it names. Retired
+	// IDs follow their alias; an unknown one falls back to the default with a
+	// warning rather than failing the day at turn one.
+	const choice = resolveTimelineModel(config.openrouter_model);
+	if (choice.warning !== null) {
+		console.warn(`[Timeline Generate] ${tenantId}/${targetDate}: ${choice.warning}`);
+	}
+	const modelName = choice.model;
+
 	try {
 		const model = createLumenModelSlot({
 			// The binding answers the request; the URL is what the slot builds the path
@@ -205,7 +215,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			apiKey: lumenKey,
 			tenantId,
 			tenantApiKey: openrouterKey,
-			model: config.openrouter_model,
+			model: modelName,
 		});
 
 		const record = d1DayRun(curioDb, tenantId);
@@ -236,7 +246,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				storage: record.storage,
 				pastDays: record.pastDays,
 				model,
-				modelName: config.openrouter_model,
+				modelName,
 			},
 		);
 
@@ -260,7 +270,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 					message: generated.error?.message ?? "The day could not be written.",
 					debug: {
 						date: targetDate,
-						model: config.openrouter_model,
+						model: modelName,
 						runId: generated.runId,
 						turns: generated.turns,
 					},
@@ -270,7 +280,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		}
 
 		const usage = {
-			model: generated.model ?? config.openrouter_model,
+			model: generated.model ?? modelName,
 			inputTokens: generated.usage.inputTokens,
 			outputTokens: generated.usage.outputTokens,
 			cost: generated.usage.cost?.amount ?? 0,
@@ -338,7 +348,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				message: errorMessage,
 				debug: {
 					date: targetDate,
-					model: config.openrouter_model,
+					model: modelName,
 					providerAttempts: attempts ?? null,
 				},
 			},

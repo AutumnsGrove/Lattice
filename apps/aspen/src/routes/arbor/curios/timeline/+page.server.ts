@@ -9,11 +9,12 @@ import {
 	getAllVoices,
 	DEFAULT_TIMELINE_CONFIG,
 	CLEAR_TOKEN_VALUE,
+	resolveTimelineModel,
 } from "@autumnsgrove/curios/timeline";
 // The picker's list comes from the model registry, which is the one place a model,
 // its price and whether it belongs in a picker are decided (#1602). The curios
 // shim that used to sit in front of it went with the old prompt path (#1924).
-import { listPickableModels } from "@autumnsgrove/lumen-registry";
+import { listPickableModels, resolveModelId } from "@autumnsgrove/lumen-registry";
 import {
 	setTimelineToken,
 	deleteTimelineToken,
@@ -103,8 +104,11 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 			// A row can hold NULL (the column defaults only apply on insert), and the
 			// picker has no blank option — so the fallback belongs here rather than in
 			// the page, which would otherwise render an empty select (#1602).
-			openrouterModel:
+			// A retired ID resolves to its successor so the picker shows the model the
+			// night will actually run as, rather than "not offered any more".
+			openrouterModel: resolveModelId(
 				(config.openrouter_model as string | null) ?? DEFAULT_TIMELINE_CONFIG.openrouterModel,
+			),
 			voicePreset: config.voice_preset as string,
 			customSystemPrompt: config.custom_system_prompt as string | null,
 			customSummaryInstructions: config.custom_summary_instructions as string | null,
@@ -332,7 +336,7 @@ export const actions: Actions = {
 					githubUsername?.trim() || null,
 					githubTokenForDb,
 					openrouterKeyForDb,
-					openrouterModel || DEFAULT_TIMELINE_CONFIG.openrouterModel,
+					resolveTimelineModel(openrouterModel).model,
 					voicePreset || DEFAULT_TIMELINE_CONFIG.voicePreset,
 					customSystemPrompt?.trim() || null,
 					customSummaryInstructions?.trim() || null,

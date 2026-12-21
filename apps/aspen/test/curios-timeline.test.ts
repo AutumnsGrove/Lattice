@@ -113,12 +113,29 @@ describe("the timeline panel", () => {
 			const g = await grove();
 
 			const saved = await save(g, {
-				openrouterModel: "deepseek/deepseek-v4.1-flash-1017",
+				openrouterModel: "deepseek/deepseek-v4.1-flash-1214",
 				voicePreset: "poetic",
 			});
 
 			expect(saved.type).toBe("success");
 			expect((await stored(g.tenantId))?.voice_preset).toBe("poetic");
+			expect((await stored(g.tenantId))?.openrouter_model).toBe(
+				"deepseek/deepseek-v4.1-flash-1214",
+			);
+		});
+
+		it("saves a retired model as the one that replaced it", async () => {
+			const g = await grove();
+
+			const saved = await save(g, {
+				openrouterModel: "deepseek/deepseek-v4.1-flash-1017",
+				voicePreset: "poetic",
+			});
+
+			expect(saved.type).toBe("success");
+			expect((await stored(g.tenantId))?.openrouter_model).toBe(
+				"deepseek/deepseek-v4.1-flash-1214",
+			);
 		});
 	});
 

@@ -73,7 +73,7 @@ function config(overrides: Partial<TenantConfig> = {}): TenantConfig {
 	return {
 		tenantId: "tenant-1",
 		githubUsername: "AutumnsGrove",
-		openrouterModel: "deepseek/deepseek-v4.1-flash-1017",
+		openrouterModel: "deepseek/deepseek-v4.1-flash-1214",
 		voicePreset: "casual",
 		customSystemPrompt: null,
 		customSummaryInstructions: null,
@@ -149,7 +149,7 @@ function generated(overrides: Record<string, unknown> = {}) {
 		day: DAY,
 		status: "done",
 		page: PAGE,
-		model: "deepseek/deepseek-v4.1-flash-1017",
+		model: "deepseek/deepseek-v4.1-flash-1214",
 		turns: 14,
 		usage: { inputTokens: 169_000, outputTokens: 13_000, cost: { amount: 0.0076 } },
 		warnings: [],
@@ -204,7 +204,7 @@ describe("processTenantTimeline", () => {
 		expect(deps).toMatchObject({
 			store: { name: "store" },
 			pastDays: { search: expect.any(Function) },
-			modelName: "deepseek/deepseek-v4.1-flash-1017",
+			modelName: "deepseek/deepseek-v4.1-flash-1214",
 		});
 		expect(typeof deps.onEvent).toBe("function");
 		// The ID goes to the slot: a slot without one asks Lumen who is calling.
@@ -212,9 +212,48 @@ describe("processTenantTimeline", () => {
 			expect.objectContaining({
 				tenantId: "tenant-1",
 				tenantApiKey: "secret-token",
-				model: "deepseek/deepseek-v4.1-flash-1017",
+				model: "deepseek/deepseek-v4.1-flash-1214",
 				baseUrl: "https://grove-lumen",
 			}),
+		);
+	});
+
+	it("runs a retired stored model as the one that replaced it", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		try {
+			await processTenantTimeline(
+				config({ openrouterModel: "deepseek/deepseek-v4.1-flash-1017" }),
+				"2026-11-21",
+				env(),
+				ctx() as never,
+			);
+		} finally {
+			warn.mockRestore();
+		}
+
+		expect(createLumenModelSlotMock).toHaveBeenCalledWith(
+			expect.objectContaining({ model: "deepseek/deepseek-v4.1-flash-1214" }),
+		);
+		expect(generateDayMock.mock.calls[0]?.[1]).toMatchObject({
+			modelName: "deepseek/deepseek-v4.1-flash-1214",
+		});
+	});
+
+	it("falls back to the default when the stored model is not in the registry", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		try {
+			await processTenantTimeline(
+				config({ openrouterModel: "mystery/model-x" }),
+				"2026-11-21",
+				env(),
+				ctx() as never,
+			);
+		} finally {
+			warn.mockRestore();
+		}
+
+		expect(createLumenModelSlotMock).toHaveBeenCalledWith(
+			expect.objectContaining({ model: "deepseek/deepseek-v4.1-flash-1214" }),
 		);
 	});
 
@@ -258,7 +297,7 @@ describe("processTenantTimeline", () => {
 			date: "2026-11-21",
 			day: DAY,
 			page: PAGE,
-			model: "deepseek/deepseek-v4.1-flash-1017",
+			model: "deepseek/deepseek-v4.1-flash-1214",
 			voice: "casual",
 			usage: { inputTokens: 169_000, outputTokens: 13_000, cost: 0.0076 },
 		});
@@ -286,7 +325,7 @@ describe("processTenantTimeline", () => {
 
 		expect(writeDaySummaryMock).toHaveBeenCalledWith(
 			expect.anything(),
-			expect.objectContaining({ model: "deepseek/deepseek-v4.1-flash-1017" }),
+			expect.objectContaining({ model: "deepseek/deepseek-v4.1-flash-1214" }),
 		);
 	});
 

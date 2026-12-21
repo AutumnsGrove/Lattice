@@ -43,6 +43,10 @@
 			"types": "./src/timeline/index.ts",
 			"default": "./src/timeline/index.ts"
 		},
+		"./timeline/model": {
+			"types": "./src/timeline/model.ts",
+			"default": "./src/timeline/model.ts"
+		},
 		"./timeline/day": {
 			"types": "./src/timeline/day/index.ts",
 			"default": "./src/timeline/day/index.ts"

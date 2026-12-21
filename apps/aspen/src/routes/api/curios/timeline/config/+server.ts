@@ -10,7 +10,12 @@
 import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { DEFAULT_TIMELINE_CONFIG, CLEAR_TOKEN_VALUE } from "@autumnsgrove/curios/timeline";
+import {
+	DEFAULT_TIMELINE_CONFIG,
+	CLEAR_TOKEN_VALUE,
+	resolveTimelineModel,
+} from "@autumnsgrove/curios/timeline";
+import { resolveModelId } from "@autumnsgrove/lumen-registry";
 import {
 	hasTimelineToken,
 	setTimelineToken,
@@ -118,7 +123,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		config: {
 			enabled: Boolean(config.enabled),
 			githubUsername: config.github_username,
-			openrouterModel: config.openrouter_model,
+			openrouterModel: resolveModelId(config.openrouter_model),
 			voicePreset: config.voice_preset,
 			customSystemPrompt: config.custom_system_prompt,
 			customSummaryInstructions: config.custom_summary_instructions,
@@ -277,7 +282,7 @@ export const PUT: RequestHandler = async ({ request, platform, locals }) => {
 				githubUsername?.trim() || null,
 				githubTokenForDb,
 				openrouterKeyForDb,
-				openrouterModel || DEFAULT_TIMELINE_CONFIG.openrouterModel,
+				resolveTimelineModel(openrouterModel).model,
 				voicePreset || DEFAULT_TIMELINE_CONFIG.voicePreset,
 				customSystemPrompt?.trim() || null,
 				customSummaryInstructions?.trim() || null,
