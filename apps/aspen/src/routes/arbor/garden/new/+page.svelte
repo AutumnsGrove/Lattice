@@ -52,6 +52,8 @@
 	// DESIGN SESSION: the drawer is wired with fixture state so the surface can be
 	// looked at. The beta gate (isBetaDeployment) and the /api/fireside routes come with it.
 	let firesideOpen = $state(false);
+	/** The conversation that last wrote into this page — rides on the save as attribution. */
+	let firesideSessionId = $state<string | null>(null);
 
 	function handleFiresideKey(event: KeyboardEvent) {
 		if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "f") {
@@ -215,15 +217,20 @@
 			.filter((tag) => tag.length > 0);
 	}
 
+	/** The attribution that rides on a save: present only once Wisp has edited the page. */
+	function firesideField() {
+		return firesideSessionId
+			? { fireside: { sessionId: firesideSessionId, transcriptPublic: false } }
+			: {};
+	}
+
 	/**
 	 * The page's one write path.
 	 *
-	 * `handleSave` navigates afterwards; accepting a Fireside draft calls this first and
-	 * then records the acceptance against the slug. Both go through it so autosave and
-	 * the server agree — #1586's lesson was a write-only sync with no read-back losing
-	 * work.
+	 * `handleSave` navigates afterwards; the fireside block rides along once Wisp has
+	 * edited the draft, so the attribution lands in the same write as the words.
 	 */
-	async function saveBloom(fireside?: { sessionId: string; transcriptPublic: boolean }) {
+	async function saveBloom() {
 		return api.post("/api/blooms", {
 			title: title.trim() || "",
 			slug: slug.trim() || "",
@@ -240,7 +247,7 @@
 			blaze: selectedBlaze,
 			// The attribution rides on the save, so a post that exists because a
 			// conversation happened cannot exist without saying so.
-			...(fireside ? { fireside } : {}),
+			...firesideField(),
 		});
 	}
 
@@ -271,55 +278,47 @@
 	}
 
 	/**
-	 * Accepting a Fireside draft.
+	 * Wisp edited the page.
 	 *
-	 * The merge happens here, not in the panel: the page owns the editor's content, the
-	 * vine list and the save handler, and a component that wrote them would be a second
-	 * writer racing autosave.
-	 *
-	 * `markdown_content` and `gutter_content` are written together — a draft accepted
-	 * without its vines is half accepted (the spec's own words).
+	 * The merge happens here, not in the panel: the page owns the editor's content,
+	 * the vine list and the save handler, and a component that wrote them directly
+	 * would be a second writer racing autosave. Undo sends the same shape with
+	 * `revert: true`, and the turn's vines come back off the gutter with it.
 	 */
-	async function handleAcceptDraft(
-		proposal: { title: string; body: string; vines: { anchor: string; text: string }[] },
-		merge: "replace" | "top",
-		transcriptPublic: boolean,
-		sessionId: string,
-	) {
-		if (merge === "replace") {
-			title = proposal.title;
-			content = proposal.body;
-		} else {
-			content = `${proposal.body}\n\n${content}`.trim();
-			if (!title.trim()) title = proposal.title;
+	function handleFiresideEdit(change: {
+		draft: string;
+		title?: string;
+		vines: { anchor: string; text: string }[];
+		sessionId: string;
+		revert?: boolean;
+	}) {
+		content = change.draft;
+		if (change.title !== undefined) title = change.title;
+
+		if (change.vines.length > 0) {
+			if (change.revert) {
+				gutterItems = gutterItems.filter(
+					(item) =>
+						!change.vines.some(
+							(vine) =>
+								item.type === "comment" &&
+								item.anchor === vine.anchor &&
+								item.content === vine.text,
+						),
+				);
+			} else {
+				gutterItems = [
+					...gutterItems,
+					...change.vines.map((vine) => ({
+						type: "comment" as const,
+						anchor: vine.anchor,
+						content: vine.text,
+					})),
+				];
+			}
 		}
 
-		gutterItems = [
-			...gutterItems,
-			...proposal.vines.map((vine) => ({
-				type: "comment" as const,
-				anchor: vine.anchor,
-				content: vine.text,
-			})),
-		];
-
-		saving = true;
-		try {
-			// One write: the post, its marker and its link to the conversation, with the
-			// transcript choice recorded behind them. This used to be a save followed by
-			// `/accept`, and a failed second call left an unattributed post behind.
-			const saved = await saveBloom({ sessionId, transcriptPublic });
-
-			editorRef?.clearDraft();
-			if (browser) sessionStorage.removeItem("grove-new-post-draft-id");
-			navigatingAfterSave = true;
-			toast.success("Fireside's draft is in", {
-				description: `"${saved.title}" is saved as a draft.`,
-			});
-			goto(`/arbor/garden/edit/${saved.slug}`);
-		} finally {
-			saving = false;
-		}
+		if (!change.revert) firesideSessionId = change.sessionId;
 	}
 
 	// Flush draft and warn about unsaved changes on page unload
@@ -381,6 +380,7 @@
 				meadow_exclude: 0,
 				blaze: selectedBlaze,
 				spark_prompt: pinnedPrompt,
+				...firesideField(),
 			});
 
 			editorRef?.clearDraft();
@@ -531,9 +531,10 @@
 						bind:open={firesideOpen}
 						mode={content.trim() ? "above" : "solo"}
 						draftPreview={content}
+						titlePreview={title}
 						hasKey={data.firesideHasKey}
 						onclose={() => (firesideOpen = false)}
-						onaccept={handleAcceptDraft}
+						onedit={handleFiresideEdit}
 					/>
 					<MarkdownEditor
 						bind:this={editorRef}

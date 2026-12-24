@@ -4,7 +4,7 @@ description: "A conversational writing mode that helps a frozen writer say what 
 category: specs
 specCategory: "content-community"
 icon: flame
-lastUpdated: "2026-11-27"
+lastUpdated: "2026-12-24"
 status: planned
 aliases:
   - fireside
@@ -42,6 +42,37 @@ described a Grove that no longer exists: one where conversations were never stor
 Grove's cost, and Wisp was the centre of the grove's AI.
 
 **Status:** planned. Nothing here is built yet.
+
+---
+
+## Update — 2026-12-24: the fire writes
+
+The first beta run of the interview shape did not work. Wisp asked questions the writer had already
+answered, and nothing they said could reach the page until a separate "shape it into a draft" step —
+so every turn met the same three stale lines. The writer asked for a fire that acts, and the design
+changed with her:
+
+- **One recipe with a loop, not two.** `fireside-turn` carries eight tools and 18 steps
+  (`2 × 8 + 2`), and the model can read → edit → re-read → edit → reply inside one turn.
+- **The page is numbered blocks** (`[1]`, `[2]`, …) parsed from the markdown. Edit tools are
+  `append_blocks`, `insert_blocks(after)`, `replace_block`, `delete_block`; every refusal names what
+  is on the page, so the model corrects itself inside the loop.
+- **`add_vine` is a tool.** Asides ("as an aside…", "side note…") become margin notes beside the
+  paragraph containing a quoted phrase — resolved to the editor's `paragraph:N` — not paragraphs in
+  the body. `set_title` is a tool too.
+- **Edits land in the editor as you talk**, through `onedit`; the page applies them and one Undo per
+  turn restores the draft, title and vines from before that turn. The panel streams Lyra's tool
+  events (NDJSON) into a small live activity strip and keeps a quiet receipt under the reply.
+- **The propose → accept flow is gone.** No `/draft`, no `/accept`, no `propose_draft`, no `canDraft`
+  gate, no proposal cards. Saving the post carries the `fireside` block, so attribution
+  (`fireside_assisted`, `fireside_session_id`) and session acceptance still land in the same write;
+  the conversation stays private until the writer toggles it on the post page.
+
+Everything below this line is the original 2026-11-26 design record. Where it disagrees with this
+note — the two recipes, the tiny tool set, `propose_draft`, the "never rewrite" voice — this note
+wins.
+
+---
 
 ---
 
@@ -447,8 +478,8 @@ Off by default, asked once at accept, in the fire, in plain words.
 desktop and `Sheet side="bottom"` on mobile. It was built, looked at, and rejected: a sheet puts a
 second surface over the one the writer is working in, and Fireside is a conversation *about* those
 words, so the words have to stay in sight. What shipped is a panel inside the editor's frame with a
-fixed height — **70vh when the page is blank, 60vh when there are words above it** — a drag handle to
-resize it, and no dimming behind it.
+fixed height — **70vh when the page is blank, and a viewport-relative clamp (38vh, 240–420px)
+when there are words above it** — a drag handle to resize it, and no dimming behind it.
 
 | Editor state | Label |
 | --- | --- |
