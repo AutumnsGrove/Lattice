@@ -147,14 +147,58 @@
 	});
 
 	// Editor reference for anchor insertion
+	type EditorMode = "write" | "split" | "preview";
 	interface EditorRef {
 		clearDraft(): void;
 		flushDraft(): void;
 		getAvailableAnchors?(): string[];
 		getAvailableParagraphs?(): { index: number; preview: string }[];
 		insertAnchor?(name: string): void;
+		getMode?(): EditorMode;
+		setMode?(mode: EditorMode, options?: { persist?: boolean }): void;
 	}
 	let editorRef = $state<EditorRef | null>(null);
+
+	/**
+	 * Beside the words on a wide screen, the editor column is narrow; show the
+	 * rendered reading view by default rather than raw markdown with line numbers.
+	 * If the writer switched modes while the fire was open, their choice stands;
+	 * otherwise closing the fire puts the view they had before back.
+	 */
+	let firesideAutoReading = false;
+	let modeBeforeFire: EditorMode | null = null;
+	/** Track the split breakpoint reactively so resizing across it re-runs the effect. */
+	let firesideWide = $state(false);
+	$effect(() => {
+		if (typeof window === "undefined") return;
+		const query = window.matchMedia("(min-width: 1080px)");
+		firesideWide = query.matches;
+		const onChange = (event: MediaQueryListEvent) => {
+			firesideWide = event.matches;
+		};
+		query.addEventListener("change", onChange);
+		return () => query.removeEventListener("change", onChange);
+	});
+	$effect(() => {
+		const sideBySide = firesideOpen && content.trim().length > 0 && firesideWide;
+
+		if (sideBySide && !firesideAutoReading) {
+			// Wait for the editor to be bound; this effect re-runs when it appears.
+			if (!editorRef) return;
+			const current = editorRef.getMode?.() ?? "write";
+			if (current !== "preview") {
+				modeBeforeFire = current;
+				editorRef.setMode?.("preview", { persist: false });
+			}
+			firesideAutoReading = true;
+		} else if (!sideBySide && firesideAutoReading) {
+			if (modeBeforeFire && editorRef?.getMode?.() === "preview") {
+				editorRef?.setMode?.(modeBeforeFire, { persist: false });
+			}
+			modeBeforeFire = null;
+			firesideAutoReading = false;
+		}
+	});
 
 	// UI state
 	let saving = $state(false);

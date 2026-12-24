@@ -227,6 +227,20 @@
 		return draftManager.getStatus();
 	}
 
+	/** Which view the editor is showing — used by the page when the fire opens beside it. */
+	export function getMode(): "write" | "split" | "preview" {
+		return editorMode;
+	}
+
+	/**
+	 * Put the editor in a mode from outside (the same paths the toolbar buttons use).
+	 * `persist: false` leaves the writer's saved default alone — the page uses it for
+	 * the temporary reading view it opens beside the fire.
+	 */
+	export function setMode(mode: "write" | "split" | "preview", options?: { persist?: boolean }) {
+		setEditorMode(mode, options?.persist !== false);
+	}
+
 	// Cursor position tracking
 	function updateCursorPosition() {
 		if (!textareaRef || isProgrammaticUpdate) return;
@@ -447,9 +461,9 @@
 	}
 
 	// Editor mode switching
-	function setEditorMode(mode: "write" | "split" | "preview") {
+	function setEditorMode(mode: "write" | "split" | "preview", persist = true) {
 		editorMode = mode;
-		if (browser) {
+		if (persist && browser) {
 			localStorage.setItem("editor-mode", mode);
 		}
 		if (mode !== "preview" && textareaRef) {
