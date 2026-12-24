@@ -854,10 +854,11 @@
 		border-radius: 8px;
 	}
 
-	/* Words exist: the fire sits above them, inside the same frame. */
+	/* Words exist: the fire sits above them, inside the same frame. Kept at a
+	   share of the viewport that leaves the editor a real slice — the grab handle
+	   below is for pulling it taller when the conversation needs the room. */
 	.fireside.above {
-		flex: 0 0 auto;
-		height: 60vh;
+		height: clamp(240px, 38vh, 420px);
 		border-radius: 8px 8px 0 0;
 		border-bottom: none;
 	}
