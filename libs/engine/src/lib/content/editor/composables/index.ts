@@ -13,5 +13,7 @@ export type {
 	StoredDraft,
 	DraftManagerOptions,
 	DraftManager,
+	DraftKeySource,
+	DraftUndo,
 	SaveStatus,
 } from "./useDraftManager.svelte";

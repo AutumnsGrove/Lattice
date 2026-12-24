@@ -28,9 +28,17 @@ export interface StoredDraft {
 	metadata?: DraftMetadata;
 }
 
+/**
+ * A draft key can be a plain value or a getter. Getters are read at every use
+ * instead of being snapshotted when the composable is created — route editors
+ * fill their slug from an `$effect` after mount, so a plain value is still
+ * empty at setup and every document ends up sharing one draft.
+ */
+export type DraftKeySource = string | null | (() => string | null | undefined);
+
 export interface DraftManagerOptions {
 	/** Unique key for localStorage */
-	draftKey?: string | null;
+	draftKey?: DraftKeySource;
 	/** Function to get current content */
 	getContent?: () => string;
 	/** Function to set content */
@@ -42,7 +50,19 @@ export interface DraftManagerOptions {
 	/** Function to get current metadata (title, description, tags) */
 	getMetadata?: () => DraftMetadata;
 	/** Server-side draft slug for cross-device sync (null disables server sync) */
-	serverSlug?: string | null;
+	serverSlug?: DraftKeySource;
+}
+
+/**
+ * The last restore or discard, kept so the writer can undo it.
+ * - `restore`: `content` is what was in the editor before the draft replaced it
+ * - `discard`: `content` is the draft that was thrown away
+ */
+export interface DraftUndo {
+	kind: "restore" | "discard";
+	content: string;
+	savedAt?: string;
+	metadata?: DraftMetadata;
 }
 
 export type SaveStatus = "idle" | "saving" | "saved";
@@ -65,6 +85,10 @@ export interface DraftManager {
 	hasUnsavedChanges: (content: string) => boolean;
 	flushSave: () => void;
 	cleanup: () => void;
+	/** The restore or discard that can still be undone, if any */
+	readonly undo: DraftUndo | null;
+	undoLast: () => void;
+	clearUndo: () => void;
 }
 
 /**
@@ -85,8 +109,15 @@ function getDeviceId(): string {
  * Creates a draft manager with Svelte 5 runes
  */
 export function useDraftManager(options: DraftManagerOptions = {}): DraftManager {
-	const { draftKey, getContent, setContent, onDraftRestored, readonly, getMetadata, serverSlug } =
-		options;
+	const { getContent, setContent, onDraftRestored, readonly, getMetadata } = options;
+
+	function readKey(source: DraftKeySource | undefined): string | null {
+		if (typeof source === "function") return source() || null;
+		return source || null;
+	}
+
+	const currentDraftKey = () => readKey(options.draftKey);
+	const currentServerSlug = () => readKey(options.serverSlug);
 
 	let lastSavedContent = $state("");
 	// NOT $state — timer handles are cleanup bookkeeping, not reactive state.
@@ -98,6 +129,7 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	let hasDraft = $state(false);
 	let draftRestorePrompt = $state(false);
 	let storedDraft = $state<StoredDraft | null>(null);
+	let undo = $state<DraftUndo | null>(null);
 	let saveStatus = $state<SaveStatus>("idle");
 	let serverSyncStatus = $state<ServerSyncStatus>("idle");
 	// NOT $state — same reason as draftSaveTimer above
@@ -106,7 +138,8 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	let forceSaveInterval: ReturnType<typeof setInterval> | null = null;
 
 	function saveDraft(): void {
-		if (!draftKey || readonly || !getContent) return;
+		const key = currentDraftKey();
+		if (!key || readonly || !getContent) return;
 
 		const content = getContent();
 		const metadata = getMetadata?.();
@@ -117,7 +150,7 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 				savedAt: new Date().toISOString(),
 				metadata,
 			};
-			localStorage.setItem(`draft:${draftKey}`, JSON.stringify(draft));
+			localStorage.setItem(`draft:${key}`, JSON.stringify(draft));
 			lastSavedContent = content;
 			hasDraft = true;
 			saveStatus = "saved";
@@ -142,12 +175,13 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	 * server sync is additive for cross-device durability.
 	 */
 	async function syncToServer(content: string, metadata?: DraftMetadata): Promise<void> {
-		if (!serverSlug) return;
+		const slug = currentServerSlug();
+		if (!slug) return;
 
 		serverSyncStatus = "syncing";
 		try {
 			const deviceId = getDeviceId();
-			await apiRequest(`/api/drafts/${encodeURIComponent(serverSlug)}`, {
+			await apiRequest(`/api/drafts/${encodeURIComponent(slug)}`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -174,7 +208,8 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	 * CSRF is covered by origin-based fallback in hooks.server.ts.
 	 */
 	function beaconSyncToServer(): void {
-		if (!serverSlug || !getContent) return;
+		const slug = currentServerSlug();
+		if (!slug || !getContent) return;
 
 		try {
 			const deviceId = getDeviceId();
@@ -194,7 +229,7 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 				],
 				{ type: "application/json" },
 			);
-			navigator.sendBeacon(`/api/drafts/${encodeURIComponent(serverSlug)}`, blob);
+			navigator.sendBeacon(`/api/drafts/${encodeURIComponent(slug)}`, blob);
 		} catch {
 			// Best-effort — if beacon fails, localStorage draft is still there
 		}
@@ -206,13 +241,14 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	 * request fails — in all cases the local draft remains the fallback.
 	 */
 	async function fetchServerDraft(): Promise<StoredDraft | null> {
-		if (!serverSlug) return null;
+		const slug = currentServerSlug();
+		if (!slug) return null;
 		try {
 			const result = await apiRequest<{
 				content: string;
 				metadata?: DraftMetadata;
 				lastSaved: number;
-			}>(`/api/drafts/${encodeURIComponent(serverSlug)}`);
+			}>(`/api/drafts/${encodeURIComponent(slug)}`);
 			if (!result) return null;
 			return {
 				content: result.content,
@@ -225,10 +261,11 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	}
 
 	function loadDraft(): StoredDraft | null {
-		if (!draftKey) return null;
+		const key = currentDraftKey();
+		if (!key) return null;
 
 		try {
-			const stored = localStorage.getItem(`draft:${draftKey}`);
+			const stored = localStorage.getItem(`draft:${key}`);
 			if (stored) {
 				return JSON.parse(stored) as StoredDraft;
 			}
@@ -238,21 +275,34 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 		return null;
 	}
 
-	function clearDraft(): void {
-		if (!draftKey) return;
+	/** Best-effort server delete so a cleared draft doesn't come back on the next load */
+	function deleteServerDraft(): void {
+		const slug = currentServerSlug();
+		if (!slug) return;
+		apiRequest(`/api/drafts/${encodeURIComponent(slug)}`, { method: "DELETE" }).catch(() => {
+			// Local draft is already gone; a stale server copy is the fallback
+		});
+	}
 
-		try {
-			localStorage.removeItem(`draft:${draftKey}`);
-			hasDraft = false;
-			storedDraft = null;
-			draftRestorePrompt = false;
-		} catch (e) {
-			console.warn("Failed to clear draft:", e);
+	function clearDraft(): void {
+		const key = currentDraftKey();
+		if (key) {
+			try {
+				localStorage.removeItem(`draft:${key}`);
+			} catch (e) {
+				console.warn("Failed to clear draft:", e);
+			}
 		}
+
+		hasDraft = false;
+		storedDraft = null;
+		draftRestorePrompt = false;
+		deleteServerDraft();
 	}
 
 	function restoreDraft(): void {
 		if (storedDraft && setContent) {
+			undo = { kind: "restore", content: getContent?.() ?? "" };
 			setContent(storedDraft.content);
 			lastSavedContent = storedDraft.content;
 			if (onDraftRestored) {
@@ -263,14 +313,59 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	}
 
 	function discardDraft(): void {
+		if (storedDraft) {
+			undo = {
+				kind: "discard",
+				content: storedDraft.content,
+				savedAt: storedDraft.savedAt,
+				metadata: storedDraft.metadata,
+			};
+		}
 		clearDraft();
 		if (getContent) {
 			lastSavedContent = getContent();
 		}
 	}
 
+	/** Put things back the way they were before the last restore or discard */
+	function undoLast(): void {
+		const last = undo;
+		if (!last) return;
+		undo = null;
+
+		if (last.kind === "restore") {
+			setContent?.(last.content);
+			lastSavedContent = last.content;
+			// The draft is still stored — offer it again
+			if (storedDraft) draftRestorePrompt = true;
+			return;
+		}
+
+		// Undoing a discard: write the draft back and offer it again
+		const key = currentDraftKey();
+		if (!key) return;
+		const draft: StoredDraft = {
+			content: last.content,
+			savedAt: last.savedAt ?? new Date().toISOString(),
+			metadata: last.metadata,
+		};
+		try {
+			localStorage.setItem(`draft:${key}`, JSON.stringify(draft));
+		} catch (e) {
+			console.warn("Failed to restore draft:", e);
+			return;
+		}
+		storedDraft = draft;
+		hasDraft = true;
+		draftRestorePrompt = true;
+	}
+
+	function clearUndo(): void {
+		undo = null;
+	}
+
 	function scheduleSave(content: string): void {
-		if (!draftKey || readonly) return;
+		if (!currentDraftKey() || readonly) return;
 
 		// Clear previous timer
 		if (draftSaveTimer) {
@@ -301,7 +396,8 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 		lastSavedContent = initialContent;
 
 		// Check for existing local draft on mount
-		const local = draftKey ? loadDraft() : null;
+		const key = currentDraftKey();
+		const local = key ? loadDraft() : null;
 		if (local && local.content !== initialContent) {
 			storedDraft = local;
 			draftRestorePrompt = true;
@@ -312,7 +408,7 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 		// scoped to a private browsing partition, or just never written (e.g. a
 		// tab discard skips beforeunload entirely) while the server copy — synced
 		// on every successful autosave — survives. Newest timestamp wins.
-		if (serverSlug) {
+		if (currentServerSlug()) {
 			fetchServerDraft().then((server) => {
 				if (!server) return;
 				const localTime = local ? new Date(local.savedAt).getTime() : -Infinity;
@@ -328,7 +424,7 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 		// never trigger the pause-based debounce above. Re-checks
 		// draftRestorePrompt on every tick (not just at setup) since the async
 		// server-reconcile above can flip it true after this interval starts.
-		if (draftKey && !readonly) {
+		if (key && !readonly) {
 			forceSaveInterval = setInterval(() => {
 				if (draftRestorePrompt || !getContent) return;
 				const current = getContent();
@@ -345,7 +441,7 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 	 * and beforeNavigate to prevent data loss.
 	 */
 	function flushSave(): void {
-		if (!draftKey || readonly || !getContent) return;
+		if (!currentDraftKey() || readonly || !getContent) return;
 
 		// If there's a pending debounce timer, cancel it and save now
 		if (draftSaveTimer) {
@@ -404,6 +500,9 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 		get serverSyncStatus() {
 			return serverSyncStatus;
 		},
+		get undo() {
+			return undo;
+		},
 		init,
 		scheduleSave,
 		saveDraft,
@@ -414,5 +513,7 @@ export function useDraftManager(options: DraftManagerOptions = {}): DraftManager
 		hasUnsavedChanges,
 		flushSave,
 		cleanup,
+		undoLast,
+		clearUndo,
 	};
 }

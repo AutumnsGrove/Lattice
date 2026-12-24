@@ -93,14 +93,30 @@
 
 	// svelte-ignore state_referenced_locally
 	const draftManager = useDraftManager({
-		draftKey,
+		// Getters, not values: a key snapshotted here is still empty when the
+		// route fills its slug after mount — every document then shared one draft.
+		draftKey: () => draftKey,
 		getContent: () => content,
 		setContent: (c: string) => (content = c),
 		onDraftRestored,
 		readonly,
 		getMetadata: () => ({ title: previewTitle }),
-		serverSlug: serverDraftSlug,
+		serverSlug: () => serverDraftSlug,
 	});
+
+	// Draft preview: an excerpt is always shown so the restore choice is informed;
+	// the full draft opens on demand.
+	let showDraftPreview = $state(false);
+	const DRAFT_EXCERPT_LENGTH = 280;
+	const draftExcerpt = $derived.by(() => {
+		const trimmed = (draftManager.storedDraft?.content ?? "").trim();
+		if (trimmed.length <= DRAFT_EXCERPT_LENGTH) return trimmed;
+		return `${trimmed.slice(0, DRAFT_EXCERPT_LENGTH).trimEnd()}…`;
+	});
+	const draftIsLongerThanExcerpt = $derived(
+		draftExcerpt.length > 0 &&
+			draftExcerpt.length < (draftManager.storedDraft?.content ?? "").trim().length,
+	);
 
 	// Debounced preview HTML
 	let debouncedContent = $state(content);
@@ -624,12 +640,26 @@
 			<div class="draft-prompt-content">
 				<span class="draft-icon">~</span>
 				<div class="draft-message">
-					<strong>Unsaved draft found</strong>
+					<strong>
+						Unsaved draft found
+						{#if draftManager.storedDraft.metadata?.title}
+							<span class="draft-title">{draftManager.storedDraft.metadata.title}</span>
+						{/if}
+					</strong>
 					<span class="draft-time">
 						Saved {new Date(draftManager.storedDraft.savedAt).toLocaleString()}
 					</span>
 				</div>
 				<div class="draft-actions">
+					{#if draftIsLongerThanExcerpt}
+						<button
+							type="button"
+							class="draft-btn preview"
+							onclick={() => (showDraftPreview = !showDraftPreview)}
+						>
+							{showDraftPreview ? "[hide]" : "[see all]"}
+						</button>
+					{/if}
 					<button
 						type="button"
 						class="draft-btn restore"
@@ -643,6 +673,38 @@
 						onclick={() => draftManager.discardDraft()}
 					>
 						[<span class="key">d</span>iscard]
+					</button>
+				</div>
+			</div>
+			{#if draftExcerpt}
+				<pre class="draft-preview" class:expanded={showDraftPreview}>{showDraftPreview
+						? draftManager.storedDraft.content
+						: draftExcerpt}</pre>
+			{/if}
+		</div>
+	{/if}
+
+	<!-- Undo a restore or discard -->
+	{#if draftManager.undo}
+		<div class="draft-prompt draft-undo">
+			<div class="draft-prompt-content">
+				<span class="draft-icon">~</span>
+				<div class="draft-message">
+					<strong>
+						{draftManager.undo.kind === "restore" ? "Draft restored" : "Draft discarded"}
+					</strong>
+					<span class="draft-time">
+						{draftManager.undo.kind === "restore"
+							? "What was in the editor is still here"
+							: "The draft can still be recovered"}
+					</span>
+				</div>
+				<div class="draft-actions">
+					<button type="button" class="draft-btn restore" onclick={() => draftManager.undoLast()}>
+						[<span class="key">u</span>ndo]
+					</button>
+					<button type="button" class="draft-btn discard" onclick={() => draftManager.clearUndo()}>
+						[dismiss]
 					</button>
 				</div>
 			</div>
@@ -891,9 +953,36 @@
 	.draft-message strong {
 		color: var(--grove-accent-light);
 	}
+	.draft-title {
+		margin-left: 0.5rem;
+		font-weight: normal;
+		color: var(--color-foreground-muted);
+	}
 	.draft-time {
 		font-size: 0.75rem;
 		color: var(--color-foreground-subtle);
+	}
+	.draft-preview {
+		margin: 0.5rem 0 0 2rem;
+		padding: 0.5rem 0.75rem;
+		max-height: 5.5rem;
+		overflow: hidden;
+		white-space: pre-wrap;
+		word-break: break-word;
+		font-family: "JetBrains Mono", "Fira Code", monospace;
+		font-size: 0.75rem;
+		line-height: 1.5;
+		color: var(--color-foreground-muted);
+		background: var(--color-surface-muted, rgba(0, 0, 0, 0.15));
+		border-radius: 0.25rem;
+	}
+	.draft-preview.expanded {
+		max-height: 11rem;
+		overflow-y: auto;
+	}
+	.draft-undo {
+		background: var(--color-surface-muted, rgba(0, 0, 0, 0.2));
+		border-bottom-color: var(--color-border-muted, transparent);
 	}
 	.draft-actions {
 		display: flex;
@@ -918,6 +1007,12 @@
 	}
 	.draft-btn.restore:hover {
 		color: var(--grove-accent-light);
+	}
+	.draft-btn.preview {
+		color: var(--color-foreground-muted);
+	}
+	.draft-btn.preview:hover {
+		color: var(--color-foreground);
 	}
 	.draft-btn.discard {
 		color: var(--color-foreground-muted);

@@ -469,7 +469,8 @@
 				bind:content
 				{saving}
 				onSave={handleSave}
-				draftKey="page-{slug}"
+				draftKey={`page-${data.page.slug}`}
+				serverDraftSlug={`page-${data.page.slug}`}
 				configuredCurios={data?.curios ?? []}
 				uploadAccessUrl={data.uploadAccessUrl ?? null}
 			/>
