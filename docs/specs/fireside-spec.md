@@ -478,8 +478,8 @@ Off by default, asked once at accept, in the fire, in plain words.
 desktop and `Sheet side="bottom"` on mobile. It was built, looked at, and rejected: a sheet puts a
 second surface over the one the writer is working in, and Fireside is a conversation *about* those
 words, so the words have to stay in sight. What shipped is a panel inside the editor's frame with a
-fixed height — **70vh when the page is blank, 60vh when there are words above it** — a drag handle to
-resize it, and no dimming behind it.
+fixed height — **70vh when the page is blank, and a viewport-relative clamp (38vh, 240–420px)
+when there are words above it** — a drag handle to resize it, and no dimming behind it.
 
 | Editor state | Label |
 | --- | --- |
