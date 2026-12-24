@@ -40,6 +40,12 @@
 	let gutterItems = $state<GutterItem[]>([]);
 	/** The fire, on the post the writer is already looking at. */
 	let firesideOpen = $state(false);
+	/**
+	 * The conversation that last wrote into this page. While it is set, the next save
+	 * carries the fireside block, so the marker and the transcript link land with the
+	 * same write that carries the words.
+	 */
+	let firesideSessionId = $state<string | null>(null);
 
 	function handleFiresideKey(event: KeyboardEvent) {
 		if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "f") {
@@ -173,15 +179,21 @@
 		slugError = "";
 	}
 
+	/** The attribution that rides on a save: present only once Wisp has edited the page. */
+	function firesideField() {
+		return firesideSessionId
+			? { fireside: { sessionId: firesideSessionId, transcriptPublic: false } }
+			: {};
+	}
+
 	/**
 	 * The one write for this post.
 	 *
-	 * `fireside` rides along when the save is the result of accepting a draft, so the
-	 * marker, the link and the words land together — the same rule the new-post page
-	 * follows, and the reason this is a function rather than a payload spelled out in
-	 * each handler.
+	 * The fireside block rides along once Wisp has edited the draft, so the marker, the
+	 * link and the words land together — the same rule the new-post page follows, and
+	 * the reason this is a function rather than a payload spelled out in each handler.
 	 */
-	async function saveBloom(fireside?: { sessionId: string; transcriptPublic: boolean }) {
+	async function saveBloom() {
 		const saveSlug = originalSlug; // Use original slug for the URL
 		return api.put(`/api/blooms/${saveSlug}`, {
 			title: title.trim() || "",
@@ -196,55 +208,52 @@
 			slug: slug !== originalSlug ? slug : undefined,
 			blaze: selectedBlaze,
 			spark_prompt: sparkPrompt,
-			...(fireside ? { fireside } : {}),
+			...firesideField(),
 		});
 	}
 
 	/**
-	 * Accepting a draft into a post that already exists.
+	 * Wisp edited the page.
 	 *
-	 * A merge, never a silent overwrite: the panel asks which when there are words
-	 * already, and the vines it proposed land with the words it proposed.
+	 * The merge happens here, not in the panel: the page owns the editor's content,
+	 * the vine list and the save handler, and a component that wrote them directly
+	 * would be a second writer racing autosave. Undo sends the same shape with
+	 * `revert: true`, and the turn's vines come back off the gutter with it.
 	 */
-	async function handleAcceptDraft(
-		proposal: { title: string; body: string; vines: { anchor: string; text: string }[] },
-		merge: "replace" | "top",
-		transcriptPublic: boolean,
-		sessionId: string,
-	) {
-		if (merge === "replace") {
-			title = proposal.title;
-			content = proposal.body;
-		} else {
-			content = `${proposal.body}\n\n${content}`.trim();
-			if (!title.trim()) title = proposal.title;
+	function handleFiresideEdit(change: {
+		draft: string;
+		title?: string;
+		vines: { anchor: string; text: string }[];
+		sessionId: string;
+		revert?: boolean;
+	}) {
+		content = change.draft;
+		if (change.title !== undefined) title = change.title;
+
+		if (change.vines.length > 0) {
+			if (change.revert) {
+				gutterItems = gutterItems.filter(
+					(item) =>
+						!change.vines.some(
+							(vine) =>
+								item.type === "comment" &&
+								item.anchor === vine.anchor &&
+								item.content === vine.text,
+						),
+				);
+			} else {
+				gutterItems = [
+					...gutterItems,
+					...change.vines.map((vine) => ({
+						type: "comment" as const,
+						anchor: vine.anchor,
+						content: vine.text,
+					})),
+				];
+			}
 		}
 
-		gutterItems = [
-			...gutterItems,
-			...proposal.vines.map((vine) => ({
-				type: "comment" as const,
-				anchor: vine.anchor,
-				content: vine.text,
-			})),
-		];
-
-		saving = true;
-		try {
-			await saveBloom({ sessionId, transcriptPublic });
-			editorRef?.clearDraft();
-			hasUnsavedChanges = false;
-			toast.success("Fireside's draft is in", {
-				description: `"${title}" is saved.`,
-			});
-		} catch (err) {
-			toast.error(
-				err instanceof Error ? err.message : `Failed to save ${resolveTermString("bloom", "post")}`,
-			);
-			throw err;
-		} finally {
-			saving = false;
-		}
+		if (!change.revert) firesideSessionId = change.sessionId;
 	}
 
 	/** Save — for drafts, zero validation; for published, title + content required */
@@ -328,6 +337,7 @@
 				slug: slug !== originalSlug ? slug : undefined,
 				blaze: selectedBlaze,
 				spark_prompt: sparkPrompt,
+				...firesideField(),
 			});
 
 			editorRef?.clearDraft();
@@ -411,6 +421,7 @@
 				blaze: selectedBlaze,
 				spark_prompt: sparkPrompt,
 				republish: true,
+				...firesideField(),
 			});
 
 			editorRef?.clearDraft();
@@ -822,9 +833,10 @@
 						bind:open={firesideOpen}
 						mode={content.trim() ? "above" : "solo"}
 						draftPreview={content}
+						titlePreview={title}
 						hasKey={data.firesideHasKey}
 						onclose={() => (firesideOpen = false)}
-						onaccept={handleAcceptDraft}
+						onedit={handleFiresideEdit}
 					/>
 					<MarkdownEditor
 						bind:this={editorRef}

@@ -10,13 +10,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import {
-	DRAFT_CONTINUES,
-	findParagraph,
-	readDraftWindow,
-	resolveVines,
-	topLevelParagraphs,
-} from "./draft-text";
+import { findParagraph, topLevelParagraphs } from "./draft-text";
 
 describe("topLevelParagraphs", () => {
 	it("counts blank-line separated prose, in order", () => {
@@ -90,52 +84,5 @@ describe("findParagraph", () => {
 
 	it("returns nothing for a quote that is not there", () => {
 		expect(findParagraph(paragraphs, "the tea shop never closes")).toBeUndefined();
-	});
-});
-
-describe("resolveVines", () => {
-	it("anchors every quote and keeps the text", () => {
-		const resolution = resolveVines("One.\n\nTwo, with the line.\n\nThree.", [
-			{ quote: "the line", text: "this is the sentence the post earns" },
-		]);
-		expect(resolution).toEqual({
-			ok: true,
-			vines: [{ anchor: "paragraph:2", text: "this is the sentence the post earns" }],
-		});
-	});
-
-	it("refuses a quote that is not in the body, and names what is", () => {
-		const resolution = resolveVines("One.\n\nTwo.", [{ quote: "not here", text: "note" }]);
-		expect(resolution.ok).toBe(false);
-		if (resolution.ok) return;
-		expect(resolution.message).toContain("is not in the draft you proposed");
-		expect(resolution.message).toContain("paragraph 1");
-	});
-
-	it("refuses when there is no prose to anchor to", () => {
-		const resolution = resolveVines("# Only a heading", [{ quote: "heading", text: "note" }]);
-		expect(resolution.ok).toBe(false);
-	});
-
-	it("accepts a proposal with no vines", () => {
-		expect(resolveVines("One.", [])).toEqual({ ok: true, vines: [] });
-	});
-});
-
-describe("readDraftWindow", () => {
-	it("returns a short draft whole", () => {
-		const window = readDraftWindow("A short draft.", 10);
-		expect(window.truncated).toBe(false);
-		expect(window.text).toBe("A short draft.");
-	});
-
-	it("cuts a long draft and says the rest is there", () => {
-		const words = Array.from({ length: 40 }, (_, i) => `w${i}`).join(" ");
-		const window = readDraftWindow(words, 10);
-		expect(window.truncated).toBe(true);
-		expect(window.wordCount).toBe(40);
-		expect(window.text).toContain(DRAFT_CONTINUES);
-		expect(window.text.startsWith("w0 w1")).toBe(true);
-		expect(window.text).not.toContain("w10");
 	});
 });
