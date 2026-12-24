@@ -831,8 +831,8 @@
 						bind:content
 						{saving}
 						onSave={handleSave}
-						draftKey={`edit-${slug}`}
-						serverDraftSlug={`edit-${slug}`}
+						draftKey={`edit-${data.post.slug}`}
+						serverDraftSlug={`edit-${data.post.slug}`}
 						previewTitle={title}
 						previewTags={parseTags(tagsInput)}
 						{gutterItems}
