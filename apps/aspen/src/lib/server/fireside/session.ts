@@ -166,6 +166,32 @@ export async function addUsage(
 		.run();
 }
 
+/** The fields of a message the model's replayed transcript needs. */
+export type TranscriptMessage = Pick<FiresideMessageRow, "role" | "kind" | "content">;
+
+/**
+ * The conversation the model sees, with the writer's newest line in it.
+ *
+ * The route reads `fireside_messages` *before* it appends the new turn, so that
+ * list is missing the very message the model is answering. The recipe's setup
+ * builds the first message from this transcript (it replaces the run's `input`),
+ * which means a transcript without this line leaves the model answering the page
+ * instead of the writer — and asking again for what it was just told.
+ *
+ * A retry of an unanswered message finds it already last in the list, so it is
+ * kept once rather than printed twice.
+ */
+export function withCurrentMessage(
+	messages: readonly TranscriptMessage[],
+	text: string,
+): TranscriptMessage[] {
+	const last = messages[messages.length - 1];
+	if (last?.role === "user" && last.kind === "turn" && last.content.trim() === text.trim()) {
+		return [...messages];
+	}
+	return [...messages, { role: "user", kind: "turn", content: text }];
+}
+
 /**
  * The conversation as one opening message for a fresh run.
  *
@@ -174,7 +200,7 @@ export async function addUsage(
  * to read, not an instruction it can follow. Wisp's lines are kept as given: they
  * are the model's own words coming back, and wrapping them would be theatre.
  */
-export function renderTranscript(messages: readonly FiresideMessageRow[]): string {
+export function renderTranscript(messages: readonly TranscriptMessage[]): string {
 	const recent = messages.slice(-TRANSCRIPT_TURN_LIMIT);
 	if (recent.length === 0) return "";
 

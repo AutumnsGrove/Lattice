@@ -50,6 +50,7 @@ import {
 	listMessages,
 	loadOwnedSession,
 	renderTranscript,
+	withCurrentMessage,
 } from "$lib/server/fireside/session";
 import { createFiresideTurnRecipe } from "$lib/server/fireside/recipes";
 import { recentPostsFor } from "$lib/server/fireside/recent-posts";
@@ -120,10 +121,7 @@ export const POST: RequestHandler = async (event) => {
 	const unanswered = messages[messages.length - 1];
 	const alreadySaid = unanswered?.role === "user" && unanswered.content.trim() === text;
 
-	if (alreadySaid) {
-		// Already in the transcript; the run gets it as the input, not twice in history.
-		messages.pop();
-	} else {
+	if (!alreadySaid) {
 		await appendMessage(db, {
 			id: crypto.randomUUID(),
 			sessionId,
@@ -133,7 +131,9 @@ export const POST: RequestHandler = async (event) => {
 		});
 	}
 
-	const history = renderTranscript(messages);
+	// The list above was read before the append, so the writer's newest line has to
+	// be added to what the model sees — otherwise it answers the page, not them.
+	const history = renderTranscript(withCurrentMessage(messages, text));
 
 	if (!env?.GROVE_KEK) {
 		throwGroveError(500, ARBOR_ERRORS.DB_NOT_AVAILABLE, "Fireside", {
