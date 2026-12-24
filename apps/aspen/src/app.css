@@ -219,6 +219,12 @@
    one thing shared by both.
    ───────────────────────────────────────────────────────────────── */
 @media (min-width: 1080px) {
+	/* The row split raises the page's intrinsic min width; let the arbor column
+	   shrink so the whole page doesn't spill sideways when the sidebar is open. */
+	body .arbor-content:has(.editor-section.fireside-above) {
+		min-width: 0;
+	}
+
 	/* Keep the flex chain constrained so the panes scroll internally instead of
 	   stretching the page past the viewport. */
 	body .editor-main:has(.editor-section.fireside-above) {
@@ -240,19 +246,30 @@
 
 	/* The fire column: a readable width, the full height of the editor frame. */
 	body .editor-main .editor-section.fireside-above > .fireside {
-		width: clamp(320px, 44%, 500px);
+		width: clamp(280px, 40%, 520px);
 		height: auto !important;
 		align-self: stretch;
 		border-radius: 8px 0 0 8px;
 		border-bottom: 1px solid var(--editor-border, var(--color-border, #e3ded4));
 	}
 
-	/* Collapsed to its header strip, the fire stops claiming a column. */
-	body .editor-main .editor-section.fireside-above > .fireside.collapsed {
-		align-self: flex-start;
-		width: auto;
-		min-width: 14rem;
+	/* Collapsed to its header strip, the fire stops claiming a column: the header
+	   stacks above the editor and the editor gets the full width back. */
+	body .editor-main .editor-section.fireside-above:has(> .fireside.collapsed) {
+		flex-direction: column;
+	}
+
+	body .editor-main .editor-section.fireside-above:has(> .fireside.collapsed) > .fireside {
+		width: 100%;
+		height: auto !important;
+		border-radius: 8px 8px 0 0;
 		border-bottom: none;
+	}
+
+	body .editor-main .editor-section.fireside-above:has(> .fireside.collapsed) > .editor-container {
+		border-top: none;
+		border-left: 1px solid var(--editor-border, var(--color-border, #e3ded4));
+		border-radius: 0 0 8px 8px;
 	}
 
 	/* A horizontal split has no vertical drag handle. */
