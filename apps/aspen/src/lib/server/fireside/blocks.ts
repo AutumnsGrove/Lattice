@@ -84,8 +84,12 @@ export function describeBlocks(markdown: string, maxChars = 12_000): string {
 	const words = markdown.trim().split(/\s+/).filter(Boolean).length;
 	const header = `The page has ${blocks.length} block${blocks.length === 1 ? "" : "s"} (${describeBlockRange(blocks.length)}), ${words} word${words === 1 ? "" : "s"} in all. Edit tools use these block numbers; numbers change after every edit, so read again before relying on a number you saw earlier.`;
 
-	const parts = [header];
-	let used = header.length;
+	const anchorNote = /^<!--\s*anchor:/m.test(markdown)
+		? "Lines like `<!-- anchor:name -->` on the page are the editor's margin-note anchors. Leave them where they are — they are plumbing, not blanks to fill."
+		: "";
+
+	const parts = [header, ...(anchorNote === "" ? [] : [anchorNote])];
+	let used = parts.join("\n\n").length;
 	let shown = 0;
 
 	for (const [index, block] of blocks.entries()) {

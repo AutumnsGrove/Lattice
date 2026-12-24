@@ -74,6 +74,12 @@ describe("the recipe", () => {
 		expect(recipe.tools.some((tool) => tool.finish === true)).toBe(false);
 	});
 
+	it("tells the model to act in the same turn and to leave anchors alone", () => {
+		expect(recipe.instructions).toContain("same turn");
+		expect(recipe.instructions).toContain("anchors");
+		expect(recipe.instructions).toContain("add_vine");
+	});
+
 	it("reads the draft, writes into the page, leaves a margin note, and replies", async () => {
 		const { result, record } = await run(recipe, [
 			{ toolCalls: [{ id: "t1", name: "read_draft" }] },

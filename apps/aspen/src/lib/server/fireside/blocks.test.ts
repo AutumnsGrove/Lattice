@@ -58,6 +58,11 @@ describe("describeBlocks", () => {
 		expect(describeBlocks("")).toContain("blank");
 	});
 
+	it("explains that editor anchors are plumbing, not blanks", () => {
+		const shown = describeBlocks("Before.\n\n<!-- anchor:speed-note -->\n\nAfter.");
+		expect(shown).toContain("margin-note anchors");
+	});
+
 	it("cuts a huge page with a note rather than hiding the fact", () => {
 		const long = Array.from({ length: 50 }, (_, index) => `Block ${index + 1}.`).join("\n\n");
 		const shown = describeBlocks(long, 200);
