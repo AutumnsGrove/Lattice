@@ -1,6 +1,6 @@
 /**
- * GET    /api/fireside/[id] — resume: the conversation, whether there is enough to
- *                             organize, and what happened to any accepted draft.
+ * GET    /api/fireside/[id] — resume: the conversation and what happened to any
+ *                             saved draft.
  * DELETE /api/fireside/[id] — let it go. Messages cascade.
  *
  * A session that is not this tenant's and this writer's is `404`, not `403`: a
@@ -11,7 +11,6 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { requireFireside } from "$lib/server/fireside/guard";
-import { canDraft } from "$lib/server/fireside/opening";
 import { listMessages, loadOwnedSession } from "$lib/server/fireside/session";
 import { invalidatePostCaches } from "../../blooms/[slug]/bloom-service";
 
@@ -56,7 +55,6 @@ export const GET: RequestHandler = async (event) => {
 			content: message.content,
 			at: message.created_at,
 		})),
-		canDraft: canDraft(messages),
 		acceptance: post
 			? {
 					accepted: true,

@@ -3,8 +3,9 @@
  *
  * This is Aspen's first component test, and it covers the one thing the route
  * suites cannot reach: the panel keeps a *local* copy of the conversation while
- * sending a message, reconciles it with the reply, and decides what "accept" means
- * for the page. Those are the places it could be silently wrong.
+ * sending a message, reads the streamed turn, applies the edits the fire made to
+ * the page through `onedit`, and offers one Undo for the turn. Those are the
+ * places it could be silently wrong.
  *
  * The real DOM is jsdom (a component has to run somewhere), and `fetch` is stubbed
  * at the boundary — the same line the worker suites draw with `setService`. Nothing
@@ -15,9 +16,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FiresidePanel from "./FiresidePanel.svelte";
 
-const OPENING = "The page is blank. That's the good part — what did you notice first?";
+const OPENING = "The page is blank. Tell me what you want to say, and I'll put it down with you.";
 
-type Reply = { status?: number; body?: unknown };
+type Reply = { status?: number; body?: unknown; stream?: unknown[] };
 
 /** A `fetch` that answers the paths the panel uses, and records what was asked. */
 function stubFetch(replies: Record<string, Reply | Reply[]>) {
@@ -35,9 +36,14 @@ function stubFetch(replies: Record<string, Reply | Reply[]>) {
 			body: init?.body === undefined ? undefined : JSON.parse(String(init.body)),
 		});
 
-		return new Response(JSON.stringify(reply.body ?? {}), {
+		const isStream = reply.stream !== undefined;
+		const payload = isStream
+			? `${reply.stream!.map((event) => JSON.stringify(event)).join("\n")}\n`
+			: JSON.stringify(reply.body ?? {});
+
+		return new Response(payload, {
 			status: reply.status ?? 200,
-			headers: { "content-type": "application/json" },
+			headers: { "content-type": isStream ? "application/x-ndjson" : "application/json" },
 		});
 	});
 
@@ -53,6 +59,13 @@ function stubFetch(replies: Record<string, Reply | Reply[]>) {
 			return calls.filter((call) => call.path === path);
 		},
 	};
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { "content-type": "application/json" },
+	});
 }
 
 beforeEach(() => {
@@ -83,26 +96,136 @@ describe("FiresidePanel", () => {
 			]);
 		});
 
-		it("sends a turn, keeps the writer's words and appends the reply", async () => {
+		it("streams a turn, applies the edit and its margin note, and offers Undo", async () => {
 			const net = stubFetch({
 				"/api/fireside": { body: { sessionId: "session-1", opening: OPENING } },
-				// The boundary answers the same way every time it is asked: a resume is a
-				// read, and a read that changes shape mid-test proves nothing.
 				"/api/fireside/session-1": {
-					body: {
-						messages: [{ id: "m1", role: "wisp", kind: "turn", content: OPENING }],
-						canDraft: false,
-					},
+					body: { messages: [{ id: "m1", role: "wisp", kind: "turn", content: OPENING }] },
 				},
-				"/api/fireside/session-1/turn": { body: { reply: "That's the sentence." } },
+			});
+			net.queue("/api/fireside/session-1/turn", {
+				stream: [
+					{ type: "tool", phase: "start", name: "read_draft" },
+					{ type: "tool", phase: "end", name: "read_draft", ok: true },
+					{ type: "tool", phase: "start", name: "append_blocks" },
+					{
+						type: "tool",
+						phase: "end",
+						name: "append_blocks",
+						ok: true,
+						summary: "added 1 block to the end of the page",
+					},
+					{ type: "tool", phase: "start", name: "add_vine" },
+					{
+						type: "tool",
+						phase: "end",
+						name: "add_vine",
+						ok: true,
+						summary: "margin note added beside paragraph 2",
+					},
+					{
+						type: "done",
+						reply: "Put it in, and left a note on that line.",
+						draft: "the sign says eight\n\nThe lights stay on.",
+						title: "The lights",
+						vines: [{ anchor: "paragraph:2", text: "This is the line the post earns." }],
+						edited: true,
+						activity: [
+							{ name: "read_draft", ok: true },
+							{ name: "append_blocks", ok: true, summary: "added 1 block to the end of the page" },
+							{ name: "add_vine", ok: true, summary: "margin note added beside paragraph 2" },
+						],
+					},
+				],
 			});
 
+			const onedit = vi.fn();
 			render(FiresidePanel, {
 				open: true,
-				mode: "solo",
+				mode: "above",
 				draftPreview: "the sign says eight",
+				titlePreview: "Untitled",
 				hasKey: true,
+				onedit,
 			});
+			await waitFor(() => expect(screen.getByText(OPENING)).toBeTruthy());
+
+			const box = screen.getByLabelText("Message Wisp") as HTMLTextAreaElement;
+			await fireEvent.input(box, {
+				target: { value: "The lights stay on. As an aside, that's the line." },
+			});
+			await waitFor(() =>
+				expect((screen.getByLabelText("Send") as HTMLButtonElement).disabled).toBe(false),
+			);
+			await fireEvent.click(screen.getByLabelText("Send"));
+
+			await waitFor(() =>
+				expect(screen.getByRole("log").textContent).toContain(
+					"Put it in, and left a note on that line.",
+				),
+			);
+
+			// The page's words and title go with the turn, so the tools can read them.
+			const [turn] = net.callsTo("/api/fireside/session-1/turn");
+			expect(turn?.body).toEqual({
+				message: "The lights stay on. As an aside, that's the line.",
+				draft: "the sign says eight",
+				title: "Untitled",
+			});
+
+			expect(onedit).toHaveBeenCalledTimes(1);
+			expect(onedit).toHaveBeenCalledWith({
+				draft: "the sign says eight\n\nThe lights stay on.",
+				title: "The lights",
+				vines: [{ anchor: "paragraph:2", text: "This is the line the post earns." }],
+				sessionId: "session-1",
+				revert: false,
+			});
+
+			// The quiet receipt under the reply, and the one Undo the turn gets.
+			expect(screen.getByText(/added a margin note/)).toBeTruthy();
+			expect(screen.getByText("Undo")).toBeTruthy();
+
+			await fireEvent.click(screen.getByText("Undo"));
+			expect(onedit).toHaveBeenCalledTimes(2);
+			expect(onedit).toHaveBeenLastCalledWith({
+				draft: "the sign says eight",
+				title: "Untitled",
+				vines: [{ anchor: "paragraph:2", text: "This is the line the post earns." }],
+				sessionId: "session-1",
+				revert: true,
+			});
+			await waitFor(() => expect(screen.getByText("Undone")).toBeTruthy());
+		});
+
+		it("shows each tool while the turn is still running", async () => {
+			let streamController!: ReadableStreamDefaultController<Uint8Array>;
+			const encoder = new TextEncoder();
+			const body = new ReadableStream<Uint8Array>({
+				start(controller) {
+					streamController = controller;
+				},
+			});
+
+			vi.stubGlobal(
+				"fetch",
+				vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+					const path = new URL(String(input), "http://localhost").pathname;
+					if (init?.method === "POST" && path === "/api/fireside") {
+						return jsonResponse({ sessionId: "session-1", opening: OPENING });
+					}
+					if (path === "/api/fireside/session-1") return jsonResponse({ messages: [] });
+					if (path === "/api/fireside/session-1/turn") {
+						return new Response(body, {
+							status: 200,
+							headers: { "content-type": "application/x-ndjson" },
+						});
+					}
+					return jsonResponse({}, 404);
+				}),
+			);
+
+			render(FiresidePanel, { open: true, mode: "solo", draftPreview: "", hasKey: true });
 			await waitFor(() => expect(screen.getByText(OPENING)).toBeTruthy());
 
 			const box = screen.getByLabelText("Message Wisp") as HTMLTextAreaElement;
@@ -112,120 +235,104 @@ describe("FiresidePanel", () => {
 			);
 			await fireEvent.click(screen.getByLabelText("Send"));
 
-			await waitFor(() =>
-				expect(screen.getByRole("log").textContent).toContain("That's the sentence."),
+			await waitFor(() => expect(screen.getByLabelText("Wisp is working")).toBeTruthy());
+			streamController.enqueue(
+				encoder.encode(
+					`${JSON.stringify({ type: "tool", phase: "start", name: "append_blocks" })}\n`,
+				),
 			);
-			expect(screen.getByRole("log").textContent).toContain("The lights stay on.");
+			await waitFor(() => expect(screen.getByText("Adding to the draft")).toBeTruthy());
 
-			// The page's words go with the turn, so `read_draft` can read them.
-			const [turn] = net.callsTo("/api/fireside/session-1/turn");
-			expect(turn?.body).toEqual({ message: "The lights stay on.", draft: "the sign says eight" });
+			streamController.enqueue(
+				encoder.encode(
+					`${JSON.stringify({ type: "tool", phase: "end", name: "append_blocks", ok: true })}\n`,
+				),
+			);
+			streamController.enqueue(
+				encoder.encode(
+					`${JSON.stringify({
+						type: "done",
+						reply: "Added that.",
+						draft: "The lights stay on.",
+						title: "",
+						vines: [],
+						edited: true,
+						activity: [{ name: "append_blocks", ok: true }],
+					})}\n`,
+				),
+			);
+			streamController.close();
+
+			await waitFor(() => expect(screen.getByText("Added that.")).toBeTruthy());
+			expect(screen.queryByLabelText("Wisp is working")).toBeNull();
 		});
 
-		it("hands an accepted proposal to the page with its anchors and the opt-in", async () => {
+		it("leaves the page alone when the writer kept typing while Wisp worked", async () => {
 			const net = stubFetch({
 				"/api/fireside": { body: { sessionId: "session-1", opening: OPENING } },
 			});
-			net.queue("/api/fireside/session-1", {
-				body: {
-					messages: [{ id: "m1", role: "wisp", kind: "turn", content: OPENING }],
-					canDraft: true,
-				},
-			});
-			net.queue("/api/fireside/session-1/draft", {
-				body: {
-					drafted: true,
-					proposal: {
-						title: "Resonance",
-						body: "The sign says eight.\n\nThe lights say otherwise.",
-						vines: [{ anchor: "paragraph:2", text: "This is the line the post earns." }],
+			net.queue("/api/fireside/session-1", { body: { messages: [] } });
+			net.queue("/api/fireside/session-1/turn", {
+				stream: [
+					{
+						type: "done",
+						reply: "Put it in.",
+						draft: "old draft plus the new line",
+						title: "",
+						vines: [],
+						edited: true,
+						activity: [{ name: "append_blocks", ok: true }],
 					},
-				},
+				],
 			});
 
-			const onaccept = vi.fn(async () => {});
-			render(FiresidePanel, {
+			const onedit = vi.fn();
+			const view = render(FiresidePanel, {
 				open: true,
-				mode: "solo",
-				draftPreview: "",
+				mode: "above",
+				draftPreview: "the writer's old draft",
+				titlePreview: "",
 				hasKey: true,
-				onaccept,
+				onedit,
 			});
 			await waitFor(() => expect(screen.getByText(OPENING)).toBeTruthy());
 
-			// `canDraft` arrives with the resumed session, a tick after the opening.
-			await waitFor(() => expect(screen.getByText("Shape it into a draft")).toBeTruthy());
-			await fireEvent.click(screen.getByText("Shape it into a draft"));
-			await waitFor(() => expect(screen.getByText(/Wisp proposed a draft/)).toBeTruthy());
-
-			// A fresh proposal arrives open — the writer is looking at it already.
-			await fireEvent.click(screen.getByText("Use this draft"));
-
-			// A blank page has nothing to merge with, so the offer is a single "Use it".
-			await fireEvent.click(screen.getByText("Use it"));
-
-			await waitFor(() => expect(onaccept).toHaveBeenCalledTimes(1));
-			expect(onaccept).toHaveBeenCalledWith(
-				{
-					title: "Resonance",
-					body: "The sign says eight.\n\nThe lights say otherwise.",
-					vines: [{ anchor: "paragraph:2", text: "This is the line the post earns." }],
-				},
-				"replace",
-				false,
-				"session-1",
+			const box = screen.getByLabelText("Message Wisp") as HTMLTextAreaElement;
+			await fireEvent.input(box, { target: { value: "Add this." } });
+			await waitFor(() =>
+				expect((screen.getByLabelText("Send") as HTMLButtonElement).disabled).toBe(false),
 			);
+			await fireEvent.click(screen.getByLabelText("Send"));
+
+			// The writer keeps typing while the turn is in flight.
+			await view.rerender({ draftPreview: "the writer's newer draft" });
+
+			await waitFor(() =>
+				expect(screen.getByRole("alert").textContent).toMatch(/changed while Wisp was writing/),
+			);
+			expect(onedit).not.toHaveBeenCalled();
 		});
 
-		it("lets a resumed fire take the conversation down from the panel", async () => {
-			const net = stubFetch({
+		it("resumes a conversation from the database", async () => {
+			stubFetch({
 				"/api/fireside": { body: { sessionId: "session-1", opening: OPENING } },
 				"/api/fireside/session-1": {
 					body: {
-						messages: [{ id: "m1", role: "wisp", kind: "turn", content: OPENING }],
-						canDraft: false,
-						session: { transcriptPublic: true },
-						acceptance: { accepted: true, slug: "tea-shop" },
+						messages: [
+							{ id: "m1", role: "wisp", kind: "turn", content: OPENING },
+							{ id: "m2", role: "user", kind: "turn", content: "The sign says eight." },
+							{ id: "m3", role: "wisp", kind: "turn", content: "Put it on the page." },
+						],
 					},
 				},
-				"/api/fireside/session-1/transcript": {
-					body: { transcriptPublic: false, transcript: null },
-				},
 			});
 
-			render(FiresidePanel, {
-				open: true,
-				mode: "solo",
-				draftPreview: "",
-				hasKey: true,
-				onaccept: vi.fn(async () => {}),
-			});
+			render(FiresidePanel, { open: true, mode: "solo", draftPreview: "", hasKey: true });
 
-			// The fire remembers what happened to its draft, so a reload does not offer
-			// the draft a second time, and the sharing choice is still the writer's.
-			await waitFor(() => expect(screen.getByText(/shared under the post/)).toBeTruthy());
-
-			await fireEvent.click(screen.getByText("Stop sharing it"));
-
-			await waitFor(() => expect(screen.getByText(/stays private/)).toBeTruthy());
-			const [toggle] = net.callsTo("/api/fireside/session-1/transcript");
-			expect(toggle?.body).toEqual({ public: false });
-		});
-
-		it("waits for a post before offering to share anything under it", async () => {
-			stubFetch({ "/api/fireside": { body: { sessionId: "session-1", opening: OPENING } } });
-
-			render(FiresidePanel, {
-				open: true,
-				mode: "solo",
-				draftPreview: "",
-				hasKey: true,
-				onaccept: vi.fn(async () => {}),
-			});
-			await waitFor(() => expect(screen.getByText(OPENING)).toBeTruthy());
-
-			expect(screen.queryByText(/stays private/)).toBeNull();
-			expect(screen.queryByText("Share how this was written")).toBeNull();
+			await waitFor(() => expect(screen.getByText("Put it on the page.")).toBeTruthy());
+			expect(screen.getByText("The sign says eight.")).toBeTruthy();
+			// No proposal controls remain — Wisp edits the draft directly now.
+			expect(screen.queryByText("Shape it into a draft")).toBeNull();
 		});
 	});
 
@@ -244,7 +351,7 @@ describe("FiresidePanel", () => {
 
 			render(FiresidePanel, { open: true, mode: "solo", draftPreview: "", hasKey: false });
 
-			expect(screen.getByText(/needs a key before it can listen/)).toBeTruthy();
+			expect(screen.getByText(/needs a key before it can light/)).toBeTruthy();
 			expect(screen.getByText("Add your AI key")).toBeTruthy();
 			// A door that falls back to "add a key" must not spend the writer's time.
 			expect(net.calls).toHaveLength(0);
@@ -256,7 +363,7 @@ describe("FiresidePanel", () => {
 			const net = stubFetch({
 				"/api/fireside": { body: { sessionId: "session-1", opening: OPENING } },
 			});
-			net.queue("/api/fireside/session-1", { body: { messages: [], canDraft: false } });
+			net.queue("/api/fireside/session-1", { body: { messages: [] } });
 			net.queue("/api/fireside/session-1/turn", {
 				status: 502,
 				body: { message: "Wisp could not answer that one. Your message is saved — try again." },
@@ -280,7 +387,7 @@ describe("FiresidePanel", () => {
 			const net = stubFetch({
 				"/api/fireside": { body: { sessionId: "session-1", opening: OPENING } },
 			});
-			net.queue("/api/fireside/session-1", { body: { messages: [], canDraft: false } });
+			net.queue("/api/fireside/session-1", { body: { messages: [] } });
 			net.queue("/api/fireside/session-1/turn", {
 				status: 400,
 				body: { error: "openrouter_key_missing", message: "No AI key is set." },
@@ -294,9 +401,7 @@ describe("FiresidePanel", () => {
 			await waitFor(() => expect((box as HTMLTextAreaElement).value).toBe("hello"));
 			await fireEvent.click(screen.getByLabelText("Send"));
 
-			await waitFor(() =>
-				expect(screen.getByText(/needs a key before it can listen/)).toBeTruthy(),
-			);
+			await waitFor(() => expect(screen.getByText(/needs a key before it can light/)).toBeTruthy());
 		});
 	});
 });

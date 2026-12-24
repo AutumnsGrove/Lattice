@@ -1,73 +1,175 @@
 /**
- * Fireside's three tools, and nothing else.
+ * Fireside's tools: eyes and hands on the writer's page.
  *
- * The bar a tool has to clear here is the timeline's: **the model cannot say the
- * thing correctly without it.** The model can ask a question without help, and it
- * can write a sentence without help — what it cannot do is know what is on the
- * writer's page, know how that writer sounds, or attach a margin note to the
- * right paragraph. Those three are the tools.
+ * The old turn run had one tool (`read_draft`) and a rule against rewriting, so
+ * the fire could only interview. Now the tools are how what the writer says gets
+ * onto the page: block edits, margin notes, and a title — plus the two reads that
+ * keep it grounded (`read_draft`, `read_my_recent_posts`).
  *
- * Everything else was considered and left out on purpose (the spec keeps the
- * list): `suggest_title` (the proposal carries a title), `ask_writer` (the
- * conversation is the asking), `insert_into_editor` (accept is a person's
- * action), `search_my_posts`, `read_past_session`, `remember`.
+ * The bar stays the timeline's: **the model cannot say the thing correctly
+ * without it.** It cannot see the page's block numbers, attach a margin note to
+ * the right paragraph, or know how this writer sounds. Every refusal names what
+ * *is* on the page, so the model corrects itself inside the loop rather than
+ * guessing again.
  *
- * A refusal is an ordinary error result with a message naming what *is* there, so
- * the model corrects itself inside the loop. That is what a prompt cannot do.
+ * Tools carry no `risk` label on purpose: these calls are the point of the
+ * feature, and a recipe that asked a person to approve every paragraph would be
+ * the accept step we just removed. The writer's undo is the approval.
  */
 
 import {
 	NO_PARAMETERS,
-	createProposeTool,
 	defineTool,
-	type JsonObject,
 	type Tool,
 	type ToolContext,
+	type ToolOutcome,
 } from "@autumnsgrove/lyra";
-import { readDraftWindow, resolveVines, DEFAULT_DRAFT_WORDS } from "./draft-text";
+import {
+	appendBlocks,
+	deleteBlock,
+	describeBlocks,
+	insertBlocks,
+	joinBlocks,
+	replaceBlock,
+	splitBlocks,
+} from "./blocks";
+import { findParagraph, topLevelParagraphs } from "./draft-text";
 
-/** A post the writer has published before, for the draft run to hear their voice. */
+/** A post the writer has published before, for the run to hear their voice. */
 export interface RecentPost {
 	title: string;
 	excerpt: string;
 }
 
-/** What a fireside run carries besides its tools. Never written by a tool. */
-export interface FiresideState {
-	draft: string;
+/** A margin note, anchored to the editor's own paragraph numbering. */
+export interface FiresideVine {
+	anchor: string;
+	text: string;
 }
 
-export const READ_DRAFT_BYTES = 6_000;
+/** What a fireside run carries, and the only thing its tools write. */
+export interface FiresideState {
+	draft: string;
+	title: string;
+	/** Margin notes added during this run, returned to the editor. */
+	vines: FiresideVine[];
+	/** `callKey`s already applied, so a replayed result cannot land twice. */
+	applied: string[];
+}
+
+export const READ_DRAFT_BYTES = 16_000;
 export const READ_RECENT_POSTS_BYTES = 6_000;
+/** One edit's ceiling. A turn can make several edits; no single one is a pasted essay. */
+export const MAX_BLOCK_CHARS = 4_000;
+export const MAX_VINES_PER_RUN = 6;
+
+const APPEND_INPUT = {
+	type: "object",
+	properties: { markdown: { type: "string", minLength: 1, maxLength: MAX_BLOCK_CHARS } },
+	required: ["markdown"],
+} as const;
+
+const INSERT_INPUT = {
+	type: "object",
+	properties: {
+		after: { type: "integer", minimum: 0, maximum: 999 },
+		markdown: { type: "string", minLength: 1, maxLength: MAX_BLOCK_CHARS },
+	},
+	required: ["after", "markdown"],
+} as const;
+
+const REPLACE_INPUT = {
+	type: "object",
+	properties: {
+		block: { type: "integer", minimum: 1, maximum: 999 },
+		markdown: { type: "string", minLength: 1, maxLength: MAX_BLOCK_CHARS },
+	},
+	required: ["block", "markdown"],
+} as const;
+
+const DELETE_INPUT = {
+	type: "object",
+	properties: { block: { type: "integer", minimum: 1, maximum: 999 } },
+	required: ["block"],
+} as const;
+
+const VINE_INPUT = {
+	type: "object",
+	properties: {
+		quote: { type: "string", minLength: 1, maxLength: 400 },
+		text: { type: "string", minLength: 1, maxLength: 280 },
+	},
+	required: ["quote", "text"],
+} as const;
+
+const TITLE_INPUT = {
+	type: "object",
+	properties: { title: { type: "string", minLength: 1, maxLength: 120 } },
+	required: ["title"],
+} as const;
+
+function blockCount(n: number): string {
+	return `${n} block${n === 1 ? "" : "s"}`;
+}
+
+function rangeText(first: number, last: number): string {
+	return first === last ? `block ${first}` : `blocks ${first}–${last}`;
+}
+
+function detailsOf(outcome: ToolOutcome): Record<string, unknown> {
+	const details = outcome.details;
+	return typeof details === "object" && details !== null && !Array.isArray(details)
+		? (details as Record<string, unknown>)
+		: {};
+}
+
+function keyOf(outcome: ToolOutcome): string | undefined {
+	const key = detailsOf(outcome).key;
+	return typeof key === "string" ? key : undefined;
+}
+
+function alreadyApplied(state: FiresideState, key: string | undefined): boolean {
+	return key !== undefined && state.applied.includes(key);
+}
+
+function withApplied(state: FiresideState, key: string | undefined): string[] {
+	return key === undefined ? state.applied : [...state.applied, key];
+}
+
+/** The shared `apply` of every tool that yields a new block list. */
+function applyBlocks(state: FiresideState, outcome: ToolOutcome): FiresideState {
+	const details = detailsOf(outcome);
+	const key = keyOf(outcome);
+	if (alreadyApplied(state, key)) return state;
+
+	const blocks = Array.isArray(details.blocks)
+		? details.blocks.filter((block): block is string => typeof block === "string")
+		: null;
+	if (blocks === null) return state;
+
+	return { ...state, draft: joinBlocks(blocks), applied: withApplied(state, key) };
+}
 
 /**
- * `read_draft` — the page as it stands.
+ * `read_draft` — the page as the editor holds it, numbered by block.
  *
- * On both runs, because mid-post Fireside is half the feature: without it the
- * model is guessing at a draft it has been told exists, and it asks the writer to
- * repeat what it could have read.
+ * Reads the live state, not the draft the run started with: after an edit, the
+ * numbers have moved and only the current page knows where they are.
  */
-export function createReadDraftTool(draft: string, maxWords = DEFAULT_DRAFT_WORDS): Tool {
+export function createReadDraftTool(): Tool {
 	return defineTool({
 		name: "read_draft",
 		description:
-			"Read what is already on the writer's page. Returns the beginning of the draft; if it is longer than the window you will be told to ask about a section.",
+			"Read the current page as numbered blocks. Call this before editing and again after edits when you need current block numbers — every edit shifts them.",
 		parameters: NO_PARAMETERS,
 		safeToRepeat: true,
 		maxResultBytes: READ_DRAFT_BYTES,
-		async execute(_args, _ctx: ToolContext<FiresideState>) {
-			const window = readDraftWindow(draft, maxWords);
-			if (window.wordCount === 0) {
-				return {
-					isError: false,
-					content:
-						"the page is blank — there are no words in the editor yet, so there is nothing to read",
-				};
-			}
+		async execute(_args, ctx: ToolContext<FiresideState>) {
+			const blocks = splitBlocks(ctx.state.draft);
 			return {
 				isError: false,
-				content: window.text,
-				details: { words: window.wordCount, truncated: window.truncated },
+				content: describeBlocks(ctx.state.draft),
+				details: { blocks: blocks.length },
 			};
 		},
 	});
@@ -76,15 +178,12 @@ export function createReadDraftTool(draft: string, maxWords = DEFAULT_DRAFT_WORD
 /**
  * `read_my_recent_posts` — so the model hears the writer's voice instead of being
  * told to have one.
- *
- * Titles and a short excerpt of each: enough to catch rhythm and word choice,
- * short enough that the model does not start summarizing someone else's essay.
  */
 export function createReadRecentPostsTool(posts: readonly RecentPost[]): Tool {
 	return defineTool({
 		name: "read_my_recent_posts",
 		description:
-			"Read short excerpts from this writer's own recently published posts, so your proposal matches how they actually sound.",
+			"Read short excerpts from this writer's own recently published posts, so what you write matches how they actually sound.",
 		parameters: NO_PARAMETERS,
 		safeToRepeat: true,
 		maxResultBytes: READ_RECENT_POSTS_BYTES,
@@ -105,116 +204,212 @@ export function createReadRecentPostsTool(posts: readonly RecentPost[]): Tool {
 	});
 }
 
-/**
- * The proposal's payload, which is the shape the accept step reads.
- *
- * Exported so a test can prove the largest legal proposal still fits the row it is
- * stored in. `fireside_messages.content` is capped at 8,000 characters by the
- * schema, and the stored content *is* this payload serialised — so the bounds here
- * and the CHECK there are one contract, tested as one.
- */
-export const PROPOSAL_SCHEMA: JsonObject = {
-	type: "object",
-	properties: {
-		title: { type: "string", minLength: 1, maxLength: 120 },
-		// 3,000 characters is ~400 words at the budget the prompt states, with room
-		// for the long words real prose sometimes has. Six vines' worth of quotes and
-		// notes plus the title and the payload's own JSON still leave headroom under
-		// the 8,000-character row.
-		body: { type: "string", minLength: 1, maxLength: 3000 },
-		vines: {
-			type: "array",
-			maxItems: 6,
-			items: {
-				type: "object",
-				properties: {
-					// The model quotes its own prose; the tool resolves the anchor.
-					quote: { type: "string", minLength: 1, maxLength: 400 },
-					text: { type: "string", minLength: 1, maxLength: 280 },
-				},
-				required: ["quote", "text"],
-			},
-		},
-	},
-	required: ["title", "body"],
-};
+/** `append_blocks` — add to the end of the page. */
+export function createAppendBlocksTool(): Tool {
+	return defineTool({
+		name: "append_blocks",
+		description:
+			"Add one or more paragraphs or blocks to the end of the draft. Separate multiple blocks with blank lines.",
+		parameters: APPEND_INPUT,
+		async execute(args, ctx: ToolContext<FiresideState>) {
+			const before = splitBlocks(ctx.state.draft).length;
+			const result = appendBlocks(ctx.state.draft, args.markdown);
+			if (!result.ok) return { isError: true, content: result.message };
 
-export interface ProposeDraftOptions {
-	/** The page as it stands, so a proposal can be measured against the words already there. */
-	draft: string;
-	/** The body's word budget. Over it is refused, the same way a bad quote is. */
-	maxWords: number;
+			const added = result.blocks.length - before;
+			const place = before === 0 ? "to the blank page" : "to the end of the page";
+			return {
+				isError: false,
+				content: `added ${blockCount(added)} ${place} (${rangeText(before + 1, result.blocks.length)}); the page now has ${blockCount(result.blocks.length)}`,
+				details: { key: ctx.callKey, blocks: result.blocks },
+			};
+		},
+		apply(state, _args, outcome) {
+			return applyBlocks(state, outcome);
+		},
+	});
+}
+
+/** `insert_blocks` — place something between existing blocks. */
+export function createInsertBlocksTool(): Tool {
+	return defineTool({
+		name: "insert_blocks",
+		description:
+			"Insert one or more blocks after a numbered block. Use after: 0 to put them at the very top of the page.",
+		parameters: INSERT_INPUT,
+		async execute(args, ctx: ToolContext<FiresideState>) {
+			const result = insertBlocks(ctx.state.draft, args.after, args.markdown);
+			if (!result.ok) return { isError: true, content: result.message };
+
+			const added = splitBlocks(args.markdown).length;
+			const first = args.after + 1;
+			const place = args.after === 0 ? "at the top" : `after block ${args.after}`;
+			return {
+				isError: false,
+				content: `inserted ${blockCount(added)} ${place} (${rangeText(first, first + added - 1)}); the page now has ${blockCount(result.blocks.length)}. Blocks after the insertion have shifted down`,
+				details: { key: ctx.callKey, blocks: result.blocks },
+			};
+		},
+		apply(state, _args, outcome) {
+			return applyBlocks(state, outcome);
+		},
+	});
+}
+
+/** `replace_block` — rewrite one block in place. */
+export function createReplaceBlockTool(): Tool {
+	return defineTool({
+		name: "replace_block",
+		description:
+			"Replace one numbered block with new text. The replacement may be several blocks separated by blank lines. Use this to revise a paragraph rather than rewriting the whole page.",
+		parameters: REPLACE_INPUT,
+		async execute(args, ctx: ToolContext<FiresideState>) {
+			const replacement = splitBlocks(args.markdown).length;
+			const result = replaceBlock(ctx.state.draft, args.block, args.markdown);
+			if (!result.ok) return { isError: true, content: result.message };
+
+			return {
+				isError: false,
+				content: `replaced block ${args.block} with ${blockCount(replacement)}; the page now has ${blockCount(result.blocks.length)}. Blocks after it have shifted`,
+				details: { key: ctx.callKey, blocks: result.blocks },
+			};
+		},
+		apply(state, _args, outcome) {
+			return applyBlocks(state, outcome);
+		},
+	});
+}
+
+/** `delete_block` — remove one block. */
+export function createDeleteBlockTool(): Tool {
+	return defineTool({
+		name: "delete_block",
+		description: "Remove one numbered block from the page.",
+		parameters: DELETE_INPUT,
+		async execute(args, ctx: ToolContext<FiresideState>) {
+			const result = deleteBlock(ctx.state.draft, args.block);
+			if (!result.ok) return { isError: true, content: result.message };
+
+			return {
+				isError: false,
+				content: `deleted block ${args.block}; the page now has ${blockCount(result.blocks.length)}. Blocks after it have shifted`,
+				details: { key: ctx.callKey, blocks: result.blocks },
+			};
+		},
+		apply(state, _args, outcome) {
+			return applyBlocks(state, outcome);
+		},
+	});
 }
 
 /**
- * `propose_draft` — the only writer of prose in the feature, and it stops and asks.
+ * `add_vine` — a margin note about a sentence, not part of the post.
  *
- * Built on Lyra's `createProposeTool` (a finished run's result, for a person to
- * decide later), with one check the generic tool cannot make: a vine's `quote`
- * has to be a sentence of *this* body. The payload's schema catches shape; this
- * catches a quote the model remembered from the conversation instead of from
- * what it wrote.
+ * The model quotes a phrase from the current page; the tool resolves it to the
+ * editor's own `paragraph:N` anchor. A phrase that is not on the page is refused
+ * with what is, so the model can correct itself instead of anchoring a note to
+ * nothing.
  */
-export function createProposeDraftTool({ draft, maxWords }: ProposeDraftOptions): Tool {
-	const base = createProposeTool({
-		name: "propose_draft",
+export function createAddVineTool(): Tool {
+	return defineTool({
+		name: "add_vine",
 		description:
-			"Propose a draft for the writer to accept, revise, or refuse. Ends the run: they decide afterwards.",
-		payload: PROPOSAL_SCHEMA,
-	});
+			"Add a margin note (vine) beside a paragraph, for asides the writer offers — a thought about a line rather than part of the post. Quote a phrase from the current draft and give the short note. The note lands in the margin, not in the body.",
+		parameters: VINE_INPUT,
+		async execute(args, ctx: ToolContext<FiresideState>) {
+			const { draft, vines } = ctx.state;
 
-	return {
-		...base,
-		async execute(args, ctx) {
-			const payload = isPayload(args) ? args.payload : undefined;
-			if (payload === undefined) {
-				return { isError: true, content: "a proposal needs a payload with a title and a body" };
-			}
-
-			const words = payload.body.trim().split(/\s+/).filter(Boolean).length;
-			if (words > maxWords) {
+			if (vines.length >= MAX_VINES_PER_RUN) {
 				return {
 					isError: true,
-					content: `that draft is ${words} words and the budget is ${maxWords}. Tighten it — the writer's own sentences are the point, not the volume`,
+					content: `this turn already has ${MAX_VINES_PER_RUN} margin notes — put any further thought in the draft itself or leave it for the next turn`,
 				};
 			}
 
-			const resolved = resolveVines(payload.body, payload.vines ?? []);
-			if (!resolved.ok) {
-				return { isError: true, content: resolved.message };
+			const paragraphs = topLevelParagraphs(draft);
+			if (paragraphs.length === 0) {
+				return {
+					isError: true,
+					content:
+						"there are no prose paragraphs on the page to hang a margin note beside yet — write the paragraph first, then add the note",
+				};
 			}
 
-			// Hand the generic tool the payload with anchors already resolved: from
-			// here on it is a proposal like any other.
-			const rewritten = {
-				...(args as Record<string, unknown>),
-				payload: {
-					title: payload.title,
-					body: payload.body,
-					vines: resolved.vines,
-					// Recorded, not used by the model: the accept step shows the writer
-					// what the page already held when this was proposed.
-					proposedAgainst: draft.length,
-				},
-			} as unknown as JsonObject;
+			const match = findParagraph(paragraphs, args.quote);
+			if (match === undefined) {
+				const openers = paragraphs
+					.slice(0, 3)
+					.map((paragraph, index) => `paragraph ${index + 1}: "${paragraph.slice(0, 60)}…"`)
+					.join("; ");
+				return {
+					isError: true,
+					content: `"${args.quote.slice(0, 80)}" is not in the draft. Quote a phrase from the paragraph the note is about. The draft opens with ${openers}`,
+				};
+			}
 
-			return base.execute(rewritten, ctx);
+			const text = args.text.trim();
+			if (text === "") return { isError: true, content: "a margin note needs some text" };
+
+			if (vines.some((vine) => vine.anchor === match.anchor && vine.text === text)) {
+				return {
+					isError: false,
+					content: `that margin note is already beside ${match.anchor}`,
+				};
+			}
+
+			const number = match.anchor.split(":")[1] ?? "?";
+			return {
+				isError: false,
+				content: `margin note added beside paragraph ${number}`,
+				details: { key: ctx.callKey, anchor: match.anchor, text },
+			};
 		},
-	};
+		apply(state, _args, outcome) {
+			const details = detailsOf(outcome);
+			const key = keyOf(outcome);
+			if (alreadyApplied(state, key)) return state;
+
+			const anchor = typeof details.anchor === "string" ? details.anchor : undefined;
+			const text = typeof details.text === "string" ? details.text : undefined;
+			if (anchor === undefined || text === undefined) return state;
+			if (state.vines.some((vine) => vine.anchor === anchor && vine.text === text)) {
+				return { ...state, applied: withApplied(state, key) };
+			}
+
+			return {
+				...state,
+				vines: [...state.vines, { anchor, text }],
+				applied: withApplied(state, key),
+			};
+		},
+	});
 }
 
-interface ProposedPayload {
-	title: string;
-	body: string;
-	vines?: { quote: string; text: string }[];
-}
-
-function isPayload(args: unknown): args is { payload: ProposedPayload } {
-	if (typeof args !== "object" || args === null) return false;
-	const payload = (args as { payload?: unknown }).payload;
-	if (typeof payload !== "object" || payload === null) return false;
-	const { title, body, vines } = payload as Record<string, unknown>;
-	if (typeof title !== "string" || typeof body !== "string") return false;
-	if (vines === undefined) return true;
-	return Array.isArray(vines);
+/** `set_title` — name the post, when the writer does. */
+export function createSetTitleTool(): Tool {
+	return defineTool({
+		name: "set_title",
+		description:
+			"Set the post's title. Use this only when the writer names the post or asks for a title.",
+		parameters: TITLE_INPUT,
+		async execute(args, ctx: ToolContext<FiresideState>) {
+			const title = args.title.trim();
+			if (title === "") return { isError: true, content: "a title cannot be empty" };
+			if (title === ctx.state.title.trim()) {
+				return { isError: false, content: `the post is already titled "${title}"` };
+			}
+			return {
+				isError: false,
+				content: `set the post title to "${title}"`,
+				details: { key: ctx.callKey, title },
+			};
+		},
+		apply(state, _args, outcome) {
+			const key = keyOf(outcome);
+			if (alreadyApplied(state, key)) return state;
+			const title = detailsOf(outcome).title;
+			if (typeof title !== "string") return state;
+			return { ...state, title, applied: withApplied(state, key) };
+		},
+	});
 }

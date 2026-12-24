@@ -38,7 +38,6 @@ interface StartBody {
 interface ResumeBody {
 	session: { id: string; status: string; turns: number; transcriptPublic: boolean };
 	messages: { role: string; kind: string; content: string }[];
-	canDraft: boolean;
 	acceptance: { accepted: boolean; slug?: string };
 }
 
@@ -88,6 +87,31 @@ async function start(who: Awaited<ReturnType<typeof grove>>): Promise<StartBody>
 	});
 	expect(result.status).toBe(200);
 	return result.body;
+}
+
+/**
+ * Accept a conversation by saving the post it belongs to — the one door now that
+ * the separate accept route is gone. Updating an existing post carries the same
+ * `fireside` block a create does, so attribution and the transcript link land in
+ * the same write as the words.
+ */
+async function acceptExisting(
+	who: Awaited<ReturnType<typeof grove>>,
+	sessionId: string,
+	options: { slug?: string; transcriptPublic?: boolean } = {},
+) {
+	const slug = options.slug ?? "tea-shop";
+	return json<{ slug?: string }>(`/api/blooms/${slug}`, {
+		tenant: who.beta,
+		cookie: who.cookie,
+		method: "PUT",
+		headers: who.write(),
+		body: JSON.stringify({
+			title: "The tea shop",
+			markdown_content: "Words.",
+			fireside: { sessionId, transcriptPublic: options.transcriptPublic === true },
+		}),
+	});
 }
 
 const ROUTES = ["/api/fireside", "/api/fireside/anything", "/api/fireside/anything/turn"];
@@ -372,7 +396,7 @@ describe("fireside", () => {
 			expect(messages.results).toEqual([{ role: "wisp", seq: 1 }]);
 		});
 
-		it("resumes with the conversation, and says there is nothing to draft yet", async () => {
+		it("resumes with the conversation", async () => {
 			const who = await grove();
 			const started = await start(who);
 
@@ -384,29 +408,15 @@ describe("fireside", () => {
 			expect(resumed.status).toBe(200);
 			expect(resumed.body.messages).toHaveLength(1);
 			expect(resumed.body.messages[0]?.role).toBe("wisp");
-			// Wisp talking to itself is not substance.
-			expect(resumed.body.canDraft).toBe(false);
 			expect(resumed.body.acceptance.accepted).toBe(false);
 		});
 
-		it("records acceptance: the flag, the link and the transcript opt-in", async () => {
+		it("records acceptance through the save: the flag, the link and the transcript opt-in", async () => {
 			const who = await grove({ posts: [{ slug: "tea-shop", title: "The tea shop" }] });
 			const started = await start(who);
 
-			const accepted = await json<{ accepted: boolean; transcriptPublic: boolean }>(
-				`/api/fireside/${started.sessionId}/accept`,
-				{
-					tenant: who.beta,
-					cookie: who.cookie,
-					method: "POST",
-					headers: who.write(),
-					body: JSON.stringify({ slug: "tea-shop", transcriptPublic: true }),
-				},
-			);
-
+			const accepted = await acceptExisting(who, started.sessionId, { transcriptPublic: true });
 			expect(accepted.status).toBe(200);
-			expect(accepted.body.accepted).toBe(true);
-			expect(accepted.body.transcriptPublic).toBe(true);
 
 			const post = await env.DB.prepare(
 				`SELECT fireside_assisted, fireside_session_id FROM posts WHERE slug = 'tea-shop'`,
@@ -440,13 +450,7 @@ describe("fireside", () => {
 			const tenantId = await tenantIdFor(who.subdomain);
 
 			// Accepted privately: the marker, and nothing else.
-			await json(`/api/fireside/${started.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				body: JSON.stringify({ slug: "tea-shop", transcriptPublic: false }),
-			});
+			expect((await acceptExisting(who, started.sessionId)).status).toBe(200);
 
 			// One thing the writer said, so the transcript has both sides in it.
 			await env.DB.prepare(
@@ -535,13 +539,7 @@ describe("fireside", () => {
 			// in the cache without a transcript — the state accept has to invalidate.
 			const cached = await warmPostCache(tenantId, who.beta, "tea-shop");
 
-			const accepted = await json(`/api/fireside/${started.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				body: JSON.stringify({ slug: "tea-shop", transcriptPublic: true }),
-			});
+			const accepted = await acceptExisting(who, started.sessionId, { transcriptPublic: true });
 			expect(accepted.status).toBe(200);
 
 			// Accept is the same door as the toggle: the cached payload cannot keep
@@ -558,13 +556,7 @@ describe("fireside", () => {
 			// marker is derived from the flag, and the flag rides in that payload.
 			const cached = await warmPostCache(tenantId, who.beta, "tea-shop");
 
-			const accepted = await json(`/api/fireside/${started.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				body: JSON.stringify({ slug: "tea-shop", transcriptPublic: false }),
-			});
+			const accepted = await acceptExisting(who, started.sessionId);
 			expect(accepted.status).toBe(200);
 
 			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop", cached))).toBeNull();
@@ -580,25 +572,17 @@ describe("fireside", () => {
 			const first = await start(who);
 			const secondSession = await start(who);
 
-			await json(`/api/fireside/${first.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				body: JSON.stringify({ slug: "tea-shop", transcriptPublic: true }),
-			});
+			expect((await acceptExisting(who, first.sessionId, { transcriptPublic: true })).status).toBe(
+				200,
+			);
 
 			// A second accept must not re-point the post: that would retire the transcript
 			// the page is already showing, with nobody having said so.
-			await json(`/api/fireside/${secondSession.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				// It asks to publish. The answer must be no: this conversation is not the
-				// post's, so there is no page for its transcript to appear on.
-				body: JSON.stringify({ slug: "tea-shop", transcriptPublic: true }),
-			});
+			// It asks to publish. The answer must be no: this conversation is not the
+			// post's, so there is no page for its transcript to appear on.
+			expect(
+				(await acceptExisting(who, secondSession.sessionId, { transcriptPublic: true })).status,
+			).toBe(200);
 
 			const post = await env.DB.prepare(
 				`SELECT fireside_session_id FROM posts WHERE tenant_id = ? AND slug = ?`,
@@ -624,13 +608,9 @@ describe("fireside", () => {
 			const started = await start(who);
 			const tenantId = await tenantIdFor(who.subdomain);
 
-			await json(`/api/fireside/${started.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				body: JSON.stringify({ slug: "tea-shop", transcriptPublic: true }),
-			});
+			expect(
+				(await acceptExisting(who, started.sessionId, { transcriptPublic: true })).status,
+			).toBe(200);
 
 			const cached = await warmPostCache(tenantId, who.beta, "tea-shop");
 
@@ -670,28 +650,6 @@ describe("fireside", () => {
 				.first<{ n: number }>();
 			expect(left?.n).toBe(0);
 		});
-
-		it("says there is not enough yet, without spending the writer's key", async () => {
-			const who = await grove();
-			const started = await start(who);
-
-			const drafted = await json<{ drafted: boolean; message?: string }>(
-				`/api/fireside/${started.sessionId}/draft`,
-				{
-					tenant: who.beta,
-					cookie: who.cookie,
-					method: "POST",
-					headers: who.write(),
-					body: JSON.stringify({}),
-				},
-			);
-
-			// The gate runs before the key lookup: no key is set in this grove, and the
-			// answer is still "not yet" rather than a configuration error.
-			expect(drafted.status).toBe(200);
-			expect(drafted.body.drafted).toBe(false);
-			expect(drafted.body.message).toContain("Tell me a bit more");
-		});
 	});
 
 	describe("bad", () => {
@@ -706,8 +664,6 @@ describe("fireside", () => {
 				[`/api/fireside/${started.sessionId}`, "GET"],
 				[`/api/fireside/${started.sessionId}`, "DELETE"],
 				[`/api/fireside/${started.sessionId}/turn`, "POST"],
-				[`/api/fireside/${started.sessionId}/draft`, "POST"],
-				[`/api/fireside/${started.sessionId}/accept`, "POST"],
 				[`/api/fireside/${started.sessionId}/transcript`, "POST"],
 			] as const) {
 				const result = await json(route, {
@@ -774,31 +730,11 @@ describe("fireside", () => {
 			expect(saved?.n).toBe(0);
 		});
 
-		it("refuses an accept with no slug", async () => {
-			const who = await grove();
-			const started = await start(who);
-
-			const result = await json(`/api/fireside/${started.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				body: JSON.stringify({}),
-			});
-			expect(result.status).toBe(400);
-		});
-
 		it("refuses a transcript toggle that is neither yes nor no", async () => {
 			const who = await grove({ posts: [{ slug: "tea-shop", title: "The tea shop" }] });
 			const started = await start(who);
 
-			await json(`/api/fireside/${started.sessionId}/accept`, {
-				tenant: who.beta,
-				cookie: who.cookie,
-				method: "POST",
-				headers: who.write(),
-				body: JSON.stringify({ slug: "tea-shop" }),
-			});
+			expect((await acceptExisting(who, started.sessionId)).status).toBe(200);
 
 			// "on" is not a yes: a string that reads like one would let a client
 			// publish a conversation by accident.
@@ -824,8 +760,6 @@ describe("fireside", () => {
 				[`/api/fireside/${started.sessionId}`, "GET"],
 				[`/api/fireside/${started.sessionId}`, "DELETE"],
 				[`/api/fireside/${started.sessionId}/turn`, "POST"],
-				[`/api/fireside/${started.sessionId}/draft`, "POST"],
-				[`/api/fireside/${started.sessionId}/accept`, "POST"],
 				[`/api/fireside/${started.sessionId}/transcript`, "POST"],
 			] as const) {
 				const result = await json(route, {
@@ -841,17 +775,21 @@ describe("fireside", () => {
 			}
 		});
 
-		it("is a 404 accepting a post that belongs to another grove", async () => {
+		it("is a 404 saving a conversation into a post that belongs to another grove", async () => {
 			const mine = await grove();
 			const theirs = await grove({ posts: [{ slug: "their-post", title: "Not mine" }] });
 			const started = await start(mine);
 
-			const result = await json(`/api/fireside/${started.sessionId}/accept`, {
+			const result = await json("/api/blooms/their-post", {
 				tenant: mine.beta,
 				cookie: mine.cookie,
-				method: "POST",
+				method: "PUT",
 				headers: mine.write(),
-				body: JSON.stringify({ slug: "their-post" }),
+				body: JSON.stringify({
+					title: "Not mine",
+					markdown_content: "words",
+					fireside: { sessionId: started.sessionId, transcriptPublic: false },
+				}),
 			});
 			expect(result.status).toBe(404);
 
@@ -909,7 +847,7 @@ describe("fireside", () => {
 
 			// No key is set in this grove, so both attempts refuse before the model. The
 			// first keeps the writer's words; the retry must not print them again, or the
-			// transcript lies about how much they said and `canDraft` counts doubles.
+			// transcript lies about how much they said.
 			for (let attempt = 0; attempt < 2; attempt += 1) {
 				const response = await request(`/api/fireside/${started.sessionId}/turn`, {
 					tenant: who.beta,

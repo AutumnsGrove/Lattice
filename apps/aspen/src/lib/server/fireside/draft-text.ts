@@ -1,28 +1,14 @@
 /**
- * Reading a draft the way the editor numbers it.
+ * Reading a draft the way the editor numbers its paragraphs.
  *
- * Two jobs, both of which have to agree with something outside this file:
- *
- * 1. **The window the model reads.** Fireside gets the first ~400 words, not the
- *    whole post: a conversation about the *start* of a piece is what the feature
- *    is for, and handing over 4,000 words makes the model summarize instead of
- *    listen. The note about the rest is what turns "I can't see it" into "ask
- *    about a section".
- *
- * 2. **`paragraph:N` anchors for vines.** The editor counts anchors from the
- *    *rendered* preview, `:scope > p` over the markdown's output — direct-child
- *    paragraphs only, so a paragraph inside a blockquote or a list is not one of
- *    the numbered paragraphs. This file reproduces that count from the markdown
- *    source without a parser, and the rules below are the ones that decide it.
- *    Anything it is unsure about is treated as *not a paragraph*, because a vine
- *    that lands on the wrong paragraph is worse than a vine the tool refuses.
+ * The editor counts `paragraph:N` anchors from the *rendered* preview, `:scope >
+ * p` over the markdown's output — direct-child paragraphs only, so a paragraph
+ * inside a blockquote or a list is not one of the numbered paragraphs. This file
+ * reproduces that count from the markdown source without a parser, and the rules
+ * below are the ones that decide it. Anything it is unsure about is treated as
+ * *not a paragraph*, because a vine that lands on the wrong paragraph is worse
+ * than a vine the tool refuses.
  */
-
-/** The continuity line, said only when the draft was longer than the window. */
-export const DRAFT_CONTINUES =
-	"… the post continues from here; ask the writer about a section you cannot see.";
-
-export const DEFAULT_DRAFT_WORDS = 400;
 
 /** Block starts that do not render as a top-level `<p>`. */
 const NOT_A_PARAGRAPH =
@@ -107,70 +93,4 @@ export function findParagraph(
 		}
 	}
 	return undefined;
-}
-
-export interface DraftWindow {
-	text: string;
-	wordCount: number;
-	truncated: boolean;
-}
-
-/** The first `maxWords` words, plus the note about the rest when there is a rest. */
-export function readDraftWindow(markdown: string, maxWords = DEFAULT_DRAFT_WORDS): DraftWindow {
-	const words = markdown.trim().split(/\s+/).filter(Boolean);
-	if (words.length <= maxWords) {
-		return { text: markdown.trim(), wordCount: words.length, truncated: false };
-	}
-	const head = words.slice(0, maxWords).join(" ");
-	return { text: `${head}\n\n${DRAFT_CONTINUES}`, wordCount: words.length, truncated: true };
-}
-
-export interface ResolvedVine {
-	/** `paragraph:N`, resolved here — the model never types an anchor. */
-	anchor: string;
-	text: string;
-}
-
-export type VineResolution = { ok: true; vines: ResolvedVine[] } | { ok: false; message: string };
-
-/**
- * Turn the model's `{ quote, text }` vines into anchored ones, or refuse.
- *
- * A refusal names what is actually in the draft, because that is what lets the
- * model correct itself inside the loop rather than guessing again.
- */
-export function resolveVines(
-	body: string,
-	vines: readonly { quote: string; text: string }[],
-): VineResolution {
-	if (vines.length === 0) return { ok: true, vines: [] };
-
-	const paragraphs = topLevelParagraphs(body);
-	if (paragraphs.length === 0) {
-		return {
-			ok: false,
-			message:
-				"this draft has no paragraphs to anchor a vine to; write the body as prose paragraphs first",
-		};
-	}
-
-	const resolved: ResolvedVine[] = [];
-	for (const vine of vines) {
-		const match = findParagraph(paragraphs, vine.quote);
-		if (match === undefined) {
-			const openers = paragraphs
-				.slice(0, 3)
-				.map(
-					(paragraph, index) => `paragraph ${index + 1}: "${normalise(paragraph).slice(0, 60)}…"`,
-				)
-				.join("; ");
-			return {
-				ok: false,
-				message: `"${normalise(vine.quote).slice(0, 80)}" is not in the draft you proposed. Quote a sentence that is. The draft opens with ${openers}`,
-			};
-		}
-		resolved.push({ anchor: match.anchor, text: vine.text });
-	}
-
-	return { ok: true, vines: resolved };
 }
