@@ -691,7 +691,12 @@
 				</div>
 			</div>
 			{#if draftExcerpt}
-				<pre class="draft-preview" class:expanded={showDraftPreview}>{showDraftPreview
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<pre
+					class="draft-preview"
+					class:expanded={showDraftPreview}
+					tabindex={showDraftPreview ? 0 : undefined}
+					aria-label="Draft preview">{showDraftPreview
 						? draftManager.storedDraft.content
 						: draftExcerpt}</pre>
 			{/if}
@@ -979,8 +984,8 @@
 	.draft-preview {
 		margin: 0.5rem 0 0 2rem;
 		padding: 0.5rem 0.75rem;
-		max-height: 5.5rem;
-		overflow: hidden;
+		/* The excerpt is already short (280 chars + an ellipsis) — show all of it
+		   instead of cutting it off mid-line with no way to scroll. */
 		white-space: pre-wrap;
 		word-break: break-word;
 		font-family: "JetBrains Mono", "Fira Code", monospace;
@@ -991,8 +996,14 @@
 		border-radius: 0.25rem;
 	}
 	.draft-preview.expanded {
-		max-height: 11rem;
+		max-height: min(11rem, 30vh);
 		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+	}
+	.draft-preview.expanded:focus-visible {
+		outline: 2px solid var(--grove-accent-40);
+		outline-offset: 2px;
 	}
 	.draft-undo {
 		background: var(--color-surface-muted, rgba(0, 0, 0, 0.2));
