@@ -27,7 +27,7 @@ service = "grove-pulse-collector"
 
 # Secrets (configured in Cloudflare Dashboard or via wrangler pages secret):
 # - RESEND_API_KEY
-# - ADMIN_EMAILS
+# - WAYFINDER_EMAILS (personal Wayfinder addresses, comma-separated)
 # - ANTHROPIC_API_KEY (legacy - no longer used, kept for compatibility)
 # - DOMAIN_WORKER_URL (URL to the Forage worker: https://forage.m7jv4v7npb.workers.dev - uses DeepSeek v3.2 via OpenRouter)
 # - GROVEAUTH_CLIENT_ID (OAuth client ID)

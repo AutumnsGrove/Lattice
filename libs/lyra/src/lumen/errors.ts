@@ -50,12 +50,18 @@ interface EnvelopeCodeRule {
  * quota that a retry cannot create, or content the scrubber stopped. A provider
  * failure is retryable because the provider is what failed; Lyra's own run then
  * decides how many times is enough.
+ *
+ * `QUOTA_EXCEEDED` is Lyra 0.4.0's `limit` (decision 160): a ceiling the host
+ * enforces, not a client that is forbidden. A daily quota resets at midnight
+ * UTC, so "come back later" is the true story, and 429 is what a plain HTTP
+ * client should do about it — `permission_denied` said 403, which reads as "never".
+ * It stays non-retryable: waiting out a day inside a retry loop is not a retry.
  */
 const ENVELOPE_RULES: Record<LumenErrorCode, EnvelopeCodeRule> = {
 	AUTH_REQUIRED: { code: "permission_denied", retryable: false },
 	INVALID_REQUEST: { code: "bad_request", retryable: false },
 	INVALID_PARAMS: { code: "bad_request", retryable: false },
-	QUOTA_EXCEEDED: { code: "permission_denied", retryable: false },
+	QUOTA_EXCEEDED: { code: "limit", retryable: false },
 	PROVIDER_ERROR: { code: "provider_error", retryable: true },
 	ALL_PROVIDERS_FAILED: { code: "provider_error", retryable: true },
 	UPSTREAM_ERROR: { code: "provider_error", retryable: true },

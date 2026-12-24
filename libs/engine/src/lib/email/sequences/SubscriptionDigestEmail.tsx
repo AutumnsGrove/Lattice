@@ -59,8 +59,10 @@ export function SubscriptionDigestEmail({
 		? `${groveName} just published something new.`
 		: `${groveName} has ${posts.length} new posts since you last visited.`;
 
+	// Signed by the grove, not the platform (#1865): the footer used to read
+	// "— Autumn" on someone else's writing.
 	return (
-		<GroveEmail previewText={preview}>
+		<GroveEmail previewText={preview} signature={`— ${groveName}`}>
 			<GroveParagraph>{greeting}</GroveParagraph>
 			<GroveParagraph>{intro}</GroveParagraph>
 

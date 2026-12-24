@@ -25,12 +25,8 @@ import {
 	thresholdHeaders,
 } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getEndpointLimitByKey } from "@autumnsgrove/lattice/platform/threshold/config";
-import {
-	API_ERRORS,
-	throwGroveError,
-	buildErrorJson,
-	logGroveError,
-} from "@autumnsgrove/lattice/errors";
+import { readWorkerJson } from "$lib/server/export-worker";
+import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
 
 interface StartExportRequest {
 	includeImages?: boolean;
@@ -90,28 +86,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			rateLimitResult = result;
 		}
 
-		// Check for in-progress export
-		const existing = await platform.env.DB.prepare(
-			`SELECT id FROM storage_exports
-       WHERE tenant_id = ? AND status IN ('pending', 'querying', 'assembling', 'uploading', 'notifying')`,
-		)
-			.bind(tenantId)
-			.first<{ id: string }>();
-
-		if (existing) {
-			return json(
-				{
-					...buildErrorJson(API_ERRORS.EXPORT_IN_PROGRESS),
-					exportId: existing.id,
-				},
-				{
-					status: 409,
-					headers: thresholdHeaders(rateLimitResult, RATE_LIMIT.limit),
-				},
-			);
-		}
-
-		// Get tenant info for Durable Object
+		// Get tenant info for the export worker
 		const tenant = await platform.env.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
 			.bind(tenantId)
 			.first<{ subdomain: string }>();
@@ -120,41 +95,18 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API");
 		}
 
-		// Create export record
-		const exportId = crypto.randomUUID();
-		const now = Math.floor(Date.now() / 1000);
-		const expiresAt = now + 7 * 24 * 60 * 60; // 7 days
-
-		await platform.env.DB.prepare(
-			`INSERT INTO storage_exports (id, tenant_id, user_email, include_images, delivery_method, status, progress, created_at, updated_at, expires_at)
-       VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?)`,
-		)
-			.bind(
-				exportId,
-				tenantId,
-				locals.user.email,
-				includeImages ? 1 : 0,
-				deliveryMethod,
-				now,
-				now,
-				expiresAt,
-			)
-			.run();
-
-		// Get Durable Object and start job
-		if (!platform.env.EXPORTS) {
+		if (!platform.env.EXPORT) {
 			throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
 				detail: "Export service not available",
 			});
 		}
 
-		const doId = platform.env.EXPORTS.idFromName(`export:${tenantId}:${exportId}`);
-		const stub = platform.env.EXPORTS.get(doId);
-		const doResponse = await stub.fetch("https://export/start", {
+		// The worker owns the row and the workflow. aspen's job is to have verified
+		// who is asking and which tenant they may export — never to write the record.
+		const startResponse = await platform.env.EXPORT.fetch("https://export/exports", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
-				exportId,
 				tenantId,
 				userEmail: locals.user.email,
 				username: tenant.subdomain,
@@ -163,9 +115,28 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			}),
 		});
 
-		if (!doResponse.ok) {
-			throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
-				detail: "Failed to start export job",
+		const started =
+			(await readWorkerJson<{
+				exportId?: string;
+				status?: string;
+				error?: string;
+				code?: string;
+			}>(startResponse)) ?? {};
+
+		if (!startResponse.ok) {
+			// A non-JSON failure means the worker itself could not answer. Say so
+			// rather than echoing an empty object back as though it were a refusal.
+			if (!started.error) {
+				throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
+					detail: `Export worker returned ${startResponse.status}`,
+				});
+			}
+
+			// 409 means an export is already running, 400 means the request is wrong —
+			// both are the worker's sentences to say, not ours to invent.
+			return json(started, {
+				status: startResponse.status,
+				headers: thresholdHeaders(rateLimitResult, RATE_LIMIT.limit),
 			});
 		}
 
@@ -180,9 +151,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 					tenantId,
 					"data_export",
 					"zip_export_started",
-					JSON.stringify({ exportId, includeImages, deliveryMethod }),
+					JSON.stringify({ exportId: started.exportId, includeImages, deliveryMethod }),
 					locals.user.email,
-					now,
+					Math.floor(Date.now() / 1000),
 				)
 				.run();
 		} catch (e) {
@@ -194,8 +165,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		}
 
 		return json(
-			{ exportId, status: "pending" },
+			{ exportId: started.exportId, status: "pending" },
 			{
+				status: 201,
 				headers: thresholdHeaders(rateLimitResult, RATE_LIMIT.limit),
 			},
 		);

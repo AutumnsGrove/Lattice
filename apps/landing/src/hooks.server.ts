@@ -20,6 +20,7 @@ import {
 	createPulseFlushHook,
 	createPulseErrorHook,
 } from "@autumnsgrove/lattice/pulse";
+import { configureWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
 
 interface SessionRow {
 	id: string;
@@ -34,6 +35,9 @@ interface UserRow {
 }
 
 const landingHandle: Handle = async ({ event, resolve }) => {
+	// Seed the one Wayfinder list from this deployment's bindings.
+	configureWayfinder(event.platform?.env as { WAYFINDER_EMAILS?: string } | undefined);
+
 	// Initialize user as null
 	event.locals.user = null;
 

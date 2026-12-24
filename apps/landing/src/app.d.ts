@@ -33,7 +33,8 @@ declare global {
 				ZEPHYR?: Fetcher;
 				/** Secret for unsubscribe token generation */
 				UNSUBSCRIBE_SECRET?: string;
-				ADMIN_EMAILS: string;
+				/** Personal Wayfinder addresses, comma-separated (secret) */
+				WAYFINDER_EMAILS?: string;
 				/** GroveAuth Service Binding (Heartwood - fast session validation) */
 				AUTH: Fetcher;
 				/** Local-dev-only Wayfinder /arbor bypass via ?demo=<secret> — unset in production */

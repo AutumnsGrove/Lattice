@@ -8,21 +8,32 @@
  *
  * Flow:
  * 1. Query subscriptions where current UTC hour = preferred_hour in their timezone
- * 2. For each eligible subscriber, query pending_notifications for their subscribed groves
- * 3. Group by grove, send one digest email per grove via Zephyr
- * 4. Clean up sent notifications
+ * 2. For each eligible subscriber, take the posts published since their own mark
+ * 3. Send one digest email per subscriber and grove via Zephyr
+ * 4. Move that subscription's mark only if the send worked, then age out old posts
+ *
+ * Delivery is per subscription, not per run: a post stays queued until every
+ * reader has had their hour, so one timezone cannot consume another's copy (#1893).
  */
 
 import { TZDate } from "@date-fns/tz";
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
-import { getOrCreateUnsubscribeToken } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { emitPulseEvent, flushPulse, initPulse } from "@autumnsgrove/lattice/pulse";
+import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config/emails";
+import {
+	getOrCreateUnsubscribeToken,
+	getReplyToAddress,
+	unsubscribeByToken,
+} from "@autumnsgrove/lattice/server/services/subscriptions";
 
 interface Env {
 	DB: D1Database;
 	ZEPHYR: Fetcher;
 	ZEPHYR_API_KEY: string;
 	ZEPHYR_URL: string;
-	UNSUBSCRIBE_BASE_URL: string;
+	UNSUBSCRIBE_PAGE_URL: string;
+	UNSUBSCRIBE_ONE_CLICK_URL: string;
+	PULSE: { fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> };
 }
 
 interface EligibleSubscriber {
@@ -30,6 +41,9 @@ interface EligibleSubscriber {
 	user_id: string;
 	email: string;
 	target_tenant_id: string;
+	/** Newest post this subscription has been sent. Null before migration 132. */
+	last_digest_at: number | null;
+	created_at: number;
 }
 
 interface PendingPost {
@@ -82,7 +96,8 @@ async function getEligibleSubscribers(db: D1Database): Promise<EligibleSubscribe
 
 	const result = await db
 		.prepare(
-			`SELECT id as subscription_id, user_id, email, target_tenant_id
+			`SELECT id as subscription_id, user_id, email, target_tenant_id,
+			        last_digest_at, created_at
 			 FROM subscriptions
 			 WHERE ${conditions}`,
 		)
@@ -93,21 +108,92 @@ async function getEligibleSubscribers(db: D1Database): Promise<EligibleSubscribe
 }
 
 /**
- * Get pending notifications for a specific tenant.
+ * Posts this subscription has not been sent yet.
+ *
+ * Ascending, because the run needs the newest one to move the mark to. A null
+ * mark — a row written before migration 132 — falls back to `created_at`, the
+ * moment the reader subscribed, so nobody is handed a backlog.
  */
-async function getPendingForTenant(db: D1Database, tenantId: string): Promise<PendingPost[]> {
+async function getPendingForTenant(
+	db: D1Database,
+	tenantId: string,
+	since: number,
+): Promise<PendingPost[]> {
 	const result = await db
 		.prepare(
 			`SELECT id, tenant_name, tenant_subdomain, post_slug, post_title,
 			        post_excerpt, post_image, published_at
 			 FROM pending_notifications
-			 WHERE target_tenant_id = ?
-			 ORDER BY published_at DESC`,
+			 WHERE target_tenant_id = ? AND published_at > ?
+			 ORDER BY published_at ASC`,
 		)
-		.bind(tenantId)
+		.bind(tenantId, since)
 		.all<PendingPost>();
 
 	return result.results ?? [];
+}
+
+/**
+ * How long a published post stays available to send.
+ *
+ * A subscriber is eligible at one hour a day, and a weekly cadence (#1895) needs a
+ * week of posts waiting for it, so the queue has to outlive a single run. Thirty
+ * days is the ceiling; nothing here depends on it beyond keeping the table bounded.
+ */
+const PENDING_RETENTION_DAYS = 30;
+
+/**
+ * A key identifying this exact batch of posts.
+ *
+ * The key used to be the date, so two posts published the same day produced the
+ * same key and Zephyr — Resend underneath — silently dropped the second one
+ * (#1862). Hashing the post IDs keeps the key short, different for a different
+ * batch, and identical when the same batch is retried.
+ */
+async function batchKey(posts: PendingPost[]): Promise<string> {
+	const ids = posts
+		.map((post) => post.id)
+		.sort()
+		.join(",");
+	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ids));
+	return [...new Uint8Array(digest)]
+		.slice(0, 8)
+		.map((byte) => byte.toString(16).padStart(2, "0"))
+		.join("");
+}
+
+/**
+ * Move a subscription's mark to the newest post it has been sent.
+ *
+ * Only called after a send succeeded: a failure must leave the mark where it was,
+ * so the same posts come back at the next run. This is what keeps one unreachable
+ * mailbox from costing every other subscriber their copy (#1893).
+ */
+async function advanceMark(
+	db: D1Database,
+	subscriptionId: string,
+	deliveredThrough: number,
+): Promise<void> {
+	await db
+		.prepare(`UPDATE subscriptions SET last_digest_at = ? WHERE id = ?`)
+		.bind(deliveredThrough, subscriptionId)
+		.run();
+}
+
+/**
+ * Drop posts nothing can still need.
+ *
+ * The queue is no longer cleared by a successful send — a post has to stay while
+ * other subscribers' hours come round — so it is bounded by age instead.
+ */
+async function pruneOldPosts(db: D1Database, nowSeconds: number): Promise<number> {
+	const cutoff = nowSeconds - PENDING_RETENTION_DAYS * 24 * 60 * 60;
+	const result = await db
+		.prepare(`DELETE FROM pending_notifications WHERE published_at < ?`)
+		.bind(cutoff)
+		.run();
+
+	return (result.meta as Record<string, number>)?.changes ?? 0;
 }
 
 /**
@@ -118,16 +204,26 @@ async function sendDigestEmail(
 	subscriber: EligibleSubscriber,
 	posts: PendingPost[],
 	unsubscribeUrl: string,
+	batchId: string,
+	replyTo: string | null,
 ): Promise<boolean> {
 	const groveName = posts[0].tenant_name;
 	const groveSubdomain = posts[0].tenant_subdomain;
-	const today = new Date().toISOString().split("T")[0];
 
 	try {
 		const result = await zephyr.send({
 			type: "notification",
 			template: "SubscriptionDigestEmail",
 			to: subscriber.email,
+			// The digest is about someone else's work, so it says so and comes
+			// from Grove rather than from a person. Per-grove identity and
+			// reply-to are #1865.
+			from: GROVE_EMAILS.notifications.address,
+			fromName: `${groveName} (via Grove)`,
+			// Only when the author published one (#1865). Otherwise a reader who
+			// hits reply reaches Grove, which is honest, rather than an address
+			// nobody chose to share.
+			...(replyTo ? { replyTo } : {}),
 			subject:
 				posts.length === 1
 					? `New from ${groveName}: ${posts[0].post_title}`
@@ -145,7 +241,7 @@ async function sendDigestEmail(
 				unsubscribeUrl,
 			},
 			source: "subscription-digest",
-			idempotencyKey: `sub-digest:${subscriber.user_id}:${subscriber.target_tenant_id}:${today}`,
+			idempotencyKey: `sub-digest:${subscriber.user_id}:${subscriber.target_tenant_id}:${batchId}`,
 			headers: {
 				"List-Unsubscribe": `<${unsubscribeUrl}>`,
 				"List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
@@ -162,9 +258,97 @@ async function sendDigestEmail(
 	}
 }
 
+/**
+ * Refuse to start a run that cannot send.
+ *
+ * An unset key hashes the empty string, so every send came back 401 — and the
+ * worker caught it, logged it under `failed`, and reported a finished run. That
+ * is why this never showed up anywhere (#1858). Throwing fails the cron invocation
+ * itself, and the Pulse event is the copy that outlives `wrangler tail`.
+ */
+async function requireZephyrKey(env: Env): Promise<void> {
+	if (env.ZEPHYR_API_KEY) return;
+
+	const detail =
+		"ZEPHYR_API_KEY is not set, so no digest can be sent. Set it with " +
+		"`gw secret apply ZEPHYR_API_KEY --worker grove-subscription-digest`.";
+
+	// A run summary that counts the failure, because the run never gets to the end.
+	console.error(`[Digest] Aborted: 0 sent, 0 failed, 0 notifications cleared. ${detail}`);
+
+	try {
+		initPulse(env.PULSE);
+		emitPulseEvent("error.server", {
+			app: "subscription-digest",
+			metadata: { message: detail, reason: "missing_zephyr_api_key" },
+		});
+		await flushPulse();
+	} catch {
+		// Observability must never break the product it observes.
+	}
+
+	throw new Error(detail);
+}
+
+/** The one path this worker answers over HTTP. */
+const UNSUBSCRIBE_PATH = "/unsubscribe";
+
+/**
+ * One-click unsubscribe, as the mail headers advertise it (#1861).
+ *
+ * RFC 8058 says a client POSTs `List-Unsubscribe=One-Click` to the URL in
+ * `List-Unsubscribe` and that is the whole interaction: no form field, no cookie,
+ * no confirmation page. That POST arrives as a form content type with no Origin
+ * header — exactly what SvelteKit refuses before any application code runs — so
+ * the endpoint lives on the worker that sends the mail rather than on grove.place.
+ *
+ * The other half of the RFC is a person clicking the link, which is a GET. That
+ * one redirects to the page, where they can read who is emailing them before
+ * anything happens.
+ */
+async function handleUnsubscribe(request: Request, env: Env): Promise<Response> {
+	const url = new URL(request.url);
+	if (url.pathname !== UNSUBSCRIBE_PATH) {
+		return new Response("Not found", { status: 404 });
+	}
+
+	const token = url.searchParams.get("token");
+	if (!token) {
+		return new Response("Missing token", { status: 400 });
+	}
+
+	if (request.method === "GET") {
+		return Response.redirect(`${env.UNSUBSCRIBE_PAGE_URL}?token=${encodeURIComponent(token)}`, 302);
+	}
+
+	if (request.method !== "POST") {
+		return new Response("Method not allowed", {
+			status: 405,
+			headers: { Allow: "GET, POST" },
+		});
+	}
+
+	// The body is `List-Unsubscribe=One-Click`; the token is the whole credential,
+	// so the body only has to be ignored safely.
+	await unsubscribeByToken(env.DB, token);
+
+	// 200 even when nothing matched. The request has been honoured and there is
+	// nothing left to do; a 4xx would only make the client try again, and a token
+	// that never matched cannot mean "still subscribed".
+	return new Response("Unsubscribed", {
+		status: 200,
+		headers: { "Cache-Control": "no-store" },
+	});
+}
+
 export default {
+	async fetch(request: Request, env: Env): Promise<Response> {
+		return handleUnsubscribe(request, env);
+	},
 	async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
 		console.log("[Digest] Starting subscription digest run");
+
+		await requireZephyrKey(env);
 
 		const zephyr = new ZephyrClient({
 			baseUrl: env.ZEPHYR_URL,
@@ -188,49 +372,56 @@ export default {
 			byTenant.set(sub.target_tenant_id, group);
 		}
 
-		// 3. For each tenant, get pending posts and send digests
+		// 3. For each tenant, send each eligible subscriber only what they have not
+		// had yet. Posts stay in the queue for other hours' subscribers.
 		let sent = 0;
 		let failed = 0;
-		const processedNotificationIds = new Set<string>();
+		let advanced = 0;
 
 		for (const [tenantId, subscribers] of byTenant) {
-			const posts = await getPendingForTenant(env.DB, tenantId);
-			if (!posts.length) continue;
+			// One lookup per grove per run, not per subscriber.
+			const replyTo = await getReplyToAddress(env.DB, tenantId);
 
-			// Track notification IDs for cleanup
-			for (const post of posts) {
-				processedNotificationIds.add(post.id);
-			}
-
-			// Send to each subscriber for this tenant
 			for (const subscriber of subscribers) {
+				// A null mark predates migration 132; the subscription's own creation is
+				// the honest floor, so a reader is never handed a backlog.
+				const since = subscriber.last_digest_at ?? subscriber.created_at;
+				const posts = await getPendingForTenant(env.DB, tenantId, since);
+				if (!posts.length) continue;
+
+				const batchId = await batchKey(posts);
 				const token = await getOrCreateUnsubscribeToken(env.DB, subscriber.subscription_id);
-				const unsubscribeUrl = `${env.UNSUBSCRIBE_BASE_URL}?token=${token}`;
+				const unsubscribeUrl = `${env.UNSUBSCRIBE_ONE_CLICK_URL}?token=${token}`;
 
-				const success = await sendDigestEmail(zephyr, subscriber, posts, unsubscribeUrl);
-				if (success) {
-					sent++;
-				} else {
+				const success = await sendDigestEmail(
+					zephyr,
+					subscriber,
+					posts,
+					unsubscribeUrl,
+					batchId,
+					replyTo,
+				);
+
+				if (!success) {
+					// The mark stays put, so these posts come back at this subscriber's
+					// next hour instead of being lost (#1862, #1893).
 					failed++;
+					continue;
 				}
+
+				sent++;
+				await advanceMark(env.DB, subscriber.subscription_id, posts[posts.length - 1].published_at);
+				advanced++;
 			}
 		}
 
-		// 4. Clean up processed pending notifications
-		if (processedNotificationIds.size > 0) {
-			const ids = [...processedNotificationIds];
-			// D1 doesn't support IN with > 100 binds, batch if needed
-			for (let i = 0; i < ids.length; i += 100) {
-				const batch = ids.slice(i, i + 100);
-				const placeholders = batch.map(() => "?").join(",");
-				await env.DB.prepare(`DELETE FROM pending_notifications WHERE id IN (${placeholders})`)
-					.bind(...batch)
-					.run();
-			}
-		}
+		// 4. Age out what nothing can need any more. The queue is not cleared by a
+		// successful send: a post has to outlive the other subscribers' hours.
+		const pruned = await pruneOldPosts(env.DB, Math.floor(Date.now() / 1000));
 
 		console.log(
-			`[Digest] Complete: ${sent} sent, ${failed} failed, ${processedNotificationIds.size} notifications cleared`,
+			`[Digest] Complete: ${sent} sent, ${failed} failed, ${advanced} subscribers advanced, ` +
+				`${pruned} old notifications pruned`,
 		);
 	},
 };

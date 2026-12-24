@@ -1,10 +1,10 @@
 /**
- * Every preset carries its voice twice, for two different prompts.
+ * Every preset carries a voice the recipe can write with.
  *
- * The one-shot path builds a JSON-shaped request from `systemPrompt`; the recipe
- * carries `persona` as instructions. They have to agree about how the preset
- * sounds, and neither may be empty — a preset without one would silently write in
- * the professional voice after the cutover.
+ * The one-shot path is gone (#1924), so there is one place a preset's voice can
+ * come from: `persona`. A preset without one would silently write in the
+ * professional voice, and a preset that still carried JSON rules would read as a
+ * prompt in the middle of the instructions.
  */
 
 import { describe, expect, it } from "vitest";

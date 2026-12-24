@@ -4,9 +4,10 @@
 
 import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
 import { logGroveError } from "@autumnsgrove/lattice/errors";
+import { sendAs } from "@autumnsgrove/lattice/platform/config/emails";
 import { HW_SVC_ERRORS } from "../errors.js";
 import type { Env } from "../types.js";
-import { EMAIL_FROM_ADDRESS, EMAIL_FROM_NAME, EMAIL_OTP_EXPIRES_IN } from "../utils/constants.js";
+import { EMAIL_OTP_EXPIRES_IN } from "../utils/constants.js";
 
 export type LoginCodeSendResult = "sent" | "rate_limited" | "failed";
 
@@ -91,8 +92,7 @@ If you didn't ask for this, you can safely ignore this email. No one can sign in
 			subject,
 			html,
 			text,
-			from: EMAIL_FROM_ADDRESS,
-			fromName: EMAIL_FROM_NAME,
+			...sendAs("auth"),
 		});
 
 		if (result.success) return "sent";

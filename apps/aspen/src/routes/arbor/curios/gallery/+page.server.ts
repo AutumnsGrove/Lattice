@@ -1,6 +1,7 @@
 import type { PageServerLoad, Actions } from "./$types";
 import { fail } from "@sveltejs/kit";
-import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
+import { logGroveError } from "@autumnsgrove/lattice/errors";
+import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import {
 	DEFAULT_GALLERY_CONFIG,
 	GRID_STYLE_OPTIONS,
@@ -9,23 +10,24 @@ import {
 	sanitizeCustomCss,
 } from "@autumnsgrove/curios/gallery";
 import { z } from "zod";
-import { parseFormData } from "@autumnsgrove/lattice/server/utils/form-data";
+import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
+import { requireTenantOwner } from "$lib/server/tenant-access";
 
 // ─── Zod schema for gallery config form (Rootwork Phase 3) ──────────
 const GalleryConfigSchema = z.object({
-	enabled: z.string().optional().default("false"),
+	enabled: zCheckbox(),
 	r2Bucket: z.string().optional().default("grove-media"),
 	cdnBaseUrl: z.string().optional().default("https://cdn.grove.place"),
 	galleryTitle: z.string().optional().default(""),
 	galleryDescription: z.string().optional().default(""),
 	itemsPerPage: z.coerce.number().int().min(10).max(100).default(30),
 	sortOrder: z.string().optional().default(DEFAULT_GALLERY_CONFIG.sortOrder),
-	showDescriptions: z.string().optional().default("false"),
-	showDates: z.string().optional().default("false"),
-	showTags: z.string().optional().default("false"),
-	enableLightbox: z.string().optional().default("false"),
-	enableSearch: z.string().optional().default("false"),
-	enableFilters: z.string().optional().default("false"),
+	showDescriptions: zCheckbox(),
+	showDates: zCheckbox(),
+	showTags: zCheckbox(),
+	enableLightbox: zCheckbox(),
+	enableSearch: zCheckbox(),
+	enableFilters: zCheckbox(),
 	gridStyle: z.string().optional().default(DEFAULT_GALLERY_CONFIG.gridStyle),
 	thumbnailSize: z.string().optional().default(DEFAULT_GALLERY_CONFIG.thumbnailSize),
 	customCss: z.string().optional().default(""),
@@ -68,7 +70,8 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 			gridStyles: GRID_STYLE_OPTIONS,
 			sortOrders: SORT_ORDER_OPTIONS,
 			thumbnailSizes: THUMBNAIL_SIZE_OPTIONS,
-			error: "Database not available",
+			error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+			error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 		};
 	}
 
@@ -183,13 +186,21 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 
 export const actions: Actions = {
 	save: async ({ request, platform, locals }) => {
+		const access = await requireTenantOwner(platform, locals);
+		if (!access.ok) {
+			return fail(access.status, {
+				error: access.error.userMessage,
+				error_code: access.error.code,
+			});
+		}
+
 		const db = platform?.env?.CURIO_DB;
 		const tenantId = locals.tenantId;
 
 		if (!db || !tenantId) {
 			return fail(500, {
-				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
-				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
+				error: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.userMessage,
+				error_code: CURIO_ERRORS.CURIO_DB_UNAVAILABLE.code,
 			});
 		}
 
@@ -197,23 +208,23 @@ export const actions: Actions = {
 		const parsed = parseFormData(formData, GalleryConfigSchema);
 		if (!parsed.success) {
 			return fail(400, {
-				error: "Invalid gallery configuration",
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.GALLERY_CONFIG_INVALID.userMessage,
+				error_code: CURIO_ERRORS.GALLERY_CONFIG_INVALID.code,
 			});
 		}
 
 		const d = parsed.data;
-		const enabled = d.enabled === "true";
+		const enabled = d.enabled;
 		const r2Bucket = d.r2Bucket;
 		const galleryTitle = d.galleryTitle || null;
 		const galleryDescription = d.galleryDescription || null;
 		const sortOrder = d.sortOrder;
-		const showDescriptions = d.showDescriptions === "true";
-		const showDates = d.showDates === "true";
-		const showTags = d.showTags === "true";
-		const enableLightbox = d.enableLightbox === "true";
-		const enableSearch = d.enableSearch === "true";
-		const enableFilters = d.enableFilters === "true";
+		const showDescriptions = d.showDescriptions;
+		const showDates = d.showDates;
+		const showTags = d.showTags;
+		const enableLightbox = d.enableLightbox;
+		const enableSearch = d.enableSearch;
+		const enableFilters = d.enableFilters;
 		const gridStyle = d.gridStyle;
 		const thumbnailSize = d.thumbnailSize;
 		const customCss = d.customCss || null;
@@ -289,10 +300,10 @@ export const actions: Actions = {
 
 			return { success: true };
 		} catch (error) {
-			logGroveError("Arbor", ARBOR_ERRORS.SAVE_FAILED, { cause: error });
+			logGroveError("Arbor", CURIO_ERRORS.SAVE_FAILED, { cause: error });
 			return fail(500, {
-				error: ARBOR_ERRORS.SAVE_FAILED.userMessage,
-				error_code: ARBOR_ERRORS.SAVE_FAILED.code,
+				error: CURIO_ERRORS.SAVE_FAILED.userMessage,
+				error_code: CURIO_ERRORS.SAVE_FAILED.code,
 			});
 		}
 	},

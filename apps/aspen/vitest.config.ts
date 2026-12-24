@@ -100,8 +100,8 @@ export default defineConfig({
 								POST_META: { className: "PostMetaDO", useSQLite: true },
 								POST_CONTENT: { className: "PostContentDO", useSQLite: true },
 								SENTINEL: { className: "SentinelDO", useSQLite: true },
-								EXPORTS: { className: "ExportDO", useSQLite: true },
 								THRESHOLD: { className: "ThresholdDO", useSQLite: true },
+								FEED: { className: "FeedDO", useSQLite: true },
 							},
 							// Cross-worker bindings: stubbed at the boundary, each worker
 							// answering from the same STUB_CONTROL namespace (see

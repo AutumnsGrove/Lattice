@@ -20,6 +20,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import {
 	CACHE_KEYS,
+	cacheGeneration,
 	createTenant,
 	json,
 	page,
@@ -39,6 +40,21 @@ interface ResumeBody {
 	messages: { role: string; kind: string; content: string }[];
 	canDraft: boolean;
 	acceptance: { accepted: boolean; slug?: string };
+}
+
+/**
+ * Warm a post's cache and report the generation it was written under.
+ *
+ * The generation matters: a purge *moves* it, so the assertion after a mutation
+ * has to name the key that was actually written, not the new generation's (which
+ * was never written and would pass vacuously). Reading it first is what makes
+ * "the cached copy is gone" mean something.
+ */
+async function warmPostCache(tenantId: string, tenant: string, slug: string): Promise<string> {
+	const generation = await cacheGeneration(tenantId);
+	await page(`/garden/${slug}`, { tenant });
+	expect(await waitForCacheKey(CACHE_KEYS.post(tenantId, slug, generation))).toBe(true);
+	return generation;
 }
 
 /** The writer signed in for these tests: the tenant's owner, by email. */
@@ -441,8 +457,7 @@ describe("fireside", () => {
 				.run();
 
 			// Warm the cache with the private page — the state a purged key has to fix.
-			await page("/garden/tea-shop", { tenant: who.beta });
-			expect(await waitForCacheKey(CACHE_KEYS.post(tenantId, "tea-shop"))).toBe(true);
+			const cached = await warmPostCache(tenantId, who.beta, "tea-shop");
 
 			const published = await json<{
 				transcriptPublic: boolean;
@@ -467,7 +482,7 @@ describe("fireside", () => {
 			expect(published.body.transcript?.entries[1]?.content).toBe("The sign says eight.");
 
 			// A disclosure that stays cached is a disclosure that stays wrong.
-			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop"))).toBeNull();
+			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop", cached))).toBeNull();
 
 			const live = await env.DB.prepare(
 				`SELECT transcript_public, transcript_published_at, expires_at
@@ -518,8 +533,7 @@ describe("fireside", () => {
 
 			// The writer saved the post before accept called in, so the page is sitting
 			// in the cache without a transcript — the state accept has to invalidate.
-			await page("/garden/tea-shop", { tenant: who.beta });
-			expect(await waitForCacheKey(CACHE_KEYS.post(tenantId, "tea-shop"))).toBe(true);
+			const cached = await warmPostCache(tenantId, who.beta, "tea-shop");
 
 			const accepted = await json(`/api/fireside/${started.sessionId}/accept`, {
 				tenant: who.beta,
@@ -532,7 +546,7 @@ describe("fireside", () => {
 
 			// Accept is the same door as the toggle: the cached payload cannot keep
 			// serving a post that does not disclose what it now discloses.
-			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop"))).toBeNull();
+			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop", cached))).toBeNull();
 		});
 
 		it("puts the marker on a cached page even when the transcript stays private", async () => {
@@ -542,8 +556,7 @@ describe("fireside", () => {
 
 			// Cached before the accept, which is the state the purge has to fix: the
 			// marker is derived from the flag, and the flag rides in that payload.
-			await page("/garden/tea-shop", { tenant: who.beta });
-			expect(await waitForCacheKey(CACHE_KEYS.post(tenantId, "tea-shop"))).toBe(true);
+			const cached = await warmPostCache(tenantId, who.beta, "tea-shop");
 
 			const accepted = await json(`/api/fireside/${started.sessionId}/accept`, {
 				tenant: who.beta,
@@ -554,7 +567,7 @@ describe("fireside", () => {
 			});
 			expect(accepted.status).toBe(200);
 
-			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop"))).toBeNull();
+			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop", cached))).toBeNull();
 
 			// And the page a visitor gets next says so, without the conversation.
 			const after = await page("/garden/tea-shop", { tenant: who.beta });
@@ -619,8 +632,7 @@ describe("fireside", () => {
 				body: JSON.stringify({ slug: "tea-shop", transcriptPublic: true }),
 			});
 
-			await page("/garden/tea-shop", { tenant: who.beta });
-			expect(await waitForCacheKey(CACHE_KEYS.post(tenantId, "tea-shop"))).toBe(true);
+			const cached = await warmPostCache(tenantId, who.beta, "tea-shop");
 
 			const deleted = await json<{ deleted: boolean }>(`/api/fireside/${started.sessionId}`, {
 				tenant: who.beta,
@@ -632,7 +644,7 @@ describe("fireside", () => {
 
 			// Deleting the conversation must not leave it readable from the cache until
 			// the TTL runs out: the writer took it down.
-			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop"))).toBeNull();
+			expect(await env.CACHE_KV.get(CACHE_KEYS.post(tenantId, "tea-shop", cached))).toBeNull();
 
 			const after = await page("/garden/tea-shop", { tenant: who.beta });
 			expect(after.html).toContain("written fireside with Wisp");

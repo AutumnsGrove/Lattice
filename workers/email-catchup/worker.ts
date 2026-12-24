@@ -16,6 +16,7 @@
 import { createCloudflareContext } from "@autumnsgrove/infra/cloudflare";
 import type { GroveContext } from "@autumnsgrove/infra";
 import { SEQUENCES, type AudienceType } from "@autumnsgrove/lattice/email";
+import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config/emails";
 import { Resend } from "resend";
 
 // =============================================================================
@@ -201,9 +202,10 @@ async function processOverdueEmails(ctx: GroveContext, env: Env) {
 
 			const subject = emailConfig?.subject || `Day ${nextStage} from Grove`;
 
-			// Send via Resend
+			// Send via Resend. The catch-up is a letter, so it comes from Autumn
+			// deliberately — the sender lives in the engine's table.
 			const response = await resend.emails.send({
-				from: "Autumn <autumn@grove.place>",
+				from: GROVE_EMAILS.autumn.from,
 				to: user.email,
 				subject,
 				html: emailContent.html,

@@ -19,6 +19,7 @@ import {
 import type { PageServerLoad } from "./$types.js";
 import { linkPolicyFromContext } from "$lib/server/link-policy";
 import { isBetaDeployment } from "$lib/server/beta";
+import { postCacheKey, readPostCacheGeneration } from "$lib/server/post-cache";
 import { listMessages } from "$lib/server/fireside/session";
 import { buildTranscript, type TranscriptEntry } from "$lib/server/fireside/transcript";
 
@@ -120,9 +121,6 @@ export const load: PageServerLoad = async ({ params, locals, platform, setHeader
 		context?.type === "tenant" &&
 		emailsMatch(context.tenant.ownerId, locals.user.email);
 
-	// Cache key includes tenant for multi-tenant isolation
-	const cacheKey = tenantId ? `garden:${tenantId}:${slug}` : `garden:_:${slug}`;
-
 	// The writer's own switch for the transcript. Read per request and never cached:
 	// the session belongs to a person, so it must not ride in the payload every
 	// visitor shares. Beta only, because the route that flips it is 404 elsewhere.
@@ -136,14 +134,24 @@ export const load: PageServerLoad = async ({ params, locals, platform, setHeader
 		const kv = platform?.env?.CACHE_KV;
 		const db = platform?.env?.DB;
 
-		// If we have KV, use getOrSet pattern for caching
-		if (kv && db && tenantId) {
-			const cachedPost = await cache.getOrSet<CachedPost | null>(kv, cacheKey, {
-				ttl: CACHE_TTL_SECONDS,
-				compute: async () => {
-					return await fetchAndProcessPost(slug, tenantId, db, authorName);
+		// The key carries the tenant (isolation) and its current generation, so a
+		// purge in flight cannot be re-cached underneath it — see
+		// lib/server/post-cache.ts for why a delete alone does not hold.
+		// `null` generation means the counter could not be read — skip the cache
+		// rather than guess a key. A cold read is cheaper than a stale unpublish.
+		const generation = kv && db && tenantId ? await readPostCacheGeneration(kv, tenantId) : null;
+
+		if (kv && db && tenantId && generation !== null) {
+			const cachedPost = await cache.getOrSet<CachedPost | null>(
+				kv,
+				postCacheKey(tenantId, generation, slug),
+				{
+					ttl: CACHE_TTL_SECONDS,
+					compute: async () => {
+						return await fetchAndProcessPost(slug, tenantId, db, authorName);
+					},
 				},
-			});
+			);
 
 			if (cachedPost) {
 				// Demo mode also personalizes the rendered header (demo chip),

@@ -5,6 +5,7 @@
  */
 
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { sendAs } from "@autumnsgrove/lattice/platform/config/emails";
 
 const DEFAULT_ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev";
 
@@ -27,6 +28,7 @@ export async function sendEmail(params: {
     html: params.html,
     text: params.text,
     type: "verification",
+    ...sendAs("auth"),
   });
 
   if (!result.success) {

@@ -78,6 +78,12 @@ declare global {
 				/** KV Namespace for caching */
 				CACHE_KV: KVNamespace;
 
+				/**
+				 * Feed queue — a published post fans out to each subscriber's FeedDO
+				 * (#1548). Optional so a local stack without the queue still boots.
+				 */
+				FEED_QUEUE?: Queue;
+
 				/** R2 Bucket for images and media */
 				IMAGES: R2Bucket;
 
@@ -93,6 +99,9 @@ declare global {
 				/** TenantDO - Per-tenant Durable Object for config, drafts, analytics */
 				TENANTS: DurableObjectNamespace;
 
+				/** FeedDO - this reader's following feed (#1548) */
+				FEED?: DurableObjectNamespace;
+
 				/** PostMetaDO - Per-post reactions, views, real-time presence */
 				POST_META: DurableObjectNamespace;
 
@@ -101,9 +110,6 @@ declare global {
 
 				/** SentinelDO - Stress test coordination (long-running tests, WebSocket updates) */
 				SENTINEL: DurableObjectNamespace;
-
-				/** ExportDO - Per-export zip assembly job (alarm-based, long-running) */
-				EXPORTS: DurableObjectNamespace;
 
 				/** ThresholdDO - Per-identifier rate limiting (Loom pattern) */
 				THRESHOLD?: DurableObjectNamespace;
@@ -117,7 +123,8 @@ declare global {
 				ZEPHYR_API_KEY?: string;
 				/** Zephyr email gateway URL */
 				ZEPHYR_URL?: string;
-				ALLOWED_ADMIN_EMAILS?: string;
+				/** Personal Wayfinder addresses, comma-separated (secret) */
+				WAYFINDER_EMAILS?: string;
 
 				// Cloudflare API for CDN cache purging
 				/** Cloudflare API token with zone:cache_purge permission */
@@ -135,6 +142,14 @@ declare global {
 
 				/** Lumen service binding - the timeline recipe's model slot posts here */
 				LUMEN?: Fetcher;
+
+				/**
+				 * Export — the grove-export worker, which owns the Export V4 workflow.
+				 * A service binding, not a Durable Object: a WorkflowEntrypoint class cannot
+				 * be exported from the SvelteKit entry point. aspen verifies the session and
+				 * tenant, then asks the worker to start, report on, or cancel a job.
+				 */
+				EXPORT?: Fetcher;
 
 				/** The caller key Lumen accepts (X-API-Key), never a provider's key */
 				LUMEN_API_KEY?: string;

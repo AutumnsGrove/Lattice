@@ -12,29 +12,57 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
 import {
+	getSubscriptionTarget,
 	subscribe,
 	unsubscribe,
 	isSubscribed,
 } from "@autumnsgrove/lattice/server/services/subscriptions";
-import { validateUUID } from "@autumnsgrove/lattice/utils/validation";
+import { emailsMatch } from "@autumnsgrove/lattice/utils/user";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
+
+/**
+ * Refuse the two subscriptions that cannot work, before writing a row.
+ *
+ * `locals.tenantId` is the grove being *served* — it comes from the subdomain in
+ * the URL — not the reader's home grove, so comparing against it rejected every
+ * subscribe as "your own grove" (#1859). Ownership is the tenant row's `email`,
+ * the same check Arbor uses to decide who may administer a grove.
+ *
+ * The tenant lookup doubles as validation: IDs are UUIDs for groves created
+ * through onboarding and slugs for older ones, so existence is a question for
+ * the table, not a format regex.
+ */
+async function assertCanSubscribe(
+	db: D1Database,
+	tenantId: string,
+	readerEmail: string | null | undefined,
+): Promise<void> {
+	const target = await getSubscriptionTarget(db, tenantId);
+
+	if (!target) {
+		throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API", {
+			detail: "Subscription target tenant not found",
+		});
+	}
+
+	if (emailsMatch(target.ownerEmail, readerEmail)) {
+		throwGroveError(400, API_ERRORS.INVALID_REQUEST_BODY, "API", {
+			detail: "Cannot subscribe to your own grove",
+		});
+	}
+}
 
 export const POST: RequestHandler = async ({ params, request, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 
 	const tenantId = params.tenantId;
-	if (!tenantId || !validateUUID(tenantId)) {
-		throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
-	}
+	if (!tenantId) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
 	const db = platform?.env?.DB;
 	if (!db) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 
-	// Prevent subscribing to your own grove
-	if (locals.tenantId && tenantId === locals.tenantId) {
-		throwGroveError(400, API_ERRORS.INVALID_REQUEST_BODY, "API");
-	}
+	await assertCanSubscribe(db, tenantId, locals.user.email);
 
 	// Rate limit: 30 subscription actions per hour
 	const threshold = createThreshold(platform?.env, { identifier: locals.user.id });
@@ -69,9 +97,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 
 	const tenantId = params.tenantId;
-	if (!tenantId || !validateUUID(tenantId)) {
-		throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
-	}
+	if (!tenantId) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
 	const db = platform?.env?.DB;
 	if (!db) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
@@ -105,9 +131,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 
 	const tenantId = params.tenantId;
-	if (!tenantId || !validateUUID(tenantId)) {
-		throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
-	}
+	if (!tenantId) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
 	const db = platform?.env?.DB;
 	if (!db) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");

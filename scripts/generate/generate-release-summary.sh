@@ -5,8 +5,15 @@
 # Generates meaningful release summaries using LLM analysis of git commits.
 # Integrates with the auto-tag workflow to create summaries for each version.
 #
-# Usage: ./scripts/generate-release-summary.sh <version-tag> [previous-tag]
+# Usage: ./scripts/generate-release-summary.sh <version-tag> [previous-tag] [label]
 # Example: ./scripts/generate-release-summary.sh v0.9.0 v0.8.6
+#
+# A release tag carries its package (`lattice/v1.3.0`, `curios/v0.2.0`), because
+# two packages can release on the same day (#1927). The tag is the git ref the
+# commit range is taken from; the label is what the summary is *called* — the
+# file name, the `version` field, and the row in `snapshots/history.csv` that the
+# journey page joins against. Without a label the tag is used for both, which is
+# what every release before #1927 did.
 #
 # Requirements:
 # - OPENROUTER_API_KEY environment variable
@@ -39,9 +46,16 @@ if [ -z "$1" ]; then
 fi
 
 VERSION_TAG="$1"
+LABEL="${3:-$1}"
 PREVIOUS_TAG="${2:-}"
 
-echo -e "${CYAN}🌲 Generating Release Summary for $VERSION_TAG${NC}"
+# `--strict` as any argument: refuse to write a fallback summary.
+STRICT=false
+for arg in "$@"; do
+    if [ "$arg" = "--strict" ]; then STRICT=true; fi
+done
+
+echo -e "${CYAN}🌲 Generating Release Summary for $LABEL (tag $VERSION_TAG)${NC}"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 
@@ -54,16 +68,54 @@ cd "$PROJECT_ROOT"
 if [ -z "$PREVIOUS_TAG" ]; then
     echo -e "Finding previous version tag..."
 
-    # Get all tags sorted by version
-    PREV_TAG=$(git tag -l 'v*' --sort=-v:refname | grep -v "^$VERSION_TAG$" | head -1)
+    # Previous release of the *same* package. A tag is `<package>/v<version>`
+    # (#1927), and the versions of two packages interleave; picking the highest
+    # tag in the repository would put curios' work in the engine's range.
+    #
+    # The engine is the exception: its releases up to and including 1.2.3 are
+    # bare `v<version>` tags, so a `lattice/v*` glob alone would find none of
+    # them and summarise the whole repository instead of one release.
+    #
+    # The two shapes are searched in order, never together: `--sort=-v:refname`
+    # compares the whole ref, and `v` sorts above `l`, so a combined list puts
+    # `v1.2.3` ahead of `lattice/v1.4.0` and every release after 1.3.0 would
+    # summarise 1.2.3's range again (#1934 review).
+    # Only tags reachable from this release count, so a tag pushed out of order
+    # cannot become the range's start.
+    MERGED=()
+    if git rev-parse --verify --quiet "$VERSION_TAG" >/dev/null 2>&1; then
+        MERGED=(--merged "$VERSION_TAG")
+    fi
+
+    PACKAGE="${VERSION_TAG%%/*}"
+    if [ "$PACKAGE" = "$VERSION_TAG" ]; then
+        PREV_TAG=$(git tag -l 'v*' --sort=-v:refname "${MERGED[@]}" \
+            | grep -v "^$VERSION_TAG$" | head -1)
+    else
+        PREV_TAG=$(git tag -l "$PACKAGE/v*" --sort=-v:refname "${MERGED[@]}" \
+            | grep -v "^$VERSION_TAG$" | head -1)
+        # Only the engine has a history in the older shape, and only until its
+        # first `<package>/v*` tag exists.
+        if [ -z "$PREV_TAG" ] && [ "$PACKAGE" = "lattice" ]; then
+            PREV_TAG=$(git tag -l 'v*' --sort=-v:refname "${MERGED[@]}" \
+                | grep -v "^$VERSION_TAG$" | head -1)
+        fi
+    fi
 
     if [ -z "$PREV_TAG" ]; then
-        echo -e "${YELLOW}No previous tag found. Using initial commit.${NC}"
+        echo -e "${YELLOW}No previous tag found. Using the initial commit.${NC}"
+        # The range is built from PREVIOUS_TAG, and this branch used to set only
+        # PREV_TAG — so a first release measured `..<tag>`, which is empty. That
+        # exited 0 quietly until #1939 made it fatal, at which point every first
+        # release of a package would have failed the summary step.
+        #
+        # The root commit itself sits outside `root..tag`, so a first release is
+        # summarised from the second commit onward. Worth knowing, not worth the
+        # `${root}^` that does not exist.
         PREV_TAG=$(git rev-list --max-parents=0 HEAD)
-    else
-        PREVIOUS_TAG="$PREV_TAG"
-        echo -e "Previous tag: ${GREEN}$PREVIOUS_TAG${NC}"
     fi
+    PREVIOUS_TAG="$PREV_TAG"
+    echo -e "Previous ref: ${GREEN}$PREVIOUS_TAG${NC}"
 else
     echo -e "Using provided previous tag: ${GREEN}$PREVIOUS_TAG${NC}"
 fi
@@ -87,8 +139,10 @@ fi
 COMMITS=$(git log "$COMMIT_RANGE" --format="%s" --no-merges 2>/dev/null || echo "")
 
 if [ -z "$COMMITS" ]; then
-    echo -e "${YELLOW}No commits found in range${NC}"
-    exit 0
+    echo -e "${RED}No commits found in range $COMMIT_RANGE${NC}"
+    echo -e "${YELLOW}That means the previous ref is wrong, not that the release was quiet.${NC}"
+    echo -e "${YELLOW}Check it exists: git rev-parse $PREVIOUS_TAG${NC}"
+    exit 1
 fi
 
 COMMIT_COUNT=$(echo "$COMMITS" | wc -l | tr -d ' ')
@@ -138,11 +192,34 @@ if [ -z "$OPENROUTER_API_KEY" ]; then
     echo -e "${RED}Error: OPENROUTER_API_KEY environment variable not set${NC}"
     echo -e "${YELLOW}Skipping LLM summary generation${NC}"
 
+    # No key is the same outcome as a failed call, and strict has to cover it: a
+    # renamed or unset secret would otherwise quietly replace a real summary with
+    # a generated sentence, which is the one thing --strict is for.
+    if [ "$STRICT" = "true" ]; then
+        echo -e "${RED}--strict: refusing to write a fallback summary${NC}"
+        exit 1
+    fi
+
     # Create basic summary without LLM
     SUMMARY="Version $VERSION_TAG includes $FEAT_COUNT new features, $FIX_COUNT bug fixes, and $REFACTOR_COUNT refactoring changes."
+    MODEL_ID=""
 else
-    # Prepare commit list for LLM (limit to 100 most recent to avoid token limits)
-    COMMIT_LIST=$(echo "$COMMITS" | head -100)
+    # The cap used to be 100 "to avoid token limits", which was true for the model
+    # this was written for and is not for the registry's (a million-token window).
+    # It was also throwing away the *oldest* commits, so a release covering months
+    # of work described the last few weeks of it.
+    #
+    # A range wider than the cap is sampled evenly rather than truncated: the newest
+    # 400 of 740 commits is a summary of the last few months wearing the label of a
+    # release that covers six.
+    COMMIT_TOTAL=$(echo "$COMMITS" | wc -l | tr -d ' ')
+    if [ "$COMMIT_TOTAL" -gt 400 ]; then
+        SAMPLE_STEP=$(( (COMMIT_TOTAL + 399) / 400 ))
+        COMMIT_LIST=$(echo "$COMMITS" | awk -v step="$SAMPLE_STEP" 'NR % step == 1')
+        echo -e "  Sampling ${GREEN}$(echo "$COMMIT_LIST" | wc -l | tr -d ' ')${NC} of $COMMIT_TOTAL commits (every ${SAMPLE_STEP}th)"
+    else
+        COMMIT_LIST="$COMMITS"
+    fi
 
     # Prepare architecturally significant chore commits for the prompt
     ARCH_CHORE_PROMPT=""
@@ -187,37 +264,134 @@ GOOD EXAMPLES:
 Respond with ONLY the summary text. No labels, no markdown formatting.
 EOF
 
-    # Call OpenRouter API
-    # Using deepseek-v3.2 for cost-effectiveness (~$0.55/million tokens)
-    RESPONSE=$(curl -s https://openrouter.ai/api/v1/chat/completions \
-        -H "Content-Type: application/json" \
-        -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-        -H "HTTP-Referer: https://grove.place" \
-        -H "X-Title: Grove Release Summary Generator" \
-        -d "{
-            \"model\": \"deepseek/deepseek-v3.2\",
-            \"messages\": [
-                {
-                    \"role\": \"user\",
-                    \"content\": $(echo "$PROMPT" | jq -Rs .)
-                }
-            ],
-            \"temperature\": 0.5,
-            \"max_tokens\": 300
-        }")
+    # The model comes from the registry, never from here. Grove's standing
+    # decision is that the registry owns model choice, prices and fallbacks, and
+    # a hardcoded id in a shell script rots silently — this one was still naming
+    # deepseek-v3.2 long after the timeline had moved to v4.1 (#1938).
+    #
+    # The fallback is the same id, so a missing registry file degrades to a
+    # pinned model rather than to no summary at all.
+    MODEL_ID=$(jq -r '.models.DEEPSEEK_V4_1_FLASH_1214.id // empty' \
+        "$PROJECT_ROOT/libs/lumen-registry/src/data/models.json" 2>/dev/null || true)
+    if [ -z "$MODEL_ID" ]; then
+        MODEL_ID="deepseek/deepseek-v4.1-flash-1214"
+        echo -e "${YELLOW}Registry unreadable; falling back to $MODEL_ID${NC}"
+    fi
+    echo -e "  Model: ${GREEN}$MODEL_ID${NC}"
 
-    # Extract summary from response
-    SUMMARY=$(echo "$RESPONSE" | jq -r '.choices[0].message.content' 2>/dev/null || echo "")
+    # The body goes to a file and the status to a variable: a request that returns
+    # nothing usable used to report "Unknown error", which says nothing about
+    # whether the key was wrong, the payload was rejected, or the network failed.
+    #
+    # One attempt is not enough. On 2026-12-04 two runs came back HTTP 200 with an
+    # empty body, and a third came back with a summary cut off mid-word at 291
+    # characters — the same truncation, further along. Neither is a wrong key or a
+    # bad payload, so the answer is to ask again rather than report a failure
+    # nobody can act on. An error the API actually names is not retried.
+    ATTEMPT=1
+    MAX_ATTEMPTS=3
+    SUMMARY=""
+    HTTP_STATUS=""
+    RESPONSE=""
+    while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+        RESPONSE_FILE=$(mktemp)
+        HTTP_STATUS=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' --max-time 180 \
+            https://openrouter.ai/api/v1/chat/completions \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+            -H "HTTP-Referer: https://grove.place" \
+            -H "X-Title: Grove Release Summary Generator" \
+            -d "{
+                \"model\": \"$MODEL_ID\",
+                \"messages\": [
+                    {
+                        \"role\": \"user\",
+                        \"content\": $(echo "$PROMPT" | jq -Rs .)
+                    }
+                ],
+                \"temperature\": 0.5,
+                \"max_tokens\": 900
+            }" || true)
+        RESPONSE=$(cat "$RESPONSE_FILE" 2>/dev/null || true)
+        rm -f "$RESPONSE_FILE"
+
+        SUMMARY=$(printf '%s' "$RESPONSE" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
+        ERROR_MESSAGE=$(printf '%s' "$RESPONSE" | jq -r '.error.message // empty' 2>/dev/null || true)
+        FINISH_REASON=$(printf '%s' "$RESPONSE" | jq -r '.choices[0].finish_reason // empty' 2>/dev/null || true)
+
+        # A named error will say the same thing however many times we ask.
+        if [ -n "$ERROR_MESSAGE" ]; then break; fi
+
+        # `finish_reason` is the provider's own answer to "did this finish", so it
+        # is believed first: `length` means it hit a cap and the text is cut, and
+        # anything else it names means it is done. Judgment only takes over when
+        # the provider gave no signal at all, and then narrowly — text ending on a
+        # word character stopped mid-word, while prose ends on punctuation, a
+        # bracket, or an emoji (#1941 review: the earlier check rejected valid
+        # summaries that ended in `)`, `*` or `…`).
+        if [ -n "$SUMMARY" ] && [ "$SUMMARY" != "null" ]; then
+            if [ "$FINISH_REASON" = "length" ]; then
+                : # hit the cap; ask again
+            elif [ -n "$FINISH_REASON" ]; then
+                break
+            else
+                case "$SUMMARY" in
+                    *[a-zA-Z0-9]) : ;; # ends mid-word, with nothing else to go on
+                    *) break ;;
+                esac
+            fi
+        fi
+
+        ATTEMPT=$((ATTEMPT + 1))
+        if [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; then
+            echo -e "${YELLOW}Attempt $((ATTEMPT - 1))/$MAX_ATTEMPTS came back incomplete (HTTP $HTTP_STATUS); asking again${NC}"
+            SUMMARY=""
+            sleep 5
+        fi
+    done
+
+    # Every attempt came back cut off. The last one is still in SUMMARY, and
+    # leaving it there counted as success — so --strict would have accepted half
+    # a sentence, and a release page would have shown one. Nothing whole is the
+    # same as nothing.
+    # Same rule as the loop, applied to whatever the last attempt left behind, so
+    # an exhausted run cannot hand half a sentence to strict (or to a page).
+    if [ -n "$SUMMARY" ]; then
+        if [ "$FINISH_REASON" = "length" ]; then
+            SUMMARY=""
+        elif [ -z "$FINISH_REASON" ]; then
+            case "$SUMMARY" in
+                *[a-zA-Z0-9]) SUMMARY="" ;;
+            esac
+        fi
+    fi
 
     if [ -z "$SUMMARY" ] || [ "$SUMMARY" = "null" ]; then
         echo -e "${RED}Error: Failed to generate summary${NC}"
 
         # Extract only error message (avoid logging sensitive data)
-        ERROR_MSG=$(echo "$RESPONSE" | jq -r '.error.message // "Unknown error"' 2>/dev/null || echo "API call failed")
-        echo -e "${YELLOW}Error: $ERROR_MSG${NC}"
+        echo -e "${YELLOW}HTTP $HTTP_STATUS${NC}"
+        ERROR_MSG=$(echo "$RESPONSE" | jq -r '.error.message // empty' 2>/dev/null || true)
+        if [ -n "$ERROR_MSG" ]; then
+            echo -e "${YELLOW}OpenRouter: $ERROR_MSG${NC}"
+        else
+            # Not JSON, or JSON we cannot read. The first few hundred bytes are
+            # what turns "Unknown error" into an answer.
+            echo -e "${YELLOW}Body: $(printf '%s' "$RESPONSE" | head -c 400)${NC}"
+        fi
 
-        # Fallback to basic summary
+        # Fallback to basic summary. Nothing answered, so the record must not
+        # credit the model that was asked — a summary attributed to a model that
+        # never wrote it is worse than one attributed to nothing.
         SUMMARY="Version $VERSION_TAG includes $FEAT_COUNT new features, $FIX_COUNT bug fixes, and $REFACTOR_COUNT refactoring changes."
+        MODEL_ID=""
+        # The release run tolerates a fallback (a release page with a plain
+        # sentence beats a failed release). A regeneration does not: it would be
+        # replacing a real summary with a worse one and committing that.
+        if [ "$STRICT" = "true" ]; then
+            echo -e "${RED}--strict: refusing to write a fallback summary${NC}"
+            exit 1
+        fi
     else
         echo -e "${GREEN}✓ Summary generated${NC}"
     fi
@@ -281,7 +455,15 @@ fi
 
 echo -e "Creating JSON summary..."
 
-OUTPUT_FILE="$SUMMARIES_DIR/${VERSION_TAG}.json"
+OUTPUT_FILE="$SUMMARIES_DIR/${LABEL}.json"
+
+# `null` when nothing answered, the id when something did. An empty string would
+# read as "a model with no name wrote this", which is not what happened.
+if [ -n "${MODEL_ID:-}" ]; then
+    MODEL_JSON=$(printf '%s' "$MODEL_ID" | jq -Rs .)
+else
+    MODEL_JSON=null
+fi
 
 # Build JSON arrays for each type
 to_json_array() {
@@ -306,7 +488,8 @@ SCOPES_JSON=$(to_json_array "$ALL_SCOPES")
 # Create JSON structure
 cat > "$OUTPUT_FILE" <<EOF
 {
-  "version": "${VERSION_TAG}",
+  "version": "${LABEL}",
+  "model": ${MODEL_JSON},
   "date": "${COMMIT_DATE}",
   "commitHash": "${COMMIT_HASH}",
   "summary": $(echo "$SUMMARY" | jq -Rs .),

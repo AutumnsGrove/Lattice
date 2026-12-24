@@ -1,4 +1,5 @@
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { sendAs } from "@autumnsgrove/lattice/platform/config/emails";
 import { getWelcomeEmailHtml, getWelcomeEmailText } from "./templates";
 import { generateUnsubscribeUrl } from "./tokens";
 
@@ -29,6 +30,7 @@ export async function sendWelcomeEmail(
 		template: "raw",
 		to: toEmail,
 		subject: "Welcome to Grove 🌿",
+		...sendAs("support"),
 		html: getWelcomeEmailHtml(unsubscribeUrl),
 		text: getWelcomeEmailText(unsubscribeUrl),
 		headers: {

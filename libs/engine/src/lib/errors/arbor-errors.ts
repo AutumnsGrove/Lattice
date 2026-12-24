@@ -52,6 +52,15 @@ export const ARBOR_ERRORS = {
 		adminMessage: "Tenant context missing in arbor route that requires it.",
 	},
 
+	NOT_TENANT_OWNER: {
+		code: "GROVE-ARBOR-024",
+		category: "user" as const,
+		userMessage: "That grove isn't yours, so there's nothing here for you to change.",
+		adminMessage:
+			"Signed-in user attempted a write on a tenant they do not own. " +
+			"Form actions run before the arbor layout's ownership redirect, so the action must check.",
+	},
+
 	GREENHOUSE_REQUIRED: {
 		code: "GROVE-ARBOR-023",
 		category: "user" as const,

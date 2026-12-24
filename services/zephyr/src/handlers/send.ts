@@ -20,6 +20,7 @@ import { renderTemplate } from "../templates";
 import { sendWithRetry } from "../providers/resend";
 import { logToD1 } from "../logging/d1";
 import { ZEPHYR_ERRORS, logZephyrError } from "../errors";
+import { sendAs } from "@autumnsgrove/lattice/platform/config/emails";
 
 export async function sendHandler(c: Context<{ Bindings: Env }>) {
   const startTime = Date.now();
@@ -192,11 +193,13 @@ export async function sendHandler(c: Context<{ Bindings: Env }>) {
     }
 
     // Step 5: Send via provider with retry
+    // A caller that names no sender gets Grove. Letters name theirs.
+    const defaultSender = sendAs("support");
     const providerResult = await sendWithRetry(
       c.env.RESEND_API_KEY,
       {
-        from: request.from || c.env.DEFAULT_FROM_EMAIL || "autumn@grove.place",
-        fromName: request.fromName || c.env.DEFAULT_FROM_NAME || "Autumn",
+        from: request.from || defaultSender.from,
+        fromName: request.fromName || defaultSender.fromName,
         to: request.to,
         toName: request.toName,
         subject,

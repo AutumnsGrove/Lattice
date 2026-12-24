@@ -3,7 +3,7 @@
 	import GlassCard from "@autumnsgrove/lattice/ui/components/ui/GlassCard.svelte";
 	import GlassButton from "@autumnsgrove/lattice/ui/components/ui/GlassButton.svelte";
 	import Badge from "@autumnsgrove/lattice/ui/components/ui/Badge.svelte";
-	import { toast } from "@autumnsgrove/lattice/ui/components/ui/toast";
+	import { announceFormResult, toast } from "@autumnsgrove/lattice/ui/components/ui/toast";
 	import GuestbookPreview from "@autumnsgrove/curios/guestbook/GuestbookPreview.svelte";
 	import "@autumnsgrove/lattice/styles/fonts-optional.css";
 	import { featureIcons, stateIcons, navIcons } from "@autumnsgrove/prism/icons";
@@ -73,11 +73,10 @@
 
 	// Show toast on form result
 	$effect(() => {
-		if (form?.success) {
-			toast.success("Guestbook settings saved!");
-		} else if (form?.error) {
-			toast.error("Failed to save", { description: form.error });
-		}
+		announceFormResult(form, {
+			success: "Guestbook settings saved",
+			failure: "Couldn't save guestbook settings",
+		});
 	});
 
 	async function loadPendingEntries() {
@@ -218,10 +217,18 @@
 
 	<!-- Tabs -->
 	<div class="tab-bar">
-		<button class="tab" class:active={activeTab === "settings"} onclick={() => switchTab("settings")}>
+		<button
+			class="tab"
+			class:active={activeTab === "settings"}
+			onclick={() => switchTab("settings")}
+		>
 			Settings
 		</button>
-		<button class="tab" class:active={activeTab === "moderation"} onclick={() => switchTab("moderation")}>
+		<button
+			class="tab"
+			class:active={activeTab === "moderation"}
+			onclick={() => switchTab("moderation")}
+		>
 			Moderation
 			{#if data.stats.pendingEntries > 0}
 				<Badge variant="destructive" class="pending-badge">{data.stats.pendingEntries}</Badge>
@@ -278,35 +285,139 @@
 </div>
 
 <style>
-	.guestbook-admin { max-width: 800px; margin: 0 auto; }
-	.page-header { margin-bottom: 2rem; }
-	.header-top { margin-bottom: 1rem; }
-	.title-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
-	:global(.header-icon) { width: 2rem; height: 2rem; color: var(--color-primary); }
-	h1 { font-size: 2rem; font-weight: 700; color: var(--color-text); margin: 0; }
-	.subtitle { color: var(--color-text-muted); font-size: 1rem; line-height: 1.6; }
+	.guestbook-admin {
+		max-width: 800px;
+		margin: 0 auto;
+	}
+	.page-header {
+		margin-bottom: 2rem;
+	}
+	.header-top {
+		margin-bottom: 1rem;
+	}
+	.title-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 0.5rem;
+	}
+	:global(.header-icon) {
+		width: 2rem;
+		height: 2rem;
+		color: var(--color-primary);
+	}
+	h1 {
+		font-size: 2rem;
+		font-weight: 700;
+		color: var(--color-text);
+		margin: 0;
+	}
+	.subtitle {
+		color: var(--color-text-muted);
+		font-size: 1rem;
+		line-height: 1.6;
+	}
 
-	.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
-	:global(.stat-card) { text-align: center; padding: 1.25rem !important; }
-	.stat-value { font-size: 2rem; font-weight: 700; color: var(--color-text); line-height: 1; margin-bottom: 0.25rem; }
-	.stat-value.pending-value { color: var(--color-primary); }
-	.stat-label { font-size: 0.85rem; color: var(--color-text-muted); }
+	.stats-row {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+	:global(.stat-card) {
+		text-align: center;
+		padding: 1.25rem !important;
+	}
+	.stat-value {
+		font-size: 2rem;
+		font-weight: 700;
+		color: var(--color-text);
+		line-height: 1;
+		margin-bottom: 0.25rem;
+	}
+	.stat-value.pending-value {
+		color: var(--color-primary);
+	}
+	.stat-label {
+		font-size: 0.85rem;
+		color: var(--color-text-muted);
+	}
 
-	.tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--color-border, #e5e7eb); margin-bottom: 1.5rem; }
-	.tab { padding: 0.75rem 1.5rem; background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-size: 0.95rem; color: var(--color-text-muted); display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease; }
-	.tab:hover { color: var(--color-text); }
-	.tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 500; }
-	:global(.pending-badge) { font-size: 0.7rem !important; padding: 0.1rem 0.4rem !important; min-width: 1.25rem; text-align: center; }
+	.tab-bar {
+		display: flex;
+		gap: 0;
+		border-bottom: 1px solid var(--color-border, #e5e7eb);
+		margin-bottom: 1.5rem;
+	}
+	.tab {
+		padding: 0.75rem 1.5rem;
+		background: transparent;
+		border: none;
+		border-bottom: 2px solid transparent;
+		cursor: pointer;
+		font-size: 0.95rem;
+		color: var(--color-text-muted);
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		transition: all 0.2s ease;
+	}
+	.tab:hover {
+		color: var(--color-text);
+	}
+	.tab.active {
+		color: var(--color-primary);
+		border-bottom-color: var(--color-primary);
+		font-weight: 500;
+	}
+	:global(.pending-badge) {
+		font-size: 0.7rem !important;
+		padding: 0.1rem 0.4rem !important;
+		min-width: 1.25rem;
+		text-align: center;
+	}
 
-	.preview-section { margin-bottom: 1.5rem; border: 1px solid var(--color-border, #e5e7eb); border-radius: 0.75rem; overflow: hidden; }
-	.preview-toggle { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; cursor: pointer; font-size: 0.9rem; font-weight: 500; color: var(--color-text-muted); list-style: none; user-select: none; transition: color 0.15s ease; }
-	.preview-toggle::-webkit-details-marker { display: none; }
-	.preview-toggle:hover { color: var(--color-text); }
-	:global(.preview-card) { margin: 0 0.75rem 0.75rem !important; padding: 1rem !important; }
+	.preview-section {
+		margin-bottom: 1.5rem;
+		border: 1px solid var(--color-border, #e5e7eb);
+		border-radius: 0.75rem;
+		overflow: hidden;
+	}
+	.preview-toggle {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.75rem 1rem;
+		cursor: pointer;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--color-text-muted);
+		list-style: none;
+		user-select: none;
+		transition: color 0.15s ease;
+	}
+	.preview-toggle::-webkit-details-marker {
+		display: none;
+	}
+	.preview-toggle:hover {
+		color: var(--color-text);
+	}
+	:global(.preview-card) {
+		margin: 0 0.75rem 0.75rem !important;
+		padding: 1rem !important;
+	}
 
 	@media (max-width: 640px) {
-		.stats-row { grid-template-columns: 1fr; gap: 0.5rem; }
-		.title-row { flex-wrap: wrap; }
-		.tab { padding: 0.75rem 1rem; font-size: 0.9rem; }
+		.stats-row {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+		.title-row {
+			flex-wrap: wrap;
+		}
+		.tab {
+			padding: 0.75rem 1rem;
+			font-size: 0.9rem;
+		}
 	}
 </style>

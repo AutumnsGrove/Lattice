@@ -6,6 +6,7 @@
  * then reads it back to verify it's retrievable. Returns inline success/failure.
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json, type RequestHandler } from "@sveltejs/kit";
 import {
 	setTimelineToken,
@@ -24,18 +25,10 @@ const WARDEN_CANONICAL_KEYS: Record<string, string> = {
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.DB; // Core DB for SecretsManager (tenant_secrets, tenants)
 	const curioDb = platform?.env?.CURIO_DB; // Curio DB for timeline_curio_config
-	const tenantId = locals.tenantId;
+	const tenantId = await assertTenantOwner(platform, locals, "timeline-save-token");
 
 	if (!db || !curioDb) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
-	}
-
-	if (!tenantId) {
-		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
-	}
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
 	const body = (await request.json()) as {

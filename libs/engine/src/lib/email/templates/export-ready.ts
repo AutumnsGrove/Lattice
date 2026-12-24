@@ -7,12 +7,18 @@
 
 export function getExportReadyEmail(params: {
 	name: string;
-	downloadUrl: string;
+	/**
+	 * The export's own page, not the zip. A URL that answers with an attachment
+	 * is at the mercy of how a mail client treats the click — a link preview or
+	 * an overlay can swallow it and show nothing (#1884). A page opens
+	 * everywhere, and the download happens from a button on it.
+	 */
+	exportUrl: string;
 	itemCounts: { posts: number; pages: number; images: number };
 	fileSize: string;
 	expiresAt: string;
 }): { subject: string; html: string; text: string } {
-	const { name, downloadUrl, itemCounts, fileSize, expiresAt } = params;
+	const { name, exportUrl, itemCounts, fileSize, expiresAt } = params;
 
 	const subject = "Your Grove export is ready";
 
@@ -60,15 +66,15 @@ export function getExportReadyEmail(params: {
     </tr>
     <tr>
       <td align="center" style="padding-top: 30px;">
-        <a href="${downloadUrl}" style="display: inline-block; padding: 14px 28px; background-color: #16a34a; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
-          Download Your Export →
+        <a href="${exportUrl}" style="display: inline-block; padding: 14px 28px; background-color: #16a34a; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
+          Open your export →
         </a>
       </td>
     </tr>
     <tr>
       <td align="center" style="padding-top: 20px;">
         <p style="margin: 0; font-size: 13px; color: rgba(61, 41, 20, 0.5); line-height: 1.5;">
-          This link leads to your account where you can download the file.<br>
+          The download button is on that page, along with what's inside.<br>
           Your export will be available until ${expiresAt}.
         </p>
       </td>
@@ -100,7 +106,9 @@ Hey ${name}! Your export is packed and waiting:
 - ${itemCounts.images} images
 - Total size: ${fileSize}
 
-Download it here: ${downloadUrl}
+Open your export here: ${exportUrl}
+
+The download button is on that page, along with what's inside.
 
 Your export will be available until ${expiresAt}.
 

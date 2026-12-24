@@ -7,6 +7,11 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+	getReplyToAddress,
+	getSubscriptionTarget,
+	queueDigestPost,
+	REPLY_TO_SETTING_KEY,
+	setReplyToAddress,
 	subscribe,
 	unsubscribe,
 	unsubscribeByToken,
@@ -39,6 +44,98 @@ function createMockDB(overrides?: {
 		})),
 	} as unknown as D1Database;
 }
+
+// ── getSubscriptionTarget ─────────────────────────────────────────────────
+
+describe("getSubscriptionTarget", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("returns the grove name and owner email", async () => {
+		const db = createMockDB({
+			firstResult: {
+				id: "0b0d6d0e-0000-4000-8000-000000000001",
+				name: "Dante",
+				owner_email: "dante@example.com",
+			},
+		});
+
+		const target = await getSubscriptionTarget(db, "0b0d6d0e-0000-4000-8000-000000000001");
+
+		expect(target).toEqual({
+			id: "0b0d6d0e-0000-4000-8000-000000000001",
+			name: "Dante",
+			ownerEmail: "dante@example.com",
+		});
+	});
+
+	it("returns null when no active tenant has that id", async () => {
+		const db = createMockDB({ firstResult: null });
+
+		expect(await getSubscriptionTarget(db, "no-such-grove")).toBeNull();
+	});
+});
+
+// ── queueDigestPost ───────────────────────────────────────────────────────
+
+describe("queueDigestPost", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("writes the grove's name and address onto the row", async () => {
+		const db = createMockDB({
+			firstResult: { display_name: "Dante's Grove", subdomain: "dantedino" },
+			runChanges: 1,
+		});
+
+		const queued = await queueDigestPost(db, {
+			targetTenantId: "tenant-1",
+			slug: "a-new-post",
+			title: "A New Post",
+			excerpt: "An excerpt",
+			image: "https://cdn.example/image.jpg",
+			publishedAt: 1_700_000_000,
+		});
+
+		expect(queued).toBe(true);
+		const insert = vi.mocked(db.prepare).mock.calls.at(-1)?.[0] as string;
+		expect(insert).toContain("INSERT OR IGNORE INTO pending_notifications");
+	});
+
+	it("is idempotent — a row already waiting counts as not queued", async () => {
+		// `INSERT OR IGNORE` reports zero changes when (tenant, slug) is already there.
+		const db = createMockDB({
+			firstResult: { display_name: "Dante's Grove", subdomain: "dantedino" },
+			runChanges: 0,
+		});
+
+		const queued = await queueDigestPost(db, {
+			targetTenantId: "tenant-1",
+			slug: "a-new-post",
+			title: "A New Post",
+		});
+
+		expect(queued).toBe(false);
+	});
+
+	it("queues nothing when the grove is gone", async () => {
+		const db = createMockDB({ firstResult: null });
+
+		expect(await queueDigestPost(db, { targetTenantId: "gone", slug: "post", title: "Post" })).toBe(
+			false,
+		);
+	});
+
+	it("never throws — a broken insert cannot fail the publish", async () => {
+		const db = {
+			prepare: vi.fn(() => {
+				throw new Error("D1 unavailable");
+			}),
+		} as unknown as D1Database;
+
+		await expect(
+			queueDigestPost(db, { targetTenantId: "tenant-1", slug: "post", title: "Post" }),
+		).resolves.toBe(false);
+	});
+});
 
 // ── subscribe ──────────────────────────────────────────────────────────────
 
@@ -98,13 +195,17 @@ describe("subscribe", () => {
 describe("unsubscribe", () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it("should delete and return true when subscription exists", async () => {
+	it("should delete tokens before the subscription", async () => {
 		const db = createMockDB({ runChanges: 1 });
 
 		const result = await unsubscribe(db, "user-1", "tenant-1");
 
 		expect(result).toBe(true);
-		expect(db.prepare).toHaveBeenCalledWith(expect.stringContaining("DELETE FROM subscriptions"));
+		// D1 has foreign keys off by default, so the cascade in the migration does
+		// not run: the tokens have to go explicitly (#1861).
+		const statements = vi.mocked(db.prepare).mock.calls.map((call) => call[0] as string);
+		expect(statements[0]).toContain("DELETE FROM subscription_unsubscribe_tokens");
+		expect(statements[1]).toContain("DELETE FROM subscriptions");
 	});
 
 	it("should return false when subscription doesn't exist", async () => {
@@ -144,10 +245,7 @@ describe("lookupUnsubscribeToken", () => {
 	beforeEach(() => vi.clearAllMocks());
 
 	it("should return grove name for valid token", async () => {
-		const now = Math.floor(Date.now() / 1000);
-		const db = createMockDB({
-			firstResult: { token_created: now - 100, grove_name: "Autumn's Grove" },
-		});
+		const db = createMockDB({ firstResult: { grove_name: "Autumn's Grove" } });
 
 		const result = await lookupUnsubscribeToken(db, "valid-token");
 
@@ -162,33 +260,22 @@ describe("lookupUnsubscribeToken", () => {
 		expect(result).toBeNull();
 	});
 
-	it("should return null for expired token (>30 days)", async () => {
-		const thirtyOneDaysAgo = Math.floor(Date.now() / 1000) - 31 * 24 * 60 * 60;
+	it("should still resolve a token issued months ago", async () => {
+		// Tokens do not expire (#1861): a dead link that claims success while the
+		// digest keeps arriving is worse than a link that keeps working.
 		const db = createMockDB({
-			firstResult: { token_created: thirtyOneDaysAgo, grove_name: "Old Grove" },
+			firstResult: { grove_name: "Old Grove" },
 		});
 
-		const result = await lookupUnsubscribeToken(db, "expired-token");
+		const result = await lookupUnsubscribeToken(db, "old-token");
 
-		expect(result).toBeNull();
-	});
-
-	it("should return grove name for token at exactly 30 days (still valid)", async () => {
-		const exactlyThirtyDays = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
-		const db = createMockDB({
-			firstResult: { token_created: exactlyThirtyDays, grove_name: "Edge Grove" },
-		});
-
-		const result = await lookupUnsubscribeToken(db, "edge-token");
-
-		expect(result).toEqual({ groveName: "Edge Grove" });
+		expect(result).toEqual({ groveName: "Old Grove" });
+		const sql = vi.mocked(db.prepare).mock.calls[0]?.[0] as string;
+		expect(sql).not.toContain("created_at");
 	});
 
 	it("should fall back to 'this grove' when display_name is null", async () => {
-		const now = Math.floor(Date.now() / 1000);
-		const db = createMockDB({
-			firstResult: { token_created: now - 100, grove_name: null },
-		});
+		const db = createMockDB({ firstResult: { grove_name: null } });
 
 		const result = await lookupUnsubscribeToken(db, "valid-token");
 
@@ -201,18 +288,19 @@ describe("lookupUnsubscribeToken", () => {
 describe("unsubscribeByToken", () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it("should delete subscription for valid token", async () => {
-		const now = Math.floor(Date.now() / 1000);
+	it("should delete the subscription and its tokens for a valid token", async () => {
 		const db = createMockDB({
-			firstResult: { id: "sub-1", token_created: now - 100, grove_name: "Test Grove" },
+			firstResult: { id: "sub-1", grove_name: "Test Grove" },
 		});
 
 		const result = await unsubscribeByToken(db, "valid-token");
 
 		expect(result.success).toBe(true);
 		expect(result.groveName).toBe("Test Grove");
-		// Should have called prepare twice: first for lookup, then for delete
-		expect(db.prepare).toHaveBeenCalledTimes(2);
+		const statements = vi.mocked(db.prepare).mock.calls.map((call) => call[0] as string);
+		expect(statements).toHaveLength(3);
+		expect(statements[1]).toContain("DELETE FROM subscription_unsubscribe_tokens");
+		expect(statements[2]).toContain("DELETE FROM subscriptions");
 	});
 
 	it("should return success=false for nonexistent token", async () => {
@@ -223,16 +311,12 @@ describe("unsubscribeByToken", () => {
 		expect(result.success).toBe(false);
 	});
 
-	it("should return success=false for expired token", async () => {
-		const thirtyOneDaysAgo = Math.floor(Date.now() / 1000) - 31 * 24 * 60 * 60;
-		const db = createMockDB({
-			firstResult: { id: "sub-1", token_created: thirtyOneDaysAgo, grove_name: "Old" },
-		});
+	it("should be idempotent — a second call finds nothing and still reports no error", async () => {
+		const db = createMockDB({ firstResult: null });
 
-		const result = await unsubscribeByToken(db, "expired-token");
+		const result = await unsubscribeByToken(db, "already-used-token");
 
-		expect(result.success).toBe(false);
-		// Should NOT have called delete
+		expect(result).toEqual({ success: false });
 		expect(db.prepare).toHaveBeenCalledTimes(1);
 	});
 });
@@ -401,5 +485,59 @@ describe("getOrCreateUnsubscribeToken", () => {
 		expect(typeof token).toBe("string");
 		// Should prepare twice: SELECT then INSERT
 		expect(db.prepare).toHaveBeenCalledTimes(2);
+	});
+});
+
+// ── reply-to address (#1865) ───────────────────────────────────────────────
+
+describe("getReplyToAddress", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("returns the address the author published", async () => {
+		const db = createMockDB({ firstResult: { setting_value: "dante@example.com" } });
+
+		expect(await getReplyToAddress(db, "tenant-1")).toBe("dante@example.com");
+	});
+
+	it("returns null when nothing is set, so no Reply-To is sent", async () => {
+		// The owner's account address is their login identity; it is never used here.
+		const db = createMockDB({ firstResult: null });
+
+		expect(await getReplyToAddress(db, "tenant-1")).toBeNull();
+	});
+
+	it("treats a blank value as unset", async () => {
+		const db = createMockDB({ firstResult: { setting_value: "   " } });
+
+		expect(await getReplyToAddress(db, "tenant-1")).toBeNull();
+	});
+});
+
+describe("setReplyToAddress", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("upserts the setting", async () => {
+		const db = createMockDB({ runChanges: 1 });
+
+		await setReplyToAddress(db, "tenant-1", " dante@example.com ");
+
+		const sql = vi.mocked(db.prepare).mock.calls[0]?.[0] as string;
+		expect(sql).toContain("INSERT INTO site_settings");
+		expect(sql).toContain("ON CONFLICT");
+		const statement = vi.mocked(db.prepare).mock.results[0].value;
+		expect(statement.bind.mock.calls[0]).toEqual([
+			"tenant-1",
+			REPLY_TO_SETTING_KEY,
+			"dante@example.com",
+		]);
+	});
+
+	it("clears the row rather than storing an empty string", async () => {
+		const db = createMockDB();
+
+		await setReplyToAddress(db, "tenant-1", "");
+
+		const sql = vi.mocked(db.prepare).mock.calls[0]?.[0] as string;
+		expect(sql).toContain("DELETE FROM site_settings");
 	});
 });

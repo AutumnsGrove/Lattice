@@ -9,6 +9,7 @@
  * just stores the results. This keeps costs at zero (no CF Image Resizing needed).
  */
 
+import { assertTenantOwner } from "$lib/server/tenant-access";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
@@ -20,18 +21,14 @@ interface BackfillRow {
 }
 
 /**
- * GET /api/curios/gallery/backfill
+ * The backlog of images with no thumbnail, dominant colour or dimensions yet.
  *
- * Returns gallery images that are missing thumbnails, dominant colors, or dimensions.
- * The admin page uses this list to process each image client-side.
+ * Admin-only: it names the tenant's unprocessed images and their CDN URLs, and
+ * its only caller is the Arbor image panel, which processes each one client-side.
  */
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
-	const tenantId = locals.tenantId;
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-backfill");
 
 	if (!db || !tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
@@ -88,11 +85,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const db = platform?.env?.CURIO_DB;
 	const images = platform?.env?.IMAGES as R2Bucket | undefined;
-	const tenantId = locals.tenantId;
-
-	if (!locals.user) {
-		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	}
+	const tenantId = await assertTenantOwner(platform, locals, "gallery-backfill");
 
 	if (!db || !tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");

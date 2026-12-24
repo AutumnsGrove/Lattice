@@ -83,7 +83,8 @@
 				</div>
 				<h1 class="text-xl font-serif text-foreground mb-3">Already unsubscribed</h1>
 				<p class="text-foreground-muted font-sans mb-6">
-					It looks like you've already been unsubscribed, or this link has expired.
+					This link isn't attached to a live subscription — either you've already unsubscribed, or
+					the subscription was removed. Nothing else is being sent.
 				</p>
 				<a
 					href="/"

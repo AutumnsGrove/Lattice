@@ -20,11 +20,11 @@ import { LOOM_ERRORS, logLoomError } from "./errors.js";
  * Creates a deterministic ID from the string using `idFromName`.
  */
 export function getLoomStub<T extends Rpc.DurableObjectBranded>(
-  namespace: DurableObjectNamespace<T>,
-  name: string,
+	namespace: DurableObjectNamespace<T>,
+	name: string,
 ): DurableObjectStub<T> {
-  const id = namespace.idFromName(name);
-  return namespace.get(id);
+	const id = namespace.idFromName(name);
+	return namespace.get(id);
 }
 
 /**
@@ -32,11 +32,11 @@ export function getLoomStub<T extends Rpc.DurableObjectBranded>(
  * Used when you have an existing DO ID as a string.
  */
 export function getLoomStubById<T extends Rpc.DurableObjectBranded>(
-  namespace: DurableObjectNamespace<T>,
-  hexId: string,
+	namespace: DurableObjectNamespace<T>,
+	hexId: string,
 ): DurableObjectStub<T> {
-  const id = namespace.idFromString(hexId);
-  return namespace.get(id);
+	const id = namespace.idFromString(hexId);
+	return namespace.get(id);
 }
 
 /**
@@ -44,22 +44,22 @@ export function getLoomStubById<T extends Rpc.DurableObjectBranded>(
  * Handles URL construction and JSON content-type headers.
  */
 export async function loomFetch(
-  stub: DurableObjectStub,
-  path: string,
-  method: string = "GET",
-  body?: unknown,
+	stub: DurableObjectStub,
+	path: string,
+	method: string = "GET",
+	body?: unknown,
 ): Promise<Response> {
-  const url = new URL(path, "https://do-internal");
-  const init: RequestInit = {
-    method,
-    headers: { "Content-Type": "application/json" },
-  };
+	const url = new URL(path, "https://do-internal");
+	const init: RequestInit = {
+		method,
+		headers: { "Content-Type": "application/json" },
+	};
 
-  if (body !== undefined && method !== "GET" && method !== "HEAD") {
-    init.body = JSON.stringify(body);
-  }
+	if (body !== undefined && method !== "GET" && method !== "HEAD") {
+		init.body = JSON.stringify(body);
+	}
 
-  return stub.fetch(url.toString(), init);
+	return stub.fetch(url.toString(), init);
 }
 
 /**
@@ -67,16 +67,16 @@ export async function loomFetch(
  * Throws if the response is not ok.
  */
 export async function loomFetchJson<T>(
-  stub: DurableObjectStub,
-  path: string,
-  method: string = "GET",
-  body?: unknown,
+	stub: DurableObjectStub,
+	path: string,
+	method: string = "GET",
+	body?: unknown,
 ): Promise<T> {
-  const response = await loomFetch(stub, path, method, body);
-  if (!response.ok) {
-    const error = await response.text();
-    logLoomError(LOOM_ERRORS.HANDLER_ERROR, { path, method, status: response.status, error });
-    throw new Error(`Loom fetch failed (${response.status}): ${error}`);
-  }
-  return response.json() as Promise<T>;
+	const response = await loomFetch(stub, path, method, body);
+	if (!response.ok) {
+		const error = await response.text();
+		logLoomError(LOOM_ERRORS.HANDLER_ERROR, { path, method, status: response.status, error });
+		throw new Error(`Loom fetch failed (${response.status}): ${error}`);
+	}
+	return response.json() as Promise<T>;
 }

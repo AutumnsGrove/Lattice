@@ -28,7 +28,7 @@
 import type { TierKey } from "$lib/platform/config/tiers.js";
 import { safeDecryptToken, isEncryptedToken } from "$lib/server/encryption.js";
 
-import { assertToolSupport, getTaskConfig } from "./config.js";
+import { assertToolSupport, getTaskConfig, resolveModelId } from "./config.js";
 import { LumenError } from "./errors.js";
 import { runSongbird } from "./songbird.js";
 import { preprocess, type PreprocessResult } from "./pipeline/preprocessor.js";
@@ -141,13 +141,20 @@ export class LumenClient {
 		// 4. Get task config for defaults
 		const taskConfig = getTaskConfig(request.task);
 
+		// 4a. A stored model ID may have been retired since it was chosen. Ask for
+		//     its successor rather than refusing an ID the registry no longer knows:
+		//     a tenant's pinned timeline model must not brick the night.
+		const modelOverride = request.options?.model
+			? resolveModelId(request.options.model)
+			: undefined;
+
 		// 4b. A tool call to a model that cannot call tools fails silently — it
 		//     just returns prose and the loop ends having done nothing. Refuse it
 		//     while the model is still a value we can name.
 		if (request.options?.tools?.length) {
 			assertToolSupport(
 				request.task,
-				request.options.model ?? taskConfig.primaryModel,
+				modelOverride ?? taskConfig.primaryModel,
 				request.options.toolChoice,
 			);
 		}
@@ -158,7 +165,7 @@ export class LumenClient {
 			preprocessResult.messages,
 			this.providers,
 			{
-				model: request.options?.model,
+				model: modelOverride,
 				maxTokens: request.options?.maxTokens ?? taskConfig.defaultMaxTokens,
 				temperature: request.options?.temperature ?? taskConfig.defaultTemperature,
 				apiKeyOverride: request.options?.tenantApiKey,
@@ -230,8 +237,8 @@ export class LumenClient {
 			});
 		}
 
-		// 5. Stream response
-		const model = request.options?.model ?? taskConfig.primaryModel;
+		// 5. Stream response (a retired ID streams from its successor, as in run)
+		const model = resolveModelId(request.options?.model ?? taskConfig.primaryModel);
 
 		if (request.options?.tools?.length) {
 			assertToolSupport(request.task, model, request.options.toolChoice);

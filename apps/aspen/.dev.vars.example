@@ -6,8 +6,9 @@
 # Generate with: openssl rand -hex 32
 SESSION_SECRET=your_session_secret_here
 
-# Admin email addresses (comma-separated) for arbor access
-ALLOWED_ADMIN_EMAILS=you@example.com
+# Personal Wayfinder addresses (comma-separated) for arbor access.
+# The platform's own address is always a Wayfinder; this only adds yours.
+WAYFINDER_EMAILS=you@example.com
 
 # GroveAuth (Heartwood) OAuth client credentials
 # Get from Heartwood config or use dev values

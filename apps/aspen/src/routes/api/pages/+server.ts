@@ -1,7 +1,7 @@
 import { json, error } from "@sveltejs/kit";
 import { sanitizeObject } from "@autumnsgrove/lattice/utils/validation";
 import { renderMarkdown } from "@autumnsgrove/grove-markdown";
-import { getTenantDb, now } from "@autumnsgrove/lattice/server/services/database";
+import { getTenantDb, unixNow } from "@autumnsgrove/lattice/server/services/database";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
@@ -121,7 +121,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// Generate HTML from markdown (renderMarkdown handles sanitization)
 		const html_content = renderMarkdown(data.markdown_content);
 
-		const timestamp = now();
+		// Unix seconds, not an ISO string: `pages.created_at`/`updated_at` are INTEGER
+		// columns that every reader multiplies by 1000 (#1880).
+		const timestamp = unixNow();
 
 		// Insert using TenantDb (automatically adds tenant_id and generates id)
 		// The UNIQUE(tenant_id, slug) constraint will catch any race conditions

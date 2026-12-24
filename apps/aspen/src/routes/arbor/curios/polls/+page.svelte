@@ -2,7 +2,7 @@
 	import { enhance } from "$app/forms";
 	import GlassCard from "@autumnsgrove/lattice/ui/components/ui/GlassCard.svelte";
 	import GlassButton from "@autumnsgrove/lattice/ui/components/ui/GlassButton.svelte";
-	import { toast } from "@autumnsgrove/lattice/ui/components/ui/toast";
+	import { announceFormResult } from "@autumnsgrove/lattice/ui/components/ui/toast";
 	import { metricIcons, navIcons, actionIcons, featureIcons } from "@autumnsgrove/prism/icons";
 	import {
 		POLL_TYPE_OPTIONS,
@@ -30,20 +30,15 @@
 		{ text: "", emoji: "", color: "" },
 	]);
 
-	// Show toast
+	// Show toast. Each action returns its own message, so the copy lives with the
+	// action that knows what happened rather than in a flag read here.
 	$effect(() => {
+		announceFormResult(form);
+
+		// Closing the form is UI state; the toast above is the words.
 		if (form?.success && form?.pollCreated) {
-			toast.success("Poll created!");
 			showCreateForm = false;
 			resetForm();
-		} else if (form?.success && form?.pollRemoved) {
-			toast.success("Poll deleted.");
-		} else if (form?.success && form?.pollArchived) {
-			toast.success("Poll archived.");
-		} else if (form?.success && form?.pollDuplicated) {
-			toast.success("Poll duplicated!");
-		} else if (form?.error) {
-			toast.error("Failed", { description: form.error });
 		}
 	});
 

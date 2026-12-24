@@ -7,8 +7,18 @@
 	import Waystone from "@autumnsgrove/lattice/ui/components/ui/Waystone.svelte";
 	import GroveTerm from "@autumnsgrove/lattice/components/terminology/GroveTerm.svelte";
 	import { featureIcons, navIcons, actionIcons, stateIcons } from "@autumnsgrove/prism/icons";
+	import { announceFormResult } from "@autumnsgrove/lattice/ui/components/ui/toast";
 
 	const { data, form }: { data: PageData; form: ActionData } = $props();
+
+	// Save feedback. Gallery was the one panel still answering with a banner that
+	// outlived the moment — the other three toast, so this does too.
+	$effect(() => {
+		announceFormResult(form, {
+			success: "Gallery settings saved",
+			failure: "Couldn't save gallery settings",
+		});
+	});
 
 	// Form state - initialized and synced with data via $effect
 	let enabled = $state(false);
@@ -107,20 +117,6 @@
 			</div>
 		</GlassCard>
 	</div>
-
-	{#if form?.error}
-		<div class="alert alert-error">
-			<stateIcons.alertCircle class="alert-icon" />
-			<span>{form.error}</span>
-		</div>
-	{/if}
-
-	{#if form?.success}
-		<div class="alert alert-success">
-			<stateIcons.checkCircle2 class="alert-icon" />
-			<span>Configuration saved successfully!</span>
-		</div>
-	{/if}
 
 	<form
 		method="POST"
@@ -488,34 +484,6 @@
 		font-size: 0.8rem;
 		color: var(--color-muted-foreground);
 		margin-top: 0.25rem;
-	}
-
-	/* Alerts */
-	.alert {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 1rem;
-		border-radius: 0.75rem;
-		margin-bottom: 1.5rem;
-	}
-
-	.alert-error {
-		background: hsl(var(--destructive) / 0.1);
-		border: 1px solid hsl(var(--destructive) / 0.2);
-		color: hsl(var(--destructive));
-	}
-
-	.alert-success {
-		background: var(--grove-accent-10);
-		border: 1px solid var(--grove-accent-30);
-		color: var(--grove-accent);
-	}
-
-	:global(.alert-icon) {
-		width: 1.25rem;
-		height: 1.25rem;
-		flex-shrink: 0;
 	}
 
 	/* Sections */

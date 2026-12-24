@@ -72,7 +72,7 @@ describe("Task Routing", () => {
 			const result = routeTask("generation", providers);
 
 			expect(result.provider).toBe("openrouter");
-			expect(result.model).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1017);
+			expect(result.model).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1214);
 		});
 
 		it("should use first available fallback when primary unavailable", () => {
@@ -110,6 +110,18 @@ describe("Task Routing", () => {
 			const result = routeTask("generation", providers, "custom/model");
 
 			expect(result.model).toBe("custom/model");
+			expect(result.provider).toBe("openrouter");
+		});
+
+		it("should route a retired model ID to the model that replaced it", () => {
+			const providers: ProviderRegistry = {
+				openrouter: createMockProvider("openrouter"),
+			};
+
+			const result = routeTask("agent", providers, "deepseek/deepseek-v4.1-flash-1017");
+
+			expect(result.model).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1214);
+			// Still an override, so a retired snapshot does not start falling back.
 			expect(result.provider).toBe("openrouter");
 		});
 	});
@@ -162,6 +174,21 @@ describe("Fallback Execution", () => {
 
 			expect(result.provider).toBe("openrouter");
 			expect(result.response.content).toContain("openrouter");
+		});
+
+		it("should send the successor for a retired model override", async () => {
+			const mockProvider = createMockProvider("openrouter");
+			const providers: ProviderRegistry = { openrouter: mockProvider };
+
+			await executeWithFallback("agent", [{ role: "user", content: "Hello" }], providers, {
+				model: "deepseek/deepseek-v4.1-flash-1017",
+			});
+
+			expect(mockProvider.inference).toHaveBeenCalledWith(
+				MODELS.DEEPSEEK_V4_1_FLASH_1214,
+				expect.any(Array),
+				expect.anything(),
+			);
 		});
 
 		it("should apply custom options", async () => {

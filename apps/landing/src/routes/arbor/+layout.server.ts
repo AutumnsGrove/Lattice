@@ -1,7 +1,7 @@
 import { redirect, error } from "@sveltejs/kit";
 import type { LayoutServerLoad } from "./$types";
 import { loadChannelMessages } from "@autumnsgrove/lattice/services";
-import { isWayfinder, WAYFINDER_EMAILS } from "@autumnsgrove/lattice/platform/config";
+import { isWayfinder, WAYFINDER_PLATFORM_EMAIL } from "@autumnsgrove/lattice/platform/config";
 
 /**
  * Admin Layout Server
@@ -34,7 +34,7 @@ function isDemoRequest(
 function getDemoWayfinderUser() {
 	return {
 		id: "demo-wayfinder-001",
-		email: WAYFINDER_EMAILS[0],
+		email: WAYFINDER_PLATFORM_EMAIL,
 		name: "Demo Wayfinder",
 		is_admin: true,
 	};

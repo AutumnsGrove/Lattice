@@ -1,6 +1,6 @@
 {
 	"name": "@autumnsgrove/curios",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "Grove Curios — gallery, guestbook, polls, timeline interactive widgets.",
 	"author": "AutumnsGrove",
 	"license": "AGPL-3.0-only",
@@ -14,6 +14,10 @@
 		".": {
 			"types": "./src/index.ts",
 			"default": "./src/index.ts"
+		},
+		"./errors": {
+			"types": "./src/errors.ts",
+			"default": "./src/errors.ts"
 		},
 		"./gallery": {
 			"types": "./src/gallery/index.ts",
@@ -38,6 +42,10 @@
 		"./timeline": {
 			"types": "./src/timeline/index.ts",
 			"default": "./src/timeline/index.ts"
+		},
+		"./timeline/model": {
+			"types": "./src/timeline/model.ts",
+			"default": "./src/timeline/model.ts"
 		},
 		"./timeline/day": {
 			"types": "./src/timeline/day/index.ts",
@@ -108,8 +116,8 @@
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
-		"@autumnsgrove/lattice": "workspace:*",
-		"@autumnsgrove/prism": "workspace:*",
+		"@autumnsgrove/lattice": "workspace:^",
+		"@autumnsgrove/prism": "workspace:^",
 		"markdown-it": "^14.1.0",
 		"@types/markdown-it": "^14.1.2",
 		"svelte": "^5.0.0",
@@ -117,8 +125,8 @@
 		"vitest": "^4.1.0"
 	},
 	"peerDependencies": {
-		"@autumnsgrove/lattice": "workspace:*",
-		"@autumnsgrove/prism": "workspace:*",
+		"@autumnsgrove/lattice": "workspace:^",
+		"@autumnsgrove/prism": "workspace:^",
 		"svelte": "^5.0.0",
 		"markdown-it": ">=14.0.0"
 	},

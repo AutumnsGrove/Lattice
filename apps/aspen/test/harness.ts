@@ -193,6 +193,12 @@ export async function tenantIdFor(subdomain: string): Promise<string> {
 /**
  * The cache keys the reading pages use (see `routes/garden/**`).
  *
+ * Every key carries the tenant's current generation, which a purge moves (see
+ * `lib/server/post-cache.ts`). These read the generation live rather than
+ * assuming one, so a test can assert against the key the route would actually
+ * use — and against the *previous* generation, which is what a late write lands
+ * in once a purge has moved past it.
+ *
  * Reads never wait for a cache write — `cache.getOrSet` is fire-and-forget — so
  * a key written by one test can surface in the next one. A test that mutates a
  * post or its status clears the key first, which is also the state it would be
@@ -201,9 +207,28 @@ export async function tenantIdFor(subdomain: string): Promise<string> {
 export const CACHE_KEYS = {
 	// The cache service prefixes every key with `grove:` (libs/engine cache.ts),
 	// so the route's `garden:...` key lands here.
-	post: (tenantId: string, slug: string) => `grove:garden:${tenantId}:${slug}`,
-	list: (tenantId: string) => `grove:garden:list:${tenantId}`,
+	post: (tenantId: string, slug: string, generation: string) =>
+		`grove:garden:${tenantId}:g${generation}:${slug}`,
+	list: (tenantId: string, generation: string) => `grove:garden:list:${tenantId}:g${generation}`,
+	/**
+	 * The counter a purge moves.
+	 *
+	 * The one key here without the cache service's `grove:` prefix: it is a
+	 * pointer, not a cached value, so it is written with raw KV and no TTL —
+	 * see `lib/server/post-cache.ts`.
+	 */
+	generation: (tenantId: string) => `garden:gen:${tenantId}`,
 };
+
+/**
+ * The generation a tenant is currently on, in the same shape the routes see it.
+ *
+ * `"0"` is where a tenant starts, before any purge — matching
+ * `readPostCacheGeneration`'s fallback, not a special case for tests.
+ */
+export async function cacheGeneration(tenantId: string): Promise<string> {
+	return (await env.CACHE_KV.get(CACHE_KEYS.generation(tenantId))) ?? "0";
+}
 
 /** Waits for a fire-and-forget cache write to land. Returns false on timeout. */
 export async function waitForCacheKey(key: string, attempts = 20): Promise<boolean> {

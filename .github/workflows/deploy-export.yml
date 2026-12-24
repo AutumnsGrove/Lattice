@@ -1,0 +1,34 @@
+---
+name: Deploy Export Worker
+
+on:
+  push:
+    branches: [main]
+    # libs/engine is a build input: `@autumnsgrove/lattice` is bundled into this
+    # worker, so an engine change is a change to this bundle (#1733).
+    paths:
+      - "workers/export/**"
+      - "libs/engine/**"
+      - "libs/infra/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+  issues: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-worker.yml
+    with:
+      worker-dir: workers/export
+      needs-engine: true
+      run-tests: true
+      # This worker's code writes columns that engine migrations add, and the
+      # engine's own migrate workflow is triggered by the same push — nothing
+      # orders the two. Applying migrations here, in this workflow and before
+      # the deploy, removes the window where new code is live against an old
+      # schema. Serialised by the `concurrency` group above.
+      run-migrations: true
+      migration-db: grove-engine-db
+    secrets: inherit

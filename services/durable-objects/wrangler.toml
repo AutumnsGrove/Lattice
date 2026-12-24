@@ -36,15 +36,32 @@ class_name = "PostContentDO"
 name = "SENTINEL"
 class_name = "SentinelDO"
 
-# ExportDO: Per-export zip assembly job (alarm-based, long-running)
-[[durable_objects.bindings]]
-name = "EXPORTS"
-class_name = "ExportDO"
-
 # ThresholdDO: Per-identifier rate limiting (Loom pattern)
 [[durable_objects.bindings]]
 name = "THRESHOLD"
 class_name = "ThresholdDO"
+
+# FeedDO: per-user following feed (#1548). The class was created in v8, so this
+# binding does not need a migration — the migrations block was removed in
+# 8ca1d4a73 after a dashboard reset, and re-declaring a class that exists fails.
+[[durable_objects.bindings]]
+name = "FEED"
+class_name = "FeedDO"
+
+# =============================================================================
+# Queues — post.published fans out to each subscriber's FeedDO
+# =============================================================================
+# The queue resource already exists (created for #1549, April 2026) and already
+# lists this worker as its consumer; declaring both here makes that reproducible
+# instead of living in the dashboard.
+[[queues.producers]]
+binding = "FEED_QUEUE"
+queue = "grove-feed-events"
+
+[[queues.consumers]]
+queue = "grove-feed-events"
+max_batch_size = 10
+max_batch_timeout = 5
 
 # =============================================================================
 # DO Migrations
@@ -56,7 +73,7 @@ class_name = "ThresholdDO"
 # Add new migrations here for future class creation/deletion.
 
 # =============================================================================
-# Zephyr Service Binding (email gateway — for ExportDO email delivery)
+# Zephyr Service Binding (email gateway)
 # =============================================================================
 [[services]]
 binding = "ZEPHYR"

@@ -5,7 +5,9 @@
 	"type": "module",
 	"scripts": {
 		"dev": "wrangler dev --test-scheduled",
-		"deploy": "wrangler deploy"
+		"deploy": "wrangler deploy",
+		"test": "vitest",
+		"test:run": "vitest run"
 	},
 	"dependencies": {
 		"@autumnsgrove/lattice": "workspace:*",
@@ -15,6 +17,7 @@
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20250327.0",
 		"typescript": "^5.9.3",
+		"vitest": "^4.1.0",
 		"wrangler": "^4.126.0"
 	}
 }

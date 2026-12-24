@@ -16,7 +16,10 @@ on:
       - "docs/design-system/**"
       - "docs/museum/**"
   workflow_run:
-    workflows: ["Auto-tag on Version Bump"]
+    # The snapshot job commits `apps/landing/static/data/` with GITHUB_TOKEN, and
+    # a push made with that token does not trigger workflows — so the deploy has
+    # to hang off the release run rather than off the push (#1927).
+    workflows: ["Release Package"]
     types: [completed]
   workflow_dispatch:
 

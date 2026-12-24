@@ -2,10 +2,12 @@ import { json, isHttpError } from "@sveltejs/kit";
 import { sanitizeObject } from "@autumnsgrove/lattice/utils/validation";
 import { renderMarkdown } from "@autumnsgrove/grove-markdown";
 import { getTenantDb } from "@autumnsgrove/lattice/server/services/database";
+import { queueDigestPost } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { queueFeedPost } from "@autumnsgrove/lattice/server/services/feed";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
-import * as cache from "@autumnsgrove/lattice/server/services/cache";
+import { invalidatePostCaches } from "$lib/server/post-cache";
 import { moderatePublishedContent } from "@autumnsgrove/thorn/hooks";
 import { updateLastActivity } from "@autumnsgrove/lattice/server/activity-tracking";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";
@@ -426,6 +428,33 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		// Track activity for inactivity reclamation
 		updateLastActivity(platform.env.DB, tenantId);
 
+		// Queue the email digest for the next subscription run (#1857). Publishing
+		// does not wait for it, and it never throws — a missing email beats a failed
+		// publish. Only a post created as published counts; a draft published later
+		// goes through the update route.
+		if (isPublishing && platform.context) {
+			platform.context.waitUntil(
+				queueFeedPost(platform.env.FEED_QUEUE, {
+					tenantId,
+					slug,
+					title,
+					excerpt: data.description || null,
+					image: data.featured_image || null,
+					publishedAt: Math.floor(Date.now() / 1000),
+				}),
+			);
+
+			platform.context.waitUntil(
+				queueDigestPost(platform.env.DB, {
+					targetTenantId: tenantId,
+					slug,
+					title,
+					excerpt: data.description,
+					image: data.featured_image,
+				}),
+			);
+		}
+
 		// The post exists with its attribution; now record the acceptance behind it. If
 		// this is lost the post is still true — the session is merely still `drafted`.
 		if (fireside && firesideSession) {
@@ -444,12 +473,14 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 			});
 		}
 
-		// Invalidate post list cache so the new post appears in listings
+		// Move the post cache generation so the new post appears in listings. A
+		// create has no cached copy of its own yet, so the post key is a no-op —
+		// going through the shared purge keeps the key format in one place.
 		if (kv) {
 			try {
-				await cache.del(kv, `garden:list:${tenantId}`);
+				await invalidatePostCaches(kv, tenantId, slug);
 			} catch (err) {
-				console.error("[Cache] Failed to invalidate list cache:", err);
+				console.error("[Cache] Failed to invalidate post caches:", err);
 			}
 		}
 

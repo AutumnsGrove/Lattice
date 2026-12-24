@@ -26,6 +26,26 @@
 
 import type { TenantDatabase, TenantTable } from "./tenant-tables";
 import { TENANT_ROOT, TENANT_TABLE_REGISTRY, registryByDatabase } from "./tenant-tables";
+import { normalizeEmail } from "../../utils/user.js";
+
+/**
+ * Statements that remove the person's own subscriptions, in every grove.
+ *
+ * A tenant_id sweep cannot reach these: they are rows the person is the *reader*
+ * on, in someone else's grove. Leaving them behind means mail keeps arriving at
+ * an address we were asked to forget (#1866).
+ *
+ * Tokens first — they are found by subscription id, and D1 has foreign keys off,
+ * so the `ON DELETE CASCADE` in migration 106 never runs.
+ *
+ * Matched on email because that is what every subscription row carries;
+ * `user_id` is a groveauth id a removal target does not have.
+ */
+const SUBSCRIBER_CLEANUP = [
+	`DELETE FROM subscription_unsubscribe_tokens
+	 WHERE subscription_id IN (SELECT id FROM subscriptions WHERE LOWER(email) = ?)`,
+	`DELETE FROM subscriptions WHERE LOWER(email) = ?`,
+] as const;
 
 // ============================================================================
 // Types
@@ -207,6 +227,38 @@ export async function planTenantRemoval(
 		});
 	}
 
+	// The person's own subscriptions, in every grove. Counted here so the leftover
+	// check below verifies them: a removal that cannot show zero is not a removal.
+	if (dbs.engine && target.email) {
+		const email = normalizeEmail(target.email);
+		const [subs, tokens] = await Promise.all([
+			dbs.engine
+				.prepare(`SELECT count(*) AS n FROM subscriptions WHERE LOWER(email) = ?`)
+				.bind(email)
+				.first<{ n: number }>(),
+			dbs.engine
+				.prepare(
+					`SELECT count(*) AS n FROM subscription_unsubscribe_tokens
+					 WHERE subscription_id IN (SELECT id FROM subscriptions WHERE LOWER(email) = ?)`,
+				)
+				.bind(email)
+				.first<{ n: number }>(),
+		]);
+
+		tables.push({
+			database: "engine",
+			table: "subscriptions",
+			columns: ["email (as reader)"],
+			rows: Number(subs?.n ?? 0),
+		});
+		tables.push({
+			database: "engine",
+			table: "subscription_unsubscribe_tokens",
+			columns: ["email (as reader)"],
+			rows: Number(tokens?.n ?? 0),
+		});
+	}
+
 	return {
 		target,
 		dryRun: true,
@@ -360,6 +412,24 @@ export async function removeTenant(
 	}
 
 	plan.billing = billing;
+
+	// 0c. The person's own subscriptions, before the sweep. The sweep is keyed on
+	//     the tenant, so it removes this grove's *readers* and would leave the rows
+	//     where this person is the reader somewhere else (#1866).
+	if (dbs.engine && target.email) {
+		const email = normalizeEmail(target.email);
+		for (const statement of SUBSCRIBER_CLEANUP) {
+			try {
+				await dbs.engine.prepare(statement).bind(email).run();
+			} catch (err) {
+				failures.push({
+					database: "engine",
+					table: "subscriptions",
+					error: `subscriber cleanup failed: ${err instanceof Error ? err.message : String(err)}`,
+				});
+			}
+		}
+	}
 
 	// 1. Sweep the tenant's rows: curios and observability first (their rows
 	//    reference a tenant that still exists), then engine, which the registry

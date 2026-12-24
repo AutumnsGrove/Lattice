@@ -123,6 +123,13 @@ service = "grove-lumen"
 binding = "PULSE_COLLECTOR"
 service = "grove-pulse-collector"
 
+# Export Service Binding (Export V4 — the workflow lives in its own worker,
+# because adapter-cloudflare cannot export a WorkflowEntrypoint class from the
+# SvelteKit entry point).
+[[services]]
+binding = "EXPORT"
+service = "grove-export"
+
 # =============================================================================
 # Durable Objects - Loom Pattern (Grove's coordination layer)
 # =============================================================================
@@ -152,17 +159,24 @@ name = "SENTINEL"
 class_name = "SentinelDO"
 script_name = "grove-durable-objects"
 
-# ExportDO: Per-export zip assembly job (alarm-based, long-running)
-[[durable_objects.bindings]]
-name = "EXPORTS"
-class_name = "ExportDO"
-script_name = "grove-durable-objects"
-
 # ThresholdDO: Per-identifier rate limiting (Loom pattern)
 [[durable_objects.bindings]]
 name = "THRESHOLD"
 class_name = "ThresholdDO"
 script_name = "grove-durable-objects"
+
+# FeedDO: the following feed, one per reader (#1548)
+[[durable_objects.bindings]]
+name = "FEED"
+class_name = "FeedDO"
+script_name = "grove-durable-objects"
+
+# =============================================================================
+# Queues — a published post fans out to each subscriber's FeedDO (#1548)
+# =============================================================================
+[[queues.producers]]
+binding = "FEED_QUEUE"
+queue = "grove-feed-events"
 
 # =============================================================================
 # Environment Variables (non-sensitive)
@@ -243,6 +257,10 @@ service = "grove-lumen"
 binding = "PULSE_COLLECTOR"
 service = "grove-pulse-collector"
 
+[[env.beta.services]]
+binding = "EXPORT"
+service = "grove-export"
+
 [[env.beta.durable_objects.bindings]]
 name = "TENANTS"
 class_name = "TenantDO"
@@ -264,11 +282,6 @@ class_name = "SentinelDO"
 script_name = "grove-durable-objects"
 
 [[env.beta.durable_objects.bindings]]
-name = "EXPORTS"
-class_name = "ExportDO"
-script_name = "grove-durable-objects"
-
-[[env.beta.durable_objects.bindings]]
 name = "THRESHOLD"
 class_name = "ThresholdDO"
 script_name = "grove-durable-objects"
@@ -284,7 +297,7 @@ TURNSTILE_SITE_KEY = "0x4AAAAAACI9p49O_VFDy3WA"
 # Secrets (set via `gw secret apply --worker grove-aspen`)
 # =============================================================================
 # SESSION_SECRET        - Secret for signing JWT tokens (32+ random chars)
-# ALLOWED_ADMIN_EMAILS  - Comma-separated list of admin emails
+# WAYFINDER_EMAILS     - Personal Wayfinder addresses, comma-separated
 # RESEND_API_KEY        - API key for Resend email service
 # TURNSTILE_SECRET_KEY  - Cloudflare Turnstile secret key (Shade)
 # GROVEAUTH_CLIENT_ID   - OAuth client ID for this application

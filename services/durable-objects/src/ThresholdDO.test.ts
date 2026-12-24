@@ -89,6 +89,43 @@ describe("ThresholdDO", () => {
 		});
 	});
 
+	describe("cold alarm", () => {
+		it("cleans up and reschedules on an alarm that lands before any request", async () => {
+			// The regression from #1742: a DO with blockOnInit:false whose alarm
+			// fires on a fresh instance. Before libs/loom initialised on alarm, this
+			// threw "no such table: rate_limits" and the cleanup never rescheduled —
+			// silently, forever.
+			const coldSql = createMockSql();
+			const { state } = createTestDOState("threshold:cold", coldSql);
+			const cold = new ThresholdDO(state, {});
+
+			// One queued result per statement: the DELETE first (ignored), then the
+			// COUNT. Rows remain, so cleanup must schedule the next sweep.
+			coldSql._pushResult({});
+			coldSql._pushResult({ total: 2 });
+
+			await cold.alarm();
+
+			expect(coldSql._calls.some((call) => call.query.includes("DELETE FROM rate_limits"))).toBe(
+				true,
+			);
+			expect(state.storage.setAlarm).toHaveBeenCalled();
+		});
+
+		it("does not reschedule when there is nothing left to clean", async () => {
+			const coldSql = createMockSql();
+			const { state } = createTestDOState("threshold:quiet", coldSql);
+			const cold = new ThresholdDO(state, {});
+
+			coldSql._pushResult({});
+			coldSql._pushResult({ total: 0 });
+
+			await cold.alarm();
+
+			expect(state.storage.setAlarm).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("GET /health", () => {
 		it("should return status and counter count", async () => {
 			// SELECT COUNT(*) from rate_limits

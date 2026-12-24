@@ -15,22 +15,19 @@
  * ```
  */
 
-import {
-  getLoomStub,
-  getLoomStubById,
-  loomFetch,
-  loomFetchJson,
-} from "../factory.js";
+// Only what this module calls. `getLoomStubById` and `loomFetch` are re-exported
+// at the bottom straight from the factory, so importing them here was dead.
+import { getLoomStub, loomFetchJson } from "../factory.js";
 
 /**
  * Get a DO stub directly from an env binding.
  * Wrapper around getLoomStub for Worker contexts.
  */
 export function getWorkerDO<T extends Rpc.DurableObjectBranded>(
-  namespace: DurableObjectNamespace<T>,
-  name: string,
+	namespace: DurableObjectNamespace<T>,
+	name: string,
 ): DurableObjectStub<T> {
-  return getLoomStub(namespace, name);
+	return getLoomStub(namespace, name);
 }
 
 /**
@@ -38,20 +35,15 @@ export function getWorkerDO<T extends Rpc.DurableObjectBranded>(
  * Combines stub creation + fetch + JSON parse.
  */
 export async function workerFetchJson<T>(
-  namespace: DurableObjectNamespace<Rpc.DurableObjectBranded>,
-  name: string,
-  path: string,
-  method = "GET",
-  body?: unknown,
+	namespace: DurableObjectNamespace<Rpc.DurableObjectBranded>,
+	name: string,
+	path: string,
+	method = "GET",
+	body?: unknown,
 ): Promise<T> {
-  const stub = getLoomStub(namespace, name);
-  return loomFetchJson<T>(stub, path, method, body);
+	const stub = getLoomStub(namespace, name);
+	return loomFetchJson<T>(stub, path, method, body);
 }
 
 // Re-export factory helpers for convenience
-export {
-  getLoomStub,
-  getLoomStubById,
-  loomFetch,
-  loomFetchJson,
-} from "../factory.js";
+export { getLoomStub, getLoomStubById, loomFetch, loomFetchJson } from "../factory.js";

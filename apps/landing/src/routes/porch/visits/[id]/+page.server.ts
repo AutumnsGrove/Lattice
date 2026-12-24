@@ -169,7 +169,7 @@ Reply in Arbor: https://grove.place/arbor/porch/${visit.id}`;
 </div>`;
 
 				await resend.emails.send({
-					from: GROVE_EMAILS.porch.fromSystem,
+					from: GROVE_EMAILS.porch.from,
 					to: GROVE_EMAILS.autumn.address,
 					replyTo: locals.user.email,
 					subject: emailSubject,

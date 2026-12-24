@@ -48,7 +48,7 @@ describe("Provider Configuration", () => {
 describe("Model Definitions", () => {
 	it("should have all required OpenRouter models", () => {
 		// Generation
-		expect(MODELS.DEEPSEEK_V4_1_FLASH_1017).toContain("deepseek");
+		expect(MODELS.DEEPSEEK_V4_1_FLASH_1214).toContain("deepseek");
 		expect(MODELS.DEEPSEEK_V4_1_FLASH).toContain("deepseek");
 		expect(MODELS.QWEN3_8_FLASH).toContain("qwen");
 		expect(MODELS.GPT_OSS_120B).toContain("gpt-oss");
@@ -165,11 +165,11 @@ describe("Task Registry", () => {
 describe("Task-Specific Configuration", () => {
 	describe("Generation Tasks", () => {
 		it("should use the newest DeepSeek V4.1 Flash snapshot as primary", () => {
-			// 1017 is the newer snapshot (17 Oct) of the same family; the unversioned
+			// 1214 is the newest snapshot (14 Dec) of the same family; the unversioned
 			// id is the older base model and stays only as a cheap moderation fallback.
-			expect(TASK_REGISTRY.generation.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1017);
-			expect(TASK_REGISTRY.summary.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1017);
-			expect(TASK_REGISTRY.chat.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1017);
+			expect(TASK_REGISTRY.generation.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1214);
+			expect(TASK_REGISTRY.summary.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1214);
+			expect(TASK_REGISTRY.chat.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1214);
 		});
 
 		it("falls back to models of the same class, not to the cheap ones (#1707)", () => {
@@ -260,7 +260,7 @@ describe("Task-Specific Configuration", () => {
 
 	describe("Code Task", () => {
 		it("should use DeepSeek as primary", () => {
-			expect(TASK_REGISTRY.code.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1017);
+			expect(TASK_REGISTRY.code.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1214);
 		});
 
 		it("should use very low temperature for accuracy", () => {
@@ -288,9 +288,9 @@ describe("Model Costs", () => {
 	});
 
 	it("prices a run from the cheapest provider, not the model owner's list price", () => {
-		// 1017 is listed at $0.15/$0.60 and served from $0.04/$0.10; the catalog takes
-		// the endpoints' cheapest pair, and this pins that it did.
-		const flash = MODEL_COSTS[MODELS.DEEPSEEK_V4_1_FLASH_1017];
+		// 1214 is listed at $0.034/$0.60 and served from $0.02/$0.10; the catalog
+		// takes the endpoints' cheapest pair, and this pins that it did.
+		const flash = MODEL_COSTS[MODELS.DEEPSEEK_V4_1_FLASH_1214];
 
 		expect(flash.input).toBeLessThan(0.1);
 		expect(flash.output).toBeLessThan(0.3);
@@ -352,7 +352,7 @@ describe("getTaskConfig", () => {
 	it("should return correct config for task", () => {
 		const config = getTaskConfig("generation");
 
-		expect(config.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1017);
+		expect(config.primaryModel).toBe(MODELS.DEEPSEEK_V4_1_FLASH_1214);
 		expect(config.primaryProvider).toBe("openrouter");
 	});
 });
@@ -361,7 +361,7 @@ describe("getModelsForProvider", () => {
 	it("should return all OpenRouter models", () => {
 		const models = getModelsForProvider("openrouter");
 
-		expect(models).toContain(MODELS.DEEPSEEK_V4_1_FLASH_1017);
+		expect(models).toContain(MODELS.DEEPSEEK_V4_1_FLASH_1214);
 		expect(models).toContain(MODELS.CLAUDE_HAIKU_55);
 		expect(models).toContain(MODELS.GPT_OSS_SAFEGUARD);
 		expect(models).toContain(MODELS.LLAMAGUARD_4);

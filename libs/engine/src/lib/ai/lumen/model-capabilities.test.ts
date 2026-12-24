@@ -101,6 +101,11 @@ describe("assertToolSupport", () => {
 		expect(() => assertToolSupport(task, "mystery/model-x")).toThrow(/not in the registry/);
 	});
 
+	it("passes for a retired model ID, which now means its successor", () => {
+		// A stored config that predates the swap must not fail at turn one.
+		expect(() => assertToolSupport(task, "deepseek/deepseek-v4.1-flash-1017")).not.toThrow();
+	});
+
 	it("refuses a tool_choice the model does not accept", () => {
 		// All registered tool-capable models accept every mode today, so this
 		// asserts the mapping rather than a specific refusal.

@@ -6,10 +6,11 @@
  */
 
 import type { HealthCheckResult } from "./health-checks";
-import { INCIDENT_THRESHOLDS, EMAIL_FROM_ADDRESS, EMAIL_FROM_NAME } from "./config";
+import { INCIDENT_THRESHOLDS } from "./config";
 import { generateUUID } from "./utils";
 import { recordCheckResult } from "./daily-history";
 import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { sendAs } from "@autumnsgrove/lattice/platform/config/emails";
 
 /**
  * State tracked in KV for each component
@@ -86,8 +87,7 @@ async function sendEmailAlert(env: IncidentEnv, subject: string, body: string): 
 			subject,
 			html: `<pre style="font-family: monospace; white-space: pre-wrap;">${body}</pre>`,
 			text: body,
-			from: EMAIL_FROM_ADDRESS,
-			fromName: EMAIL_FROM_NAME,
+			...sendAs("status"),
 			type: "notification",
 		});
 

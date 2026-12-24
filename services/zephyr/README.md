@@ -154,9 +154,12 @@ pnpm install
 | `RESEND_API_KEY`     | Yes      | —                                      | Resend API key for sending emails   |
 | `ZEPHYR_API_KEY`     | Yes      | —                                      | API key for authenticating requests |
 | `EMAIL_RENDER_URL`   | No       | `https://grove-email-render.pages.dev` | Email render worker URL             |
-| `DEFAULT_FROM_EMAIL` | No       | `autumn@grove.place`                   | Default sender email                |
-| `DEFAULT_FROM_NAME`  | No       | `Autumn`                               | Default sender name                 |
 | `ENVIRONMENT`        | No       | —                                      | `production` or `staging`           |
+
+The default sender is `Grove <hello@grove.place>`, resolved from the engine's
+sender table (`libs/engine/src/lib/platform/config/emails.ts`). Callers that are
+letters — the welcome sequence, catch-up, onboarding — name their sender
+explicitly with `sendAs("autumn")`.
 
 ### D1 Database Setup
 

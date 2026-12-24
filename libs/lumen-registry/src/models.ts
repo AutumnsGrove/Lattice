@@ -15,6 +15,7 @@
  */
 
 import modelData from "./data/models.json";
+import retiredData from "./data/retired.json";
 
 /** The `tool_choice` shapes a model may accept. `"function"` is a forced call. */
 export type ModelToolChoice = "auto" | "required" | "none" | "function";
@@ -64,9 +65,45 @@ export const MODELS = Object.fromEntries(
 	Object.entries(MODEL_REGISTRY).map(([key, model]) => [key, model.id]),
 ) as Record<ModelKey, string>;
 
+/**
+ * Retired model IDs and the model that replaced them.
+ *
+ * A snapshot rename is a deletion as far as the registry is concerned, and that
+ * is fine for code — `MODELS` stops compiling where a retired key was named.
+ * It is not fine for anything *stored*: a tenant's `timeline_curio_config` row
+ * still holds whichever ID they picked, and on 2026-12-21 the 1017 → 1214 swap
+ * bricked that night's run at turn one because Lumen refused an ID it had just
+ * stopped recognising.
+ *
+ * So a retirement is recorded here instead of vanishing. The alias resolves to
+ * the successor, which is what gets sent to the provider and priced.
+ */
+export const RETIRED_MODELS: Record<string, string> = retiredData;
+
+/**
+ * The model an ID means now.
+ *
+ * Follows retirements until it reaches a model the registry still has (or one it
+ * never had, which is left alone so callers can still refuse it as unknown).
+ * The `seen` guard means a mistaken cycle in `retired.json` terminates rather
+ * than looping forever.
+ */
+export function resolveModelId(model: string): string {
+	let current = model;
+	const seen = new Set<string>();
+
+	while (Object.prototype.hasOwnProperty.call(RETIRED_MODELS, current) && !seen.has(current)) {
+		seen.add(current);
+		current = RETIRED_MODELS[current];
+	}
+
+	return current;
+}
+
 /** One model by its provider ID, or undefined when it is not in the registry. */
 export function getModel(model: string): ModelEntry | undefined {
-	return Object.values(MODEL_REGISTRY).find((entry) => entry.id === model);
+	const id = resolveModelId(model);
+	return Object.values(MODEL_REGISTRY).find((entry) => entry.id === id);
 }
 
 /** Cost per million tokens for each model ID. */
@@ -81,7 +118,7 @@ export const MODEL_COSTS: Record<string, { input: number; output: number }> = Ob
  * priced should read as "unknown and expensive", not as free.
  */
 export function getModelCost(model: string): { input: number; output: number } {
-	return MODEL_COSTS[model] ?? { input: 1.0, output: 1.0 };
+	return MODEL_COSTS[resolveModelId(model)] ?? { input: 1.0, output: 1.0 };
 }
 
 /**
@@ -140,7 +177,7 @@ const CAPABILITIES_BY_ID = new Map<string, ModelCapabilities>(
  * than silently treated as tool-capable.
  */
 export function getModelCapabilities(model: string): ModelCapabilities | null {
-	return CAPABILITIES_BY_ID.get(model) ?? null;
+	return CAPABILITIES_BY_ID.get(resolveModelId(model)) ?? null;
 }
 
 /** A model offered in a picker: what a person needs to choose one. */
@@ -158,7 +195,7 @@ export interface PickableModel {
  * The model a picker starts on: the timeline's default, and the one the
  * "recommended" badge marks.
  */
-export const DEFAULT_OPENROUTER_MODEL = MODELS.DEEPSEEK_V4_1_FLASH_1017;
+export const DEFAULT_OPENROUTER_MODEL = MODELS.DEEPSEEK_V4_1_FLASH_1214;
 
 /**
  * Models a person may choose between: the three the `picker` flag marks, cheapest

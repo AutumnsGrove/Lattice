@@ -6,8 +6,17 @@ export interface BackfillResult {
 	message: string;
 	stats?: {
 		totalCommits: number;
+		totalPullsOpened: number;
+		totalPullsMerged: number;
+		totalIssuesOpened: number;
+		totalIssuesClosed: number;
 		processedRepos: number;
+		unreadableRepos: number;
 		datesWithActivity: number;
+		/** The zone the days were measured in, and whether it fell back to UTC. */
+		timezone: string;
+		/** Anything a single repo could not be read for; the rest still landed. */
+		warnings: string[];
 	};
 }
 
@@ -30,6 +39,7 @@ export async function startBackfill(
 	backfillStartDate: string,
 	backfillEndDate: string,
 	backfillRepoLimit: number,
+	withLineStats = false,
 ): Promise<BackfillResult> {
 	if (!backfillStartDate) {
 		toast.error("Start date required", { description: "Pick how far back to go." });
@@ -41,6 +51,7 @@ export async function startBackfill(
 			startDate: backfillStartDate,
 			endDate: backfillEndDate || undefined,
 			repoLimit: backfillRepoLimit,
+			withLineStats,
 		});
 
 		const backfillResult: BackfillResult = {

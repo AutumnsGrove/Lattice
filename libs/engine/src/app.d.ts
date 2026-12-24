@@ -105,7 +105,8 @@ declare global {
 				ZEPHYR_API_KEY?: string;
 				/** Zephyr email gateway URL */
 				ZEPHYR_URL?: string;
-				ALLOWED_ADMIN_EMAILS?: string;
+				/** Personal Wayfinder addresses, comma-separated (secret) */
+				WAYFINDER_EMAILS?: string;
 
 				// Workers AI binding (for Lumen/Petal image moderation)
 				AI?: Ai;

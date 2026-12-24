@@ -18,7 +18,7 @@
  * ```
  */
 import { ZephyrClient } from "$lib/zephyr/client.js";
-import { GROVE_EMAILS } from "$lib/platform/config/emails.js";
+import { sendAs } from "$lib/platform/config/emails.js";
 import { render } from "./render";
 import { WelcomeEmail } from "./sequences/WelcomeEmail";
 import { Day1Email } from "./sequences/Day1Email";
@@ -32,7 +32,9 @@ import type { ReactElement } from "react";
 // Configuration
 // =============================================================================
 
-const DEFAULT_FROM = GROVE_EMAILS.autumn.from;
+// The letters come from Autumn on purpose. Zephyr builds the header from
+// `from` + `fromName`, so both halves travel together.
+const DEFAULT_SENDER = sendAs("autumn");
 const DEFAULT_ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev";
 
 /**
@@ -68,6 +70,8 @@ export interface ScheduleSequenceOptions {
 	zephyrUrl?: string;
 	/** Custom from address (defaults to Autumn) */
 	from?: string;
+	/** Custom from name (defaults to Autumn) */
+	fromName?: string;
 	/** Base URL for links (defaults to grove.place) */
 	baseUrl?: string;
 }
@@ -102,7 +106,15 @@ export interface ScheduleSequenceResult {
 export async function scheduleWelcomeSequence(
 	options: ScheduleSequenceOptions,
 ): Promise<ScheduleSequenceResult> {
-	const { email, name, audienceType, zephyrApiKey, zephyrUrl, from = DEFAULT_FROM } = options;
+	const {
+		email,
+		name,
+		audienceType,
+		zephyrApiKey,
+		zephyrUrl,
+		from = DEFAULT_SENDER.from,
+		fromName = DEFAULT_SENDER.fromName,
+	} = options;
 
 	const zephyr = new ZephyrClient({
 		baseUrl: zephyrUrl || DEFAULT_ZEPHYR_URL,
@@ -148,6 +160,7 @@ export async function scheduleWelcomeSequence(
 				html,
 				text,
 				from,
+				fromName,
 				scheduledAt,
 				idempotencyKey: `${idempotencyBase}:day${dayOffset}`,
 			});
@@ -186,8 +199,10 @@ export interface SendEmailOptions {
 	zephyrApiKey: string;
 	/** Zephyr URL (optional, uses default if not provided) */
 	zephyrUrl?: string;
-	/** Custom from address */
+	/** Custom from address (defaults to Autumn) */
 	from?: string;
+	/** Custom from name (defaults to Autumn) */
+	fromName?: string;
 	/** Schedule for later (ISO timestamp) */
 	scheduledAt?: string;
 	/** Idempotency key to prevent duplicates */
@@ -208,7 +223,8 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendResult> 
 		text,
 		zephyrApiKey,
 		zephyrUrl,
-		from = DEFAULT_FROM,
+		from = DEFAULT_SENDER.from,
+		fromName = DEFAULT_SENDER.fromName,
 		scheduledAt,
 		idempotencyKey,
 	} = options;
@@ -226,6 +242,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendResult> 
 		html,
 		text,
 		from,
+		fromName,
 		scheduledAt,
 		idempotencyKey,
 	});

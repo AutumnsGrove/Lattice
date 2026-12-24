@@ -37,6 +37,17 @@ const {
 	thresholdCheckMock: vi.fn().mockResolvedValue(null),
 }));
 
+/**
+ * The ownership guard is proven in `test/curio-api-gates.test.ts` against the
+ * real worker. Here it would need a database this unit test does not have, so it
+ * is stubbed to the tenant the fixture already carries.
+ */
+vi.mock("$lib/server/tenant-access", () => ({
+	assertTenantOwner: vi.fn(async (_platform: unknown, locals: { tenantId: string }) => {
+		return locals.tenantId;
+	}),
+}));
+
 vi.mock("@sveltejs/kit", () => ({
 	json: (data: unknown, init?: { status?: number }) => ({
 		status: init?.status ?? 200,
@@ -137,7 +148,7 @@ function generated(overrides: Record<string, unknown> = {}) {
 		day: DAY,
 		status: "done",
 		page: PAGE,
-		model: "deepseek/deepseek-v4.1-flash-1017",
+		model: "deepseek/deepseek-v4.1-flash-1214",
 		turns: 14,
 		usage: { inputTokens: 169_000, outputTokens: 13_000, cost: { amount: 0.0076 } },
 		warnings: [],
@@ -152,6 +163,7 @@ interface ContextOptions {
 	tenantId?: string | null;
 	platform?: unknown;
 	date?: string;
+	model?: string;
 }
 
 function context(options: ContextOptions = {}) {
@@ -160,7 +172,7 @@ function context(options: ContextOptions = {}) {
 	const configRow = {
 		enabled: 1,
 		github_username: "AutumnsGrove",
-		openrouter_model: "deepseek/deepseek-v4.1-flash-1017",
+		openrouter_model: options.model ?? "deepseek/deepseek-v4.1-flash-1214",
 		voice_preset: "casual",
 		custom_system_prompt: null,
 		custom_summary_instructions: null,
@@ -254,7 +266,7 @@ describe("POST /api/curios/timeline/generate", () => {
 		});
 		expect(deps).toMatchObject({
 			store: { name: "store" },
-			modelName: "deepseek/deepseek-v4.1-flash-1017",
+			modelName: "deepseek/deepseek-v4.1-flash-1214",
 		});
 		expect(createLumenModelSlotMock).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -263,6 +275,23 @@ describe("POST /api/curios/timeline/generate", () => {
 				apiKey: "lumen-key",
 			}),
 		);
+	});
+
+	it("runs a retired stored model as the one that replaced it", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		const ctx = context({ model: "deepseek/deepseek-v4.1-flash-1017" });
+		try {
+			await POST(ctx as never);
+		} finally {
+			warn.mockRestore();
+		}
+
+		expect(createLumenModelSlotMock).toHaveBeenCalledWith(
+			expect.objectContaining({ model: "deepseek/deepseek-v4.1-flash-1214" }),
+		);
+		expect(generateDayMock.mock.calls[0]?.[1]).toMatchObject({
+			modelName: "deepseek/deepseek-v4.1-flash-1214",
+		});
 	});
 
 	it("writes the day and answers with what the panel reads", async () => {
@@ -279,7 +308,7 @@ describe("POST /api/curios/timeline/generate", () => {
 				date: "2026-11-21",
 				day: DAY,
 				page: PAGE,
-				model: "deepseek/deepseek-v4.1-flash-1017",
+				model: "deepseek/deepseek-v4.1-flash-1214",
 				voice: "casual",
 			}),
 		);
@@ -295,7 +324,7 @@ describe("POST /api/curios/timeline/generate", () => {
 				totalDeletions: 4,
 				status: "done",
 			},
-			usage: { cost: 0.0076, model: "deepseek/deepseek-v4.1-flash-1017", turns: 14 },
+			usage: { cost: 0.0076, model: "deepseek/deepseek-v4.1-flash-1214", turns: 14 },
 		});
 	});
 
@@ -376,7 +405,7 @@ describe("POST /api/curios/timeline/generate", () => {
 							first: vi.fn().mockResolvedValueOnce(null).mockResolvedValue({
 								enabled: 1,
 								github_username: "AutumnsGrove",
-								openrouter_model: "deepseek/deepseek-v4.1-flash-1017",
+								openrouter_model: "deepseek/deepseek-v4.1-flash-1214",
 								voice_preset: "casual",
 								custom_system_prompt: null,
 								custom_summary_instructions: null,

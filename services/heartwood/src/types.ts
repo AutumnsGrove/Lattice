@@ -31,6 +31,11 @@ export interface Env {
 	// Feature flags
 	PUBLIC_SIGNUP_ENABLED?: string; // 'true' to allow public signup (bypass allowlist)
 
+	// Personal Wayfinder addresses, comma-separated (secret — see
+	// libs/engine/src/lib/platform/config/wayfinder.ts). The platform's own
+	// address is not configured here; it is always a Wayfinder.
+	WAYFINDER_EMAILS?: string;
+
 	// Service-to-service authentication (optional — defense-in-depth for validate-service)
 	SERVICE_SECRET?: string;
 
@@ -418,7 +423,11 @@ export interface CdnFileRow {
 	updated_at: string;
 }
 
-// Wayfinder identity - re-exported from config mirror
-export { WAYFINDER_EMAILS, isWayfinder } from "./config/wayfinder.js";
-/** @deprecated Use WAYFINDER_EMAILS instead */
-export const ADMIN_EMAILS = ["autumn@grove.place", "autumnbrown23@pm.me"] as const;
+// Wayfinder identity - re-exported from the engine, the single source of truth
+// for who is a Wayfinder across every surface.
+export {
+	WAYFINDER_PLATFORM_EMAIL,
+	configureWayfinder,
+	isWayfinder,
+	wayfinderEmails,
+} from "@autumnsgrove/lattice/platform/config/wayfinder";

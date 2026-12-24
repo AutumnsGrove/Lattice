@@ -11,69 +11,61 @@
 import type { LoomLogLevel, LoomLogEntry } from "./types.js";
 
 export class LoomLogger {
-  private readonly doName: string;
-  private readonly doId: string;
+	private readonly doName: string;
+	private readonly doId: string;
 
-  constructor(doName: string, doId: string) {
-    this.doName = doName;
-    this.doId = doId;
-  }
+	constructor(doName: string, doId: string) {
+		this.doName = doName;
+		this.doId = doId;
+	}
 
-  debug(message: string, data?: Record<string, unknown>): void {
-    this.emit("debug", message, data);
-  }
+	debug(message: string, data?: Record<string, unknown>): void {
+		this.emit("debug", message, data);
+	}
 
-  info(message: string, data?: Record<string, unknown>): void {
-    this.emit("info", message, data);
-  }
+	info(message: string, data?: Record<string, unknown>): void {
+		this.emit("info", message, data);
+	}
 
-  warn(message: string, data?: Record<string, unknown>): void {
-    this.emit("warn", message, data);
-  }
+	warn(message: string, data?: Record<string, unknown>): void {
+		this.emit("warn", message, data);
+	}
 
-  error(message: string, data?: Record<string, unknown>): void {
-    this.emit("error", message, data);
-  }
+	error(message: string, data?: Record<string, unknown>): void {
+		this.emit("error", message, data);
+	}
 
-  /** Log an error with a caught exception as context. */
-  errorWithCause(
-    message: string,
-    cause: unknown,
-    data?: Record<string, unknown>,
-  ): void {
-    const causeMessage = cause instanceof Error ? cause.message : String(cause);
-    this.emit("error", message, { ...data, cause: causeMessage });
-  }
+	/** Log an error with a caught exception as context. */
+	errorWithCause(message: string, cause: unknown, data?: Record<string, unknown>): void {
+		const causeMessage = cause instanceof Error ? cause.message : String(cause);
+		this.emit("error", message, { ...data, cause: causeMessage });
+	}
 
-  private emit(
-    level: LoomLogLevel,
-    message: string,
-    data?: Record<string, unknown>,
-  ): void {
-    const entry: LoomLogEntry = {
-      do: this.doName,
-      id: this.doId,
-      level,
-      message,
-      timestamp: new Date().toISOString(),
-      ...data,
-    };
+	private emit(level: LoomLogLevel, message: string, data?: Record<string, unknown>): void {
+		const entry: LoomLogEntry = {
+			do: this.doName,
+			id: this.doId,
+			level,
+			message,
+			timestamp: new Date().toISOString(),
+			...data,
+		};
 
-    const json = JSON.stringify(entry);
+		const json = JSON.stringify(entry);
 
-    switch (level) {
-      case "debug":
-        console.debug(json);
-        break;
-      case "info":
-        console.log(json);
-        break;
-      case "warn":
-        console.warn(json);
-        break;
-      case "error":
-        console.error(json);
-        break;
-    }
-  }
+		switch (level) {
+			case "debug":
+				console.debug(json);
+				break;
+			case "info":
+				console.log(json);
+				break;
+			case "warn":
+				console.warn(json);
+				break;
+			case "error":
+				console.error(json);
+				break;
+		}
+	}
 }

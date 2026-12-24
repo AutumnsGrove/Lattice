@@ -300,6 +300,7 @@ reset_databases() {
     rm -rf services/heartwood/.wrangler/state
     rm -rf services/durable-objects/.wrangler/state
     rm -rf services/zephyr/.wrangler/state
+    rm -rf workers/export/.wrangler/state
     log "Local databases cleared."
     apply_migrations
     seed_data "blog"
@@ -542,13 +543,17 @@ start_workers() {
 
     if [ "$FAST_MODE" -eq 1 ]; then
         # Fast mode: Aspen runs under `vite dev` (HMR, no build). Its platform
-        # proxy (svelte.config.js) reaches the DO and zephyr workers through
-        # wrangler's dev registry, so those still run here. --persist-to keeps
-        # their state in aspen's shared dir. --port avoids Heartwood's 8787 —
-        # the first config in a multi-config list claims the listening port.
+        # proxy (svelte.config.js) reaches the DO, zephyr and export workers
+        # through wrangler's dev registry, so those still run here. --persist-to
+        # keeps their state in aspen's shared dir. --port avoids Heartwood's
+        # 8787 — the first config in a multi-config list claims the port.
+        #
+        # grove-export runs its Workflow in-process; miniflare executes it the
+        # same way production does, so an export can be run end to end locally.
         wrangler dev \
             -c services/durable-objects/wrangler.local.toml \
             -c services/zephyr/wrangler.toml \
+            -c workers/export/wrangler.toml \
             --persist-to "$shared_state" \
             --port 8790 \
             --inspector-port 9233 \
@@ -604,6 +609,7 @@ start_workers() {
         -c apps/aspen/wrangler.toml \
         -c services/durable-objects/wrangler.local.toml \
         -c services/zephyr/wrangler.toml \
+        -c workers/export/wrangler.toml \
         --inspector-port 9233 \
         2>&1 &
     WRANGLER_PID=$!

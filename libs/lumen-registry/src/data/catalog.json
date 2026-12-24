@@ -1,14 +1,14 @@
 {
 	"source": "https://openrouter.ai/api/v1/models/{id}/endpoints",
-	"fetchedAt": "2026-11-26T21:24:21.713Z",
+	"fetchedAt": "2026-12-20T18:18:46.575Z",
 	"models": {
-		"deepseek/deepseek-v4.1-flash-1017": {
-			"id": "deepseek/deepseek-v4.1-flash-1017",
-			"name": "DeepSeek: DeepSeek V4.1 Flash 1017",
+		"deepseek/deepseek-v4.1-flash-1214": {
+			"id": "deepseek/deepseek-v4.1-flash-1214",
+			"name": "DeepSeek: DeepSeek V4.1 Flash 1214",
 			"contextWindow": 1048576,
 			"maxOutputTokens": 943718,
 			"pricing": {
-				"input": 0.04,
+				"input": 0.02,
 				"output": 0.1
 			},
 			"tiered": true
@@ -19,8 +19,8 @@
 			"contextWindow": 1048576,
 			"maxOutputTokens": 943718,
 			"pricing": {
-				"input": 0.0507,
-				"output": 0.2028
+				"input": 0.15,
+				"output": 0.2
 			},
 			"tiered": true
 		},
@@ -30,8 +30,8 @@
 			"contextWindow": 1048576,
 			"maxOutputTokens": 943718,
 			"pricing": {
-				"input": 0.04532,
-				"output": 0.13596
+				"input": 0.14,
+				"output": 0.14
 			},
 			"tiered": true
 		},
@@ -50,7 +50,7 @@
 			"id": "minimax/minimax-m3",
 			"name": "MiniMax: MiniMax M3",
 			"contextWindow": 1048576,
-			"maxOutputTokens": 524288,
+			"maxOutputTokens": 943718,
 			"pricing": {
 				"input": 0.224,
 				"output": 0.88

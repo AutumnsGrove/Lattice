@@ -95,7 +95,7 @@ vi.mock("@sveltejs/kit", () => ({
 import { getTenantDb, queryOne } from "@autumnsgrove/lattice/server/services/database";
 import * as cache from "@autumnsgrove/lattice/server/services/cache";
 import { getPostBySlug } from "@autumnsgrove/grove-markdown";
-import { getPost, updatePost, deletePost, invalidatePostCaches } from "./bloom-service";
+import { getPost, updatePost, deletePost } from "./bloom-service";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -130,37 +130,23 @@ function makePostRecord(overrides: Partial<Record<string, unknown>> = {}) {
 	};
 }
 
-// ── invalidatePostCaches ──────────────────────────────────────────────────────
-
-describe("invalidatePostCaches", () => {
-	beforeEach(() => {
-		vi.clearAllMocks();
-	});
-
-	it("deletes both the post cache key and the list cache key", async () => {
-		const kv = {} as KVNamespace;
-
-		await invalidatePostCaches(kv, TENANT, SLUG);
-
-		expect(cache.del).toHaveBeenCalledTimes(2);
-		expect(cache.del).toHaveBeenCalledWith(kv, `garden:${TENANT}:${SLUG}`);
-		expect(cache.del).toHaveBeenCalledWith(kv, `garden:list:${TENANT}`);
-	});
-
-	it("is a no-op when kv is undefined", async () => {
-		await invalidatePostCaches(undefined, TENANT, SLUG);
-
-		expect(cache.del).not.toHaveBeenCalled();
-	});
-
-	it("swallows cache errors silently", async () => {
-		const kv = {} as KVNamespace;
-		vi.mocked(cache.del).mockRejectedValueOnce(new Error("KV timeout"));
-
-		// Should not throw
-		await expect(invalidatePostCaches(kv, TENANT, SLUG)).resolves.toBeUndefined();
-	});
-});
+/**
+ * A KV stand-in the cache purge can work with.
+ *
+ * The purge moves the tenant's cache generation before deleting the keys of the
+ * generation it moved past, so a bare `{}` cannot exercise it — the generation
+ * read fails and the purge correctly does nothing. These tests want the path
+ * where it does something.
+ */
+function purgeableKv(generation = "1000"): KVNamespace {
+	const store = new Map([[`garden:gen:${TENANT}`, generation]]);
+	return {
+		get: async (key: string) => store.get(key) ?? null,
+		put: async (key: string, value: string) => {
+			store.set(key, value);
+		},
+	} as unknown as KVNamespace;
+}
 
 // ── getPost ───────────────────────────────────────────────────────────────────
 
@@ -354,7 +340,7 @@ describe("updatePost", () => {
 	});
 
 	it("invalidates caches after a successful update", async () => {
-		const kv = {} as KVNamespace;
+		const kv = purgeableKv();
 
 		await updatePost(
 			SLUG,
@@ -365,8 +351,8 @@ describe("updatePost", () => {
 			makePlatformEnv({ CACHE_KV: kv }),
 		);
 
-		expect(cache.del).toHaveBeenCalledWith(kv, `garden:${TENANT}:${SLUG}`);
-		expect(cache.del).toHaveBeenCalledWith(kv, `garden:list:${TENANT}`);
+		expect(cache.del).toHaveBeenCalledWith(kv, `garden:${TENANT}:g1000:${SLUG}`);
+		expect(cache.del).toHaveBeenCalledWith(kv, `garden:list:${TENANT}:g1000`);
 	});
 
 	it("throws 409 when the new slug is already taken", async () => {
@@ -539,12 +525,12 @@ describe("deletePost", () => {
 	});
 
 	it("invalidates caches after successful deletion", async () => {
-		const kv = {} as KVNamespace;
+		const kv = purgeableKv();
 
 		await deletePost(SLUG, mockDb, TENANT, kv);
 
-		expect(cache.del).toHaveBeenCalledWith(kv, `garden:${TENANT}:${SLUG}`);
-		expect(cache.del).toHaveBeenCalledWith(kv, `garden:list:${TENANT}`);
+		expect(cache.del).toHaveBeenCalledWith(kv, `garden:${TENANT}:g1000:${SLUG}`);
+		expect(cache.del).toHaveBeenCalledWith(kv, `garden:list:${TENANT}:g1000`);
 	});
 
 	it("does not invalidate caches when no kv is provided", async () => {

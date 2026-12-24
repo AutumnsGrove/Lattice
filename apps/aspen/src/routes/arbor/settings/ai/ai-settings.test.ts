@@ -33,9 +33,28 @@ async function runLoad(context: unknown): Promise<AiPageData> {
 	return (await load(context as never)) as AiPageData;
 }
 
+/**
+ * A database that answers the one question the ownership guard asks.
+ *
+ * `requireTenantOwner` runs before anything else in the action, so a fake DB
+ * without this would refuse every case below — and the test would be asserting
+ * on a 403 instead of the behaviour it is about.
+ */
+function dbOwnedBy(email: string) {
+	return {
+		prepare: () => ({
+			bind: () => ({
+				first: async () => ({ email }),
+			}),
+		}),
+	};
+}
+
+const OWNER = "owner@example.test";
+
 function env(overrides: Record<string, unknown> = {}) {
 	return {
-		env: { DB: {}, GROVE_KEK: KEK, ...overrides },
+		env: { DB: dbOwnedBy(OWNER), GROVE_KEK: KEK, ...overrides },
 	} as never;
 }
 
@@ -50,7 +69,7 @@ function ctx(fields: Record<string, string>, options: { signedIn?: boolean; env?
 		request: post(fields),
 		platform: options.env ?? env(),
 		locals: {
-			user: options.signedIn === false ? null : { id: "user_1" },
+			user: options.signedIn === false ? null : { id: "user_1", email: OWNER },
 			tenantId: "tenant-1",
 		},
 	} as never;
@@ -125,13 +144,15 @@ describe("save", () => {
 			ctx({ openrouterKey: "sk-or-v1-abc" }, { signedIn: false }) as never,
 		);
 
-		expect(result).toMatchObject({ status: 403 });
+		expect(result).toMatchObject({ status: 401 });
 		expect(setSecretMock).not.toHaveBeenCalled();
 	});
 
 	it("AI08 says the key was not saved when encryption is unavailable", async () => {
+		// A real database that confirms ownership, but no KEK: the guard passes and
+		// the action reaches the thing this test is about.
 		const result = await actions.save(
-			ctx({ openrouterKey: "sk-or-v1-abc" }, { env: { env: { DB: {} } } }) as never,
+			ctx({ openrouterKey: "sk-or-v1-abc" }, { env: { env: { DB: dbOwnedBy(OWNER) } } }) as never,
 		);
 
 		expect(result).toMatchObject({ status: 500 });
@@ -151,7 +172,7 @@ describe("remove", () => {
 	it("AI10 refuses an unauthenticated remove", async () => {
 		const result = await actions.remove(ctx({}, { signedIn: false }) as never);
 
-		expect(result).toMatchObject({ status: 403 });
+		expect(result).toMatchObject({ status: 401 });
 		expect(deleteSecretMock).not.toHaveBeenCalled();
 	});
 });

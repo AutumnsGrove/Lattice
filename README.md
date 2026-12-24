@@ -73,6 +73,7 @@ Scheduled and background work, plus the gateways that hold secrets.
 | Email Catchup       | [workers/email-catchup](workers/email-catchup)             | `grove-email-catchup`               | Weekly catch-up for the email pipeline                                         |
 | Webhook Cleanup     | [workers/webhook-cleanup](workers/webhook-cleanup)         | `grove-webhook-cleanup`             | Purges webhook rows past the 120-day retention window                          |
 | Paused              | [workers/paused](workers/paused)                           | `grove-paused`                      | The placeholder served for retired subdomains, so nothing half-works in public |
+| Export              | [workers/export](workers/export)                           | `grove-export`                      | Data-portability workflow: streams a Wanderer's blog into a zip in R2          |
 
 ### Libraries
 

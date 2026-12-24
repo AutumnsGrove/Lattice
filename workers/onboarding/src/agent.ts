@@ -13,6 +13,7 @@
 
 import { GroveAgent, callable } from "@autumnsgrove/grove-agent";
 import { ZephyrClient } from "@autumnsgrove/lattice/zephyr";
+import { sendAs } from "@autumnsgrove/lattice/platform/config/emails";
 import { ONBOARDING_ERRORS, logOnboardingError } from "./errors.js";
 import {
 	INITIAL_STATE,
@@ -202,6 +203,7 @@ export class OnboardingAgent extends GroveAgent<Env, OnboardingState> {
 				template: step.template,
 				to: email,
 				subject: step.subject,
+				...sendAs("autumn"),
 				source: "onboarding-agent",
 				idempotencyKey,
 				headers: {

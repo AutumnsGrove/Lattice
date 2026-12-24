@@ -5,6 +5,7 @@
 
 import { Hono } from "hono";
 import type { Env } from "./types.js";
+import { configureWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
 
 // Middleware
 import { securityHeaders } from "./middleware/security.js";
@@ -30,6 +31,13 @@ const app = new Hono<{ Bindings: Env }>();
 // Apply global middleware
 app.use("*", securityHeaders);
 app.use("*", corsMiddleware);
+
+// Seed the one Wayfinder list from this worker's bindings, so admin checks
+// read the same source as Aspen, Landing and Domains.
+app.use("*", async (c, next) => {
+	configureWayfinder(c.env);
+	await next();
+});
 
 // Mount routes
 app.route("/login", login);

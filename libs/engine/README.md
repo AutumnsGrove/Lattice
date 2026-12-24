@@ -62,7 +62,7 @@ id = "your-kv-id"
 ```bash
 # .dev.vars
 JWT_SECRET=your-secret-key
-ALLOWED_ADMIN_EMAILS=admin@example.com
+WAYFINDER_EMAILS=owner@example.com
 RESEND_API_KEY=re_xxxxx
 ```
 

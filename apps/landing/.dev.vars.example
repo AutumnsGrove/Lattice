@@ -9,6 +9,10 @@ GROVEAUTH_CLIENT_SECRET=your_groveauth_client_secret_here
 # Test secret key (always passes): 1x0000000000000000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 
+# Personal Wayfinder addresses (comma-separated) for /arbor access.
+# The platform's own address is always a Wayfinder; this only adds yours.
+# WAYFINDER_EMAILS=you@example.com
+
 # Zephyr email gateway API key (for contact forms, newsletters)
 # ZEPHYR_API_KEY=your_zephyr_api_key_here
 

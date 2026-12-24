@@ -1,6 +1,9 @@
 import { ARBOR_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import type { PageServerLoad } from "./$types";
 
+/** Statuses that mean a job is in flight; mirrors the worker's active set. */
+const ACTIVE_PHASES = ["pending", "querying", "assembling", "uploading", "notifying"];
+
 export const load: PageServerLoad = async ({ locals, platform, parent }) => {
 	const parentData = await parent();
 
@@ -15,7 +18,9 @@ export const load: PageServerLoad = async ({ locals, platform, parent }) => {
 	// Each query has its own error handler — one failing doesn't crash the page
 	const [exportsResult, postCount, pageCount, mediaCount, storageResult] = await Promise.all([
 		platform.env.DB.prepare(
-			`SELECT id, status, progress, include_images, delivery_method, file_size_bytes, item_counts, error_message, created_at, completed_at, expires_at
+			`SELECT id, status, progress, items_done, items_kind, include_images, delivery_method,
+			        file_size_bytes, item_counts, error_message, created_at, updated_at,
+			        completed_at, expires_at
        FROM storage_exports WHERE tenant_id = ?
        ORDER BY created_at DESC LIMIT 10`,
 		)
@@ -24,12 +29,15 @@ export const load: PageServerLoad = async ({ locals, platform, parent }) => {
 				id: string;
 				status: string;
 				progress: number;
+				items_done: number | null;
+				items_kind: string | null;
 				include_images: number;
 				delivery_method: string;
 				file_size_bytes: number | null;
 				item_counts: string | null;
 				error_message: string | null;
 				created_at: number;
+				updated_at: number | null;
 				completed_at: number | null;
 				expires_at: number | null;
 			}>()
@@ -86,6 +94,12 @@ export const load: PageServerLoad = async ({ locals, platform, parent }) => {
 					? "expired"
 					: exp.status,
 			progress: exp.progress,
+			itemsDone: exp.items_done ?? 0,
+			itemsKind: exp.items_kind,
+			// An active export that hasn't moved in five minutes is worth saying so
+			// about — as a report, never as a verdict. See the status route.
+			stalled:
+				ACTIVE_PHASES.includes(exp.status) && now - (exp.updated_at ?? exp.created_at) > 5 * 60,
 			includeImages: exp.include_images === 1,
 			deliveryMethod: exp.delivery_method,
 			fileSize: exp.file_size_bytes,
@@ -98,9 +112,7 @@ export const load: PageServerLoad = async ({ locals, platform, parent }) => {
 	});
 
 	// Find any active export (for resuming progress display)
-	const activeExport = pastExports.find((e) =>
-		["pending", "querying", "assembling", "uploading", "notifying"].includes(e.status),
-	);
+	const activeExport = pastExports.find((e) => ACTIVE_PHASES.includes(e.status));
 
 	return {
 		...parentData,

@@ -37,6 +37,7 @@ import {
 } from "./lib/resend";
 import { getSubscriberCount } from "./lib/d1";
 import { buildBroadcastEmail, wrapInGroveTemplate } from "./lib/templates";
+import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config/emails";
 
 // =============================================================================
 // HELPERS
@@ -273,12 +274,14 @@ async function cmdCreate(options: {
   // Create the broadcast
   const result = await createBroadcast({
     segmentId: audienceId,
-    from: options.from || "Autumn <autumn@grove.place>",
+    // A broadcast is Autumn writing, on purpose — the sender lives in the
+    // engine's table.
+    from: options.from || GROVE_EMAILS.autumn.from,
     subject: options.subject,
     html,
     text,
     name: options.name,
-    replyTo: "autumn@grove.place",
+    replyTo: GROVE_EMAILS.autumn.address,
   });
 
   console.log("\n✅ Broadcast created!\n");

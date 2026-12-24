@@ -24,6 +24,7 @@
 			termSlug: "reeds",
 			badge: data.pendingCommentCount ?? 0,
 		},
+		{ href: "/arbor/subscribers", label: "Subscribers", icon: featureIcons.mail },
 		{ href: "/arbor/curios", label: "Curios", icon: curioIcon, termSlug: "curio" },
 		{ href: "/arbor/account", label: "Account", icon: metricIcons.creditCard },
 		{ href: "/arbor/settings", label: "Settings", icon: actionIcons.settings },

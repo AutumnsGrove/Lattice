@@ -46,6 +46,7 @@
 		"@autumnsgrove/lattice": "workspace:*",
 		"@autumnsgrove/lyra": "^0.4.0",
 		"@autumnsgrove/lyra-lumen": "workspace:*",
+		"@autumnsgrove/lumen-registry": "workspace:*",
 		"@autumnsgrove/prism": "workspace:*",
 		"@autumnsgrove/thorn": "workspace:*",
 		"@lucide/svelte": "^1.33.0",

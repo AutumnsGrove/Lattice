@@ -15,6 +15,7 @@ import type { GroveContext, GroveDatabase } from "@autumnsgrove/infra";
 import type { Env, TenantConfig, TenantConfigRow, GenerationResult } from "./config";
 import { createSecretsManager } from "@autumnsgrove/grove-crypto/secrets";
 import { generateDay } from "@autumnsgrove/curios/timeline/generate";
+import { resolveTimelineModel } from "@autumnsgrove/curios/timeline/model";
 import { d1DayRun } from "@autumnsgrove/curios/timeline/record";
 import { writeDaySummary } from "@autumnsgrove/curios/timeline/summary";
 import { resolvePersona } from "@autumnsgrove/curios/timeline/voices";
@@ -59,39 +60,6 @@ export async function getEnabledTenants(curioDb: GroveDatabase): Promise<TenantC
 		.all<TenantConfigRow>();
 
 	return (result.results || []).map(parseConfigRow);
-}
-
-/**
- * One tenant's configuration, whether or not it is enabled.
- *
- * The nightly run only asks for enabled tenants; the comparison (#1798) asks for a
- * named one, which may be disabled while it is still being tried out.
- */
-export async function getTenantConfig(
-	curioDb: GroveDatabase,
-	tenantId: string,
-): Promise<TenantConfig | null> {
-	const row = await curioDb
-		.prepare(
-			`SELECT
-        tenant_id,
-        github_username,
-        openrouter_model,
-        voice_preset,
-        custom_system_prompt,
-        custom_summary_instructions,
-        custom_gutter_style,
-        repos_include,
-        repos_exclude,
-        timezone,
-        owner_name
-      FROM timeline_curio_config
-      WHERE tenant_id = ?`,
-		)
-		.bind(tenantId)
-		.first<TenantConfigRow>();
-
-	return row === null || row === undefined ? null : parseConfigRow(row);
 }
 
 /**
@@ -148,6 +116,15 @@ export async function processTenantTimeline(
 
 		const openrouterKey = openrouter.key;
 
+		// 1b. A stored model ID can outlive the registry entry it names.
+		// Retired IDs follow their alias; an unknown one falls back to the default
+		// with a warning rather than failing the night at turn one.
+		const choice = resolveTimelineModel(config.openrouterModel);
+		if (choice.warning !== null) {
+			console.warn(`${logPrefix} ${choice.warning}`);
+		}
+		const modelName = choice.model;
+
 		// 2. The model, through the Lumen service binding — the same pipeline the
 		// nightly run has always used: PII scrub, quota, fallback.
 		const model = createLumenModelSlot({
@@ -158,12 +135,12 @@ export async function processTenantTimeline(
 			apiKey: env.LUMEN_API_KEY,
 			tenantId: config.tenantId,
 			tenantApiKey: openrouterKey,
-			model: config.openrouterModel,
+			model: modelName,
 		});
 
 		// 3. The day. Lyra retries a failed model call itself, which is why the worker
 		// no longer wraps the provider in its own retry loop.
-		console.log(`${logPrefix} Writing ${targetDate} with ${config.openrouterModel}...`);
+		console.log(`${logPrefix} Writing ${targetDate} with ${modelName}...`);
 		const record = d1DayRun(env.CURIO_DB, config.tenantId);
 		const generated = await generateDay(
 			{
@@ -192,7 +169,7 @@ export async function processTenantTimeline(
 				storage: record.storage,
 				pastDays: record.pastDays,
 				model,
-				modelName: config.openrouterModel,
+				modelName,
 				// Follow it in `wrangler tail`. A run that does not finish reaches Pulse
 				// below, where errors are already looked at.
 				onEvent: createRunLogger({ tenantId: config.tenantId, date: targetDate }),
@@ -244,7 +221,7 @@ export async function processTenantTimeline(
 			// The model that answered, not the one that was asked: Lumen's fallback
 			// chain can move a turn, and a day charged to the wrong model is a lie
 			// the usage table keeps forever.
-			model: generated.model ?? config.openrouterModel,
+			model: generated.model ?? modelName,
 			voice: config.voicePreset,
 			usage: {
 				inputTokens: generated.usage.inputTokens,

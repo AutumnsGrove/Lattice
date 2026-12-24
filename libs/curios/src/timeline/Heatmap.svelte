@@ -4,11 +4,24 @@
 	 *
 	 * GitHub-style contribution heatmap for Timeline Curio.
 	 * Displays commit activity as a grid of colored squares.
+	 *
+	 * The squares colour from commits, which is what GitHub's own graph shows, and
+	 * the day carries what else happened with it (#1928): a pull request merged and
+	 * an issue closed are the same day's work as the commits, and a tooltip that
+	 * only knows commits tells a person their busiest day was one they did not work
+	 * on. Every count except commits is optional, so a caller with only commits
+	 * still renders.
 	 */
 
 	interface ActivityDay {
 		date: string;
 		commits: number;
+		/** Pull requests these repos saw her open that day. */
+		pullsOpened?: number;
+		/** Pull requests of hers that merged that day. */
+		pullsMerged?: number;
+		issuesOpened?: number;
+		issuesClosed?: number;
 	}
 
 	interface Props {
@@ -23,6 +36,20 @@
 	let activity = $derived(props.activity ?? []);
 	let days = $derived(props.days ?? 365);
 
+	const plural = (count: number, one: string, many: string): string =>
+		`${count} ${count === 1 ? one : many}`;
+
+	/** The day, as the tooltip says it: what happened, and nothing that did not. */
+	function describeDay(day: ActivityDay): string {
+		const parts = [plural(day.commits, "commit", "commits")];
+		if (day.pullsMerged)
+			parts.push(`${plural(day.pullsMerged, "pull request", "pull requests")} merged`);
+		if (day.pullsOpened) parts.push(`${day.pullsOpened} opened`);
+		if (day.issuesClosed) parts.push(`${plural(day.issuesClosed, "issue", "issues")} closed`);
+		if (day.issuesOpened) parts.push(`${day.issuesOpened} filed`);
+		return parts.join(" · ");
+	}
+
 	// Format date as YYYY-MM-DD in local timezone
 	function formatDateKey(date: Date): string {
 		const year = date.getFullYear();
@@ -34,6 +61,8 @@
 	interface GridDay {
 		date: string;
 		count: number;
+		/** What else happened that day, for the tooltip. */
+		detail: string;
 		dayOfWeek: number;
 	}
 
@@ -48,10 +77,11 @@
 		const dayOfWeek = startDate.getDay();
 		startDate.setDate(startDate.getDate() - dayOfWeek);
 
-		// Build activity map for quick lookup
-		const activityMap: Record<string, number> = {};
+		// Build activity map for quick lookup, keeping the day so the tooltip can
+		// say what else happened on it.
+		const activityMap: Record<string, ActivityDay> = {};
 		for (const item of activityData) {
-			activityMap[item.date] = item.commits;
+			activityMap[item.date] = item;
 		}
 
 		// Generate weeks
@@ -60,11 +90,12 @@
 
 		while (currentDate <= today) {
 			const dateStr = formatDateKey(currentDate);
-			const count = activityMap[dateStr] || 0;
+			const day = activityMap[dateStr];
 
 			week.push({
 				date: dateStr,
-				count,
+				count: day?.commits ?? 0,
+				detail: day === undefined ? "" : describeDay(day),
 				dayOfWeek: currentDate.getDay(),
 			});
 
@@ -105,12 +136,25 @@
 	// Derived values that react to prop changes
 	let grid = $derived(generateDateGrid(activity, days));
 	let totalCommits = $derived(activity.reduce((sum, item) => sum + item.commits, 0));
+	let totalPullsMerged = $derived(activity.reduce((sum, item) => sum + (item.pullsMerged ?? 0), 0));
+	let totalIssuesClosed = $derived(
+		activity.reduce((sum, item) => sum + (item.issuesClosed ?? 0), 0),
+	);
 </script>
 
 <div class="heatmap-container">
 	<div class="heatmap-header">
 		<h3>Commit Activity</h3>
-		<span class="total-commits">{totalCommits} commits in the last {days} days</span>
+		<span class="total-commits">
+			{totalCommits} commits
+			{#if totalPullsMerged > 0}
+				· {totalPullsMerged} pull requests merged
+			{/if}
+			{#if totalIssuesClosed > 0}
+				· {totalIssuesClosed} issues closed
+			{/if}
+			in the last {days} days
+		</span>
 	</div>
 
 	<div class="heatmap-wrapper">
@@ -130,7 +174,9 @@
 					{#each week as day (day.date)}
 						<div
 							class="day {getColorClass(day.count)}"
-							title="{day.count} commits on {formatDate(day.date)}"
+							title="{day.detail || `${plural(day.count, 'commit', 'commits')}`} on {formatDate(
+								day.date,
+							)}"
 						></div>
 					{/each}
 				</div>

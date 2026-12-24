@@ -125,6 +125,8 @@ Core  Tools  Docs
 |---------------|---------|--------|
 | **[Amber](amber-spec.md)** | Storage management and optimization | Active |
 | **[Amber Sync](amber-sync-spec.md)** | Cross-device synchronization for vaults | Planned |
+| **[Export V4](export-v4-workflow-spec.md)** | Data-portability zip exports on Cloudflare Workflows | Planned |
+| ~~[Export V3](export-v3-workflow-spec.md)~~ | ~~First Workflow export design~~ | Superseded by V4 |
 | **[Press](press-spec.md)** | Image processing CLI | Active |
 | **[Nook](nook-spec.md)** | Private video sharing | Planned |
 

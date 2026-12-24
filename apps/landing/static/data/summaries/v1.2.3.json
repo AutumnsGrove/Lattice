@@ -1,0 +1,128 @@
+{
+  "version": "v1.2.3",
+  "date": "2026-12-03 17:28:43 -0500",
+  "commitHash": "56e9cc87c",
+  "summary": "This release is mostly about making subscriptions and exports work the way they should. The subscription digest now properly respects your unsubscribe choices, and the export system streams directly to R2 so it's much more reliable. I also rebuilt the following feed API and gave friends their own tab in Lantern.\n",
+  "stats": {
+    "totalCommits": 866,
+    "features": 140,
+    "fixes": 364,
+    "refactoring": 54,
+    "docs": 136,
+    "tests": 28,
+    "performance": 3
+  },
+  "scopes": [
+  "lyra",
+  "aspen",
+  "timeline",
+  "engine",
+  "fireside",
+  "export",
+  "ci",
+  "skills",
+  "plant",
+  "lumen"
+],
+  "highlights": {
+    "features": [
+  "add lang.* color tokens for data visualization",
+  "surface architectural chore commits in release summaries",
+  "add `gw release regenerate` command",
+  "brief demo showroom for foliage, needs work",
+  "align Glass component variants with ThemeGlass interface",
+  "unified accent color token system (#1501)",
+  "replace hardcoded greens with accent tokens (#1502)",
+  "componentize vine background pattern (#1504)",
+  "wire Tailwind accent classes to grove accent scale",
+  "persist user preferences cross-domain via session",
+  "add goose-migrate skill for GitHub→Todoist task translation",
+  "add `gw todo` subcommand for Todoist integration",
+  "add vine color settings UI with match-accent mode",
+  "rich Claude Code transcript viewer with live session following (#1539)",
+  "redesign Account page with hub-and-spoke layout"
+],
+    "fixes": [
+  "correct journey language colors and release body template",
+  "replace bip39 with @scure/bip39 to resolve CF Workers build",
+  "fix SSRF pattern and add vitest config",
+  "route domain to Worker and fix dark mode header",
+  "address code review findings",
+  "use brightness filter for theme hover",
+  "reactivity bug, overlay text, and design review",
+  "dark mode accent overrides use token system (#1503)",
+  "unify compatibility_date to 2025-12-01 across all workers",
+  "resolve CI failures across engine, forage, and warden",
+  "handle missing columns in migration 101 tenants rebuild",
+  "replace hardcoded green glass with neutral bark + accent tokens",
+  "disable FK constraints during migration 101 table rebuild",
+  "sweep remaining hardcoded greens to accent tokens",
+  "remove table rebuilds from migration 101"
+],
+    "refactoring": [
+  "Phase 1 — dead code removal and utility deduplication",
+  "Phase 2+3 — engine domain reorganization and grafts rename",
+  "Phase 4 — data externalization and D1 sync pipeline",
+  "decompose ModerationQueue and Searcher",
+  "Phase 5 — split schema god file + decompose Images and MarkdownEditor",
+  "Phase 5 — decompose 12 Svelte monoliths + fix accent colors",
+  "extract 9 server routes into service modules",
+  "Phase 6 — config and pattern consolidation",
+  "bulk import rewrite — remove all re-export shims",
+  "extract shared hooks utilities to engine"
+],
+    "docs": [
+  "add repository snapshot and release summary for v1.1.2",
+  "backfill 2 historical release summaries",
+  "add The Big Refactor planning document (#1534)",
+  "mark The Big Refactor as complete",
+  "update all documentation for Big Refactor terminology and paths",
+  "update JSDoc @example blocks and @module tags to new domain paths",
+  "update billing references from Plant-era to BillingHub",
+  "fix freshness frontmatter for three docs",
+  "refresh six stale specs after parallel audit",
+  "restructure AGENT.md with Karpathy behavioral guidelines + split into focused files"
+],
+    "performance": [
+  "parallelize service module queries and batch data sync",
+  "parallelize CI steps — lint+check+test run concurrently",
+  "use global wrangler instead of npx in dev-stack.sh"
+],
+    "tests": [
+  "add 116 tests for new infra utilities and service modules",
+  "try pnpm@v5 with Node 25 to isolate startup_failure",
+  "revert to Node 20 to isolate issue",
+  "expect heading depth in markdown tests",
+  "run short-links service tests on sql.js so they work on Node 20",
+  "bring three suites back to green (#1716)",
+  "prove the adapter against two fake Lumens",
+  "read model prices from the registry, not from the test",
+  "assert the count, not the timestamp",
+  "cover the reading pages with real data (#1839)"
+],
+    "chores": [
+  "1.1.2 json summary",
+  "clear v1.1.2 summary for regeneration",
+  "remove stale grove-plant2 comments",
+  "sync pnpm-lock.yaml with vitest dependencies",
+  "add local dev infrastructure — port assignments, secret templates, dev scripts",
+  "ignore local SQLite/db files in gitignore",
+  "update GitHub Actions to Node 24 runtime (#1544)",
+  "archive 13 unused workflows and remove orphaned config (#1545)",
+  "remove broken enforce-gw.py PreToolUse hook (#1554)",
+  "relocate personal tools (cairn, looking-glass, index-viz) to personal/"
+],
+    "architecture": [
+  "clear v1.1.2 summary for regeneration",
+  "update GitHub Actions to Node 24 runtime (#1544)",
+  "archive 13 unused workflows and remove orphaned config (#1545)",
+  "standardize workflow YAML formatting across all workflows",
+  "add yamllint config and enforce in pre-commit hook",
+  "seed gallery post for local testing",
+  "allow seed image hosts in local CSP",
+  "remove dead LemonSqueezy checkout (#1748)",
+  "format the integration test tree",
+  "run CI on Node 24, and fail when the version drifts (#1759)"
+]
+  }
+}

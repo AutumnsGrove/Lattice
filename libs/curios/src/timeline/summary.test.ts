@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from "vitest";
 import { writeDaySummary, type DaySummaryInput } from "./summary";
-import type { TimelineDay } from "./day/types";
+import type { DayIssue, DayPull, TimelineDay } from "./day/types";
 import type { SerializedPage } from "./recipe/serialize";
 
 interface Asked {
@@ -73,6 +73,44 @@ const DAY: TimelineDay = {
 	warnings: [],
 };
 
+/** A pull request that did `activity` on the day, and nothing else. */
+function pull(overrides: Partial<DayPull>): DayPull {
+	return {
+		repo: "Lattice",
+		number: 1,
+		title: "a pull request",
+		url: "https://github.com/autumn/Lattice/pull/1",
+		activity: ["opened"],
+		state: "open",
+		merged: false,
+		createdAt: "2026-11-21T12:00:00Z",
+		closedAt: null,
+		mergedAt: null,
+		comments: 0,
+		additions: 0,
+		deletions: 0,
+		changedFiles: 0,
+		mergeCommit: null,
+		...overrides,
+	};
+}
+
+/** An issue that did `activity` on the day, and nothing else. */
+function issue(overrides: Partial<DayIssue>): DayIssue {
+	return {
+		repo: "Lattice",
+		number: 1,
+		title: "an issue",
+		url: "https://github.com/autumn/Lattice/issues/1",
+		activity: ["opened"],
+		state: "open",
+		createdAt: "2026-11-21T12:00:00Z",
+		closedAt: null,
+		comments: 0,
+		...overrides,
+	};
+}
+
 const PAGE: SerializedPage = {
 	brief: "Two repos, one long day.",
 	markdown: "### Lattice\n\n- <!-- anchor:l1 -->the line",
@@ -119,7 +157,6 @@ function rows(asked: Asked[]): { summary: Row; activity: Row; usage: Row } {
 			output_tokens: summary.params[13],
 			voice_preset: summary.params[14],
 			continuation_of: summary.params[15],
-			focus_streak: summary.params[16],
 		},
 		activity: {
 			tenant_id: activity.params[0],
@@ -128,6 +165,10 @@ function rows(asked: Asked[]): { summary: Row; activity: Row; usage: Row } {
 			repos_active: activity.params[3],
 			lines_added: activity.params[4],
 			lines_deleted: activity.params[5],
+			pulls_opened: activity.params[6],
+			pulls_merged: activity.params[7],
+			issues_opened: activity.params[8],
+			issues_closed: activity.params[9],
 		},
 		usage: {
 			tenant_id: usage.params[0],
@@ -192,17 +233,19 @@ describe("writeDaySummary", () => {
 		expect(usage.model).toBe("deepseek/deepseek-v4.1-flash-1017");
 	});
 
-	it("never writes a keyword guess into the two context columns", async () => {
+	it("has no column for a keyword guess any more", async () => {
 		const { db, asked } = fakeDb();
 		await writeDaySummary(db, input());
 
-		// There is no bound value for either: the SQL names them and says NULL.
-		expect(asked[0].sql).toContain("context_brief");
-		expect(asked[0].sql).toContain("NULL, NULL");
-		expect(asked[0].params).toHaveLength(17);
+		// #1925 dropped them: the day itself is the evidence now, not a guess at
+		// what kind of work it was.
+		for (const column of ["context_brief", "detected_focus", "focus_streak"]) {
+			expect(asked[0].sql).not.toContain(column);
+		}
+		expect(asked[0].params).toHaveLength(16);
 	});
 
-	it("records a continuation as the day it continues and a streak of one", async () => {
+	it("records a continuation as the day it continues", async () => {
 		const { db, asked } = fakeDb();
 		await writeDaySummary(
 			db,
@@ -211,7 +254,6 @@ describe("writeDaySummary", () => {
 		const { summary } = rows(asked);
 
 		expect(summary.continuation_of).toBe("2026-11-19");
-		expect(summary.focus_streak).toBe(1);
 	});
 
 	it("writes a day with no commits of its own", async () => {
@@ -231,6 +273,48 @@ describe("writeDaySummary", () => {
 		expect(summary.detailed_timeline).toBe(PAGE.markdown);
 		expect(activity.commit_count).toBe(0);
 		expect(usage.cost_usd).toBe(0);
+	});
+
+	it("counts the pull requests and issues the day was made of", async () => {
+		const { db, asked } = fakeDb();
+		await writeDaySummary(
+			db,
+			input({
+				day: {
+					...DAY,
+					pulls: [
+						pull({ number: 1, activity: ["opened"] }),
+						pull({ number: 2, activity: ["opened", "merged"] }),
+						pull({ number: 3, activity: ["merged"] }),
+						// Commenting on somebody else's thread is work on the page, but it did
+						// not open, merge or close anything, so it is not one of the four counts.
+						pull({ number: 4, activity: ["commented"] }),
+					],
+					issues: [
+						issue({ number: 5, activity: ["opened", "closed"] }),
+						issue({ number: 6, activity: ["closed"] }),
+						issue({ number: 7, activity: ["commented"] }),
+					],
+				},
+			}),
+		);
+		const { activity } = rows(asked);
+
+		expect(activity.pulls_opened).toBe(2);
+		expect(activity.pulls_merged).toBe(2);
+		expect(activity.issues_opened).toBe(1);
+		expect(activity.issues_closed).toBe(2);
+	});
+
+	it("writes four zeroes for a day with no threads", async () => {
+		const { db, asked } = fakeDb();
+		await writeDaySummary(db, input());
+		const { activity } = rows(asked);
+
+		expect(activity.pulls_opened).toBe(0);
+		expect(activity.pulls_merged).toBe(0);
+		expect(activity.issues_opened).toBe(0);
+		expect(activity.issues_closed).toBe(0);
 	});
 
 	it("does not hide a failed write", async () => {

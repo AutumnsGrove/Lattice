@@ -6,6 +6,7 @@
  */
 
 import { ZephyrClient } from "$lib/zephyr/client.js";
+import { sendAs } from "$lib/platform/config/emails.js";
 import { escapeHtml } from "$lib/utils/escape-html.js";
 
 const DEFAULT_ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev";
@@ -46,6 +47,7 @@ export async function sendTraceNotification(
 		html: buildHtmlEmail(trace, emoji, voteText),
 		text: buildTextEmail(trace, emoji, voteText),
 		type: "notification",
+		...sendAs("feedback"),
 	});
 
 	if (!result.success) {

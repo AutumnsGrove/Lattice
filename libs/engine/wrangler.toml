@@ -184,8 +184,9 @@ TURNSTILE_SITE_KEY = "0x4AAAAAACI9p49O_VFDy3WA"
 # SESSION_SECRET     - Secret for signing JWT tokens (32+ random chars)
 #                      Generate: openssl rand -hex 32
 #
-# ALLOWED_ADMIN_EMAILS - Comma-separated list of admin emails
-#                        Example: "admin@example.com,owner@example.com"
+# WAYFINDER_EMAILS   - Personal Wayfinder addresses, comma-separated.
+#                      The platform's own address is always a Wayfinder; this
+#                      only adds the personal mailboxes.
 #
 # RESEND_API_KEY     - API key for Resend email service
 #                      Get from: https://resend.com

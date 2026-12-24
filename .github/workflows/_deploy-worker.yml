@@ -79,7 +79,7 @@ on:
         type: boolean
         default: false
       migration-db:
-        description: "D1 database name for migrations"
+        description: "D1 database name(s) for migrations, comma-separated"
         required: false
         type: string
         default: ""
@@ -182,16 +182,51 @@ jobs:
         run: pnpm run build
         working-directory: ${{ inputs.worker-dir }}
 
+      # A push that touches libs/engine/** triggers several workflows at once, so
+      # two of them can reach this step with the same migration pending. `d1
+      # migrations apply` records what it has run, but two runners applying the
+      # same ALTER simultaneously is not atomic: the loser dies with "duplicate
+      # column name" even though the schema is now correct.
+      #
+      # Re-running is the honest fix and the only one that does not cost a
+      # deploy. By the time the retry starts, the winner has recorded the
+      # migration, so there is nothing left to apply. A genuine failure still
+      # fails, loudly, after the second attempt.
       - name: Run database migrations
         if: inputs.run-migrations
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >
-            d1 migrations apply ${{ inputs.migration-db }} --remote
-          workingDirectory: ${{ inputs.worker-dir }}
-          packageManager: pnpm
+        working-directory: ${{ inputs.worker-dir }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # A worker can own more than one database — aspen keeps its pages in
+          # grove-engine-db and its curios in grove-curios-db — so this takes a
+          # list. Accepting one name keeps every existing caller working.
+          failed=""
+          for db in $(echo "${{ inputs.migration-db }}" | tr ',' ' '); do
+            applied=0
+            for attempt in 1 2; do
+              if pnpm exec wrangler d1 migrations apply "$db" --remote; then
+                applied=1
+                break
+              fi
+              if [ "$attempt" = "1" ]; then
+                echo "::warning::migrations for $db failed on attempt 1 — retrying in 10s"
+                echo "A concurrent runner may be applying the same migration."
+                sleep 10
+              fi
+            done
+            if [ "$applied" = "0" ]; then
+              echo "::error::migrations for $db did not apply after two attempts"
+              failed="$failed $db"
+            fi
+          done
+
+          # One database failing should not hide another's result: both are
+          # reported, then the step fails.
+          if [ -n "$failed" ]; then
+            exit 1
+          fi
 
       - name: Run pre-deploy command
         if: inputs.pre-deploy-command != ''

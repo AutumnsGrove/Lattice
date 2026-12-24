@@ -135,8 +135,8 @@ function money(value: number): string {
  *
  * Not from `/api/v1/models`: that list carries one price per model — usually the
  * model owner's — while OpenRouter may route the same id to dozens of providers
- * at very different prices. `deepseek-v4.1-flash-1017` is listed at $0.15/$0.60
- * and served from $0.04/$0.10, so the list made every run look several times
+ * at very different prices. `deepseek-v4.1-flash-1214` is listed at $0.034/$0.60
+ * and served from $0.02/$0.10, so the list made every run look several times
  * more expensive than it was.
  *
  * The choices, and why:
