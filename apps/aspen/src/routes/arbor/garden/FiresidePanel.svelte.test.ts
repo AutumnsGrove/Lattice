@@ -198,6 +198,26 @@ describe("FiresidePanel", () => {
 			await waitFor(() => expect(screen.getByText("Undone")).toBeTruthy());
 		});
 
+		it("grows the composer so a long message is readable while it is written", async () => {
+			stubFetch({
+				"/api/fireside": { body: { sessionId: "session-1", opening: OPENING } },
+			});
+
+			render(FiresidePanel, {
+				open: true,
+				mode: "above",
+				draftPreview: "the sign says eight",
+				hasKey: true,
+			});
+			await waitFor(() => expect(screen.getByText(OPENING)).toBeTruthy());
+
+			const box = screen.getByLabelText("Message Wisp") as HTMLTextAreaElement;
+			Object.defineProperty(box, "scrollHeight", { value: 168, configurable: true });
+			await fireEvent.input(box, { target: { value: "a long message\nwith many lines" } });
+
+			await waitFor(() => expect(box.style.height).toBe("168px"));
+		});
+
 		it("shows each tool while the turn is still running", async () => {
 			let streamController!: ReadableStreamDefaultController<Uint8Array>;
 			const encoder = new TextEncoder();
