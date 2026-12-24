@@ -120,26 +120,37 @@
 	 */
 	let firesideAutoReading = false;
 	let modeBeforeFire: EditorMode | null = null;
+	/** Track the split breakpoint reactively so resizing across it re-runs the effect. */
+	let firesideWide = $state(false);
 	$effect(() => {
-		const sideBySide =
-			firesideOpen &&
-			content.trim().length > 0 &&
-			typeof window !== "undefined" &&
-			window.matchMedia("(min-width: 1080px)").matches;
+		if (typeof window === "undefined") return;
+		const query = window.matchMedia("(min-width: 1080px)");
+		firesideWide = query.matches;
+		const onChange = (event: MediaQueryListEvent) => {
+			firesideWide = event.matches;
+		};
+		query.addEventListener("change", onChange);
+		return () => query.removeEventListener("change", onChange);
+	});
+	$effect(() => {
+		const sideBySide = firesideOpen && content.trim().length > 0 && firesideWide;
 
 		if (sideBySide && !firesideAutoReading) {
-			const current = editorRef?.getMode?.() ?? "write";
+			// Wait for the editor to be bound; this effect re-runs when it appears.
+			if (!editorRef) return;
+			const current = editorRef.getMode?.() ?? "write";
 			if (current !== "preview") {
 				modeBeforeFire = current;
-				editorRef?.setMode?.("preview", { persist: false });
+				editorRef.setMode?.("preview", { persist: false });
 			}
+			firesideAutoReading = true;
 		} else if (!sideBySide && firesideAutoReading) {
 			if (modeBeforeFire && editorRef?.getMode?.() === "preview") {
-				editorRef.setMode?.(modeBeforeFire, { persist: false });
+				editorRef?.setMode?.(modeBeforeFire, { persist: false });
 			}
 			modeBeforeFire = null;
+			firesideAutoReading = false;
 		}
-		firesideAutoReading = sideBySide;
 	});
 
 	// UI state
