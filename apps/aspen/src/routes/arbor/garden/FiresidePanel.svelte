@@ -186,7 +186,27 @@
 
 	let logEl = $state<HTMLDivElement | null>(null);
 	let rootEl = $state<HTMLDivElement | null>(null);
+	let inputEl = $state<HTMLTextAreaElement | null>(null);
 	let everScrolled = false;
+
+	/** Long messages used to sit in a one-row box. Cap at a readable slice of the window. */
+	const INPUT_MAX_HEIGHT = 280;
+
+	function growInput() {
+		if (!inputEl || typeof window === "undefined") return;
+		inputEl.style.height = "auto";
+		const ceiling = Math.min(INPUT_MAX_HEIGHT, Math.round(window.innerHeight * 0.4));
+		const height = inputEl.scrollHeight;
+		if (height === 0) return;
+		inputEl.style.height = `${Math.min(height, ceiling)}px`;
+	}
+
+	// Grow with what the writer pastes or types; shrink back after a send clears it.
+	$effect(() => {
+		void input;
+		void inputEl;
+		growInput();
+	});
 
 	const hasWords = $derived(draftPreview.trim().length > 0);
 	const placeholder = $derived(
@@ -619,7 +639,7 @@
 				{#if mode === "solo"}
 					<span class="fs-tagline">writes with you, in your words</span>
 				{:else}
-					<span class="fs-tagline">your words are underneath — Wisp edits the page</span>
+					<span class="fs-tagline">writes with you</span>
 				{/if}
 			</div>
 			<div class="fs-head-actions">
@@ -777,6 +797,7 @@
 					<div class="fs-composer">
 						<div class="fs-input-row">
 							<textarea
+								bind:this={inputEl}
 								bind:value={input}
 								onkeydown={onKeydown}
 								rows={mode === "solo" ? 3 : 1}
@@ -1331,6 +1352,8 @@
 	.fs-input-row textarea {
 		flex: 1;
 		resize: none;
+		overflow-y: auto;
+		max-height: min(40vh, 280px);
 		padding: 0.4375rem 0.5625rem;
 		border-radius: 0.4375rem;
 		border: 1px solid var(--editor-border, var(--color-border, #e3ded4));

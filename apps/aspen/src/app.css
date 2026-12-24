@@ -206,3 +206,68 @@
 .dark .grove-curio-placeholder {
 	background: rgba(255, 255, 255, 0.1);
 }
+
+/* ─────────────────────────────────────────────────────────────────
+   FIRESIDE — side-by-side with the editor on wide screens
+
+   Stacked, both panes only get half of the space under the page header
+   and feel squashed. On a laptop-width window the fire becomes a column
+   beside the editor inside the same frame, so each gets the full height
+   (the log scrolls inside its column; the editor scrolls inside its own).
+   Lives here rather than in both garden pages because the two pages drift
+   (one has the EditorRail, one the details strip) and the layout rule is
+   one thing shared by both.
+   ───────────────────────────────────────────────────────────────── */
+@media (min-width: 1080px) {
+	/* Keep the flex chain constrained so the panes scroll internally instead of
+	   stretching the page past the viewport. */
+	body .editor-main:has(.editor-section.fireside-above) {
+		min-height: 0;
+	}
+
+	body .editor-main .editor-section.fireside-above {
+		flex-direction: row;
+		min-height: 0;
+	}
+
+	/* On the new-post page the page is min-height so a blank fire can grow past
+	   the fold; with words on the page and the split layout it should be one
+	   viewport tall so both panes scroll inside it. */
+	body .new-post-page:has(.editor-section.fireside-above) {
+		height: calc(100vh - 8rem);
+		min-height: 600px;
+	}
+
+	/* The fire column: a readable width, the full height of the editor frame. */
+	body .editor-main .editor-section.fireside-above > .fireside {
+		width: clamp(320px, 44%, 500px);
+		height: auto !important;
+		align-self: stretch;
+		border-radius: 8px 0 0 8px;
+		border-bottom: 1px solid var(--editor-border, var(--color-border, #e3ded4));
+	}
+
+	/* Collapsed to its header strip, the fire stops claiming a column. */
+	body .editor-main .editor-section.fireside-above > .fireside.collapsed {
+		align-self: flex-start;
+		width: auto;
+		min-width: 14rem;
+		border-bottom: none;
+	}
+
+	/* A horizontal split has no vertical drag handle. */
+	body .editor-main .editor-section.fireside-above > .fireside .fs-grabber {
+		display: none;
+	}
+
+	/* The editor takes the rest of the row, full height and its own scroller. */
+	body .editor-main .editor-section.fireside-above > .editor-container {
+		flex: 1;
+		min-width: 0;
+		min-height: 0;
+		height: auto;
+		border-top: 1px solid var(--editor-border, var(--color-border, #e3ded4));
+		border-left: none;
+		border-radius: 0 8px 8px 0;
+	}
+}
