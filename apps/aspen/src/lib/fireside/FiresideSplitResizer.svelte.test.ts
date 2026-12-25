@@ -153,6 +153,31 @@ describe("FiresideSplitResizer", () => {
 		expect(row.style.getPropertyValue("--fireside-width")).toBe("464px");
 	});
 
+	it("a click on the seam with no drag pins nothing", async () => {
+		const { row, handle } = setup(1200, 480);
+		await fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
+		await fireEvent.pointerUp(handle, { clientX: 500, pointerId: 1 });
+
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("");
+		expect(window.localStorage.getItem(KEY)).toBeNull();
+	});
+
+	it("keeps a wider request when the row's ceiling blocks a right step", async () => {
+		window.localStorage.setItem(KEY, "520");
+		const { row, handle } = setup(700, 420);
+		// The stored 520 is clamped to the row's 420 ceiling for display.
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("420px");
+
+		await fireEvent.focus(handle);
+		await fireEvent.keyDown(handle, { key: "ArrowRight" });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("420px");
+
+		// Widening the window gives back the 520 the writer had, not 436.
+		stubRect(row, 1200);
+		window.dispatchEvent(new Event("resize"));
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("520px");
+	});
+
 	it("reports the row's real ceiling as aria-valuemax, following layout changes", async () => {
 		const { row, handle } = setup(800, 320);
 		await waitFor(() => expect(handle.getAttribute("aria-valuemax")).toBe("480"));

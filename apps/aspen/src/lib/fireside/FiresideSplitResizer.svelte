@@ -34,6 +34,8 @@
 	/** The row's width, kept current so the ceiling and aria-valuemax follow layout. */
 	let rowWidth = $state(0);
 	let dragFrom = { x: 0, width: 0 };
+	/** True once a drag has actually moved; a plain click changes nothing. */
+	let dragged = false;
 
 	/** At most 60% of the row, and never beyond the prop ceiling. */
 	const ceiling = $derived(
@@ -103,32 +105,41 @@
 		else readout = null;
 	}
 
+	/** Step from what is on screen, so a key moves the seam by what the writer sees. */
+	function stepBy(delta: number) {
+		const from = readout ?? measure();
+		const next = from + delta;
+		// At the row's ceiling a wider step would not move the seam; keep the writer's
+		// wider request instead of replacing it with the clamped width.
+		if (next > ceiling) return;
+		apply(next);
+		if (readout !== null) persist(readout);
+	}
+
 	function onKeydown(event: KeyboardEvent) {
 		const step = event.shiftKey ? BIG_STEP : STEP;
-		// Step from what is on screen, so a key always moves the seam — even after
-		// the row's ceiling has clamped a wider request.
-		const from = readout ?? measure();
 		switch (event.key) {
 			case "ArrowLeft":
 				event.preventDefault();
-				apply(from - step);
+				stepBy(-step);
 				break;
 			case "ArrowRight":
 				event.preventDefault();
-				apply(from + step);
+				stepBy(step);
 				break;
 			case "Home":
 				event.preventDefault();
 				apply(minWidth);
+				if (readout !== null) persist(readout);
 				break;
 			case "End":
 				event.preventDefault();
 				apply(ceiling);
+				if (readout !== null) persist(readout);
 				break;
 			default:
 				return;
 		}
-		if (readout !== null) persist(readout);
 	}
 
 	function reset() {
@@ -145,6 +156,7 @@
 		const columnWidth = column?.getBoundingClientRect().width ?? 0;
 		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
 		dragging = true;
+		dragged = false;
 		dragFrom = { x: event.clientX, width: columnWidth > 0 ? Math.round(columnWidth) : measure() };
 		readout = Math.min(dragFrom.width, ceiling);
 		event.preventDefault();
@@ -152,6 +164,8 @@
 
 	function moveDrag(event: PointerEvent) {
 		if (!dragging) return;
+		if (event.clientX === dragFrom.x) return;
+		dragged = true;
 		apply(dragFrom.width + (event.clientX - dragFrom.x));
 	}
 
@@ -159,8 +173,10 @@
 		if (!dragging) return;
 		dragging = false;
 		(event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
-		// Persist what the writer can see, never an out-of-range drag position.
-		if (readout !== null) persist(readout);
+		// Only a real drag pins a width — a click on the seam changes nothing — and
+		// what is persisted is what the writer can see, never an out-of-range value.
+		if (dragged && readout !== null) persist(readout);
+		dragged = false;
 	}
 
 	onMount(() => {
