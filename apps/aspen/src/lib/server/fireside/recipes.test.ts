@@ -58,11 +58,11 @@ describe("the recipe", () => {
 		recentPosts: [{ title: "Older post", excerpt: "I still leave the light on." }],
 	});
 
-	it("derives its step budget from the eight tools and never caps cost, tokens or time", () => {
+	it("derives its step budget from the ten tools and never caps cost, tokens or time", () => {
 		expect(stepsFor(1)).toBe(4);
-		expect(recipe.tools).toHaveLength(8);
+		expect(recipe.tools).toHaveLength(10);
 		expect(recipe.limits?.steps).toBe(stepsFor(recipe.tools.length));
-		expect(recipe.limits?.steps).toBe(18);
+		expect(recipe.limits?.steps).toBe(22);
 		expect(recipe.limits).not.toHaveProperty("cost");
 		expect(recipe.limits).not.toHaveProperty("tokens");
 		expect(recipe.limits).not.toHaveProperty("timeMs");
@@ -220,6 +220,43 @@ describe("the recipe", () => {
 		// The read came after the append, so the record carries the new block.
 		const readIndex = record.indexOf("A fourth paragraph.");
 		expect(readIndex).toBeGreaterThan(-1);
+	});
+
+	it("reads the writer's other pages and curios when asked", async () => {
+		const withLibraries = createFiresideTurnRecipe({
+			draft: DRAFT,
+			pages: {
+				index: async () => [
+					{ slug: "about", title: "About", type: "page", updatedAt: 1_768_234_673 },
+				],
+				read: async (slug) =>
+					slug === "about"
+						? {
+								slug: "about",
+								title: "About",
+								type: "page",
+								updatedAt: 1_768_234_673,
+								description: null,
+								markdown: "I keep a garden of small things.",
+								truncated: false,
+							}
+						: null,
+			},
+			curios: {
+				index: async () => [{ id: "gallery", name: "Gallery", summary: "3 images" }],
+				read: async (id) => (id === "gallery" ? '- "Fern" (2026-01-01)' : null),
+			},
+		});
+
+		const { result, record } = await run(withLibraries, [
+			{ toolCalls: [{ id: "t1", name: "read_page", args: { slug: "about" } }] },
+			{ toolCalls: [{ id: "t2", name: "read_curio", args: { curio: "gallery" } }] },
+			{ text: "Read both." },
+		]);
+
+		expect(result.reason).toBe("done");
+		expect(record).toContain("I keep a garden of small things.");
+		expect(record).toContain("Fern");
 	});
 
 	it("finishes on prose with no tools at all", async () => {

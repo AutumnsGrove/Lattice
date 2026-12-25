@@ -9,13 +9,17 @@
 import type { Tool, ToolOutcome } from "@autumnsgrove/lyra";
 import { describe, expect, it } from "vitest";
 import type { FiresideState } from "./tools";
+import { NO_CURIOS, type CurioLibrary } from "./curios";
+import { NO_PAGES, type PageLibrary } from "./pages";
 import {
 	MAX_VINES_PER_RUN,
 	createAddVineTool,
 	createAppendBlocksTool,
 	createDeleteBlockTool,
 	createInsertBlocksTool,
+	createReadCurioTool,
 	createReadDraftTool,
+	createReadPageTool,
 	createReadRecentPostsTool,
 	createReplaceBlockTool,
 	createSetTitleTool,
@@ -209,5 +213,94 @@ describe("read_my_recent_posts", () => {
 		const { outcome } = await call(tool, state(), {});
 		expect(outcome.content).toContain('"Older"');
 		expect(outcome.content).toContain("I still leave the light on.");
+	});
+});
+
+describe("read_page", () => {
+	const pages: PageLibrary = {
+		index: async () => [
+			{ slug: "about", title: "About", type: "page", updatedAt: 1_768_234_673 },
+			{ slug: "now", title: "Now", type: "page", updatedAt: 1_768_234_673 },
+		],
+		read: async (slug) =>
+			slug === "about"
+				? {
+						slug: "about",
+						title: "About",
+						type: "page",
+						updatedAt: 1_768_234_673,
+						description: "Who writes here",
+						markdown: "I keep a garden of small things.",
+						truncated: false,
+					}
+				: null,
+	};
+
+	it("lists the writer's pages when no slug is given", async () => {
+		const { outcome } = await call(createReadPageTool(pages), state(), {});
+		expect(outcome.isError).toBe(false);
+		expect(outcome.content).toContain("about");
+		expect(outcome.content).toContain('"Now"');
+	});
+
+	it("reads one page by slug", async () => {
+		const { outcome } = await call(createReadPageTool(pages), state(), { slug: "about" });
+		expect(outcome.isError).toBe(false);
+		expect(outcome.content).toContain("I keep a garden of small things.");
+		expect(outcome.content).toContain("Who writes here");
+	});
+
+	it("names the real pages when a slug is missing", async () => {
+		const { outcome } = await call(createReadPageTool(pages), state(), { slug: "nope" });
+		expect(outcome.isError).toBe(true);
+		expect(outcome.content).toContain("nope");
+		expect(outcome.content).toContain("about, now");
+	});
+
+	it("says there are no pages rather than refusing when none exist", async () => {
+		const { outcome } = await call(createReadPageTool(NO_PAGES), state(), {});
+		expect(outcome.isError).toBe(false);
+		expect(outcome.content).toContain("no other pages");
+	});
+});
+
+describe("read_curio", () => {
+	const curios: CurioLibrary = {
+		index: async () => [{ id: "gallery", name: "Gallery", summary: "3 images" }],
+		read: async (id, limit) =>
+			id === "gallery" ? `- "Fern" (2026-01-01) ${limit ?? "default"}` : null,
+	};
+
+	it("lists the curios the writer has when none is named", async () => {
+		const { outcome } = await call(createReadCurioTool(curios), state(), {});
+		expect(outcome.isError).toBe(false);
+		expect(outcome.content).toContain("gallery");
+		expect(outcome.content).toContain("3 images");
+	});
+
+	it("reads a named curio", async () => {
+		const { outcome } = await call(createReadCurioTool(curios), state(), { curio: "gallery" });
+		expect(outcome.isError).toBe(false);
+		expect(outcome.content).toContain('"Fern"');
+	});
+
+	it("refuses an unknown curio by naming the ones the registry knows", async () => {
+		const { outcome } = await call(createReadCurioTool(curios), state(), { curio: "shrines" });
+		expect(outcome.isError).toBe(true);
+		expect(outcome.content).toContain("shrines");
+		expect(outcome.content).toContain("gallery");
+		expect(outcome.content).toContain("timeline");
+	});
+
+	it("says a known curio is empty rather than refusing", async () => {
+		const { outcome } = await call(createReadCurioTool(curios), state(), { curio: "polls" });
+		expect(outcome.isError).toBe(false);
+		expect(outcome.content).toContain("polls is empty");
+	});
+
+	it("says the writer has no curios at all", async () => {
+		const { outcome } = await call(createReadCurioTool(NO_CURIOS), state(), {});
+		expect(outcome.isError).toBe(false);
+		expect(outcome.content).toContain("not set up any curios");
 	});
 });

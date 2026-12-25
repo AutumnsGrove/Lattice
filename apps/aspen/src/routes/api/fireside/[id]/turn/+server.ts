@@ -53,6 +53,8 @@ import {
 	withCurrentMessage,
 } from "$lib/server/fireside/session";
 import { createFiresideTurnRecipe } from "$lib/server/fireside/recipes";
+import { createCurioLibrary } from "$lib/server/fireside/curios";
+import { createPageLibrary } from "$lib/server/fireside/pages";
 import { recentPostsFor } from "$lib/server/fireside/recent-posts";
 import type { FiresideState, FiresideVine } from "$lib/server/fireside/tools";
 
@@ -63,7 +65,7 @@ import type { FiresideState, FiresideVine } from "$lib/server/fireside/tools";
 const MAX_MESSAGE_CHARS = 2_000;
 
 /** Tool names whose results are page-sized — never summarised back to the client. */
-const READ_TOOLS = new Set(["read_draft", "read_my_recent_posts"]);
+const READ_TOOLS = new Set(["read_draft", "read_page", "read_curio", "read_my_recent_posts"]);
 
 interface ActivityEntry {
 	name: string;
@@ -170,6 +172,10 @@ export const POST: RequestHandler = async (event) => {
 		draft,
 		title,
 		recentPosts: await recentPostsFor(db, tenantId),
+		// Pages and galleries read from the engine DB; guestbook, polls and timeline
+		// from CURIO_DB. Both are tenant-scoped and bounded inside their readers.
+		pages: createPageLibrary(db, tenantId),
+		curios: createCurioLibrary({ engine: db, curios: env.CURIO_DB }, tenantId),
 	});
 
 	const stream = new ReadableStream<Uint8Array>({
