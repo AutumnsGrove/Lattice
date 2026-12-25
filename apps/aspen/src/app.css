@@ -207,6 +207,18 @@
 	background: rgba(255, 255, 255, 0.1);
 }
 
+/* The fire/editor drag handle only exists for the wide-screen row; stacked,
+   the fire's own grabber adjusts its height instead. */
+body .editor-main .editor-section > .fireside-resizer {
+	display: none;
+}
+
+/* Along with the col-resize cursor, nothing on the page selects mid-drag. */
+body.fireside-resizing {
+	cursor: col-resize;
+	user-select: none;
+}
+
 /* ─────────────────────────────────────────────────────────────────
    FIRESIDE — side-by-side with the editor on wide screens
 
@@ -244,9 +256,11 @@
 		min-height: 600px;
 	}
 
-	/* The fire column: a readable width, the full height of the editor frame. */
+	/* The fire column: a readable width, the full height of the editor frame.
+	   `--fireside-width` is the writer's dragged width (FiresideSplitResizer);
+	   without one the column keeps the 40% default. */
 	body .editor-main .editor-section.fireside-above > .fireside {
-		width: clamp(280px, 40%, 520px);
+		width: var(--fireside-width, clamp(280px, 40%, 520px));
 		height: auto !important;
 		align-self: stretch;
 		border-radius: 8px 0 0 8px;
@@ -274,6 +288,16 @@
 
 	/* A horizontal split has no vertical drag handle. */
 	body .editor-main .editor-section.fireside-above > .fireside .fs-grabber {
+		display: none;
+	}
+
+	/* The seam between the fire and the editor is draggable in the row split.
+	   Collapsed to a header strip, the fire is not a column — no handle. */
+	body .editor-main .editor-section.fireside-above > .fireside-resizer {
+		display: flex;
+	}
+
+	body .editor-main .editor-section.fireside-above:has(> .fireside.collapsed) > .fireside-resizer {
 		display: none;
 	}
 

@@ -1,0 +1,145 @@
+/**
+ * The drag handle between the fire and the editor.
+ *
+ * It writes `--fireside-width` on its parent (the `.editor-section`), remembers the
+ * width in localStorage, and answers the keyboard: ←/→ step, Shift for larger steps,
+ * Home/End for the ends, double-click to go back to the default.
+ */
+
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Host from "./FiresideSplitResizer.test.svelte";
+
+const KEY = "fireside-split-width";
+
+/**
+ * This jsdom has no `localStorage` (Node's own WebStorage global shadows it), so
+ * the test brings an in-memory one — same interface the browser gives the component.
+ */
+function memoryStorage(): Storage {
+	const map = new Map<string, string>();
+	return {
+		get length() {
+			return map.size;
+		},
+		clear: () => map.clear(),
+		getItem: (key: string) => map.get(key) ?? null,
+		key: (index: number) => [...map.keys()][index] ?? null,
+		removeItem: (key: string) => {
+			map.delete(key);
+		},
+		setItem: (key: string, value: string) => {
+			map.set(key, String(value));
+		},
+	};
+}
+
+beforeEach(() => {
+	Object.defineProperty(window, "localStorage", {
+		value: memoryStorage(),
+		configurable: true,
+		writable: true,
+	});
+});
+
+function stubRect(element: Element, width: number) {
+	element.getBoundingClientRect = () =>
+		({
+			width,
+			height: 400,
+			top: 0,
+			left: 0,
+			right: width,
+			bottom: 400,
+			x: 0,
+			y: 0,
+			toJSON: () => ({}),
+		}) as DOMRect;
+}
+
+function setup(rowWidth = 1200, fireWidth = 480) {
+	const { container } = render(Host);
+	const row = container.querySelector(".row") as HTMLElement;
+	const fire = container.querySelector(".fireside") as HTMLElement;
+	stubRect(row, rowWidth);
+	stubRect(fire, fireWidth);
+	const handle = screen.getByRole("separator");
+	return { container, row, fire, handle };
+}
+
+afterEach(() => {
+	window.localStorage.clear();
+	vi.restoreAllMocks();
+});
+
+describe("FiresideSplitResizer", () => {
+	it("is a focusable vertical separator with the width bounds", () => {
+		const { handle } = setup();
+		expect(handle.getAttribute("aria-orientation")).toBe("vertical");
+		expect(handle.getAttribute("aria-valuemin")).toBe("280");
+		expect(handle.getAttribute("aria-valuemax")).toBe("640");
+		expect(handle.getAttribute("tabindex")).toBe("0");
+	});
+
+	it("restores a remembered width on mount", () => {
+		window.localStorage.setItem(KEY, "420");
+		const { row } = setup();
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("420px");
+	});
+
+	it("steps with the arrow keys and remembers the width", async () => {
+		const { row, handle } = setup();
+		await fireEvent.focus(handle);
+		await fireEvent.keyDown(handle, { key: "ArrowRight" });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("496px");
+		expect(window.localStorage.getItem(KEY)).toBe("496");
+
+		await fireEvent.keyDown(handle, { key: "ArrowLeft", shiftKey: true });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("448px");
+	});
+
+	it("jumps to the ends and stops at the 60% ceiling", async () => {
+		const { row, handle } = setup(800, 320);
+		await fireEvent.focus(handle);
+		await fireEvent.keyDown(handle, { key: "End" });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("480px");
+
+		await fireEvent.keyDown(handle, { key: "ArrowRight" });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("480px");
+
+		await fireEvent.keyDown(handle, { key: "Home" });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("280px");
+	});
+
+	it("drags the seam and persists on release", async () => {
+		const { row, handle } = setup();
+		await fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
+		expect(document.body.classList.contains("fireside-resizing")).toBe(true);
+
+		await fireEvent.pointerMove(handle, { clientX: 540, pointerId: 1 });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("520px");
+		expect(window.localStorage.getItem(KEY)).toBeNull();
+
+		await fireEvent.pointerUp(handle, { clientX: 540, pointerId: 1 });
+		expect(window.localStorage.getItem(KEY)).toBe("520");
+		expect(document.body.classList.contains("fireside-resizing")).toBe(false);
+	});
+
+	it("does not shrink the fire below its floor while dragging", async () => {
+		const { row, handle } = setup();
+		await fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
+		await fireEvent.pointerMove(handle, { clientX: 0, pointerId: 1 });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("280px");
+		await fireEvent.pointerUp(handle, { clientX: 0, pointerId: 1 });
+	});
+
+	it("double-click goes back to the default width", async () => {
+		window.localStorage.setItem(KEY, "500");
+		const { row, handle } = setup();
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("500px");
+
+		await fireEvent.dblClick(handle);
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("");
+		expect(window.localStorage.getItem(KEY)).toBeNull();
+	});
+});

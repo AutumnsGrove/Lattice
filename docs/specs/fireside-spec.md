@@ -84,6 +84,16 @@ what the site already holds:
 - `fireside-turn` now carries ten tools and 22 steps (`2 × 10 + 2`); `FIRESIDE_RECIPE_VERSION`
   is 3. No migration, no new binding.
 
+## Update — 2026-12-25: a split you can drag
+
+The fire column was a fixed `clamp(280px, 40%, 520px)`, and it still felt tight. It is now a
+draggable split: `FiresideSplitResizer` sits between the fire and the editor on both editor pages,
+writes `--fireside-width` on the `.editor-section`, and the fire column reads that variable with
+the old clamp as its default. Drag the seam or use ←/→ (Shift for bigger steps, Home/End to
+the ends) between 280px and `min(640px, 60% of the row)`; double-click returns to the default.
+The width is remembered in `localStorage` (`fireside-split-width`). The handle only appears in
+the wide-screen row split — hidden below 1080px and when the fire is collapsed.
+
 Everything below this line is the original 2026-11-26 design record. Where it disagrees with this
 note — the two recipes, the tiny tool set, `propose_draft`, the "never rewrite" voice — this note
 wins.

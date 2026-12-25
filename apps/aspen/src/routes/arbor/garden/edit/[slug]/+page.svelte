@@ -3,6 +3,7 @@
 	import { browser } from "$app/environment";
 	import { onMount } from "svelte";
 	import { useFiresideAutoReading, type FiresideEditor } from "$lib/fireside/auto-reading.svelte";
+	import FiresideSplitResizer from "$lib/fireside/FiresideSplitResizer.svelte";
 	import MarkdownEditor from "@autumnsgrove/lattice/content/editor/MarkdownEditor.svelte";
 	import GutterManager from "@autumnsgrove/lattice/content/editor/GutterManager.svelte";
 	import Button from "@autumnsgrove/lattice/ui/components/ui/Button.svelte";
@@ -847,6 +848,9 @@
 						onclose={() => (firesideOpen = false)}
 						onedit={handleFiresideEdit}
 					/>
+					{#if firesideOpen && content.trim()}
+						<FiresideSplitResizer />
+					{/if}
 					<MarkdownEditor
 						bind:this={editorRef}
 						bind:content
