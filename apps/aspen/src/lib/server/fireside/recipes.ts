@@ -10,8 +10,8 @@
  * Two numbers are deliberate (spec, "How it is built"):
  *
  * - **Steps are derived, never declared.** `2 × tools + 2` is one call and one
- *   retry per tool, plus the opening turn and the final reply. Eight tools give
- *   18 steps — enough for read → edit → re-read → edit → reply with room to
+ *   retry per tool, plus the opening turn and the final reply. Ten tools give
+ *   22 steps — enough for read → edit → re-read → edit → reply with room to
  *   correct a refused block number inside the same turn.
  * - **No cost, token or time limit.** The key is the writer's own (BYOK), so a
  *   limit here would be Grove deciding how much of their money to spend.
@@ -23,12 +23,16 @@
 
 import { defineRecipe, type JsonObject, type Recipe } from "@autumnsgrove/lyra";
 import { buildTurnInstructions } from "./instructions";
+import { NO_CURIOS, type CurioLibrary } from "./curios";
+import { NO_PAGES, type PageLibrary } from "./pages";
 import {
 	createAddVineTool,
 	createAppendBlocksTool,
 	createDeleteBlockTool,
 	createInsertBlocksTool,
+	createReadCurioTool,
 	createReadDraftTool,
+	createReadPageTool,
 	createReadRecentPostsTool,
 	createReplaceBlockTool,
 	createSetTitleTool,
@@ -37,8 +41,11 @@ import {
 } from "./tools";
 
 export const FIRESIDE_TURN_RECIPE = "fireside-turn";
-/** 2 — the tools that write landed, replacing the read-only turn and the draft pass. */
-export const FIRESIDE_RECIPE_VERSION = 2;
+/**
+ * 3 — `read_page` and `read_curio` landed: the fire can read the writer's other
+ * pages and their curios (gallery, guestbook, polls, timeline), read-only.
+ */
+export const FIRESIDE_RECIPE_VERSION = 3;
 
 /**
  * Steps for a recipe with `tools` tools: one call and one retry each, plus the
@@ -83,6 +90,10 @@ export interface TurnRecipeOptions {
 	title?: string;
 	/** Titles and short excerpts of the writer's published posts. May be empty. */
 	recentPosts?: readonly RecentPost[];
+	/** The writer's other pages, read by `read_page`. Empty when there is no DB. */
+	pages?: PageLibrary;
+	/** The writer's curios, read by `read_curio`. Empty when there is no DB. */
+	curios?: CurioLibrary;
 }
 
 /** One turn: read the page, write what the writer said, answer in prose. */
@@ -90,10 +101,14 @@ export function createFiresideTurnRecipe({
 	draft,
 	title = "",
 	recentPosts = [],
+	pages = NO_PAGES,
+	curios = NO_CURIOS,
 }: TurnRecipeOptions): Recipe<FiresideState> {
 	const hasDraft = draft.trim().length > 0;
 	const tools = [
 		createReadDraftTool(),
+		createReadPageTool(pages),
+		createReadCurioTool(curios),
 		createAppendBlocksTool(),
 		createInsertBlocksTool(),
 		createReplaceBlockTool(),
