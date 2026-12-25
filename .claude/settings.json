@@ -130,7 +130,5 @@
     "You're safe here. Build something meaningful.",
     "Grow at your own pace. The light finds everyone."
   ],
-  "enabledPlugins": {
-    "lumen@ory": true
-  }
+  "enabledPlugins": {}
 }
