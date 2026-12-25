@@ -4,7 +4,7 @@ description: "A conversational writing mode that helps a frozen writer say what 
 category: specs
 specCategory: "content-community"
 icon: flame
-lastUpdated: "2026-12-24"
+lastUpdated: "2026-12-25"
 status: planned
 aliases:
   - fireside
@@ -67,6 +67,22 @@ changed with her:
   gate, no proposal cards. Saving the post carries the `fireside` block, so attribution
   (`fireside_assisted`, `fireside_session_id`) and session acceptance still land in the same write;
   the conversation stays private until the writer toggles it on the post page.
+
+## Update — 2026-12-25: the fire reads the rest of the site
+
+Two more read tools, read-only and tenant-scoped, so Wisp stops asking the writer to paste
+what the site already holds:
+
+- **`read_page`** reads the writer's other pages from the engine DB. No slug returns a small
+  index (`slug`, `title`, `type`, `updated_at`); a slug returns that page's bounded markdown.
+  A missing slug is refused with the real list of pages.
+- **`read_curio`** reads the writer's curios through one registry (`gallery`, `guestbook`,
+  `polls`, `timeline`). No curio returns the index of what they have; a curio name returns
+  bounded content. Gallery rows read from the engine DB (migration 110 moved them there);
+  guestbook, polls and timeline read from `CURIO_DB`. Guestbook entries are visitor text and
+  are wrapped with `secureUserContent` before the model sees them.
+- `fireside-turn` now carries ten tools and 22 steps (`2 × 10 + 2`); `FIRESIDE_RECIPE_VERSION`
+  is 3. No migration, no new binding.
 
 Everything below this line is the original 2026-11-26 design record. Where it disagrees with this
 note — the two recipes, the tiny tool set, `propose_draft`, the "never rewrite" voice — this note

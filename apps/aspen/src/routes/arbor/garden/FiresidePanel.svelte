@@ -66,6 +66,8 @@
 	/** What each tool is doing, said in the writer's language rather than the tool's. */
 	const TOOL_VERBS: Record<string, string> = {
 		read_draft: "Reading the draft",
+		read_page: "Reading your pages",
+		read_curio: "Reading your curios",
 		read_my_recent_posts: "Reading your past posts",
 		append_blocks: "Adding to the draft",
 		insert_blocks: "Inserting into the draft",
@@ -78,6 +80,8 @@
 	/** The same steps, in the past tense, for the quiet receipt under the reply. */
 	const TOOL_PAST: Record<string, string> = {
 		read_draft: "read the draft",
+		read_page: "read your pages",
+		read_curio: "read your curios",
 		read_my_recent_posts: "read your past posts",
 		append_blocks: "added to the draft",
 		insert_blocks: "inserted into the draft",

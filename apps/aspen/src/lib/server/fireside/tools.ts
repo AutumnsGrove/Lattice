@@ -3,8 +3,10 @@
  *
  * The old turn run had one tool (`read_draft`) and a rule against rewriting, so
  * the fire could only interview. Now the tools are how what the writer says gets
- * onto the page: block edits, margin notes, and a title — plus the two reads that
- * keep it grounded (`read_draft`, `read_my_recent_posts`).
+ * onto the page: block edits, margin notes, and a title — plus the reads that
+ * keep it grounded (`read_draft`, `read_page`, `read_curio`,
+ * `read_my_recent_posts`). The reads outside the draft are read-only: they hand
+ * the model context, never a way to change anything else on the site.
  *
  * The bar stays the timeline's: **the model cannot say the thing correctly
  * without it.** It cannot see the page's block numbers, attach a margin note to
@@ -34,6 +36,8 @@ import {
 	splitBlocks,
 } from "./blocks";
 import { findParagraph, topLevelParagraphs } from "./draft-text";
+import type { PageLibrary } from "./pages";
+import { CURIOS, type CurioLibrary } from "./curios";
 
 /** A post the writer has published before, for the run to hear their voice. */
 export interface RecentPost {
@@ -59,6 +63,8 @@ export interface FiresideState {
 
 export const READ_DRAFT_BYTES = 16_000;
 export const READ_RECENT_POSTS_BYTES = 6_000;
+export const READ_PAGE_BYTES = 12_000;
+export const READ_CURIO_BYTES = 12_000;
 /** One edit's ceiling. A turn can make several edits; no single one is a pasted essay. */
 export const MAX_BLOCK_CHARS = 4_000;
 export const MAX_VINES_PER_RUN = 6;
@@ -107,6 +113,28 @@ const TITLE_INPUT = {
 	properties: { title: { type: "string", minLength: 1, maxLength: 120 } },
 	required: ["title"],
 } as const;
+
+const READ_PAGE_INPUT = {
+	type: "object",
+	properties: { slug: { type: "string", minLength: 1, maxLength: 200 } },
+} as const;
+
+const READ_CURIO_INPUT = {
+	type: "object",
+	properties: {
+		curio: { type: "string", minLength: 1, maxLength: 60 },
+		limit: { type: "integer", minimum: 1, maximum: 50 },
+	},
+} as const;
+
+function dateText(unixSeconds: number): string {
+	if (!Number.isFinite(unixSeconds) || unixSeconds <= 0) return "unknown";
+	return new Date(unixSeconds * 1000).toISOString().slice(0, 10);
+}
+
+function pageCount(n: number): string {
+	return `${n} page${n === 1 ? "" : "s"}`;
+}
 
 function blockCount(n: number): string {
 	return `${n} block${n === 1 ? "" : "s"}`;
@@ -170,6 +198,119 @@ export function createReadDraftTool(): Tool {
 				isError: false,
 				content: describeBlocks(ctx.state.draft),
 				details: { blocks: blocks.length },
+			};
+		},
+	});
+}
+
+/**
+ * `read_page` — the writer's other pages, not the one being written.
+ *
+ * No slug lists what exists; a slug reads that one page, bounded. A missing slug
+ * is refused with the real list, so the model corrects itself in the loop.
+ */
+export function createReadPageTool(pages: PageLibrary): Tool {
+	return defineTool({
+		name: "read_page",
+		description:
+			"Read this writer's other pages. Call with no slug for the list of pages; call with a slug to read that page's text. Read-only — pages cannot be edited with this tool.",
+		parameters: READ_PAGE_INPUT,
+		safeToRepeat: true,
+		maxResultBytes: READ_PAGE_BYTES,
+		async execute(args): Promise<ToolOutcome> {
+			const slug = typeof args.slug === "string" ? args.slug.trim() : "";
+
+			if (slug === "") {
+				const index = await pages.index();
+				if (index.length === 0) {
+					return { isError: false, content: "this writer has no other pages yet" };
+				}
+				const lines = index.map(
+					(page) =>
+						`- ${page.slug} — "${page.title}" (${page.type}, updated ${dateText(page.updatedAt)})`,
+				);
+				return {
+					isError: false,
+					content: `${pageCount(index.length)} on this site:\n${lines.join("\n")}`,
+					details: { count: index.length },
+				};
+			}
+
+			const page = await pages.read(slug);
+			if (page === null) {
+				const index = await pages.index();
+				const what =
+					index.length === 0
+						? "this writer has no pages"
+						: `the pages are: ${index.map((entry) => entry.slug).join(", ")}`;
+				return { isError: true, content: `there is no page called "${slug}" — ${what}` };
+			}
+
+			const description = page.description ? `\ndescription: ${page.description}` : "";
+			const body =
+				page.markdown.trim() === ""
+					? "\n(no text on this page)"
+					: `\n\n${page.markdown.trim()}${
+							page.truncated ? "\n\n(truncated — the page is longer than this read)" : ""
+						}`;
+
+			return {
+				isError: false,
+				content: `# ${page.title}\nslug: ${page.slug} (${page.type}, updated ${dateText(page.updatedAt)})${description}${body}`,
+				details: { slug: page.slug, truncated: page.truncated },
+			};
+		},
+	});
+}
+
+/**
+ * `read_curio` — what the writer keeps in their curios (gallery, guestbook,
+ * polls, timeline). The registry decides what exists; a named read is bounded.
+ */
+export function createReadCurioTool(curios: CurioLibrary): Tool {
+	return defineTool({
+		name: "read_curio",
+		description:
+			"Read this writer's curios — gallery, guestbook, polls, timeline. Call with no curio for the list of what they have; call with a curio name to read it. Read-only.",
+		parameters: READ_CURIO_INPUT,
+		safeToRepeat: true,
+		maxResultBytes: READ_CURIO_BYTES,
+		async execute(args): Promise<ToolOutcome> {
+			const requested = typeof args.curio === "string" ? args.curio.trim().toLowerCase() : "";
+
+			if (requested === "") {
+				const index = await curios.index();
+				if (index.length === 0) {
+					return { isError: false, content: "this writer has not set up any curios yet" };
+				}
+				const lines = index.map((entry) => `- ${entry.id} — ${entry.name}: ${entry.summary}`);
+				return {
+					isError: false,
+					content: `curios this writer has:\n${lines.join("\n")}`,
+					details: { count: index.length },
+				};
+			}
+
+			const known = CURIOS.find((curio) => curio.id === requested);
+			if (known === undefined) {
+				return {
+					isError: true,
+					content: `there is no curio called "${requested}" — the curios are: ${CURIOS.map((curio) => curio.id).join(", ")}`,
+				};
+			}
+
+			const limit = typeof args.limit === "number" ? args.limit : undefined;
+			const content = await curios.read(known.id, limit);
+			if (content === null) {
+				return {
+					isError: false,
+					content: `this writer's ${known.name.toLowerCase()} is empty`,
+				};
+			}
+			return {
+				isError: false,
+				content: `${known.name}:\n${content}`,
+				details: { curio: known.id },
 			};
 		},
 	});
