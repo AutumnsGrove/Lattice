@@ -6,7 +6,7 @@
  * Home/End for the ends, double-click to go back to the default.
  */
 
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Host from "./FiresideSplitResizer.test.svelte";
 
@@ -63,6 +63,7 @@ function setup(rowWidth = 1200, fireWidth = 480) {
 	const fire = container.querySelector(".fireside") as HTMLElement;
 	stubRect(row, rowWidth);
 	stubRect(fire, fireWidth);
+	window.dispatchEvent(new Event("resize"));
 	const handle = screen.getByRole("separator");
 	return { container, row, fire, handle };
 }
@@ -125,12 +126,40 @@ describe("FiresideSplitResizer", () => {
 		expect(document.body.classList.contains("fireside-resizing")).toBe(false);
 	});
 
-	it("does not shrink the fire below its floor while dragging", async () => {
+	it("stops at the floor when dragged past it, and keys still move the seam", async () => {
 		const { row, handle } = setup();
 		await fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
 		await fireEvent.pointerMove(handle, { clientX: 0, pointerId: 1 });
 		expect(row.style.getPropertyValue("--fireside-width")).toBe("280px");
 		await fireEvent.pointerUp(handle, { clientX: 0, pointerId: 1 });
+
+		// The clamped width is what is remembered — not the negative drag position.
+		expect(window.localStorage.getItem(KEY)).toBe("280");
+
+		await fireEvent.keyDown(handle, { key: "ArrowRight" });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("296px");
+	});
+
+	it("stops at the 60% ceiling when dragged past it, remembering the clamped width", async () => {
+		const { row, handle } = setup(800, 320);
+		await fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
+		await fireEvent.pointerMove(handle, { clientX: 900, pointerId: 1 });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("480px");
+		await fireEvent.pointerUp(handle, { clientX: 900, pointerId: 1 });
+
+		expect(window.localStorage.getItem(KEY)).toBe("480");
+
+		await fireEvent.keyDown(handle, { key: "ArrowLeft" });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("464px");
+	});
+
+	it("reports the row's real ceiling as aria-valuemax, following layout changes", async () => {
+		const { row, handle } = setup(800, 320);
+		await waitFor(() => expect(handle.getAttribute("aria-valuemax")).toBe("480"));
+
+		stubRect(row, 1200);
+		window.dispatchEvent(new Event("resize"));
+		await waitFor(() => expect(handle.getAttribute("aria-valuemax")).toBe("640"));
 	});
 
 	it("gives the writer their width back when the window widens again", async () => {

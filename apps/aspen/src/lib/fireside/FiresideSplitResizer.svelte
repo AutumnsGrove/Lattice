@@ -9,6 +9,12 @@
 	 *
 	 * The handle writes `--fireside-width` on its parent (`.editor-section`), which
 	 * `app.css` reads for the fire column — the pages themselves hold no state.
+	 *
+	 * Two numbers, kept apart on purpose:
+	 * - `requested` is what the writer asked for (within the hard floor and ceiling),
+	 *   remembered through a narrow window's temporary clamp so widening gives it back;
+	 * - `readout` is what is actually on screen right now, clamped to 60% of the row —
+	 *   what gets persisted and what aria-valuenow reports.
 	 */
 	import { onMount } from "svelte";
 
@@ -20,12 +26,22 @@
 	const MAX_SHARE = 0.6;
 
 	let handleEl = $state<HTMLDivElement | undefined>();
-	/** The width the writer asked for — kept even while a narrow window clamps it. */
-	let custom = $state<number | null>(null);
+	/** The width the writer asked for, within [minWidth, maxWidth]. */
+	let requested = $state<number | null>(null);
 	let dragging = $state(false);
-	/** What is actually on screen right now (clamped), for aria-valuenow. */
+	/** What is on screen right now (clamped against the row), for aria-valuenow. */
 	let readout = $state<number | null>(null);
+	/** The row's width, kept current so the ceiling and aria-valuemax follow layout. */
+	let rowWidth = $state(0);
 	let dragFrom = { x: 0, width: 0 };
+
+	/** At most 60% of the row, and never beyond the prop ceiling. */
+	const ceiling = $derived(
+		Math.max(
+			minWidth,
+			Math.min(maxWidth, rowWidth > 0 ? Math.round(rowWidth * MAX_SHARE) : maxWidth),
+		),
+	);
 
 	function row(): HTMLElement | null {
 		return handleEl?.parentElement ?? null;
@@ -35,23 +51,17 @@
 		return row()?.querySelector<HTMLElement>(":scope > .fireside") ?? null;
 	}
 
-	function ceiling(): number {
-		const rowWidth = row()?.getBoundingClientRect().width ?? 0;
-		// With no layout yet (or in tests) the prop ceiling is the answer.
-		const share = rowWidth > 0 ? Math.round(rowWidth * MAX_SHARE) : maxWidth;
-		return Math.max(minWidth, Math.min(maxWidth, share));
-	}
-
-	function clamp(next: number): number {
-		return Math.max(minWidth, Math.min(Math.round(next), ceiling()));
+	/** Within the hard bounds a writer may set — not the row-share ceiling. */
+	function hardClamp(next: number): number {
+		return Math.max(minWidth, Math.min(Math.round(next), maxWidth));
 	}
 
 	function measure(): number {
 		const column = fireColumn();
 		const columnWidth = column?.getBoundingClientRect().width ?? 0;
 		if (columnWidth > 0) return Math.round(columnWidth);
-		const rowWidth = row()?.getBoundingClientRect().width ?? 0;
-		return Math.round(rowWidth * 0.4) || minWidth;
+		const width = row()?.getBoundingClientRect().width ?? 0;
+		return Math.round(width * 0.4) || minWidth;
 	}
 
 	function apply(next: number | null): void {
@@ -59,14 +69,21 @@
 		if (!element) return;
 		if (next === null) {
 			element.style.removeProperty("--fireside-width");
-			custom = null;
+			requested = null;
 			readout = null;
 			return;
 		}
-		const width = clamp(next);
-		custom = Math.round(next);
-		readout = width;
-		element.style.setProperty("--fireside-width", `${width}px`);
+		requested = hardClamp(next);
+		readout = Math.min(requested, ceiling);
+		element.style.setProperty("--fireside-width", `${readout}px`);
+	}
+
+	function persist(width: number): void {
+		try {
+			storage()?.setItem(STORAGE_KEY, String(width));
+		} catch {
+			// Storage may be unavailable (private mode); resizing still works this visit.
+		}
 	}
 
 	/** `window.localStorage`, or null when storage is unavailable (private mode). */
@@ -78,17 +95,19 @@
 		}
 	}
 
-	function persist(width: number): void {
-		try {
-			storage()?.setItem(STORAGE_KEY, String(width));
-		} catch {
-			// Storage may be unavailable (private mode); resizing still works this visit.
-		}
+	/** Re-measure the row and re-clamp whatever the writer asked for. */
+	function sync(): void {
+		const element = row();
+		rowWidth = element?.getBoundingClientRect().width ?? 0;
+		if (requested !== null) apply(requested);
+		else readout = null;
 	}
 
 	function onKeydown(event: KeyboardEvent) {
 		const step = event.shiftKey ? BIG_STEP : STEP;
-		const from = custom ?? measure();
+		// Step from what is on screen, so a key always moves the seam — even after
+		// the row's ceiling has clamped a wider request.
+		const from = readout ?? measure();
 		switch (event.key) {
 			case "ArrowLeft":
 				event.preventDefault();
@@ -104,12 +123,12 @@
 				break;
 			case "End":
 				event.preventDefault();
-				apply(ceiling());
+				apply(ceiling);
 				break;
 			default:
 				return;
 		}
-		if (custom !== null) persist(custom);
+		if (readout !== null) persist(readout);
 	}
 
 	function reset() {
@@ -127,7 +146,7 @@
 		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
 		dragging = true;
 		dragFrom = { x: event.clientX, width: columnWidth > 0 ? Math.round(columnWidth) : measure() };
-		readout = dragFrom.width;
+		readout = Math.min(dragFrom.width, ceiling);
 		event.preventDefault();
 	}
 
@@ -140,10 +159,12 @@
 		if (!dragging) return;
 		dragging = false;
 		(event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
-		if (custom !== null) persist(custom);
+		// Persist what the writer can see, never an out-of-range drag position.
+		if (readout !== null) persist(readout);
 	}
 
 	onMount(() => {
+		sync();
 		try {
 			const stored = Number(storage()?.getItem(STORAGE_KEY) ?? NaN);
 			if (Number.isFinite(stored) && stored > 0) apply(stored);
@@ -151,15 +172,17 @@
 			// Storage off; the default width stands.
 		}
 
-		// A narrower window clamps a custom width against the new row, and a wider one
-		// gives the writer their width back — `custom` keeps what they asked for. The
-		// default clamp in CSS already follows the window on its own.
-		const onResize = () => {
-			if (custom !== null) apply(custom);
-			else readout = null;
+		// The Arbor sidebar or the Vines gutter opening changes the row without a
+		// window resize; observe the row as well as the window.
+		const element = row();
+		const observer =
+			typeof ResizeObserver !== "undefined" && element ? new ResizeObserver(() => sync()) : null;
+		if (element) observer?.observe(element);
+		window.addEventListener("resize", sync);
+		return () => {
+			window.removeEventListener("resize", sync);
+			observer?.disconnect();
 		};
-		window.addEventListener("resize", onResize);
-		return () => window.removeEventListener("resize", onResize);
 	});
 
 	// While dragging, the whole page shows the resize cursor and nothing selects.
@@ -182,7 +205,7 @@
 	aria-orientation="vertical"
 	aria-label="Resize the fire panel"
 	aria-valuemin={minWidth}
-	aria-valuemax={maxWidth}
+	aria-valuemax={ceiling}
 	aria-valuenow={readout ?? undefined}
 	tabindex="0"
 	title="Drag to resize · double-click to reset"
@@ -193,7 +216,7 @@
 	onkeydown={onKeydown}
 	ondblclick={reset}
 	onfocus={() => {
-		if (readout === null) readout = custom ?? measure();
+		if (readout === null) readout = requested !== null ? Math.min(requested, ceiling) : measure();
 	}}
 >
 	<span aria-hidden="true"></span>
