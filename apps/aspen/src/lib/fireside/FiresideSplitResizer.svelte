@@ -20,8 +20,10 @@
 	const MAX_SHARE = 0.6;
 
 	let handleEl = $state<HTMLDivElement | undefined>();
+	/** The width the writer asked for — kept even while a narrow window clamps it. */
 	let custom = $state<number | null>(null);
 	let dragging = $state(false);
+	/** What is actually on screen right now (clamped), for aria-valuenow. */
 	let readout = $state<number | null>(null);
 	let dragFrom = { x: 0, width: 0 };
 
@@ -62,7 +64,7 @@
 			return;
 		}
 		const width = clamp(next);
-		custom = width;
+		custom = Math.round(next);
 		readout = width;
 		element.style.setProperty("--fireside-width", `${width}px`);
 	}
@@ -149,8 +151,9 @@
 			// Storage off; the default width stands.
 		}
 
-		// A narrower window clamps a custom width against the new row; the default
-		// clamp in CSS already follows the window on its own.
+		// A narrower window clamps a custom width against the new row, and a wider one
+		// gives the writer their width back — `custom` keeps what they asked for. The
+		// default clamp in CSS already follows the window on its own.
 		const onResize = () => {
 			if (custom !== null) apply(custom);
 			else readout = null;

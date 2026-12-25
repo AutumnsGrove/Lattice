@@ -133,6 +133,25 @@ describe("FiresideSplitResizer", () => {
 		await fireEvent.pointerUp(handle, { clientX: 0, pointerId: 1 });
 	});
 
+	it("gives the writer their width back when the window widens again", async () => {
+		const { row, handle } = setup();
+		await fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
+		await fireEvent.pointerMove(handle, { clientX: 540, pointerId: 1 });
+		await fireEvent.pointerUp(handle, { clientX: 540, pointerId: 1 });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("520px");
+
+		// A narrow window clamps the column to 60% of the row...
+		stubRect(row, 700);
+		await fireEvent(window, new Event("resize"));
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("420px");
+
+		// ...and widening restores the width the writer chose, not the clamp.
+		stubRect(row, 1200);
+		await fireEvent(window, new Event("resize"));
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("520px");
+		expect(window.localStorage.getItem(KEY)).toBe("520");
+	});
+
 	it("double-click goes back to the default width", async () => {
 		window.localStorage.setItem(KEY, "500");
 		const { row, handle } = setup();
