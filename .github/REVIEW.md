@@ -12,13 +12,13 @@ whole pnpm workspace. That install covers every package in the monorepo and eats
 
 The commands that answer a question, cheapest first:
 
-| Question                           | Command                                                                             |
-| ---------------------------------- | ----------------------------------------------------------------------------------- |
-| Does one package's suite pass?     | `pnpm --filter <pkg> test:run`                                                      |
-| Does it type-check?                | `pnpm --filter <pkg> check`                                                         |
-| Aspen, one vitest project          | `pnpm --filter grove-aspen exec vitest run --project unit` (`components`, `routes`) |
-| The engine's own tests             | `pnpm test:engine`                                                                  |
-| Which packages does this PR reach? | `node .github/scripts/affected-packages.mjs <base-sha>`                             |
+| Question                           | Command                                                                                   |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| Does one package's suite pass?     | `pnpm --filter <pkg> test:run`                                                            |
+| Does it type-check?                | the package's own: `pnpm check`, else `pnpm run typecheck`, else `pnpm exec tsc --noEmit` |
+| Aspen, one vitest project          | `pnpm --filter grove-aspen exec vitest run --project unit` (`components`, `routes`)       |
+| The engine's own tests             | `pnpm test:engine`                                                                        |
+| Which packages does this PR reach? | `node .github/scripts/affected-packages.mjs <base-sha>`                                   |
 
 Three things that surprise a reviewer who runs one command and stops:
 
@@ -31,12 +31,17 @@ Three things that surprise a reviewer who runs one command and stops:
 - **CI's scope is computable.** `.github/scripts/affected-packages.mjs` is the same script the Detect
   Affected job runs: hand it the base SHA and it prints the packages, test commands and typecheck commands
   CI would run. Matching that scope is what a review should do — the runner is one ordinary machine, and a
-  full sweep is how a review dies before it posts. A change to `package.json`, `pnpm-workspace.yaml`,
-  `tsconfig.base.json`, `pnpm-lock.yaml` or `scripts/generate/grove-term-manifest.ts` triggers the full
-  sweep in CI, so it should here too.
+  full sweep is how a review dies before it posts. A change to the root `package.json`,
+  `pnpm-workspace.yaml`, `tsconfig.base.json` or `scripts/generate/grove-term-manifest.ts` triggers the
+  full sweep in CI, so it should here too. `pnpm-lock.yaml` is deliberately not on that list: the script
+  scopes a lockfile change to the importers it touched, and sweeps only when a shared resolution or
+  override moved, or an importer maps to no package (the root `.` importer, or one that moved).
 
-Aspen's `test:run` names projects `unit`, `components` and `routes` — run the one the change touches, and
-note that `routes` needs the build above while `unit` and `components` do not.
+Two more things the script knows that a guess gets wrong: **not every package names its type-check
+`check`** (some use `typecheck`, some only have a `tsconfig.json`), so take the command from
+`typecheckMatrix` in its output; and **Aspen's `test:run` names projects `unit`, `components` and
+`routes`** — run the one the change touches, and note that `routes` needs the build above while `unit` and
+`components` do not.
 
 ## Spend them on running the thing
 
