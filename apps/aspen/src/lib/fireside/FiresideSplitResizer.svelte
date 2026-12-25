@@ -109,10 +109,15 @@
 	function stepBy(delta: number) {
 		const from = readout ?? measure();
 		const next = from + delta;
-		// At the row's ceiling a wider step would not move the seam; keep the writer's
-		// wider request instead of replacing it with the clamped width.
-		if (next > ceiling) return;
-		apply(next);
+		if (next > ceiling) {
+			// A wider request the row's ceiling is currently hiding stays as it is —
+			// stepping must not lower it to the clamped width. With no such request,
+			// clamp to the ceiling so the keys can reach aria-valuemax.
+			if (requested !== null && requested > ceiling) return;
+			apply(ceiling);
+		} else {
+			apply(next);
+		}
 		if (readout !== null) persist(readout);
 	}
 

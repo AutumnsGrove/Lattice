@@ -178,6 +178,17 @@ describe("FiresideSplitResizer", () => {
 		expect(row.style.getPropertyValue("--fireside-width")).toBe("520px");
 	});
 
+	it("clamps a step up to the ceiling when there is no wider request to keep", async () => {
+		window.localStorage.setItem(KEY, "600");
+		const { row, handle } = setup(1250, 600);
+		await fireEvent.focus(handle);
+
+		// 600 + 48 passes the 640 ceiling: the seam should land on it, not stop short.
+		await fireEvent.keyDown(handle, { key: "ArrowRight", shiftKey: true });
+		expect(row.style.getPropertyValue("--fireside-width")).toBe("640px");
+		expect(window.localStorage.getItem(KEY)).toBe("640");
+	});
+
 	it("reports the row's real ceiling as aria-valuemax, following layout changes", async () => {
 		const { row, handle } = setup(800, 320);
 		await waitFor(() => expect(handle.getAttribute("aria-valuemax")).toBe("480"));
