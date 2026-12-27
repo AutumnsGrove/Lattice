@@ -1,3 +1,5 @@
+@import "@autumnsgrove/prism/css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -12,26 +14,6 @@
 
 @layer base {
 	/* Signal supported color schemes to browser and extensions (Dark Reader) */
-	:root {
-		color-scheme: light;
-
-		/* Semantic foreground colors - Light Mode */
-		--color-foreground: #3d2914;
-		--color-foreground-muted: rgba(61, 41, 20, 0.7);
-		--color-foreground-subtle: rgba(61, 41, 20, 0.5);
-		--color-foreground-faint: rgba(61, 41, 20, 0.4);
-	}
-
-	.dark {
-		color-scheme: dark;
-
-		/* Semantic foreground colors - Dark Mode */
-		--color-foreground: #f5f2ea;
-		--color-foreground-muted: rgba(245, 242, 234, 0.7);
-		--color-foreground-subtle: rgba(245, 242, 234, 0.5);
-		--color-foreground-faint: rgba(245, 242, 234, 0.4);
-	}
-
 	html {
 		font-family:
 			"Lexend",

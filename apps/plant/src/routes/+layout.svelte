@@ -1,5 +1,4 @@
 <script lang="ts">
-	import '@autumnsgrove/lattice/styles/tokens.css';
 	import '../app.css';
 	import { page } from '$app/state';
 	import { Logo } from '@autumnsgrove/lattice/ui/nature';

@@ -7,6 +7,9 @@ on:
     paths:
       - "apps/domains/**"
       - "libs/engine/**"
+      # Tokens and the Tailwind preset both live in prism, and this app imports
+      # @autumnsgrove/prism/css. Without this a token change never reaches it.
+      - "libs/prism/**"
   workflow_dispatch:
 
 permissions:

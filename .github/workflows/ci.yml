@@ -276,6 +276,22 @@ jobs:
             ./tools/check-accent-colors.sh
           fi
 
+  # One token file. The guard runs here rather than in prism's package suite:
+  # prism's tests only run when libs/prism is affected, so an app that re-adds a
+  # local token override would never meet it. `ui` is true for any .css or
+  # .svelte change (affected-packages.mjs) — exactly when a token can appear.
+  token-file:
+    name: One Token File
+    needs: detect
+    if: needs.detect.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check no stylesheet but prism declares a token
+        run: node --test .github/scripts/one-token-file.test.mjs
+
   # The label manifest is load-bearing: tools/labels/sync.ts, the labeler
   # workflow and the issue templates all read it. A malformed entry fails here
   # rather than silently becoming a label nobody can explain. The pure logic
@@ -437,7 +453,7 @@ jobs:
   ci-pass:
     name: CI Pass
     if: always()
-    needs: [detect, test, typecheck, barrel-exports, accent-colors, labels, lint]
+    needs: [detect, test, typecheck, barrel-exports, accent-colors, token-file, labels, lint]
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -446,13 +462,14 @@ jobs:
         id: check
         run: |
           FAILED=""
-          for job in detect test typecheck barrel-exports accent-colors labels lint; do
+          for job in detect test typecheck barrel-exports accent-colors token-file labels lint; do
             case "$job" in
               detect)        RESULT="${{ needs.detect.result }}" ;;
               test)          RESULT="${{ needs.test.result }}" ;;
               typecheck)     RESULT="${{ needs.typecheck.result }}" ;;
               barrel-exports) RESULT="${{ needs.barrel-exports.result }}" ;;
               accent-colors) RESULT="${{ needs.accent-colors.result }}" ;;
+              token-file)    RESULT="${{ needs.token-file.result }}" ;;
               labels)        RESULT="${{ needs.labels.result }}" ;;
               lint)          RESULT="${{ needs.lint.result }}" ;;
             esac
@@ -485,7 +502,7 @@ jobs:
             body += '| Job | Status |\n|-----|--------|\n';
 
             const jobs = [
-              'detect', 'test', 'typecheck', 'barrel-exports', 'accent-colors', 'lint'
+              'detect', 'test', 'typecheck', 'barrel-exports', 'accent-colors', 'token-file', 'lint'
             ];
             const results = {
               detect: '${{ needs.detect.result }}',
@@ -493,6 +510,7 @@ jobs:
               typecheck: '${{ needs.typecheck.result }}',
               'barrel-exports': '${{ needs.barrel-exports.result }}',
               'accent-colors': '${{ needs.accent-colors.result }}',
+              'token-file': '${{ needs.token-file.result }}',
               lint: '${{ needs.lint.result }}',
             };
 
