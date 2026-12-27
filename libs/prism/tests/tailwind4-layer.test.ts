@@ -105,6 +105,24 @@ describe("Tailwind 4 layer ↔ v3 preset", () => {
 		expect(css).toContain(".grove-prose {");
 	});
 
+	it("custom shadows fall back for Tailwind's ring variables", () => {
+		// Tailwind 4 only registers @property for --tw-ring-shadow etc. when a
+		// built-in shadow/ring utility is in the build. A lone shadow-grove-md
+		// must still render, so every var() needs the 0 0 #0000 fallback (what v3
+		// did). Without it box-shadow is invalid at computed-value time.
+		const shadows = [...css.matchAll(/box-shadow:\s*([^;]+);/g)].map((m) =>
+			m[1].replace(/\s+/g, " ").trim(),
+		);
+		const ours = shadows.filter((value) => value.includes("--tw-shadow"));
+		expect(ours.length).toBe(Object.keys(theme.boxShadow).length);
+		for (const value of ours) {
+			expect(value).not.toMatch(
+				/var\(--tw-(?:inset-shadow|inset-ring-shadow|ring-offset-shadow|ring-shadow)\)/,
+			);
+			expect(value).toContain("0 0 #0000");
+		}
+	});
+
 	it("no theme variable refers to itself", () => {
 		// A plain @theme entry is emitted into :root, so `--shadow-grove-sm:
 		// var(--shadow-grove-sm)` is a cycle and renders nothing. Mapping a token

@@ -252,50 +252,50 @@
 @utility shadow-grove-sm {
 	--tw-shadow: var(--shadow-grove-sm);
 	box-shadow:
-		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
-		var(--tw-ring-shadow), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility shadow-grove {
 	--tw-shadow: var(--shadow-grove);
 	box-shadow:
-		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
-		var(--tw-ring-shadow), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility shadow-grove-md {
 	--tw-shadow: var(--shadow-grove-md);
 	box-shadow:
-		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
-		var(--tw-ring-shadow), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility shadow-grove-lg {
 	--tw-shadow: var(--shadow-grove-lg);
 	box-shadow:
-		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
-		var(--tw-ring-shadow), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility shadow-grove-xl {
 	--tw-shadow: var(--shadow-grove-xl);
 	box-shadow:
-		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
-		var(--tw-ring-shadow), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility shadow-grove-inner {
 	--tw-shadow: var(--shadow-grove-inner);
 	box-shadow:
-		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
-		var(--tw-ring-shadow), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility shadow-grove-glow {
 	--tw-shadow: var(--shadow-grove-glow);
 	box-shadow:
-		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
-		var(--tw-ring-shadow), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility focus-grove {
