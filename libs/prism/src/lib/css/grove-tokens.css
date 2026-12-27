@@ -9,7 +9,8 @@
  *   - HSL semantics: tokens/semantic-hsl.ts
  *
  * ONE FILE. This is the only place in the repo allowed to declare a
- * custom property (tests/one-token-file.test.ts enforces it). Every app
+ * custom property (.github/scripts/one-token-file.test.mjs enforces it, via the
+ * `One Token File` CI job). Every app
  * imports this file; nothing re-declares these values.
  *
  * Sections: Grove roles (:root / .dark), aspen (`.theme-aspen`), amber

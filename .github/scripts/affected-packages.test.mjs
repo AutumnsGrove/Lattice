@@ -873,17 +873,41 @@ test("the real workspace discovers every package that has its own checks", () =>
 });
 
 test("the real workspace flags the packages that side-effect-import engine styles", () => {
-	// Aspen and Plant both do `import '.../styles/tokens.css'` with no `from`, and
-	// they are the only two. This is the exact case a review caught on this PR: it
-	// looked like nothing was affected because nothing matched `from`.
+	// Aspen does `import '@autumnsgrove/lattice/styles/fonts-optional.css'` with no
+	// `from`, and it is the only one. This is the exact case a review caught: it
+	// looked like nothing was affected because nothing matched `from`. (Aspen and
+	// Plant used to import `styles/tokens.css` the same way; that moved to prism, so
+	// the case is pinned to a stylesheet that is still imported that way.)
 	const result = detectAffected({
-		entries: files(["libs/engine/src/lib/styles/tokens.css"]),
+		entries: files(["libs/engine/src/lib/styles/fonts-optional.css"]),
 		packages: discoverPackages(),
 	});
 
-	assert.ok(result.affectedPackages.includes("apps/aspen"), "aspen imports the tokens");
-	assert.ok(result.affectedPackages.includes("apps/plant"), "plant imports the tokens");
+	assert.ok(result.affectedPackages.includes("apps/aspen"), "aspen imports the stylesheet");
 	assert.ok(result.affectedPackages.includes("libs/engine"));
+});
+
+test("a prism token change reaches every app that imports the tokens", () => {
+	// The tokens now live in prism and every app imports @autumnsgrove/prism/css
+	// from its app.css. A change to that stylesheet must flag each of them, or CI
+	// skips the build that would have caught a broken token.
+	const result = detectAffected({
+		entries: files(["libs/prism/src/lib/css/grove-tokens.css"]),
+		packages: discoverPackages(),
+	});
+
+	for (const app of [
+		"apps/amber",
+		"apps/aspen",
+		"apps/billing",
+		"apps/clearing",
+		"apps/domains",
+		"apps/landing",
+		"apps/login",
+		"apps/plant",
+	]) {
+		assert.ok(result.affectedPackages.includes(app), `${app} imports the tokens`);
+	}
 });
 
 test("an engine type re-exported through `$lib` reaches that subpath's consumers", () => {
