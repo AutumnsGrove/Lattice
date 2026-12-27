@@ -2,6 +2,10 @@
 @import '@autumnsgrove/prism/css';
 @import '@autumnsgrove/prism/tailwind.css';
 
+/* Engine components rendered here (Logo, ThemeToggle, Waystone) carry Tailwind
+   classes from outside this app; Tailwind 4 does not scan node_modules. */
+@source '../../../libs/engine/src/lib';
+
 /* Login's type stack: Lexend first (was the tailwind.config theme.extend). */
 @theme {
   --font-serif: Lexend, Georgia, Cambria, "Times New Roman", serif;
