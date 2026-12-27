@@ -6,7 +6,7 @@ Everything you need to get Lattice running locally.
 
 ## Prerequisites
 
-- **Node.js** 20+
+- **Node.js** 26.9+ (`.nvmrc` pins 26.15.1)
 - **pnpm** 9+ (dependency management, lockfile source of truth)
 - **bun** (optional, for faster local execution)
 - **Cloudflare account** (for deployment — not needed for local dev)

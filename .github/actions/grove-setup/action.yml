@@ -7,10 +7,11 @@ inputs:
   node-version:
     description: "Node.js version"
     required: false
-    # Node 20 reached end-of-life on 2026-04-30 (#1758). This default is what every
-    # typecheck, test and lint job runs on, so it must stay on a supported LTS and match
-    # .nvmrc. The deploy workflows inline "24" too — keep them in step.
-    default: "24"
+    # Node 26 (Lithium) is the current LTS. This default is what every typecheck, test
+    # and lint job runs on, so it must match .nvmrc exactly — node-version.mjs compares the
+    # whole version, not just the major. The workflows that do not use this action inline
+    # the same pin — keep them in step.
+    default: "26.15.1"
   build-engine:
     description: "Build the engine package (libs/engine)"
     required: false

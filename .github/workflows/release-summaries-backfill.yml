@@ -54,7 +54,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: "24"
+          node-version: "26.15.1"
 
       - name: Resolve the tag to a package
         id: resolve

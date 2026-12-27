@@ -6,7 +6,7 @@
 	"author": "AutumnsGrove",
 	"packageManager": "pnpm@9.15.0",
 	"engines": {
-		"node": ">=22"
+		"node": ">=26.9.0"
 	},
 	"publishConfig": {
 		"registry": "https://npm.pkg.github.com"
