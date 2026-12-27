@@ -80,9 +80,6 @@ describe("Tailwind 4 layer ↔ v3 preset", () => {
 		for (const [name, value] of Object.entries(theme.borderRadius)) {
 			if (cssVar(`--radius-${name}`) !== value) problems.push(`--radius-${name}`);
 		}
-		for (const [name, value] of Object.entries(theme.boxShadow)) {
-			if (cssVar(`--shadow-${name}`) !== value) problems.push(`--shadow-${name}`);
-		}
 		for (const [name, value] of Object.entries(theme.animation)) {
 			if (cssVar(`--animate-${name}`) !== value) problems.push(`--animate-${name}`);
 		}
@@ -106,6 +103,29 @@ describe("Tailwind 4 layer ↔ v3 preset", () => {
 			expect(css).toContain(`@utility ${name} {`);
 		}
 		expect(css).toContain(".grove-prose {");
+	});
+
+	it("no theme variable refers to itself", () => {
+		// A plain @theme entry is emitted into :root, so `--shadow-grove-sm:
+		// var(--shadow-grove-sm)` is a cycle and renders nothing. Mapping a token
+		// to the same-named theme var has to be `@theme inline`.
+		const selfRefs: string[] = [];
+		for (const match of css.matchAll(/^\s*(--[a-z0-9-]+)\s*:\s*([^;]+);/gim)) {
+			const [, name, value] = match;
+			if (new RegExp(`var\\(\\s*${name}\\s*[,)]`).test(value)) selfRefs.push(name);
+		}
+		expect(selfRefs).toEqual([]);
+	});
+
+	it("shadows are utilities, not theme variables (the token owns the name)", () => {
+		// --shadow-grove-* are already :root variables from grove-tokens.css. A
+		// --shadow-grove-* theme entry would have the same name and emit a
+		// self-reference, so the utility reads the token instead.
+		for (const [name, value] of Object.entries(theme.boxShadow)) {
+			expect(cssVar(`--shadow-${name}`)).toBeNull();
+			expect(value).toBe(`var(--shadow-${name})`);
+			expect(utilityDeclares(`shadow-${name}`, `--tw-shadow: var(--shadow-${name});`)).toBe(true);
+		}
 	});
 
 	it("every preset keyframe is emitted", () => {

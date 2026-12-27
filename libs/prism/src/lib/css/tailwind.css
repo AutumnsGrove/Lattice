@@ -168,13 +168,6 @@
 	--radius-grove-lg: 1rem;
 	--radius-grove-xl: 1.5rem;
 	--radius-grove-full: 9999px;
-	--shadow-grove-sm: var(--shadow-grove-sm);
-	--shadow-grove: var(--shadow-grove);
-	--shadow-grove-md: var(--shadow-grove-md);
-	--shadow-grove-lg: var(--shadow-grove-lg);
-	--shadow-grove-xl: var(--shadow-grove-xl);
-	--shadow-grove-inner: var(--shadow-grove-inner);
-	--shadow-grove-glow: var(--shadow-grove-glow);
 
 	/* ── motion ─────────────────────────────────────────────────── */
 	--animate-fade-in: grove-fade-in 0.3s ease-out;
@@ -251,6 +244,58 @@
 }
 @utility z-grove-entrance {
 	z-index: 100000;
+}
+
+/* The shadow tokens are already :root variables (--shadow-grove-*). Mapping them
+   through a @theme --shadow-* entry would emit `--shadow-grove-md:
+   var(--shadow-grove-md)` into :root — a self-reference. Utilities instead. */
+@utility shadow-grove-sm {
+	--tw-shadow: var(--shadow-grove-sm);
+	box-shadow:
+		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+		var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-grove {
+	--tw-shadow: var(--shadow-grove);
+	box-shadow:
+		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+		var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-grove-md {
+	--tw-shadow: var(--shadow-grove-md);
+	box-shadow:
+		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+		var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-grove-lg {
+	--tw-shadow: var(--shadow-grove-lg);
+	box-shadow:
+		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+		var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-grove-xl {
+	--tw-shadow: var(--shadow-grove-xl);
+	box-shadow:
+		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+		var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-grove-inner {
+	--tw-shadow: var(--shadow-grove-inner);
+	box-shadow:
+		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+		var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-grove-glow {
+	--tw-shadow: var(--shadow-grove-glow);
+	box-shadow:
+		var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+		var(--tw-ring-shadow), var(--tw-shadow);
 }
 
 @utility focus-grove {
