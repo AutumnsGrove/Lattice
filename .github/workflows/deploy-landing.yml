@@ -7,6 +7,9 @@ on:
     paths:
       - "apps/landing/**"
       - "libs/engine/**"
+      # Tokens and the Tailwind preset both live in prism, and this app imports
+      # @autumnsgrove/prism/css. Without this a token change never reaches it.
+      - "libs/prism/**"
       - "docs/help-center/**"
       - "docs/legal/**"
       - "docs/specs/**"

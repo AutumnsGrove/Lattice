@@ -56,9 +56,10 @@ Prism is a source-only package with zero build step, similar to `@autumnsgrove/i
 
 `grove-tokens.css` is the **only** stylesheet in the repo allowed to declare a custom
 property. Every app imports `@autumnsgrove/prism/css`; none of them re-declares the
-palette, roles, or app-local copies of either. `libs/prism/tests/one-token-file.test.ts`
-fails if any other `.css` file in the workspace declares one, so drift goes red in CI
-rather than showing up as a slightly different colour on one app.
+palette, roles, or app-local copies of either. `.github/scripts/one-token-file.test.mjs`
+fails if any other `.css` file in the workspace declares one — it runs from the
+`One Token File` CI job on any `.css`/`.svelte` change, so drift goes red on its own
+PR rather than showing up as a slightly different colour on one app.
 
 Two apps carry their own brand palette, declared in the same file and applied by a
 class on `<html>`:

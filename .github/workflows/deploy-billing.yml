@@ -10,6 +10,9 @@ on:
       # change to this bundle. See #1733: durable-objects stopped deploying for
       # two hours because its list named directories rather than the dependency.
       - "libs/engine/**"
+      # Tokens and the Tailwind preset both live in prism, and this app imports
+      # @autumnsgrove/prism/css. Without this a token change never reaches it.
+      - "libs/prism/**"
   workflow_dispatch:
 
 permissions:
