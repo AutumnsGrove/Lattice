@@ -10,9 +10,9 @@
  *
  * ONE FILE. This is the only place in the repo that declares a token value
  * (.github/scripts/one-token-file.test.mjs enforces it, via the `One Token File`
- * CI job; the sole other declarer is prism's tailwind.css, which holds the
- * Tailwind 4 mapping and no values of its own). Every app imports this file;
- * nothing re-declares these values.
+ * CI job). The one other declarer is prism's tailwind.css — the Tailwind 4
+ * mapping, no values of its own; an app may add its own `@theme` values (a font
+ * stack) but never re-declare one of these. Every app imports this file.
  *
  * Sections: Grove roles (:root / .dark), aspen (`.theme-aspen`), amber
  * (`.theme-amber`). Aspen and amber keep their own brand palettes; they are

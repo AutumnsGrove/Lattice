@@ -60,9 +60,12 @@ palette, roles, or app-local copies of either. The one other declarer is prism's
 `tailwind.css` — the Tailwind 4 `@theme` mapping, derived from the tokens and checked
 against the v3 preset by `tests/tailwind4-layer.test.ts`.
 `.github/scripts/one-token-file.test.mjs` fails if any stylesheet outside those two
-declares a custom property — it runs from the `One Token File` CI job on any
-`.css`/`.svelte` change, so drift goes red on its own PR rather than showing up as a
-slightly different colour on one app.
+declares a custom property outside an `@theme` block, or if an app's `@theme` block
+re-declares a token (a colour, shadow or radius). An app may still add its own theme
+values — a `@theme` font stack, an app-specific colour like `--color-domain-600`.
+It runs from the `One Token File` CI job on any `.css`/`.svelte` change, so drift
+goes red on its own PR rather than showing up as a slightly different colour on one
+app.
 
 Two apps carry their own brand palette, declared in the same file and applied by a
 class on `<html>`:

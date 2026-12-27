@@ -27,7 +27,7 @@
 			<div class="flex items-center gap-3">
 				<button
 					onclick={handleLogoClick}
-					class="flex-shrink-0 transition-transform hover:scale-110 active:scale-95"
+					class="shrink-0 transition-transform hover:scale-110 active:scale-95"
 					aria-label="Toggle dark or light theme"
 					title="Toggle dark/light mode"
 				>
