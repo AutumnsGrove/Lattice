@@ -80,7 +80,7 @@ jobs:
       # triggered this run" — the pushed tag. On a dispatch it names the tag, so
       # the version check and the build read the tree that is actually being
       # released rather than whatever `main` has become since.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
 
@@ -121,7 +121,7 @@ jobs:
       # before any step runs, so the repository has to be here first. The action
       # checks out again itself; that is what every other caller in `ci.yml`
       # does too.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
 
@@ -161,7 +161,7 @@ jobs:
     outputs:
       published: ${{ steps.registry.outputs.publish }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
 
@@ -303,7 +303,7 @@ jobs:
       # rejected as non-fast-forward the moment `main` had moved (#1934 review).
       # The tags still come with `fetch-depth: 0`, which is what the summary's
       # commit range needs.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
@@ -330,10 +330,10 @@ jobs:
             || echo "Warning: summary generation failed, continuing..."
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v5
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: "26.15.1"
           cache: "pnpm"
@@ -539,7 +539,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # The annotated tag's body is the changelog, and the summary file is
           # read from the tree the release was built from.

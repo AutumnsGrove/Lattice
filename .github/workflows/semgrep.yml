@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       # Exit code 7 = findings detected (success with results, not an error)
       # Use || true because GitHub Actions' set -e exits before we can check $?
@@ -82,7 +82,7 @@ jobs:
 
       - name: Upload JSON results
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: semgrep-results
           path: |
