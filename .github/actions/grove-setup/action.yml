@@ -36,20 +36,20 @@ runs:
   using: "composite"
   steps:
     - name: Checkout
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       if: inputs.checkout-ref == ''
 
     - name: Checkout (specific ref)
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       if: inputs.checkout-ref != ''
       with:
         ref: ${{ inputs.checkout-ref }}
 
     - name: Setup pnpm
-      uses: pnpm/action-setup@v5
+      uses: pnpm/action-setup@v6
 
     - name: Setup Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
       with:
         node-version: ${{ inputs.node-version }}
         cache: "pnpm"
@@ -89,7 +89,7 @@ runs:
       id: libs-cache
       # yamllint disable-line rule:line-length
       if: inputs.build-engine == 'true' || inputs.build-foliage == 'true' || inputs.build-gossamer == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           libs/foliage/dist

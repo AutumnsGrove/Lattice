@@ -21,8 +21,8 @@ jobs:
     name: Deploy Manifest Drift
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - name: Check for deploy manifest drift
@@ -36,10 +36,10 @@ jobs:
       matrix: ${{ steps.gen.outputs.matrix }}
       count: ${{ steps.gen.outputs.count }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - id: gen
@@ -81,7 +81,7 @@ jobs:
       # first second with "Can't find action.yml ... Did you forget to run
       # actions/checkout" — which is what every affected deploy did after #1785.
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       # Same setup as every other job, so this one shares the built-library
       # cache instead of rebuilding engine in each of ~25 validate jobs.
@@ -114,7 +114,7 @@ jobs:
       # Validating those with dry-run would fail on config shape alone.
       - name: Validate Worker (wrangler dry-run)
         if: matrix.kind == 'worker' && matrix.run-deploy
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -148,7 +148,7 @@ jobs:
       contents: read
     steps:
       - name: Post sticky comment
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           # yamllint disable rule:line-length
           script: |

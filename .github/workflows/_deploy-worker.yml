@@ -125,19 +125,19 @@ jobs:
       # Inline grove-setup (can't use composite action in reusable workflow)
       - name: Checkout
         if: inputs.checkout-ref == ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Checkout (specific ref)
         if: inputs.checkout-ref != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.checkout-ref }}
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v5
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "pnpm"
@@ -238,7 +238,7 @@ jobs:
 
       - name: Deploy to Cloudflare Workers
         if: inputs.run-deploy
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -261,7 +261,7 @@ jobs:
       # gating on it left the issue open forever.
       - name: Open or update failure issue
         if: failure() && github.event_name == 'push'
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           # Boolean input, passed as a string so the script picks the wording
           # without expression-quoting traps.
@@ -320,7 +320,7 @@ jobs:
 
       - name: Close failure issue on recovery
         if: success() && github.event_name == 'push'
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RUN_DEPLOY: ${{ inputs.run-deploy }}
         with:
