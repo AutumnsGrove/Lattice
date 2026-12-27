@@ -48,14 +48,14 @@
 		"models:ids": "tsx scripts/models/check-ids.ts"
 	},
 	"devDependencies": {
-		"@eslint/js": "^9.0.0",
+		"@eslint/js": "^9.39.2",
 		"@faker-js/faker": "^10.3.0",
-		"@playwright/test": "^1.50.0",
+		"@playwright/test": "^1.65.1",
 		"@types/sql.js": "^1.4.11",
 		"eslint": "^9.0.0",
 		"eslint-plugin-oxlint": "^1.48.0",
 		"eslint-plugin-svelte": "^2.46.0",
-		"globals": "^16.0.0",
+		"globals": "^16.5.0",
 		"opentype.js": "^2.0.0",
 		"oxlint": "^1.0.0",
 		"pdf-lib": "^1.17.1",
@@ -64,7 +64,7 @@
 		"qrcode": "^1.5.4",
 		"sharp": "^0.34.5",
 		"sql.js": "^1.15.1",
-		"svelte-eslint-parser": "^0.43.0",
+		"svelte-eslint-parser": "^1.4.1",
 		"tsx": "^4.21.0",
 		"typescript-eslint": "^8.0.0",
 		"wrangler": "^4.126.0"
