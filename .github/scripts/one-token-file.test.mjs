@@ -138,12 +138,17 @@ test("an app's @theme block may extend the theme but not re-declare a token", ()
 	// An app extends the theme inside `@theme { … }` — a font stack, say, which
 	// may override prism's type tokens because every app brands its own fonts.
 	// It may not shadow a colour, shadow or radius token: those are prism's.
+	// The names an app's @theme block can shadow are the Tailwind 4 theme
+	// variables in prism's tailwind.css (--color-grove-*, --radius-*, …) as much
+	// as the tokens in grove-tokens.css (--grove-*, --shadow-grove-*, …), so the
+	// forbidden set is built from both files.
 	const appOwned = /^--(?:font|text|leading|tracking)-/;
-	const prism = new Set(
-		declaredProperties(readFileSync(join(ROOT, CANONICAL), "utf8")).filter(
-			(name) => !appOwned.test(name),
-		),
-	);
+	const prism = new Set();
+	for (const file of ALLOWED) {
+		for (const name of declaredProperties(readFileSync(join(ROOT, file), "utf8"))) {
+			if (!appOwned.test(name)) prism.add(name);
+		}
+	}
 	const offenders = [];
 	for (const file of cssSources(ROOT)) {
 		if (ALLOWED.has(file)) continue;
