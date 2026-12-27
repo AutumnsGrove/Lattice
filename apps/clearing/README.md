@@ -70,7 +70,7 @@ clearing/
 
 ### Prerequisites
 
-- Node.js 22+
+- Node.js 26.9+
 - pnpm
 
 ### Local Development

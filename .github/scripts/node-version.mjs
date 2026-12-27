@@ -11,6 +11,10 @@
  * These functions read those places and say what disagrees. The test beside this
  * file runs them against the real repository, so drift fails `Repo Tooling`
  * instead of a test suite six months later.
+ *
+ * The comparison is the whole version, not just the major: we pin a patch
+ * (`26.15.1`), so a workflow left at `26` or `26.7.0` is running a different
+ * Node than the one the suite was written against.
  */
 
 /** The major of a version string: "24", "24.4.1" and "v24" all give 24. */
@@ -20,6 +24,20 @@ export function majorOf(version) {
 		.replace(/^["']|["']$/g, "")
 		.match(/^v?(\d+)/);
 	return match ? Number.parseInt(match[1], 10) : null;
+}
+
+/**
+ * A version reduced to what two declarations must agree on: `v26.15.1` and
+ * `"26.15.1"` both give `26.15.1`.
+ *
+ * @param {string} version
+ * @returns {string}
+ */
+export function versionOf(version) {
+	return String(version ?? "")
+		.trim()
+		.replace(/^["']|["']$/g, "")
+		.replace(/^v/, "");
 }
 
 /**
@@ -85,7 +103,7 @@ export function drift({ nvmrc, action, workflows = {} }) {
 	const fallback = setupDefault(action);
 	if (fallback === null) {
 		problems.push("grove-setup has no node-version default, so CI jobs inherit an unpinned Node");
-	} else if (majorOf(fallback) !== want) {
+	} else if (versionOf(fallback) !== versionOf(expected)) {
 		problems.push(
 			`grove-setup defaults to Node ${fallback}; .nvmrc says ${expected}. ` +
 				"Every typecheck, test and lint job runs the default.",
@@ -94,7 +112,7 @@ export function drift({ nvmrc, action, workflows = {} }) {
 
 	for (const [file, text] of Object.entries(workflows)) {
 		for (const version of versionsIn(text)) {
-			if (majorOf(version) !== want) {
+			if (versionOf(version) !== versionOf(expected)) {
 				problems.push(`${file} pins Node ${version}; .nvmrc says ${expected}.`);
 			}
 		}

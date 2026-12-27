@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6
         with:
-          node-version: "24"
+          node-version: "26.15.1"
       - name: Check for deploy manifest drift
         run: node scripts/pre-push/deploy-manifest.mjs --drift
 
@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
-          node-version: "24"
+          node-version: "26.15.1"
       - id: gen
         name: Generate affected matrix
         # yamllint disable rule:line-length

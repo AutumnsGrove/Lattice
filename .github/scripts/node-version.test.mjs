@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { drift, majorOf, setupDefault, versionsIn } from "./node-version.mjs";
+import { drift, majorOf, setupDefault, versionOf, versionsIn } from "./node-version.mjs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 
@@ -29,6 +29,15 @@ test("reads a plain, quoted or oneline pin", () => {
 	].join("\n");
 
 	assert.deepEqual(versionsIn(yaml), ["24", "24", "24.4.1"]);
+});
+
+test("a version reduces to one comparable string", () => {
+	assert.equal(versionOf("26.15.1"), "26.15.1");
+	assert.equal(versionOf('"26.15.1"'), "26.15.1");
+	assert.equal(versionOf("v26.15.1"), "26.15.1");
+	assert.equal(versionOf(26.15), "26.15");
+	assert.equal(versionOf(""), "");
+	assert.equal(versionOf(undefined), "");
 });
 
 test("a templated version is not a claim about a version", () => {
@@ -88,6 +97,30 @@ test("a CI default behind .nvmrc is a problem", () => {
 
 	assert.equal(problems.length, 1);
 	assert.match(problems[0], /grove-setup defaults to Node 20; \.nvmrc says 24/);
+});
+
+test("a pin one patch behind .nvmrc is a problem, not just a different major", () => {
+	const problems = drift({
+		...CLEAN,
+		nvmrc: "26.15.1\n",
+		action: 'inputs:\n  node-version:\n    default: "26.15.1"\n',
+		workflows: { "deploy.yml": '          node-version: "26.7.0"' },
+	});
+
+	assert.equal(problems.length, 1);
+	assert.match(problems[0], /deploy\.yml pins Node 26\.7\.0; \.nvmrc says 26\.15\.1/);
+});
+
+test("a pin naming only the major is a problem when .nvmrc pins a patch", () => {
+	const problems = drift({
+		...CLEAN,
+		nvmrc: "26.15.1\n",
+		action: 'inputs:\n  node-version:\n    default: "26.15.1"\n',
+		workflows: { "deploy.yml": '          node-version: "26"' },
+	});
+
+	assert.equal(problems.length, 1);
+	assert.match(problems[0], /deploy\.yml pins Node 26; \.nvmrc says 26\.15\.1/);
 });
 
 test("one workflow pinning something else is a problem", () => {

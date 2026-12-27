@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: "24"
+          node-version: "26.15.1"
 
       # `tsx` is a root devDependency, so installing the workspace is enough.
       - name: Install workspace
