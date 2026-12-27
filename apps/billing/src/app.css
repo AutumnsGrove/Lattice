@@ -168,40 +168,42 @@
    UTILITY CLASSES
    ═══════════════════════════════════════════════════════════════ */
 
-.text-foreground {
-	color: var(--color-foreground);
-}
-.text-foreground-muted {
-	color: var(--color-foreground-muted);
-}
-.text-foreground-subtle {
-	color: var(--color-foreground-subtle);
-}
-.text-primary {
-	color: var(--color-primary);
-}
-.text-error {
-	color: var(--color-error);
-}
-.text-success {
-	color: var(--color-success);
-}
-.text-warning {
-	color: var(--color-warning);
-}
+@layer utilities {
+	.text-foreground {
+		color: var(--color-foreground);
+	}
+	.text-foreground-muted {
+		color: var(--color-foreground-muted);
+	}
+	.text-foreground-subtle {
+		color: var(--color-foreground-subtle);
+	}
+	.text-primary {
+		color: var(--color-primary);
+	}
+	.text-error {
+		color: var(--color-error);
+	}
+	.text-success {
+		color: var(--color-success);
+	}
+	.text-warning {
+		color: var(--color-warning);
+	}
 
-.bg-page {
-	background-color: var(--color-background);
-}
-.bg-surface {
-	background-color: var(--color-surface);
-}
-.bg-surface-elevated {
-	background-color: var(--color-surface-elevated);
-}
+	.bg-page {
+		background-color: var(--color-background);
+	}
+	.bg-surface {
+		background-color: var(--color-surface);
+	}
+	.bg-surface-elevated {
+		background-color: var(--color-surface-elevated);
+	}
 
-.border-default {
-	border-color: var(--color-border);
+	.border-default {
+		border-color: var(--color-border);
+	}
 }
 
 .glass-grove {
