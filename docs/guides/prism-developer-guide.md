@@ -54,12 +54,15 @@ Prism is a source-only package with zero build step, similar to `@autumnsgrove/i
 
 ### One token file
 
-`grove-tokens.css` is the **only** stylesheet in the repo allowed to declare a custom
-property. Every app imports `@autumnsgrove/prism/css`; none of them re-declares the
-palette, roles, or app-local copies of either. `.github/scripts/one-token-file.test.mjs`
-fails if any other `.css` file in the workspace declares one — it runs from the
-`One Token File` CI job on any `.css`/`.svelte` change, so drift goes red on its own
-PR rather than showing up as a slightly different colour on one app.
+`grove-tokens.css` is the **only** stylesheet in the repo that declares a token
+value. Every app imports `@autumnsgrove/prism/css`; none of them re-declares the
+palette, roles, or app-local copies of either. The one other declarer is prism's own
+`tailwind.css` — the Tailwind 4 `@theme` mapping, derived from the tokens and checked
+against the v3 preset by `tests/tailwind4-layer.test.ts`.
+`.github/scripts/one-token-file.test.mjs` fails if any stylesheet outside those two
+declares a custom property — it runs from the `One Token File` CI job on any
+`.css`/`.svelte` change, so drift goes red on its own PR rather than showing up as a
+slightly different colour on one app.
 
 Two apps carry their own brand palette, declared in the same file and applied by a
 class on `<html>`:
@@ -98,6 +101,21 @@ export default {
 ```
 
 The preset sets `content: []` intentionally. Each app provides its own content paths. You can extend the preset's theme freely (adding fonts, extra animations) without overriding the base tokens.
+
+### Tailwind 4
+
+Prism also ships the same design system as a Tailwind 4 CSS layer,
+`@autumnsgrove/prism/tailwind.css`. Its colours live in `@theme inline` so they
+inline `rgb(var(--grove-500))` rather than copying a value into `:root` — a
+scoped palette (`.dark`, `.theme-aspen`) still changes what a utility renders.
+`libs/prism/tests/tailwind4-layer.test.ts` keeps it in step with the v3 preset
+while both exist. An app on Tailwind 4 imports:
+
+```css
+@import 'tailwindcss';
+@import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
+```
 
 ### 2. CSS Import
 
