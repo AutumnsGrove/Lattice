@@ -1,8 +1,13 @@
+@import 'tailwindcss';
 @import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Login's type stack: Lexend first (was the tailwind.config theme.extend). */
+@theme {
+  --font-serif: Lexend, Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: Lexend, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    FONTS
