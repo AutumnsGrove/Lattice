@@ -118,9 +118,9 @@
 		"@cloudflare/workers-types": "^4.20260317.1",
 		"@autumnsgrove/lattice": "workspace:^",
 		"@autumnsgrove/prism": "workspace:^",
-		"markdown-it": "^14.1.0",
+		"markdown-it": "^14.1.1",
 		"@types/markdown-it": "^14.1.2",
-		"svelte": "^5.0.0",
+		"svelte": "^5.50.1",
 		"typescript": "^5.9.3",
 		"vitest": "^4.1.0"
 	},

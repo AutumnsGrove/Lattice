@@ -14,7 +14,7 @@
 	},
 	"dependencies": {
 		"@autumnsgrove/lattice": "workspace:*",
-		"fflate": "^0.8.1"
+		"fflate": "^0.8.2"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "^1.9.2",
