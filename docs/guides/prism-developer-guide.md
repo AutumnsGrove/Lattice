@@ -52,6 +52,27 @@ Prism exposes three subpaths:
 
 Prism is a source-only package with zero build step, similar to `@autumnsgrove/infra`.
 
+### One token file
+
+`grove-tokens.css` is the **only** stylesheet in the repo allowed to declare a custom
+property. Every app imports `@autumnsgrove/prism/css`; none of them re-declares the
+palette, roles, or app-local copies of either. `libs/prism/tests/one-token-file.test.ts`
+fails if any other `.css` file in the workspace declares one, so drift goes red in CI
+rather than showing up as a slightly different colour on one app.
+
+Two apps carry their own brand palette, declared in the same file and applied by a
+class on `<html>`:
+
+| Scope | Class | Whose |
+|---|---|---|
+| Grove roles | (none — `:root` / `.dark`) | default for every app |
+| Aspen | `.theme-aspen` / `.dark.theme-aspen` | aspen's purple accent and shadcn-shaped role names |
+| Amber | `.theme-amber` / `.theme-amber[data-theme="light"]` | amber's dark-first palette |
+
+`libs/engine/src/lib/styles/tokens.css` is a thin `@import` of prism kept so the
+published `@autumnsgrove/lattice/styles/tokens.css` path still resolves; it declares
+nothing of its own.
+
 ## How Apps Consume Prism
 
 Every app needs two things from Prism: the Tailwind preset and the CSS tokens.
@@ -251,7 +272,7 @@ The CSS file uses two different formats for different purposes. Scale colors (gr
 | `libs/prism/src/lib/tokens/semantic-hsl.ts` | HSL token pairs for CSS properties (light + dark) |
 | `libs/prism/src/lib/tokens/seasons.ts` | Four seasonal palettes (spring, summer, autumn, winter) |
 | `libs/prism/src/lib/tokens/index.ts` | Token barrel (grove renamed to groveColors here) |
-| `libs/prism/src/lib/css/grove-tokens.css` | All CSS custom properties, `:root` and `.dark` blocks |
+| `libs/prism/src/lib/css/grove-tokens.css` | The only file that declares CSS custom properties: `:root`, `.dark`, `.theme-aspen`, `.theme-amber` |
 | `libs/prism/src/lib/tailwind/preset.js` | Tailwind preset with colors, typography, animations, utilities |
 | `libs/engine/src/lib/ui/tailwind.preset.js` | Deprecated re-export stub (backward compat only) |
 

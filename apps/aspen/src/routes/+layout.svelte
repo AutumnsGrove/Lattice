@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import "../app.css";
-	import "@autumnsgrove/lattice/styles/tokens.css";
 	import { page } from "$app/state";
 	import { navigating } from "$app/stores";
 	import { fade } from "svelte/transition";

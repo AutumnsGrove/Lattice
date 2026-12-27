@@ -8,6 +8,14 @@
  *   - Color scales: tokens/colors.ts (light), tokens/dark.ts (dark)
  *   - HSL semantics: tokens/semantic-hsl.ts
  *
+ * ONE FILE. This is the only place in the repo allowed to declare a
+ * custom property (tests/one-token-file.test.ts enforces it). Every app
+ * imports this file; nothing re-declares these values.
+ *
+ * Sections: Grove roles (:root / .dark), aspen (`.theme-aspen`), amber
+ * (`.theme-amber`). Aspen and amber keep their own brand palettes; they are
+ * named palettes in this file, not copies elsewhere.
+ *
  * The grove at day is warm cream and bark.
  * The grove at night is firelight and shadow.
  * The forest is always green.
@@ -17,6 +25,8 @@
 
 /* ─── LIGHT MODE ─────────────────────────────────────────────── */
 :root {
+	color-scheme: light;
+
 	/* Primary: Grove Green (consistent across modes)
      Format: R G B — enables Tailwind's rgb(var(--x) / alpha) syntax */
 	--grove-50: 240 253 244;
@@ -180,6 +190,132 @@
 	--shadow-sm: 0 1px 2px 0 rgb(61 41 20 / 0.05);
 	--shadow-md: 0 4px 6px -1px rgb(61 41 20 / 0.1);
 	--shadow-focus: 0 0 0 2px rgb(var(--cream)), 0 0 0 4px var(--grove-accent);
+
+	/* ─── Engine extensions (moved from @autumnsgrove/lattice/styles/tokens.css) ─── */
+	--color-primary-light: hsl(121 37% 45%);
+	--color-primary-light-hover: hsl(121 37% 52%);
+	--color-primary-rgb: 44, 95, 45;
+	--color-text: hsl(0 0% 20%);
+	--color-text-muted: hsl(25 32% 33%);
+	--color-text-subtle: hsl(0 0% 53%);
+	--color-muted: hsl(var(--muted));
+	--color-muted-foreground: hsl(var(--muted-foreground));
+	--color-bg-secondary: hsl(0 0% 96%);
+	--color-bg-tertiary: hsl(0 0% 94%);
+	--grove-overlay-4: var(--grove-accent-5);
+	--grove-overlay-5: var(--grove-accent-5);
+	--grove-overlay-8: var(--grove-accent-8);
+	--grove-overlay-10: var(--grove-accent-10);
+	--grove-overlay-12: var(--grove-accent-12);
+	--grove-overlay-15: var(--grove-accent-15);
+	--grove-overlay-18: var(--grove-accent-20);
+	--grove-overlay-20: var(--grove-accent-20);
+	--grove-overlay-25: var(--grove-accent-25);
+	--grove-overlay-30: var(--grove-accent-30);
+	--grove-overlay-35: var(--grove-accent-35);
+	--grove-overlay-70: var(--grove-accent-70);
+	--grove-border-subtle: var(--grove-accent-10);
+	--grove-border: var(--grove-accent-20);
+	--grove-border-strong: var(--grove-accent-35);
+	--grove-green-rgb: 34, 197, 94;
+	--grove-green-light-rgb: 74, 222, 128;
+	--grove-green-dark-rgb: 74, 124, 89;
+	--grove-sage-rgb: 167, 199, 183;
+	--glass-bg: rgba(255, 255, 255, 0.85);
+	--glass-bg-medium: rgba(255, 255, 255, 0.6);
+	--glass-bg-subtle: rgba(255, 255, 255, 0.5);
+	--glass-border: rgba(255, 255, 255, 0.3);
+	--glass-border-strong: rgba(255, 255, 255, 0.4);
+	--overlay-dark-5: rgba(0, 0, 0, 0.05);
+	--overlay-dark-10: rgba(0, 0, 0, 0.1);
+	--overlay-dark-40: rgba(0, 0, 0, 0.4);
+	--overlay-light-5: rgba(255, 255, 255, 0.05);
+	--overlay-light-10: rgba(255, 255, 255, 0.1);
+	--overlay-light-20: rgba(255, 255, 255, 0.2);
+	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
+	--shadow-grove: 0 2px 8px -2px rgb(61 41 20 / 0.08), 0 1px 2px -1px rgb(61 41 20 / 0.04);
+	--shadow-grove-sm: 0 1px 2px 0 rgb(61 41 20 / 0.05);
+	--shadow-grove-md: 0 4px 12px -4px rgb(61 41 20 / 0.1), 0 2px 4px -2px rgb(61 41 20 / 0.05);
+	--shadow-grove-lg: 0 8px 24px -8px rgb(61 41 20 / 0.12), 0 4px 8px -4px rgb(61 41 20 / 0.06);
+	--shadow-grove-xl: 0 16px 48px -16px rgb(61 41 20 / 0.15), 0 8px 16px -8px rgb(61 41 20 / 0.08);
+	--shadow-grove-inner: inset 0 1px 2px 0 rgb(61 41 20 / 0.05);
+	--shadow-grove-glow: 0 0 0 3px var(--grove-accent-15);
+	--color-text-dark: hsl(0 0% 94%);
+	--color-text-muted-dark: hsl(30 6% 75%);
+	--color-text-subtle-dark: hsl(0 0% 72%);
+	--color-bg-secondary-dark: hsl(0 0% 10%);
+	--color-bg-tertiary-dark: hsl(0 0% 16%);
+	--color-border-dark: hsl(0 0% 20%);
+	--color-danger: hsl(354 66% 54%);
+	--color-danger-hover: hsl(354 75% 45%);
+	--mobile-menu-bg: hsl(0 0% 100%);
+	--mobile-menu-border: hsl(0 0% 88%);
+	--tag-bg: hsl(270 38% 49%);
+	--tag-bg-hover: hsl(270 45% 45%);
+	--border-radius-standard: 0.5rem;
+	--border-radius-small: calc(0.5rem - 4px);
+	--border-radius-button: calc(0.5rem - 2px);
+	--blog-header-title: var(--grove-accent-dark);
+	--blog-header-text: #666;
+	--admin-indicator: #28a745;
+	--admin-link-text: #666;
+	--admin-link-hover-bg: rgba(0, 0, 0, 0.05);
+	--viewer-border: #e0e0e0;
+	--viewer-bg: #fafafa;
+	--viewer-hover-shadow: var(--grove-accent-15);
+	--viewer-date-text: #888;
+	--viewer-content-text: #555;
+	--viewer-footer-border: #e8e8e8;
+	--viewer-tag-bg: #e8f5e9;
+	--viewer-caption-text: #777;
+	--viewer-caption-border: #ddd;
+	--light-bg-primary: #ffffff;
+	--light-bg-secondary: #f9f9f9;
+	--light-bg-tertiary: #f5f5f5;
+	--light-bg-hover: rgba(0, 0, 0, 0.05);
+	--light-text-primary: #333;
+	--light-text-secondary: #555;
+	--light-text-tertiary: #777;
+	--light-text-muted: #888;
+	--light-text-light: #999;
+	--light-text-very-light: #aaa;
+	--light-border-primary: #e0e0e0;
+	--light-border-secondary: #e8e8e8;
+	--light-border-light: #ddd;
+	--accent-success: #28a745;
+	--accent-success-dark: #4cae4c;
+	--accent-success-light: #5cb85f;
+	--accent-warning: #ffc107;
+	--accent-warning-dark: #f0ad4e;
+	--accent-danger: #dc3545;
+	--accent-danger-dark: #d73a49;
+	--accent-info: #17a2b8;
+	--status-success-bg: #e8f5e9;
+	--status-warning-bg: #fff3cd;
+	--status-danger-bg: #fdecea;
+	--status-info-bg: #f0f7f0;
+	--card-border: #e0e0e0;
+	--chart-gray: #777;
+	--chart-gray-dark: #b8b8b8;
+	--chart-gray-light: #666;
+	--chart-purple: #a87ddb;
+	--chart-error-red: #e57373;
+	--chart-success-green: #39d353;
+	--chart-info-blue: #5865f2;
+
+	/* ─── Shared app tokens (billing, clearing, login, plant, domains) ─── */
+	--color-success: #16a34a;
+	--color-warning: #d97706;
+	--color-glass-grove: rgba(255, 255, 255, 0.7);
+	--color-accent-subtle: rgb(var(--grove-100));
+	--color-accent-muted: rgb(var(--grove-600));
+	--color-success-bg: #dcfce7;
+	--color-warning-bg: #fef3c7;
+	--status-operational: #22c55e;
+	--status-degraded: #eab308;
+	--status-partial: #f97316;
+	--status-major: #ef4444;
+	--status-maintenance: #3b82f6;
 }
 
 /* ─── DARK MODE ──────────────────────────────────────────────── */
@@ -187,6 +323,8 @@
    Firelight, not fluorescent. Cozy, not corporate.
    Values from tokens/dark.ts */
 .dark {
+	color-scheme: dark;
+
 	/* Neutral: Cream → warm dark browns
      The wood grain of the grove at night */
 	--cream: 26 22 18;
@@ -309,4 +447,312 @@
 	--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
 	--shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
 	--shadow-focus: 0 0 0 2px rgb(var(--cream)), 0 0 0 4px var(--grove-accent);
+
+	/* ─── Engine extensions (dark) ─── */
+	--color-primary-rgb: 92, 184, 95;
+	--color-text: hsl(0 0% 94%);
+	--color-text-muted: hsl(30 6% 75%);
+	--color-text-subtle: hsl(0 0% 72%);
+	--color-bg-secondary: hsl(0 0% 10%);
+	--grove-overlay-4: var(--grove-accent-5);
+	--grove-overlay-5: var(--grove-accent-5);
+	--grove-overlay-8: var(--grove-accent-8);
+	--grove-overlay-10: var(--grove-accent-10);
+	--grove-overlay-12: var(--grove-accent-12);
+	--grove-overlay-15: var(--grove-accent-15);
+	--grove-overlay-18: var(--grove-accent-20);
+	--grove-overlay-20: var(--grove-accent-20);
+	--grove-overlay-25: var(--grove-accent-25);
+	--grove-overlay-30: var(--grove-accent-30);
+	--grove-overlay-35: var(--grove-accent-35);
+	--grove-overlay-70: var(--grove-accent-70);
+	--grove-border-subtle: var(--grove-accent-10);
+	--grove-border: var(--grove-accent-20);
+	--grove-border-strong: var(--grove-accent-35);
+	--glass-bg: rgba(20, 30, 25, 0.92);
+	--glass-bg-medium: rgba(30, 45, 35, 0.6);
+	--glass-bg-subtle: rgba(30, 41, 59, 0.4);
+	--glass-border: rgba(74, 124, 89, 0.25);
+	--glass-border-strong: rgba(74, 124, 89, 0.3);
+	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
+	--shadow-grove: 0 2px 8px -2px rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.2);
+	--shadow-grove-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+	--shadow-grove-md: 0 4px 12px -4px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.25);
+	--shadow-grove-lg: 0 8px 24px -8px rgb(0 0 0 / 0.5), 0 4px 8px -4px rgb(0 0 0 / 0.3);
+	--shadow-grove-xl: 0 16px 48px -16px rgb(0 0 0 / 0.6), 0 8px 16px -8px rgb(0 0 0 / 0.4);
+	--shadow-grove-inner: inset 0 1px 2px 0 rgb(0 0 0 / 0.2);
+	--shadow-grove-glow: 0 0 0 3px var(--grove-accent-20);
+	--tag-bg: hsl(270 38% 60%);
+	--tag-bg-hover: hsl(270 38% 55%);
+	--blog-header-title: var(--grove-accent);
+	--blog-header-text: var(--color-text-muted-dark);
+	--admin-indicator: var(--grove-accent);
+	--admin-link-text: #a8a8a8;
+	--admin-link-hover-bg: rgba(255, 255, 255, 0.05);
+	--viewer-border: #3a3a3a;
+	--viewer-bg: #1a1a1a;
+	--viewer-hover-shadow: var(--grove-accent-20);
+	--viewer-date-text: #a8a8a8;
+	--viewer-content-text: #c8c8c8;
+	--viewer-footer-border: #333;
+	--viewer-tag-bg: #1f3a1f;
+	--viewer-caption-text: #a0a0a0;
+	--viewer-caption-border: #444;
+	--light-bg-primary: #1a1a1a;
+	--light-bg-secondary: #252525;
+	--light-bg-tertiary: #2a2a2a;
+	--light-bg-hover: rgba(255, 255, 255, 0.05);
+	--light-text-primary: #f5f5f5;
+	--light-text-secondary: #d4d4d4;
+	--light-text-tertiary: #c0c0c0;
+	--light-text-muted: #a8a8a8;
+	--light-text-light: #909090;
+	--light-text-very-light: #eeeeee;
+	--light-border-primary: #3a3a3a;
+	--light-border-secondary: #333;
+	--light-border-light: #444;
+	--accent-success: #5cb85f;
+	--accent-success-dark: #4cae4c;
+	--accent-success-light: #7cd97f;
+	--accent-warning: #ffc107;
+	--accent-warning-dark: #f0ad4e;
+	--accent-danger: #ff8080;
+	--accent-danger-dark: #dc3545;
+	--accent-info: #17a2b8;
+	--status-success-bg: #1f3a1f;
+	--status-warning-bg: #3d3520;
+	--status-danger-bg: #3d2020;
+	--status-info-bg: #1a3a1b;
+	--card-border: #333;
+	--grove-text-muted: rgba(167, 199, 183, 0.75);
+	--grove-text-subtle: rgba(167, 199, 183, 0.6);
+	--grove-text-strong: rgba(167, 199, 183, 0.9);
+
+	/* ─── Shared app tokens (dark) ─── */
+	--color-success: #4ade80;
+	--color-warning: #fbbf24;
+	--color-glass-grove: rgba(30, 34, 39, 0.75);
+	--color-accent-subtle: rgb(var(--grove-900));
+	--color-accent-muted: var(--grove-accent);
+	--color-success-bg: rgba(22, 163, 74, 0.15);
+	--color-warning-bg: rgba(217, 119, 6, 0.15);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   ASPEN PALETTE
+   Aspen's own accent (purple) and shadcn-shaped role names. Applied by
+   <html class="theme-aspen">; overrides the Grove roles above.
+   ═══════════════════════════════════════════════════════════════ */
+.theme-aspen {
+	--primary: 121 37% 27%;
+	--primary-foreground: 0 0% 100%;
+	--secondary: 0 0% 96%;
+	--secondary-foreground: 0 0% 20%;
+	--muted: 0 0% 96%;
+	--muted-foreground: 25 32% 33%;
+	--accent: 270 38% 49%;
+	--accent-foreground: 0 0% 100%;
+	--destructive: 354 66% 54%;
+	--destructive-foreground: 0 0% 100%;
+	--background: 0 0% 98%;
+	--foreground: 0 0% 20%;
+	--foreground-muted: 25 30% 38%;
+	--foreground-subtle: 25 25% 45%;
+	--card: 0 0% 100%;
+	--card-foreground: 0 0% 20%;
+	--popover: 0 0% 100%;
+	--popover-foreground: 0 0% 20%;
+	--surface: 0 0% 100%;
+	--surface-hover: 30 10% 96%;
+	--surface-elevated: 0 0% 100%;
+	--surface-subtle: 30 15% 97%;
+	--surface-alt: 30 10% 95%;
+	--border: 0 0% 88%;
+	--input: 0 0% 88%;
+	--ring: 121 37% 27%;
+	--default: 0 0% 88%;
+	--subtle: 0 0% 92%;
+	--foreground-faint: 25 15% 62%;
+	--warning: 38 92% 50%;
+	--warning-foreground: 38 92% 20%;
+	--warning-bg: 48 96% 95%;
+	--warning-muted: 45 93% 47%;
+	--success: 160 84% 39%;
+	--success-foreground: 160 84% 15%;
+	--success-bg: 152 76% 95%;
+	--success-muted: 160 60% 45%;
+	--info: 217 91% 60%;
+	--info-foreground: 217 91% 20%;
+	--info-bg: 214 95% 96%;
+	--info-muted: 217 70% 55%;
+	--primary-color: var(--primary);
+	--radius: 0.5rem;
+}
+
+.dark.theme-aspen {
+	--primary: 121 37% 45%;
+	--primary-foreground: 0 0% 100%;
+	--secondary: 0 0% 10%;
+	--secondary-foreground: 0 0% 90%;
+	--muted: 0 0% 15%;
+	--muted-foreground: 30 6% 75%;
+	--accent: 270 38% 60%;
+	--accent-foreground: 0 0% 100%;
+	--destructive: 354 66% 54%;
+	--destructive-foreground: 0 0% 100%;
+	--background: 0 0% 10%;
+	--foreground: 0 0% 94%;
+	--foreground-muted: 30 6% 65%;
+	--foreground-subtle: 30 5% 58%;
+	--card: 0 0% 14%;
+	--card-foreground: 0 0% 94%;
+	--popover: 0 0% 14%;
+	--popover-foreground: 0 0% 94%;
+	--surface: 0 0% 12%;
+	--surface-hover: 0 0% 18%;
+	--surface-elevated: 0 0% 16%;
+	--surface-subtle: 0 0% 14%;
+	--surface-alt: 0 0% 16%;
+	--border: 0 0% 20%;
+	--input: 0 0% 20%;
+	--ring: 121 37% 45%;
+	--default: 0 0% 20%;
+	--subtle: 0 0% 16%;
+	--foreground-faint: 30 5% 45%;
+	--warning: 45 93% 47%;
+	--warning-foreground: 48 96% 89%;
+	--warning-bg: 38 75% 15%;
+	--warning-muted: 45 80% 55%;
+	--success: 160 70% 45%;
+	--success-foreground: 152 76% 90%;
+	--success-bg: 160 50% 12%;
+	--success-muted: 160 55% 50%;
+	--info: 217 80% 60%;
+	--info-foreground: 214 95% 90%;
+	--info-bg: 217 60% 15%;
+	--info-muted: 217 65% 55%;
+	--primary-color: var(--primary);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AMBER PALETTE
+   Amber is dark-first: the base block below is its dark look; the light
+   look is selected by [data-theme="light"], which amber already sets.
+   Applied by <html class="theme-amber">.
+   ═══════════════════════════════════════════════════════════════ */
+.theme-amber {
+--color-bg-primary: #0f0d0a;
+	--color-bg-secondary: #1a1612;
+	--color-bg-tertiary: #231e18;
+	--color-bg-elevated: #2a241c;
+	--color-bg-hover: #352d22;
+	--color-surface: #231e18;
+	--color-surface-hover: #352d22;
+	--color-surface-active: #403629;
+	--color-amber-50: #fffbeb;
+	--color-amber-100: #fef3c7;
+	--color-amber-200: #fde68a;
+	--color-amber-300: #fcd34d;
+	--color-amber-400: #fbbf24;
+	--color-amber-500: #f59e0b;
+	--color-amber-600: #d97706;
+	--color-amber-700: #b45309;
+	--color-amber-800: #92400e;
+	--color-amber-900: #78350f;
+	--color-primary: #f59e0b;
+	--color-primary-hover: #d97706;
+	--color-primary-muted: rgba(245, 158, 11, 0.15);
+	--color-text-primary: #f5f0e8;
+	--color-text-secondary: #a8a092;
+	--color-text-tertiary: #6b6358;
+	--color-text-muted: #4a453d;
+	--color-text-inverse: #0f0d0a;
+	--color-border: #3d352a;
+	--color-border-subtle: #2d261f;
+	--color-border-strong: #524838;
+	--color-success: #4ade80;
+	--color-success-muted: rgba(74, 222, 128, 0.15);
+	--color-warning: #fbbf24;
+	--color-warning-muted: rgba(251, 191, 36, 0.15);
+	--color-error: #f87171;
+	--color-error-muted: rgba(248, 113, 113, 0.15);
+	--color-info: #60a5fa;
+	--color-info-muted: rgba(96, 165, 250, 0.15);
+	--color-badge: #f59e0b;
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+	--font-sans: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--font-mono: "JetBrains Mono", "Fira Code", monospace;
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.25rem;
+	--text-2xl: 1.5rem;
+	--text-3xl: 1.875rem;
+	--leading-tight: 1.25;
+	--leading-normal: 1.5;
+	--leading-relaxed: 1.625;
+	--font-normal: 400;
+	--font-medium: 500;
+	--font-semibold: 600;
+	--font-bold: 700;
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-10: 2.5rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+	--radius-sm: 0.25rem;
+	--radius-md: 0.375rem;
+	--radius-lg: 0.5rem;
+	--radius-xl: 0.75rem;
+	--radius-2xl: 1rem;
+	--radius-full: 9999px;
+	--transition-fast: 150ms ease;
+	--transition-base: 200ms ease;
+	--transition-slow: 300ms ease;
+	--sidebar-width: 260px;
+	--sidebar-width-mobile: 280px;
+	--header-height: 56px;
+}
+
+.theme-amber[data-theme="light"] {
+--color-bg-primary: #faf8f5;
+	--color-bg-secondary: #ffffff;
+	--color-bg-tertiary: #f5f2ed;
+	--color-bg-elevated: #ffffff;
+	--color-bg-hover: #f0ebe3;
+	--color-surface: #ffffff;
+	--color-surface-hover: #f5f2ed;
+	--color-surface-active: #f0ebe3;
+	--color-primary: #d97706;
+	--color-primary-hover: #b45309;
+	--color-primary-muted: rgba(217, 119, 6, 0.1);
+	--color-text-primary: #1a1612;
+	--color-text-secondary: #4a453d;
+	--color-text-tertiary: #6b6358;
+	--color-text-muted: #a8a092;
+	--color-text-inverse: #faf8f5;
+	--color-border: #e0d9ce;
+	--color-border-subtle: #f0ebe3;
+	--color-border-strong: #c9bfaf;
+	--color-badge: #d97706;
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+	.theme-amber {
+		--sidebar-width: var(--sidebar-width-mobile);
+	}
 }
