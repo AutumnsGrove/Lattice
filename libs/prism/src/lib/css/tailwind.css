@@ -1,0 +1,559 @@
+/*
+ * Grove design tokens — Tailwind CSS 4 layer
+ *
+ * The v4 counterpart of ./preset.js (which stays for apps still on Tailwind 3).
+ * Values come from the one token file, grove-tokens.css — import both:
+ *
+ *   @import 'tailwindcss';
+ *   @import '@autumnsgrove/prism/css';
+ *   @import '@autumnsgrove/prism/tailwind.css';
+ *
+ * The colour layer is `@theme inline` on purpose: it inlines rgb(var(--grove-500))
+ * into each utility instead of copying the value into :root, so a scoped palette
+ * (.theme-aspen, .theme-amber, .dark) still changes what the utility renders.
+ * Generated from preset.js; the two must agree until the v3 preset is removed.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+	/* ── palette & semantic colours ─────────────────────────────── */
+	--color-grove-50: rgb(var(--grove-50));
+	--color-grove-100: rgb(var(--grove-100));
+	--color-grove-200: rgb(var(--grove-200));
+	--color-grove-300: rgb(var(--grove-300));
+	--color-grove-400: rgb(var(--grove-400));
+	--color-grove-500: rgb(var(--grove-500));
+	--color-grove-600: rgb(var(--grove-600));
+	--color-grove-700: rgb(var(--grove-700));
+	--color-grove-800: rgb(var(--grove-800));
+	--color-grove-900: rgb(var(--grove-900));
+	--color-grove-950: rgb(var(--grove-950));
+	--color-cream-50: rgb(var(--cream-50));
+	--color-cream-100: rgb(var(--cream-100));
+	--color-cream-200: rgb(var(--cream-200));
+	--color-cream-300: rgb(var(--cream-300));
+	--color-cream-400: rgb(var(--cream-400));
+	--color-cream-500: rgb(var(--cream-500));
+	--color-cream: rgb(var(--cream-50));
+	--color-bark-50: rgb(var(--bark-50));
+	--color-bark-100: rgb(var(--bark-100));
+	--color-bark-200: rgb(var(--bark-200));
+	--color-bark-300: rgb(var(--bark-300));
+	--color-bark-400: rgb(var(--bark-400));
+	--color-bark-500: rgb(var(--bark-500));
+	--color-bark-600: rgb(var(--bark-600));
+	--color-bark-700: rgb(var(--bark-700));
+	--color-bark-800: rgb(var(--bark-800));
+	--color-bark-900: rgb(var(--bark-900));
+	--color-bark-950: rgb(var(--bark-950));
+	--color-bark: rgb(var(--bark-900));
+	--color-neutral-50: #fafaf9;
+	--color-neutral-100: #f5f5f4;
+	--color-neutral-200: #e7e5e4;
+	--color-neutral-300: #d6d3d1;
+	--color-neutral-400: #a8a29e;
+	--color-neutral-500: #78716c;
+	--color-neutral-600: #57534e;
+	--color-neutral-700: #44403c;
+	--color-neutral-800: #292524;
+	--color-neutral-900: #1c1917;
+	--color-neutral-950: #0c0a09;
+	--color-primary: rgb(var(--grove-600));
+	--color-primary-foreground: #ffffff;
+	--color-secondary: rgb(var(--cream-500));
+	--color-secondary-foreground: rgb(var(--bark-900));
+	--color-background: rgb(var(--cream-50));
+	--color-foreground: rgb(var(--bark-900));
+	--color-foreground-muted: rgb(var(--bark-700));
+	--color-foreground-subtle: rgb(var(--bark-600));
+	--color-foreground-faint: hsl(var(--foreground-faint, 25 15% 62%));
+	--color-muted: rgb(var(--cream-300));
+	--color-muted-foreground: rgb(var(--bark-700));
+	--color-accent: var(--grove-accent-10);
+	--color-accent-foreground: var(--grove-accent-dark);
+	--color-accent-muted: var(--grove-accent-dark);
+	--color-accent-subtle: var(--grove-accent-8);
+	--color-surface: hsl(var(--surface, 0 0% 100%));
+	--color-surface-hover: hsl(var(--surface-hover, 30 10% 96%));
+	--color-surface-elevated: hsl(var(--surface-elevated, 0 0% 100%));
+	--color-surface-subtle: hsl(var(--surface-subtle, 30 15% 97%));
+	--color-surface-alt: hsl(var(--surface-alt, 30 10% 95%));
+	--color-card: hsl(var(--card, 0 0% 100%));
+	--color-card-foreground: hsl(var(--card-foreground, 0 0% 20%));
+	--color-popover: hsl(var(--popover, 0 0% 100%));
+	--color-popover-foreground: hsl(var(--popover-foreground, 0 0% 20%));
+	--color-divider: rgb(var(--cream-200));
+	--color-error: hsl(var(--error, 0 72% 51%));
+	--color-error-foreground: hsl(var(--error-foreground, 0 70% 30%));
+	--color-error-bg: hsl(var(--error-bg, 0 86% 97%));
+	--color-error-muted: hsl(var(--error-muted, 0 84% 60%));
+	--color-warning: hsl(var(--warning, 38 92% 50%));
+	--color-warning-foreground: hsl(var(--warning-foreground, 38 92% 20%));
+	--color-warning-bg: hsl(var(--warning-bg, 48 96% 95%));
+	--color-warning-muted: hsl(var(--warning-muted, 45 93% 47%));
+	--color-success: hsl(var(--success, 160 84% 39%));
+	--color-success-foreground: hsl(var(--success-foreground, 160 84% 15%));
+	--color-success-bg: hsl(var(--success-bg, 152 76% 95%));
+	--color-success-muted: hsl(var(--success-muted, 160 60% 45%));
+	--color-info: hsl(var(--info, 217 91% 60%));
+	--color-info-foreground: hsl(var(--info-foreground, 217 91% 20%));
+	--color-info-bg: hsl(var(--info-bg, 214 95% 96%));
+	--color-info-muted: hsl(var(--info-muted, 217 70% 55%));
+	--color-default: hsl(var(--default, 0 0% 88%));
+	--color-subtle: hsl(var(--subtle, 0 0% 92%));
+	--color-destructive: #dc2626;
+	--color-destructive-foreground: #ffffff;
+	--color-border: rgb(var(--cream-200));
+	--color-input: rgb(var(--cream-200));
+	--color-ring: rgb(var(--grove-500));
+	--color-lang-typescript: #60a5fa;
+	--color-lang-svelte: #ef4444;
+	--color-lang-python: #fbbf24;
+	--color-lang-go: #22d3ee;
+	--color-lang-sql: #b87333;
+	--color-lang-javascript: #a3e635;
+	--color-lang-css: #a78bfa;
+	--color-lang-shell: #9ca3af;
+	--color-lang-tsx: #fb923c;
+}
+
+@theme {
+	/* ── type ───────────────────────────────────────────────────── */
+	--font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+	--font-sans:
+		system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+		"Noto Sans", sans-serif;
+	--font-mono:
+		ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono",
+		"Courier New", monospace;
+
+	--text-display-lg: 3.5rem;
+	--text-display-lg--line-height: 1.1;
+	--text-display-lg--letter-spacing: -0.02em;
+	--text-display: 2.5rem;
+	--text-display--line-height: 1.2;
+	--text-display--letter-spacing: -0.02em;
+	--text-display-sm: 2rem;
+	--text-display-sm--line-height: 1.25;
+	--text-display-sm--letter-spacing: -0.01em;
+	--text-heading-lg: 1.5rem;
+	--text-heading-lg--line-height: 1.35;
+	--text-heading: 1.25rem;
+	--text-heading--line-height: 1.4;
+	--text-heading-sm: 1.125rem;
+	--text-heading-sm--line-height: 1.45;
+	--text-body-lg: 1.125rem;
+	--text-body-lg--line-height: 1.75;
+	--text-body: 1rem;
+	--text-body--line-height: 1.75;
+	--text-body-sm: 0.875rem;
+	--text-body-sm--line-height: 1.65;
+	--text-caption: 0.75rem;
+	--text-caption--line-height: 1.5;
+
+	/* ── sizing ─────────────────────────────────────────────────── */
+	--spacing-18: 4.5rem;
+	--spacing-22: 5.5rem;
+	--spacing-30: 7.5rem;
+	--container-prose: 65ch;
+	--container-prose-wide: 75ch;
+	--container-prose-narrow: 55ch;
+
+	/* ── shape & depth ──────────────────────────────────────────── */
+	--radius-lg: var(--radius, 0.5rem);
+	--radius-md: calc(var(--radius, 0.5rem) - 2px);
+	--radius-sm: calc(var(--radius, 0.5rem) - 4px);
+	--radius-grove: 0.75rem;
+	--radius-grove-lg: 1rem;
+	--radius-grove-xl: 1.5rem;
+	--radius-grove-full: 9999px;
+	--shadow-grove-sm: var(--shadow-grove-sm);
+	--shadow-grove: var(--shadow-grove);
+	--shadow-grove-md: var(--shadow-grove-md);
+	--shadow-grove-lg: var(--shadow-grove-lg);
+	--shadow-grove-xl: var(--shadow-grove-xl);
+	--shadow-grove-inner: var(--shadow-grove-inner);
+	--shadow-grove-glow: var(--shadow-grove-glow);
+
+	/* ── motion ─────────────────────────────────────────────────── */
+	--animate-fade-in: grove-fade-in 0.3s ease-out;
+	--animate-fade-out: grove-fade-out 0.2s ease-in;
+	--animate-fade-in-up: grove-fade-in-up 0.4s ease-out;
+	--animate-fade-in-down: grove-fade-in-down 0.4s ease-out;
+	--animate-grow: grove-grow 0.4s ease-out;
+	--animate-grow-slow: grove-grow 0.6s ease-out;
+	--animate-shrink: grove-shrink 0.3s ease-in;
+	--animate-bloom: grove-bloom 0.5s ease-out;
+	--animate-pulse-soft: grove-pulse-soft 2s ease-in-out infinite;
+	--animate-leaf-fall: grove-leaf-fall 3s ease-in-out infinite;
+	--animate-leaf-sway: grove-leaf-sway 4s ease-in-out infinite;
+	--animate-spin-slow: spin 2s linear infinite;
+	--animate-spin-organic: grove-spin-organic 1.5s ease-in-out infinite;
+	--animate-slide-in-right: grove-slide-in-right 0.3s ease-out;
+	--animate-slide-in-left: grove-slide-in-left 0.3s ease-out;
+	--animate-slide-in-up: grove-slide-in-up 0.3s ease-out;
+	--animate-slide-in-down: grove-slide-in-down 0.3s ease-out;
+	--ease-grove: cubic-bezier(0.4, 0, 0.2, 1);
+	--ease-grove-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+	--ease-grove-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+	/* ── blur ───────────────────────────────────────────────────── */
+	--blur-grove: 8px;
+	--blur-grove-lg: 16px;
+}
+
+@utility duration-grove-fast {
+	transition-duration: 150ms;
+}
+@utility duration-grove {
+	transition-duration: 200ms;
+}
+@utility duration-grove-slow {
+	transition-duration: 300ms;
+}
+@utility duration-grove-slower {
+	transition-duration: 500ms;
+}
+
+@utility z-grove-base {
+	z-index: 0;
+}
+@utility z-grove-raised {
+	z-index: 10;
+}
+@utility z-grove-sticky {
+	z-index: 20;
+}
+@utility z-grove-dropdown {
+	z-index: 30;
+}
+@utility z-grove-fab {
+	z-index: 40;
+}
+@utility z-grove-overlay {
+	z-index: 50;
+}
+@utility z-grove-modal {
+	z-index: 60;
+}
+@utility z-grove-toast {
+	z-index: 70;
+}
+@utility z-grove-tooltip {
+	z-index: 80;
+}
+@utility z-grove-mobile-menu-backdrop {
+	z-index: 9990;
+}
+@utility z-grove-mobile-menu {
+	z-index: 9999;
+}
+@utility z-grove-entrance {
+	z-index: 100000;
+}
+
+@utility focus-grove {
+	&:focus {
+		outline: none;
+		box-shadow:
+			0 0 0 2px rgb(var(--cream-50)),
+			0 0 0 4px rgb(var(--grove-500));
+	}
+}
+
+@utility focus-grove-inset {
+	&:focus {
+		outline: none;
+		box-shadow: inset 0 0 0 2px rgb(var(--grove-500));
+	}
+}
+
+@utility scrollbar-hide {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+@keyframes grove-fade-in {
+	0% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 1;
+	}
+}
+
+@keyframes grove-fade-out {
+	0% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes grove-fade-in-up {
+	0% {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes grove-fade-in-down {
+	0% {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes grove-grow {
+	0% {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes grove-shrink {
+	0% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+}
+
+@keyframes grove-bloom {
+	0% {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+	50% {
+		transform: scale(1.02);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes grove-pulse-soft {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.7;
+	}
+}
+
+@keyframes grove-leaf-fall {
+	0% {
+		transform: translateY(-10px) rotate(0deg);
+		opacity: 0;
+	}
+	10% {
+		opacity: 1;
+	}
+	90% {
+		opacity: 1;
+	}
+	100% {
+		transform: translateY(100px) rotate(45deg);
+		opacity: 0;
+	}
+}
+
+@keyframes grove-leaf-sway {
+	0%,
+	100% {
+		transform: rotate(-3deg);
+	}
+	50% {
+		transform: rotate(3deg);
+	}
+}
+
+@keyframes grove-spin-organic {
+	0% {
+		transform: rotate(0deg);
+	}
+	25% {
+		transform: rotate(100deg);
+	}
+	50% {
+		transform: rotate(180deg);
+	}
+	75% {
+		transform: rotate(260deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes grove-slide-in-right {
+	0% {
+		opacity: 0;
+		transform: translateX(16px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes grove-slide-in-left {
+	0% {
+		opacity: 0;
+		transform: translateX(-16px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes grove-slide-in-up {
+	0% {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes grove-slide-in-down {
+	0% {
+		opacity: 0;
+		transform: translateY(-16px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@layer components {
+	/* The v3 preset's addComponents block, with theme() lookups resolved. */
+	.grove-prose {
+		color: rgb(var(--bark-900));
+		font-size: 1rem;
+		line-height: 1.75;
+	}
+	.grove-prose :is(h1, h2, h3, h4, h5, h6) {
+		font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+		font-weight: 400;
+		color: rgb(var(--bark-900));
+	}
+	.grove-prose h1 {
+		font-size: 2.5rem;
+		line-height: 1.2;
+		margin-bottom: 1.5rem;
+	}
+	.grove-prose h2 {
+		font-size: 2rem;
+		line-height: 1.25;
+		margin-top: 2.5rem;
+		margin-bottom: 1rem;
+	}
+	.grove-prose h3 {
+		font-size: 1.5rem;
+		line-height: 1.35;
+		margin-top: 2rem;
+		margin-bottom: 0.75rem;
+	}
+	.grove-prose p {
+		margin-bottom: 1.25rem;
+	}
+	.grove-prose a {
+		color: rgb(var(--grove-600));
+		text-decoration: underline;
+		text-decoration-color: rgb(var(--grove-300));
+		text-underline-offset: 2px;
+		transition: all 200ms;
+	}
+	.grove-prose a:hover {
+		color: rgb(var(--grove-700));
+		text-decoration-color: rgb(var(--grove-500));
+	}
+	.grove-prose blockquote {
+		border-left: 3px solid rgb(var(--grove-300));
+		padding-left: 1.25rem;
+		font-style: italic;
+		color: rgb(var(--bark-700));
+	}
+	.grove-prose code {
+		background-color: rgb(var(--cream-300));
+		padding: 0.125rem 0.375rem;
+		border-radius: 0.25rem;
+		font-size: 0.875em;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	}
+	.grove-prose pre {
+		background-color: rgb(var(--bark-900));
+		color: rgb(var(--cream-100));
+		padding: 1rem 1.25rem;
+		border-radius: 0.75rem;
+		overflow: auto;
+	}
+	.grove-prose pre code {
+		background-color: transparent;
+		padding: 0;
+		border-radius: 0;
+		color: inherit;
+	}
+	.grove-prose :is(ul, ol) {
+		padding-left: 1.5rem;
+		margin-bottom: 1.25rem;
+	}
+	.grove-prose li {
+		margin-bottom: 0.5rem;
+	}
+	.grove-prose ul > li {
+		list-style-type: disc;
+	}
+	.grove-prose ol > li {
+		list-style-type: decimal;
+	}
+	.grove-prose hr {
+		border-color: rgb(var(--cream-400));
+		margin-top: 2rem;
+		margin-bottom: 2rem;
+	}
+	.grove-prose img {
+		border-radius: 0.75rem;
+	}
+	.grove-prose table {
+		width: 100%;
+		border-collapse: collapse;
+		margin-bottom: 1.25rem;
+	}
+	.grove-prose :is(th, td) {
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid rgb(var(--cream-400));
+		text-align: left;
+	}
+	.grove-prose th {
+		font-weight: 600;
+		background-color: rgb(var(--cream-200));
+	}
+}

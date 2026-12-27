@@ -99,6 +99,21 @@ export default {
 
 The preset sets `content: []` intentionally. Each app provides its own content paths. You can extend the preset's theme freely (adding fonts, extra animations) without overriding the base tokens.
 
+### Tailwind 4
+
+Prism also ships the same design system as a Tailwind 4 CSS layer,
+`@autumnsgrove/prism/tailwind.css`. Its colours live in `@theme inline` so they
+inline `rgb(var(--grove-500))` rather than copying a value into `:root` — a
+scoped palette (`.dark`, `.theme-aspen`) still changes what a utility renders.
+`libs/prism/tests/tailwind4-layer.test.ts` keeps it in step with the v3 preset
+while both exist. An app on Tailwind 4 imports:
+
+```css
+@import 'tailwindcss';
+@import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
+```
+
 ### 2. CSS Import
 
 In your app's `app.css` (or equivalent global stylesheet), import the token CSS before the Tailwind directives:
