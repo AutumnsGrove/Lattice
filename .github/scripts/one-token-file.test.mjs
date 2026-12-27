@@ -63,6 +63,42 @@ function declaredProperties(css) {
 	return [...css.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gim)].map((match) => match[1]);
 }
 
+/** Source ranges of every `@theme { … }` block in a stylesheet. */
+function themeRanges(css) {
+	const ranges = [];
+	const open = /@theme\b[^{]*\{/g;
+	let match;
+	while ((match = open.exec(css))) {
+		let depth = 1;
+		let i = match.index + match[0].length;
+		while (i < css.length && depth > 0) {
+			if (css[i] === "{") depth++;
+			else if (css[i] === "}") depth--;
+			i++;
+		}
+		ranges.push([match.index + match[0].length, i]);
+	}
+	return ranges;
+}
+
+/**
+ * A stylesheet's declarations split by whether they sit in an `@theme` block.
+ *
+ * @param {string} css
+ * @returns {{ outside: string[], themed: string[] }}
+ */
+function declarationsByKind(css) {
+	const ranges = themeRanges(css);
+	const outside = [];
+	const themed = [];
+	for (const match of css.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gim)) {
+		const at = match.index;
+		const inTheme = ranges.some(([start, end]) => at >= start && at < end);
+		(inTheme ? themed : outside).push(match[1]);
+	}
+	return { outside, themed };
+}
+
 test("finds the source tree, not just this test's directory", () => {
 	const files = cssSources(ROOT);
 	assert.ok(files.includes(CANONICAL), `${CANONICAL} not found under ${ROOT}`);
@@ -82,18 +118,43 @@ test("prism's tailwind.css is the only other declarer (the Tailwind 4 mapping)",
 	assert.ok(declared.includes("--color-grove-500"), "the @theme mapping is declared there");
 });
 
-test("no stylesheet outside prism declares a custom property", () => {
+test("no stylesheet declares a custom property outside an @theme block", () => {
 	const offenders = [];
 	for (const file of cssSources(ROOT)) {
 		if (ALLOWED.has(file)) continue;
-		const declared = declaredProperties(readFileSync(join(ROOT, file), "utf8"));
-		if (declared.length > 0) {
-			offenders.push(`${file}: ${declared.slice(0, 3).join(", ")}`);
+		const { outside } = declarationsByKind(readFileSync(join(ROOT, file), "utf8"));
+		if (outside.length > 0) {
+			offenders.push(`${file}: ${outside.slice(0, 3).join(", ")}`);
 		}
 	}
 	assert.deepEqual(
 		offenders,
 		[],
-		`only ${[...ALLOWED].join(" and ")} may declare CSS custom properties;\n${offenders.join("\n")}`,
+		`only ${[...ALLOWED].join(" and ")} may declare tokens; an app's own values go in @theme;\n${offenders.join("\n")}`,
+	);
+});
+
+test("an app's @theme block may extend the theme but not re-declare a token", () => {
+	// An app extends the theme inside `@theme { … }` — a font stack, say, which
+	// may override prism's type tokens because every app brands its own fonts.
+	// It may not shadow a colour, shadow or radius token: those are prism's.
+	const appOwned = /^--(?:font|text|leading|tracking)-/;
+	const prism = new Set(
+		declaredProperties(readFileSync(join(ROOT, CANONICAL), "utf8")).filter(
+			(name) => !appOwned.test(name),
+		),
+	);
+	const offenders = [];
+	for (const file of cssSources(ROOT)) {
+		if (ALLOWED.has(file)) continue;
+		const { themed } = declarationsByKind(readFileSync(join(ROOT, file), "utf8"));
+		for (const name of themed) {
+			if (prism.has(name)) offenders.push(`${file}: ${name}`);
+		}
+	}
+	assert.deepEqual(
+		offenders,
+		[],
+		`@theme may not re-declare a prism token;\n${offenders.join("\n")}`,
 	);
 });
