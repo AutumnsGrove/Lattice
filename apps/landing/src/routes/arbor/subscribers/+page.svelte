@@ -95,7 +95,7 @@
 <section class="mb-8">
 	<GlassCard class="border-error/30 dark:border-error/20 error-bg/30 dark:error-bg/20">
 		<div class="flex items-start gap-4 p-6">
-			<div class="w-10 h-10 error-bg dark:error-bg rounded-lg flex items-center justify-center flex-shrink-0">
+			<div class="w-10 h-10 error-bg dark:error-bg rounded-lg flex items-center justify-center shrink-0">
 				<AlertTriangle class="w-5 h-5 text-error dark:text-error" />
 			</div>
 			<div class="flex-1">

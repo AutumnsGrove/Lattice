@@ -262,7 +262,7 @@
 		<!-- Backdrop -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
-			class="absolute inset-0 bg-bark-950/40 backdrop-blur-sm"
+			class="absolute inset-0 bg-bark-950/40 backdrop-blur-xs"
 			onkeydown={(e) => e.key === "Escape" && closeDemotionDialog()}
 			onclick={closeDemotionDialog}
 		></div>

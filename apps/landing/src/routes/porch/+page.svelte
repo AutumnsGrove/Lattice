@@ -59,7 +59,7 @@
 		{#if data.user}
 			<GlassCard class="mb-6">
 				<div class="flex items-start gap-4">
-					<div class="w-10 h-10 bg-grove-100 dark:bg-grove-900/30 rounded-lg flex items-center justify-center text-grove-600 dark:text-grove-400 flex-shrink-0">
+					<div class="w-10 h-10 bg-grove-100 dark:bg-grove-900/30 rounded-lg flex items-center justify-center text-grove-600 dark:text-grove-400 shrink-0">
 						<Clock class="w-5 h-5" />
 					</div>
 					<div class="flex-1">

@@ -501,7 +501,7 @@ export const ongoingFeatures: Feature[] = [
 
 export const phaseStyles: Record<PhaseKey, PhaseStyle> = {
 	"first-frost": {
-		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-sm shadow-sm",
+		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-xs shadow-xs",
 		iconColor: "text-success",
 		nameColor: "text-foreground",
 		descColor: "text-foreground-muted",
@@ -510,7 +510,7 @@ export const phaseStyles: Record<PhaseKey, PhaseStyle> = {
 		showInternalBadge: false,
 	},
 	thaw: {
-		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-sm border-l-4 border-accent shadow-sm",
+		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-xs border-l-4 border-accent shadow-xs",
 		iconColor: "text-accent",
 		nameColor: "text-foreground",
 		descColor: "text-foreground-muted",
@@ -519,7 +519,7 @@ export const phaseStyles: Record<PhaseKey, PhaseStyle> = {
 		showInternalBadge: true,
 	},
 	"first-buds": {
-		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-sm shadow-sm",
+		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-xs shadow-xs",
 		iconColor: "text-bark-400",
 		nameColor: "text-foreground",
 		descColor: "text-foreground-muted",
@@ -528,7 +528,7 @@ export const phaseStyles: Record<PhaseKey, PhaseStyle> = {
 		showInternalBadge: false,
 	},
 	"full-bloom": {
-		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-sm shadow-sm",
+		li: "bg-white/80 dark:bg-cream-50/25 backdrop-blur-xs shadow-xs",
 		iconColor: "text-bark-400",
 		nameColor: "text-foreground",
 		descColor: "text-foreground-muted",
@@ -537,7 +537,7 @@ export const phaseStyles: Record<PhaseKey, PhaseStyle> = {
 		showInternalBadge: false,
 	},
 	"golden-hour": {
-		li: "bg-white/70 dark:bg-cream-50/25 backdrop-blur-sm shadow-sm border-l-4 border-warning",
+		li: "bg-white/70 dark:bg-cream-50/25 backdrop-blur-xs shadow-xs border-l-4 border-warning",
 		iconColor: "text-warning",
 		nameColor: "text-foreground",
 		descColor: "text-foreground-muted",
@@ -546,7 +546,7 @@ export const phaseStyles: Record<PhaseKey, PhaseStyle> = {
 		showInternalBadge: false,
 	},
 	"deep-roots": {
-		li: "bg-white/60 dark:bg-cream-50/20 backdrop-blur-sm shadow-sm border-l-4 border-bark-400",
+		li: "bg-white/60 dark:bg-cream-50/20 backdrop-blur-xs shadow-xs border-l-4 border-bark-400",
 		iconColor: "text-bark-500",
 		nameColor: "text-foreground",
 		descColor: "text-foreground-muted",
@@ -555,7 +555,7 @@ export const phaseStyles: Record<PhaseKey, PhaseStyle> = {
 		showInternalBadge: false,
 	},
 	"midnight-bloom": {
-		li: "bg-surface-subtle backdrop-blur-sm border border-border",
+		li: "bg-surface-subtle backdrop-blur-xs border border-border",
 		iconColor: "text-warning",
 		nameColor: "text-white",
 		descColor: "text-foreground-subtle",

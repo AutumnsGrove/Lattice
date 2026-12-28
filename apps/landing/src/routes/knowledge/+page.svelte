@@ -90,7 +90,7 @@
     <!-- Categories -->
     <div class="grid md:grid-cols-2 gap-8">
       <!-- Help Center - Summer (emerald) -->
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.help.iconBg} {colors.help.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <svg class="w-6 h-6 {colors.help.text} {colors.help.textDark}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,7 +123,7 @@
       </div>
 
       <!-- Legal Documents - Autumn (rust) -->
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.legal.iconBg} {colors.legal.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <svg class="w-6 h-6 {colors.legal.text} {colors.legal.textDark}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,7 +156,7 @@
       </div>
 
       <!-- Philosophy - Midnight Bloom (violet) -->
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.philosophy.iconBg} {colors.philosophy.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <PhilosophyIcon class="w-6 h-6 {colors.philosophy.text} {colors.philosophy.textDark}" />
@@ -187,7 +187,7 @@
       </div>
 
       <!-- Design - Spring (rose) -->
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.design.iconBg} {colors.design.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <DesignIcon class="w-6 h-6 {colors.design.text} {colors.design.textDark}" />
@@ -219,7 +219,7 @@
 
       <!-- Art Exhibit - Hidden until museum is ready for public release -->
       {#if false}
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow md:col-span-2">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow md:col-span-2">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.exhibit.iconBg} {colors.exhibit.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <ExhibitIcon class="w-6 h-6 {colors.exhibit.text} {colors.exhibit.textDark}" />
@@ -252,7 +252,7 @@
       {/if}
 
       <!-- Marketing Documents - Summer (emerald) -->
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.marketing.iconBg} {colors.marketing.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <svg class="w-6 h-6 {colors.marketing.text} {colors.marketing.textDark}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -285,7 +285,7 @@
       </div>
 
       <!-- Technical Specifications - Midnight Bloom (violet) -->
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.specs.iconBg} {colors.specs.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <svg class="w-6 h-6 {colors.specs.text} {colors.specs.textDark}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,7 +318,7 @@
       </div>
 
       <!-- Architecture Patterns - Amber -->
-      <div class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow md:col-span-2">
+      <div class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow md:col-span-2">
         <div class="flex items-center mb-4">
           <div class="w-12 h-12 {colors.patterns.iconBg} {colors.patterns.iconBgDark} rounded-lg flex items-center justify-center mr-4">
             <svg class="w-6 h-6 {colors.patterns.text} {colors.patterns.textDark}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -339,7 +339,7 @@
               <a href="/knowledge/patterns/{pattern.slug}" class="flex items-start gap-2 {colors.patterns.text} {colors.patterns.textDark} {colors.patterns.textHover} {colors.patterns.textHoverDark} font-medium transition-colors group">
                 {#if pattern.icon && toolIcons[pattern.icon as keyof typeof toolIcons]}
                   {@const Icon = toolIcons[pattern.icon as keyof typeof toolIcons]}
-                  <div class="flex-shrink-0 w-5 h-5 mt-0.5">
+                  <div class="shrink-0 w-5 h-5 mt-0.5">
                     <Icon class="w-5 h-5" />
                   </div>
                 {/if}
@@ -369,7 +369,7 @@
           What is Grove?
         </a>
         <!-- brand-color: intentional -->
-        <a href="/knowledge/help/why-grove-is-different" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 dark:from-amber-900/40 dark:to-orange-900/40 dark:text-amber-300 rounded-lg hover:from-amber-200 hover:to-orange-200 dark:hover:from-amber-900/50 dark:hover:to-orange-900/50 transition-all ring-1 ring-amber-300/50 dark:ring-amber-700/50">
+        <a href="/knowledge/help/why-grove-is-different" class="inline-flex items-center gap-2 px-4 py-2 bg-linear-to-r from-amber-100 to-orange-100 text-amber-800 dark:from-amber-900/40 dark:to-orange-900/40 dark:text-amber-300 rounded-lg hover:from-amber-200 hover:to-orange-200 dark:hover:from-amber-900/50 dark:hover:to-orange-900/50 transition-all ring-1 ring-amber-300/50 dark:ring-amber-700/50">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>

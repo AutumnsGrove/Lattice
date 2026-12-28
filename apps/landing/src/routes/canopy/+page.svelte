@@ -109,7 +109,7 @@
               type="text"
               placeholder="Search by name or banner..."
               bind:value={searchQuery}
-              class="search-input !pl-10 w-full"
+              class="search-input pl-10! w-full"
             />
           </div>
           {#if searchQuery || selectedCategory}
@@ -162,9 +162,9 @@
             class="wanderer-card block no-underline text-inherit"
             data-passage-name={wanderer.display_name}
           >
-            <GlassCard variant="frosted" class="wanderer-inner h-full !flex !flex-col">
+            <GlassCard variant="frosted" class="wanderer-inner h-full flex! flex-col!">
               <div class="flex items-center gap-3 mb-3">
-                <div class="avatar-placeholder w-12 h-12 rounded-full bg-grove-600/10 flex items-center justify-center text-accent-muted flex-shrink-0 overflow-hidden">
+                <div class="avatar-placeholder w-12 h-12 rounded-full bg-grove-600/10 flex items-center justify-center text-accent-muted shrink-0 overflow-hidden">
                   {#if wanderer.avatar_url}
                     <img src={wanderer.avatar_url} alt="" class="w-full h-full object-cover" />
                   {:else}

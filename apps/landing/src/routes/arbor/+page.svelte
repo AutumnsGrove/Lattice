@@ -47,7 +47,7 @@
 	<a href="/arbor/feedback" class="block">
 		<GlassCard hoverable class="p-6 h-full">
 			<div class="flex items-start gap-4">
-				<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+				<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 					<MessageCircle class="w-6 h-6 text-accent" />
 				</div>
 				<div class="flex-1 min-w-0">
@@ -64,7 +64,7 @@
 	<a href="/arbor/subscribers" class="block">
 		<GlassCard hoverable class="p-6 h-full">
 			<div class="flex items-start gap-4">
-				<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+				<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 					<AtSign class="w-6 h-6 text-accent" />
 				</div>
 				<div class="flex-1 min-w-0">
@@ -81,7 +81,7 @@
 	<a href="/arbor/cdn" class="block">
 		<GlassCard hoverable class="p-6 h-full">
 			<div class="flex items-start gap-4">
-				<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+				<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 					<Upload class="w-6 h-6 text-accent" />
 				</div>
 				<div class="flex-1 min-w-0">
@@ -99,7 +99,7 @@
 		<a href="/arbor/porch" class="block">
 			<GlassCard hoverable class="p-6 h-full">
 				<div class="flex items-start gap-4">
-					<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+					<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 						<MessageSquare class="w-6 h-6 text-accent" />
 					</div>
 					<div class="flex-1 min-w-0">
@@ -116,7 +116,7 @@
 		<a href="/arbor/greenhouse" class="block">
 			<GlassCard hoverable class="p-6 h-full">
 				<div class="flex items-start gap-4">
-					<div class="w-12 h-12 bg-success-bg rounded-lg flex items-center justify-center flex-shrink-0">
+					<div class="w-12 h-12 bg-success-bg rounded-lg flex items-center justify-center shrink-0">
 						<Sprout class="w-6 h-6 text-success" />
 					</div>
 					<div class="flex-1 min-w-0">
@@ -133,7 +133,7 @@
 		<a href="/arbor/comped-invites" class="block">
 			<GlassCard hoverable class="p-6 h-full">
 				<div class="flex items-start gap-4">
-					<div class="w-12 h-12 bg-warning-bg rounded-lg flex items-center justify-center flex-shrink-0">
+					<div class="w-12 h-12 bg-warning-bg rounded-lg flex items-center justify-center shrink-0">
 						<Gift class="w-6 h-6 text-warning" />
 					</div>
 					<div class="flex-1 min-w-0">
@@ -150,7 +150,7 @@
 		<a href="/arbor/pulse" class="block">
 			<GlassCard hoverable class="p-6 h-full">
 				<div class="flex items-start gap-4">
-					<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+					<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 						<HeartPulse class="w-6 h-6 text-accent" />
 					</div>
 					<div class="flex-1 min-w-0">
@@ -167,7 +167,7 @@
 		<a href="/arbor/status" class="block">
 			<GlassCard hoverable class="p-6 h-full">
 				<div class="flex items-start gap-4">
-					<div class="w-12 h-12 bg-info-bg rounded-lg flex items-center justify-center flex-shrink-0">
+					<div class="w-12 h-12 bg-info-bg rounded-lg flex items-center justify-center shrink-0">
 						<Activity class="w-6 h-6 text-info" />
 					</div>
 					<div class="flex-1 min-w-0">
@@ -184,7 +184,7 @@
 		<a href="/arbor/tenants" class="block">
 			<GlassCard hoverable class="p-6 h-full">
 				<div class="flex items-start gap-4">
-					<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+					<div class="w-12 h-12 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 						<Users class="w-6 h-6 text-accent" />
 					</div>
 					<div class="flex-1 min-w-0">
@@ -221,14 +221,14 @@
 			<a href={WAYFINDER_LINKS.github.repo} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-surface-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-surface-subtle rounded-lg flex items-center justify-center shrink-0">
 							<Github class="w-5 h-5 text-foreground" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Lattice</p>
 							<p class="text-xs text-foreground-muted font-sans">GitHub Repository</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -236,14 +236,14 @@
 			<a href={WAYFINDER_LINKS.cloudflare.domains} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-warning-bg rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-warning-bg rounded-lg flex items-center justify-center shrink-0">
 							<Cloud class="w-5 h-5 text-warning" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Cloudflare</p>
 							<p class="text-xs text-foreground-muted font-sans">Domain Management</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -251,14 +251,14 @@
 			<a href={WAYFINDER_LINKS.knownAgents} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 							<Bot class="w-5 h-5 text-accent" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Known Agents</p>
 							<p class="text-xs text-foreground-muted font-sans">Crawlers & Scrapers</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -266,14 +266,14 @@
 			<a href={WAYFINDER_LINKS.cloudflare.analytics} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-info-bg rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-info-bg rounded-lg flex items-center justify-center shrink-0">
 							<BarChart3 class="w-5 h-5 text-info" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Grove.place</p>
 							<p class="text-xs text-foreground-muted font-sans">Cloudflare Analytics</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -281,14 +281,14 @@
 			<a href={WAYFINDER_LINKS.stripe} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 							<CreditCard class="w-5 h-5 text-accent" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Stripe</p>
 							<p class="text-xs text-foreground-muted font-sans">Payments & Billing</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -296,14 +296,14 @@
 			<a href={WAYFINDER_LINKS.github.issues} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 							<CircleDot class="w-5 h-5 text-accent" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Issues</p>
 							<p class="text-xs text-foreground-muted font-sans">GitHub Issue Tracker</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -311,14 +311,14 @@
 			<a href={WAYFINDER_LINKS.github.project} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 							<Kanban class="w-5 h-5 text-accent" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Lattice Board</p>
 							<p class="text-xs text-foreground-muted font-sans">GitHub Project Kanban</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -326,14 +326,14 @@
 			<a href={WAYFINDER_LINKS.myArbor} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-success-bg rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-success-bg rounded-lg flex items-center justify-center shrink-0">
 							<Trees class="w-5 h-5 text-success" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">My Arbor</p>
 							<p class="text-xs text-foreground-muted font-sans">autumn.grove.place</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>
@@ -341,14 +341,14 @@
 			<a href={WAYFINDER_LINKS.langfuse} target="_blank" rel="noopener noreferrer" class="block">
 				<GlassCard hoverable class="p-4 h-full">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center flex-shrink-0">
+						<div class="w-9 h-9 bg-accent-subtle rounded-lg flex items-center justify-center shrink-0">
 							<Eye class="w-5 h-5 text-accent" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<p class="text-sm font-sans font-medium text-foreground">Langfuse</p>
 							<p class="text-xs text-foreground-muted font-sans">Observability</p>
 						</div>
-						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted flex-shrink-0" />
+						<ExternalLink class="w-3.5 h-3.5 text-foreground-muted shrink-0" />
 					</div>
 				</GlassCard>
 			</a>

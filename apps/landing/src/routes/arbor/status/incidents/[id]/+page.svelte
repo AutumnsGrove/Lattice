@@ -131,7 +131,7 @@
 				id="update-status"
 				name="status"
 				required
-				class="w-full px-3 py-2 border border-border rounded-lg text-sm font-sans bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+				class="w-full px-3 py-2 border border-border rounded-lg text-sm font-sans bg-surface text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary"
 			>
 				<option value="investigating">Investigating</option>
 				<option value="identified">Identified</option>
@@ -144,7 +144,7 @@
 				required
 				rows="3"
 				placeholder="Update on the current situation..."
-				class="w-full px-3 py-2 border border-border rounded-lg text-sm font-sans bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+				class="w-full px-3 py-2 border border-border rounded-lg text-sm font-sans bg-surface text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary"
 			></textarea>
 			<div class="flex justify-end">
 				<button

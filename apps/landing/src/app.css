@@ -2,11 +2,22 @@
    GROVE DESIGN TOKENS — from @autumnsgrove/prism
    Single source of truth: libs/prism/src/lib/css/grove-tokens.css
    ═══════════════════════════════════════════════════════════════ */
+@import 'tailwindcss';
 @import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Engine components render prose blocks and carry Tailwind classes from
+   outside this app; Tailwind 4 does not scan node_modules. */
+@plugin "@tailwindcss/typography";
+@config "../../../libs/prism/src/lib/tailwind/prose.config.js";
+@source '../../../libs/engine/src/lib';
+
+/* Landing's type stack: Lexend first (was the tailwind.config theme.extend). */
+@theme {
+  --font-serif: Lexend, Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: Lexend, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    FONTS - served from CDN
@@ -324,72 +335,77 @@
    UTILITIES
    ═══════════════════════════════════════════════════════════════ */
 
-/* Text color utilities using CSS variables */
-.text-foreground {
-  color: #f5f2ea; /* Fallback for older browsers */
-  color: var(--color-foreground);
-}
-.text-foreground-muted {
-  color: var(--color-foreground-muted);
-}
-.text-foreground-subtle {
-  color: var(--color-foreground-subtle);
-}
-.text-foreground-faint {
-  color: var(--color-foreground-faint);
-}
+/* Tailwind 4 emits its utilities inside @layer utilities; unlayered rules
+   outrank layered ones regardless of specificity, so these custom colour
+   classes must live in the same layer for hover:/focus: variants to win. */
+@layer utilities {
+  /* Text color utilities using CSS variables */
+  .text-foreground {
+    color: #f5f2ea; /* Fallback for older browsers */
+    color: var(--color-foreground);
+  }
+  .text-foreground-muted {
+    color: var(--color-foreground-muted);
+  }
+  .text-foreground-subtle {
+    color: var(--color-foreground-subtle);
+  }
+  .text-foreground-faint {
+    color: var(--color-foreground-faint);
+  }
 
-.text-primary {
-  color: var(--color-primary);
-}
-.text-primary-hover {
-  color: var(--color-primary-hover);
-}
+  .text-primary {
+    color: var(--color-primary);
+  }
+  .text-primary-hover {
+    color: var(--color-primary-hover);
+  }
 
-.text-accent {
-  color: var(--color-accent-text);
-}
-.text-accent-muted {
-  color: var(--color-accent-text-muted);
-}
-.text-accent-subtle {
-  color: var(--color-accent-text-subtle);
-}
+  .text-accent {
+    color: var(--color-accent-text);
+  }
+  .text-accent-muted {
+    color: var(--color-accent-text-muted);
+  }
+  .text-accent-subtle {
+    color: var(--color-accent-text-subtle);
+  }
 
-/* Background utilities */
-.bg-page {
-  background-color: var(--color-background);
-}
-.bg-surface {
-  background-color: var(--color-surface);
-}
-.bg-surface-elevated {
-  background-color: var(--color-surface-elevated);
-}
-.bg-surface-hover {
-  background-color: var(--color-surface-hover);
-}
-.bg-accent {
-  background-color: var(--color-accent-bg);
-}
+  /* Background utilities */
+  .bg-page {
+    background-color: var(--color-background);
+  }
+  .bg-surface {
+    background-color: var(--color-surface);
+  }
+  .bg-surface-elevated {
+    background-color: var(--color-surface-elevated);
+  }
+  .bg-surface-hover {
+    background-color: var(--color-surface-hover);
+  }
+  .bg-accent {
+    background-color: var(--color-accent-bg);
+  }
 
-/* Border utilities */
-.border-default {
-  border-color: var(--color-border);
-}
-.border-subtle {
-  border-color: var(--color-border-subtle);
-}
-.border-divider {
-  border-color: var(--color-divider);
-}
-.border-accent {
-  border-color: var(--color-accent-border);
-}
+  /* Border utilities */
+  .border-default {
+    border-color: var(--color-border);
+  }
+  .border-subtle {
+    border-color: var(--color-border-subtle);
+  }
+  .border-divider {
+    border-color: var(--color-divider);
+  }
+  .border-accent {
+    border-color: var(--color-accent-border);
+  }
 
-/* Divider color for text elements like "·" separators */
-.text-divider {
-  color: var(--color-divider);
+  /* Divider color for text elements like "·" separators */
+  .text-divider {
+    color: var(--color-divider);
+  }
 }
 
 /* Subtle vine pattern background - organic, forest-like */

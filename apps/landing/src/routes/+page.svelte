@@ -119,7 +119,7 @@
 		<div role="alert" class="mb-8 w-full max-w-md p-4 bg-error-bg border border-error/30 rounded-lg">
 			<div class="flex items-start gap-3">
 				<svg
-					class="w-5 h-5 text-error flex-shrink-0 mt-0.5"
+					class="w-5 h-5 text-error shrink-0 mt-0.5"
 					viewBox="0 0 20 20"
 					fill="currentColor"
 					aria-hidden="true"
@@ -289,14 +289,14 @@
 		<GlassCard as="section">
 			<ul class="space-y-3 text-foreground-subtle font-sans">
 				<li class="flex items-start gap-3">
-					<Leaf class="w-5 h-5 text-accent-muted flex-shrink-0 mt-0.5" aria-hidden="true" />
+					<Leaf class="w-5 h-5 text-accent-muted shrink-0 mt-0.5" aria-hidden="true" />
 					<span
 						><span class="text-foreground font-medium">yourname.grove.place</span> — a website that's
 						yours</span
 					>
 				</li>
 				<li class="flex items-start gap-3">
-					<Shield class="w-5 h-5 text-accent-muted flex-shrink-0 mt-0.5" aria-hidden="true" />
+					<Shield class="w-5 h-5 text-accent-muted shrink-0 mt-0.5" aria-hidden="true" />
 					<span
 						><span class="text-foreground font-medium"
 							><GroveTerm term="shade">Shade</GroveTerm> protection</span
@@ -305,14 +305,14 @@
 					>
 				</li>
 				<li class="flex items-start gap-3">
-					<Users class="w-5 h-5 text-accent-muted flex-shrink-0 mt-0.5" aria-hidden="true" />
+					<Users class="w-5 h-5 text-accent-muted shrink-0 mt-0.5" aria-hidden="true" />
 					<span
 						><span class="text-foreground font-medium">No algorithms, no ads</span> — you're the customer,
 						not the product</span
 					>
 				</li>
 				<li class="flex items-start gap-3">
-					<Download class="w-5 h-5 text-accent-muted flex-shrink-0 mt-0.5" aria-hidden="true" />
+					<Download class="w-5 h-5 text-accent-muted shrink-0 mt-0.5" aria-hidden="true" />
 					<span
 						><span class="text-foreground font-medium">Take your stuff and go</span> — export everything
 						anytime, your content lives in standard formats</span
@@ -346,7 +346,7 @@
 								{item.question}
 							</span>
 							<ChevronDown
-								class="w-4 h-4 text-foreground-faint flex-shrink-0 transition-transform duration-200 {isExpanded
+								class="w-4 h-4 text-foreground-faint shrink-0 transition-transform duration-200 {isExpanded
 									? 'rotate-180'
 									: ''}"
 								aria-hidden="true"

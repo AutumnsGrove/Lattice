@@ -53,7 +53,7 @@
 
 	<!-- Hero -->
 	<section
-		class="relative py-12 px-6 text-center bg-gradient-to-b from-success-bg/80 via-transparent to-transparent dark:from-success-bg/20 dark:via-transparent dark:to-transparent"
+		class="relative py-12 px-6 text-center bg-linear-to-b from-success-bg/80 via-transparent to-transparent dark:from-success-bg/20 dark:via-transparent dark:to-transparent"
 	>
 		<div class="max-w-3xl mx-auto">
 			<nav
@@ -62,7 +62,7 @@
 			>
 				<a
 					href="/knowledge"
-					class="hover:text-success dark:hover:text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 rounded transition-colors"
+					class="hover:text-success dark:hover:text-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 rounded transition-colors"
 					>Knowledge Base</a
 				>
 				<span aria-hidden="true">/</span>
@@ -105,12 +105,12 @@
 						<div class="grid gap-4">
 							{#each sectionArticles as article}
 								<article
-									class="p-5 rounded-xl bg-white/80 dark:bg-cream-100/80 backdrop-blur-sm shadow-sm border border-success/50 dark:border-cream-300 hover:shadow-md hover:border-success dark:hover:border-success/50 focus-within:shadow-md focus-within:border-success dark:focus-within:border-success/50 transition-all motion-reduce:transition-none"
+									class="p-5 rounded-xl bg-white/80 dark:bg-cream-100/80 backdrop-blur-xs shadow-xs border border-success/50 dark:border-cream-300 hover:shadow-md hover:border-success dark:hover:border-success/50 focus-within:shadow-md focus-within:border-success dark:focus-within:border-success/50 transition-all motion-reduce:transition-none"
 								>
 									<h3 class="text-lg font-semibold text-foreground mb-2">
 										<a
 											href="/knowledge/help/{article.slug}"
-											class="hover:text-success dark:hover:text-success focus-visible:outline-none focus-visible:text-success dark:focus-visible:text-success transition-colors motion-reduce:transition-none"
+											class="hover:text-success dark:hover:text-success focus-visible:outline-hidden focus-visible:text-success dark:focus-visible:text-success transition-colors motion-reduce:transition-none"
 										>
 											{article.title}
 										</a>
@@ -156,7 +156,7 @@
 				</p>
 				<a
 					href="mailto:hello@grove.place"
-					class="inline-flex items-center px-4 py-2 bg-success dark:bg-success text-white rounded-lg hover:bg-success dark:hover:bg-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+					class="inline-flex items-center px-4 py-2 bg-success dark:bg-success text-white rounded-lg hover:bg-success dark:hover:bg-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 				>
 					Contact Support
 					<svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -174,18 +174,18 @@
 
 	<!-- Links -->
 	<section
-		class="py-8 px-6 bg-white/50 dark:bg-cream-50/50 backdrop-blur-sm border-t border-divider"
+		class="py-8 px-6 bg-white/50 dark:bg-cream-50/50 backdrop-blur-xs border-t border-divider"
 	>
 		<div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-4">
 			<a
 				href="/knowledge"
-				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 			>
 				← Knowledge Base
 			</a>
 			<a
 				href="/knowledge/specs"
-				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 			>
 				Technical Specs →
 			</a>

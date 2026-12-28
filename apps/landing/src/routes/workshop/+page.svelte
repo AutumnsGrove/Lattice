@@ -30,7 +30,7 @@
 
 	<!-- Hero -->
 	<section
-		class="relative py-16 px-6 text-center overflow-hidden bg-gradient-to-b from-surface-subtle to-surface"
+		class="relative py-16 px-6 text-center overflow-hidden bg-linear-to-b from-surface-subtle to-surface"
 	>
 		<!-- Lanterns -->
 		<div class="absolute top-8 left-[15%] opacity-60" aria-hidden="true">

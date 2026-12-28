@@ -37,7 +37,7 @@
 	<VineBackground />
 	<a
 		href="#main-content"
-		class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:p-3 focus:bg-grove-600 focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none"
+		class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:p-3 focus:bg-grove-600 focus:text-white focus:rounded-md focus:shadow-lg focus:outline-hidden"
 	>
 		Skip to main content
 	</a>

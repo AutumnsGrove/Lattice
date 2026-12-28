@@ -87,7 +87,7 @@
 								bind:value={email}
 								required
 								aria-required="true"
-								class="w-full px-4 py-3 rounded-lg border border-default bg-surface text-foreground font-sans placeholder:text-foreground-subtle focus:outline-none focus:ring-2 focus:ring-accent-subtle focus:border-accent"
+								class="w-full px-4 py-3 rounded-lg border border-default bg-surface text-foreground font-sans placeholder:text-foreground-subtle focus:outline-hidden focus:ring-2 focus:ring-accent-subtle focus:border-accent"
 								placeholder="you@example.com"
 							/>
 						</div>

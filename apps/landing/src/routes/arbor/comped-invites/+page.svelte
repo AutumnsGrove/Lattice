@@ -240,14 +240,14 @@
 							bind:value={searchQuery}
 							onkeydown={(e) => e.key === "Enter" && applyFilters()}
 							placeholder="Search by email..."
-							class="w-full pl-9 pr-4 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-grove-500"
+							class="w-full pl-9 pr-4 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-hidden focus:border-grove-500"
 						/>
 					</div>
 
 					<select
 						bind:value={typeFilter}
 						onchange={applyFilters}
-						class="px-4 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground focus:outline-none focus:border-grove-500"
+						class="px-4 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground focus:outline-hidden focus:border-grove-500"
 					>
 						<option value="">All types</option>
 						{#each data.validInviteTypes as inviteType}
@@ -258,7 +258,7 @@
 					<select
 						bind:value={statusFilter}
 						onchange={applyFilters}
-						class="px-4 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground focus:outline-none focus:border-grove-500"
+						class="px-4 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground focus:outline-hidden focus:border-grove-500"
 					>
 						<option value="">All status</option>
 						<option value="pending">Pending</option>
@@ -291,7 +291,7 @@
 					{#each data.invites as invite}
 						<div class="p-4 flex items-center justify-between group">
 							<div class="flex items-center gap-3 min-w-0">
-								<div class="flex-shrink-0">
+								<div class="shrink-0">
 									{#if invite.used_at}
 										<div
 											class="w-8 h-8 rounded-full bg-success-bg flex items-center justify-center"
@@ -340,7 +340,7 @@
 								</div>
 							</div>
 
-							<div class="flex items-center gap-2 flex-shrink-0">
+							<div class="flex items-center gap-2 shrink-0">
 								{#if !invite.used_at}
 									<button
 										type="button"
@@ -481,7 +481,7 @@
 								bind:value={newEmail}
 								placeholder="friend@example.com"
 								required
-								class="w-full pl-9 pr-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-grove-500"
+								class="w-full pl-9 pr-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-hidden focus:border-grove-500"
 							/>
 						</div>
 					</div>
@@ -493,7 +493,7 @@
 							name="tier"
 							bind:value={newTier}
 							required
-							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground focus:outline-none focus:border-grove-500"
+							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground focus:outline-hidden focus:border-grove-500"
 						>
 							{#each data.validTiers as tier}
 								<option value={tier}>{tierLabels[tier] || tier}</option>
@@ -511,7 +511,7 @@
 							bind:value={newMessage}
 							placeholder="A personal message shown when they sign up..."
 							rows="2"
-							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-grove-500 resize-none"
+							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-hidden focus:border-grove-500 resize-none"
 						></textarea>
 					</div>
 
@@ -525,7 +525,7 @@
 							name="notes"
 							bind:value={newNotes}
 							placeholder="Why are we inviting them?"
-							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-grove-500"
+							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-hidden focus:border-grove-500"
 						/>
 					</div>
 
@@ -695,7 +695,7 @@
 	<!-- Revoke Confirmation Dialog -->
 	{#if revokeInvite}
 		<div
-			class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+			class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs"
 			role="dialog"
 			aria-modal="true"
 		>
@@ -735,7 +735,7 @@
 							name="notes"
 							bind:value={revokeNotes}
 							placeholder="Why are we revoking this?"
-							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-grove-500"
+							class="w-full px-3 py-2 rounded-lg bg-white/50 dark:bg-cream-100/50 border border-border text-foreground placeholder:text-foreground-muted focus:outline-hidden focus:border-grove-500"
 						/>
 					</div>
 

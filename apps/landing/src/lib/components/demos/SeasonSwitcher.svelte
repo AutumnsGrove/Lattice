@@ -62,8 +62,8 @@
 </script>
 
 <div
-	class="relative w-full overflow-hidden rounded-2xl border border-border shadow-sm
-		transition-all duration-700 ease-out bg-gradient-to-br {bgClasses[season]}"
+	class="relative w-full overflow-hidden rounded-2xl border border-border shadow-xs
+		transition-all duration-700 ease-out bg-linear-to-br {bgClasses[season]}"
 >
 	<!-- Scene container -->
 	<div class="relative w-full h-[280px] sm:h-[320px] md:h-[360px]">
@@ -156,7 +156,7 @@
 	</div>
 
 	<!-- Ground gradient for depth -->
-	<div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/5 to-transparent dark:from-black/20 pointer-events-none" aria-hidden="true"></div>
+	<div class="absolute bottom-0 left-0 right-0 h-20 bg-linear-to-t from-black/5 to-transparent dark:from-black/20 pointer-events-none" aria-hidden="true"></div>
 
 	<!-- Season selector buttons -->
 	<div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
@@ -165,8 +165,8 @@
 				onclick={() => season = s.id}
 				class="px-3 py-1.5 rounded-full text-xs font-sans font-medium transition-all duration-200
 					{season === s.id
-						? s.color + ' ring-2 ring-offset-1 ring-current shadow-sm scale-105'
-						: 'bg-white/60 text-foreground-muted hover:bg-white/80 dark:bg-white/10 dark:text-white/70 dark:hover:bg-white/20 backdrop-blur-sm'}"
+						? s.color + ' ring-2 ring-offset-1 ring-current shadow-xs scale-105'
+						: 'bg-white/60 text-foreground-muted hover:bg-white/80 dark:bg-white/10 dark:text-white/70 dark:hover:bg-white/20 backdrop-blur-xs'}"
 				aria-pressed={season === s.id}
 			>
 				{s.label}

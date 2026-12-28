@@ -75,7 +75,7 @@
 
 	<!-- Hero -->
 	<section
-		class="relative py-12 px-6 text-center bg-gradient-to-b from-cream-100 via-cream-50 to-white dark:from-cream-200 dark:via-cream-100 dark:to-cream-50"
+		class="relative py-12 px-6 text-center bg-linear-to-b from-cream-100 via-cream-50 to-white dark:from-cream-200 dark:via-cream-100 dark:to-cream-50"
 	>
 		<div class="max-w-3xl mx-auto">
 			<nav
@@ -84,7 +84,7 @@
 			>
 				<a
 					href="/knowledge"
-					class="hover:text-accent focus-visible:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded transition-colors"
+					class="hover:text-accent focus-visible:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded transition-colors"
 					>Knowledge Base</a
 				>
 				<span aria-hidden="true">/</span>
@@ -144,11 +144,11 @@
 							{#each categorySpecs as spec}
 								{@const SpecIcon = getToolIcon(spec.icon)}
 								<article
-									class="p-5 rounded-xl bg-surface dark:bg-surface shadow-sm border border-border hover:shadow-md hover:border-border dark:hover:border-border focus-within:shadow-md focus-within:border-border dark:focus-within:border-border transition-all motion-reduce:transition-none"
+									class="p-5 rounded-xl bg-surface dark:bg-surface shadow-xs border border-border hover:shadow-md hover:border-border dark:hover:border-border focus-within:shadow-md focus-within:border-border dark:focus-within:border-border transition-all motion-reduce:transition-none"
 								>
 									<div class="flex items-start gap-3 mb-3">
 										<div
-											class="w-9 h-9 rounded-lg {colors.iconBg} {colors.iconBgDark} flex items-center justify-center {colors.text} {colors.textDark} flex-shrink-0"
+											class="w-9 h-9 rounded-lg {colors.iconBg} {colors.iconBgDark} flex items-center justify-center {colors.text} {colors.textDark} shrink-0"
 										>
 											<SpecIcon class="w-4 h-4" />
 										</div>
@@ -156,7 +156,7 @@
 											<h3 class="text-lg font-semibold text-foreground leading-tight">
 												<a
 													href="/knowledge/specs/{spec.slug}"
-													class="{colors.textHover} {colors.textHoverDark} focus-visible:outline-none transition-colors motion-reduce:transition-none"
+													class="{colors.textHover} {colors.textHoverDark} focus-visible:outline-hidden transition-colors motion-reduce:transition-none"
 												>
 													{spec.title}
 												</a>
@@ -193,7 +193,7 @@
 				</p>
 				<a
 					href="mailto:hello@grove.place"
-					class="inline-flex items-center px-4 py-2 {colors.buttonBg} text-white rounded-lg {colors.buttonHover} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+					class="inline-flex items-center px-4 py-2 {colors.buttonBg} text-white rounded-lg {colors.buttonHover} focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 				>
 					Contact Us
 					<svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -214,13 +214,13 @@
 		<div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-4">
 			<a
 				href="/knowledge"
-				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 			>
 				← Knowledge Base
 			</a>
 			<a
 				href="/knowledge/patterns"
-				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+				class="px-4 py-2 rounded-lg bg-cream-100 dark:bg-cream-200 text-foreground-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 			>
 				Architecture Patterns →
 			</a>
