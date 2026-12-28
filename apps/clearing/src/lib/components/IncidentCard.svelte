@@ -73,7 +73,7 @@
 	>
 		<div
 			class={cn(
-				"p-2 rounded-lg flex-shrink-0",
+				"p-2 rounded-lg shrink-0",
 				status === "resolved" ? "bg-success-bg" : "bg-warning-bg",
 			)}
 		>
@@ -124,7 +124,7 @@
 		<!-- Expand indicator -->
 		<svg
 			class={cn(
-				"w-5 h-5 text-foreground-subtle transition-transform flex-shrink-0",
+				"w-5 h-5 text-foreground-subtle transition-transform shrink-0",
 				isExpanded && "rotate-180",
 			)}
 			viewBox="0 0 24 24"
