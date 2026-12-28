@@ -112,22 +112,22 @@
 				<tr>
 					<th
 						scope="col"
-						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
+						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
 						>Title</th
 					>
 					<th
 						scope="col"
-						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
+						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
 						>Date</th
 					>
 					<th
 						scope="col"
-						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
+						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
 						>Tags</th
 					>
 					<th
 						scope="col"
-						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
+						class="p-4 text-left border-b border-border bg-white/80 dark:bg-cream-100/80 backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
 						>Actions</th
 					>
 				</tr>
