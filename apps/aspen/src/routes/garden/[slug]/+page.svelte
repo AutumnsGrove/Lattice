@@ -102,7 +102,7 @@
 			<!-- Navigation outside of article header for semantic clarity -->
 			<nav class="article-nav" aria-label="Article navigation">
 				<div class="nav-row">
-					<Button variant="link" href="/garden" class="!p-0"
+					<Button variant="link" href="/garden" class="p-0!"
 						>&larr; Back to <GroveTerm term="your-garden">Garden</GroveTerm></Button
 					>
 					{#if data.isOwner}

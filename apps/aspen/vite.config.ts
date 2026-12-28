@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { createGroveViteConfig } from "@autumnsgrove/infra/vite";
+import tailwindcss from "@tailwindcss/vite";
 
 // Baked in at build time — workerd can't shell out to git at request time
 // (no real process spawning in that sandbox), so this has to happen here,
@@ -16,6 +17,7 @@ function getGitBranch(): string {
 }
 
 export default createGroveViteConfig({
+	plugins: [tailwindcss()],
 	// Two peer-variant copies of @sveltejs/kit can land in node_modules; SvelteKit's
 	// request store then comes from a different copy than `sequence()`, which fails
 	// every request with "Could not get the request store". Dedupe forces one copy

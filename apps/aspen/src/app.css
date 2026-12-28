@@ -1,8 +1,19 @@
+@import "tailwindcss";
 @import "@autumnsgrove/prism/css";
+@import "@autumnsgrove/prism/tailwind.css";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Engine components render prose blocks (GroveTermPopup, WaystonePopup,
+   ContentWithGutter) and carry Tailwind classes from outside this app;
+   Tailwind 4 does not scan node_modules. */
+@plugin "@tailwindcss/typography";
+@config "../../../libs/prism/src/lib/tailwind/prose.config.js";
+@source '../../../libs/engine/src/lib';
+
+/* Aspen's type stack: Lexend first (was the tailwind.config theme.extend). */
+@theme {
+	--font-serif: Lexend, Georgia, Cambria, "Times New Roman", serif;
+	--font-sans: Lexend, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
 
 @layer base {
 	* {

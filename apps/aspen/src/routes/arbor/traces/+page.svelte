@@ -163,7 +163,7 @@
 					<select
 						bind:value={voteFilter}
 						onchange={applyFilters}
-						class="px-4 py-2 rounded-lg bg-surface-elevated dark:bg-surface-elevated border border-border/30 text-foreground focus:outline-none focus:border-primary"
+						class="px-4 py-2 rounded-lg bg-surface-elevated dark:bg-surface-elevated border border-border/30 text-foreground focus:outline-hidden focus:border-primary"
 					>
 						<option value="">All votes</option>
 						<option value="up">👍 Helpful only</option>
@@ -176,7 +176,7 @@
 						bind:value={sourceFilter}
 						onkeydown={(e) => e.key === "Enter" && applyFilters()}
 						placeholder="Filter by source path..."
-						class="flex-1 px-4 py-2 rounded-lg bg-surface-elevated dark:bg-surface-elevated border border-border/30 text-foreground placeholder:text-foreground-faint focus:outline-none focus:border-primary"
+						class="flex-1 px-4 py-2 rounded-lg bg-surface-elevated dark:bg-surface-elevated border border-border/30 text-foreground placeholder:text-foreground-faint focus:outline-hidden focus:border-primary"
 					/>
 
 					<!-- Unread toggle -->
@@ -226,7 +226,7 @@
 							<div class="flex items-start gap-4">
 								<!-- Vote indicator -->
 								<div
-									class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-2xl {trace.vote ===
+									class="shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-2xl {trace.vote ===
 									'up'
 										? 'success-bg'
 										: 'error-bg'}"

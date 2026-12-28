@@ -160,7 +160,7 @@
 		<div
 			class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-warning-bg border border-warning text-warning"
 		>
-			<stateIcons.alertCircle class="w-4 h-4 flex-shrink-0" />
+			<stateIcons.alertCircle class="w-4 h-4 shrink-0" />
 			<span class="text-sm">Couldn't load your pages. Try refreshing the page.</span>
 		</div>
 	{/if}
@@ -169,7 +169,7 @@
 		<div
 			class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-surface-subtle border border-border text-foreground-muted"
 		>
-			<stateIcons.alertCircle class="w-4 h-4 flex-shrink-0" />
+			<stateIcons.alertCircle class="w-4 h-4 shrink-0" />
 			<span class="text-sm"
 				>Custom navigation pages are available starting with <GroveTerm interactive term="sapling"
 					>Sapling</GroveTerm
@@ -181,7 +181,7 @@
 		<div
 			class="flex items-center gap-2 p-3 mb-6 rounded-lg bg-warning-bg border border-warning text-warning"
 		>
-			<stateIcons.alertCircle class="w-4 h-4 flex-shrink-0" />
+			<stateIcons.alertCircle class="w-4 h-4 shrink-0" />
 			<span class="text-sm"
 				>Navigation page limit reached ({navLimit}).
 				<a href="/arbor/billing" class="underline hover:no-underline">Upgrade your plan</a> for more.</span
@@ -194,23 +194,23 @@
 			<thead>
 				<tr>
 					<th
-						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
+						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
 						>Page</th
 					>
 					<th
-						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
+						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
 						>Type</th
 					>
 					<th
-						class="p-4 text-center border-b border-border bg-surface-elevated backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
+						class="p-4 text-center border-b border-border bg-surface-elevated backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
 						title="Show in navigation menu">Nav</th
 					>
 					<th
-						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
+						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:hidden"
 						>Updated</th
 					>
 					<th
-						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-sm font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
+						class="p-4 text-left border-b border-border bg-surface-elevated backdrop-blur-xs font-semibold text-xs text-foreground transition-[background-color,border-color] sticky top-0 z-10 max-md:px-2 max-md:py-3"
 						>Actions</th
 					>
 				</tr>
