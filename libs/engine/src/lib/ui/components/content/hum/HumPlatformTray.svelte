@@ -52,7 +52,7 @@
 				aria-label="Listen on {info.name}"
 				class="rounded-md p-0.5 transition-all duration-150
 					hover:scale-110 hover:bg-grove-100/50 dark:hover:bg-grove-800/30
-					focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grove-500/50"
+					focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grove-500/50"
 			>
 				<HumProviderBadge {provider} size={14} />
 			</a>

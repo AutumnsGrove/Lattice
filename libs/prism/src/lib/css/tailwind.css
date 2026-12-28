@@ -1,8 +1,8 @@
 /*
  * Grove design tokens — Tailwind CSS 4 layer
  *
- * The v4 counterpart of ./preset.js (which stays for apps still on Tailwind 3).
- * Values come from the one token file, grove-tokens.css — import both:
+ * The Tailwind mapping for the Grove design system. Values come from the one
+ * token file, grove-tokens.css — import both:
  *
  *   @import 'tailwindcss';
  *   @import '@autumnsgrove/prism/css';
@@ -11,7 +11,6 @@
  * The colour layer is `@theme inline` on purpose: it inlines rgb(var(--grove-500))
  * into each utility instead of copying the value into :root, so a scoped palette
  * (.theme-aspen, .theme-amber, .dark) still changes what the utility renders.
- * Generated from preset.js; the two must agree until the v3 preset is removed.
  */
 
 /* :is(), not :where(), to keep v3's dark-mode specificity. In v3 the dark
@@ -502,7 +501,7 @@
 }
 
 @layer components {
-	/* The v3 preset's addComponents block, with theme() lookups resolved. */
+	/* The old v3 preset's addComponents block, with theme() lookups resolved. */
 	.grove-prose {
 		color: rgb(var(--bark-900));
 		font-size: 1rem;

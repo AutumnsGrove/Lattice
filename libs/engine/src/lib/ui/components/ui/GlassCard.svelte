@@ -352,7 +352,7 @@
 				(isThemeVariant
 					? "cursor-pointer glass-card-themed-hover hover:shadow-lg"
 					: `cursor-pointer ${hoverClasses[resolved]}`),
-			"shadow-sm",
+			"shadow-xs",
 			className,
 		),
 	);

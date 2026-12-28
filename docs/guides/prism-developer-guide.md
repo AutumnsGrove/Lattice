@@ -30,25 +30,26 @@ Layer 1: Raw hex tokens (TypeScript)
 Layer 2: CSS custom properties
    libs/prism/src/lib/css/grove-tokens.css
    ↓
-Layer 3: Tailwind preset
-   libs/prism/src/lib/tailwind/preset.js
+Layer 3: Tailwind 4 layer
+   libs/prism/src/lib/css/tailwind.css
 ```
 
 **Layer 1** defines the actual color values as TypeScript constants. The `grove` scale is forest greens, `cream` is warm off-whites, `bark` is earthy browns. Semantic mappings (`primary`, `accent`, `border`) and status colors (`success`, `warning`, `error`, `info`) build on these primitives.
 
 **Layer 2** translates those hex values into CSS custom properties. The grove, cream, and bark scales use space-separated RGB channels (`--grove-600: 22 163 74`) so Tailwind can apply opacity modifiers. HSL semantic tokens like `--surface`, `--accent`, and `--warning` carry both light and dark values.
 
-**Layer 3** maps CSS variables to Tailwind utility classes. Colors reference the CSS properties (e.g., `"rgb(var(--grove-600) / <alpha-value>)"`) so that `bg-grove-600`, `text-bark-900`, and `bg-surface` all work out of the box. The preset also defines typography scales, animations, spacing, z-index, and component classes like `.grove-prose`.
+**Layer 3** maps CSS variables to Tailwind utility classes in an `@theme inline` block. Colors reference the CSS properties (e.g., `rgb(var(--grove-600))`) so that `bg-grove-600`, `text-bark-900`, and `bg-surface` all work out of the box. The layer also defines typography scales, animations, spacing, shadows, z-index, and component classes like `.grove-prose`.
 
 ### Package Exports
 
-Prism exposes three subpaths:
+Prism exposes these subpaths:
 
 | Import path | What you get |
 |---|---|
 | `@autumnsgrove/prism` | TypeScript token objects, glass utilities, contrast helpers |
 | `@autumnsgrove/prism/css` | CSS custom properties (`grove-tokens.css`) |
-| `@autumnsgrove/prism/tailwind` | Tailwind preset object |
+| `@autumnsgrove/prism/tailwind.css` | Tailwind 4 layer (`@theme inline` mapping + utilities) |
+| `@autumnsgrove/prism/tailwind/prose` | Grove's typography plugin overrides (`groveProseConfig`) |
 
 Prism is a source-only package with zero build step, similar to `@autumnsgrove/infra`.
 
@@ -57,8 +58,7 @@ Prism is a source-only package with zero build step, similar to `@autumnsgrove/i
 `grove-tokens.css` is the **only** stylesheet in the repo that declares a token
 value. Every app imports `@autumnsgrove/prism/css`; none of them re-declares the
 palette, roles, or app-local copies of either. The one other declarer is prism's own
-`tailwind.css` — the Tailwind 4 `@theme` mapping, derived from the tokens and checked
-against the v3 preset by `tests/tailwind4-layer.test.ts`.
+`tailwind.css` — the Tailwind 4 `@theme` mapping derived from the tokens.
 `.github/scripts/one-token-file.test.mjs` fails if any stylesheet outside those two
 declares a custom property outside an `@theme` block, or if an app's `@theme` block
 re-declares a token (a colour, shadow or radius). An app may still add its own theme
@@ -82,57 +82,27 @@ nothing of its own.
 
 ## How Apps Consume Prism
 
-Every app needs two things from Prism: the Tailwind preset and the CSS tokens.
-
-### 1. Tailwind Config
-
-In your app's `tailwind.config.js`:
-
-```js
-import grovePreset from "@autumnsgrove/prism/tailwind";
-
-/** @type {import('tailwindcss').Config} */
-export default {
-  presets: [grovePreset],
-  content: [
-    "./src/**/*.{html,js,svelte,ts}",
-    // Include engine components so Tailwind scans their classes too
-    "../../libs/engine/src/lib/**/*.{html,js,svelte,ts}",
-  ],
-  darkMode: "class",
-};
-```
-
-The preset sets `content: []` intentionally. Each app provides its own content paths. You can extend the preset's theme freely (adding fonts, extra animations) without overriding the base tokens.
-
-### Tailwind 4
-
-Prism also ships the same design system as a Tailwind 4 CSS layer,
-`@autumnsgrove/prism/tailwind.css`. Its colours live in `@theme inline` so they
-inline `rgb(var(--grove-500))` rather than copying a value into `:root` — a
-scoped palette (`.dark`, `.theme-aspen`) still changes what a utility renders.
-`libs/prism/tests/tailwind4-layer.test.ts` keeps it in step with the v3 preset
-while both exist. An app on Tailwind 4 imports:
+Every app needs two things from Prism: the Tailwind 4 CSS layer and the CSS tokens.
+Tailwind 4 apps configure it entirely from `app.css` (no `tailwind.config.js`):
 
 ```css
 @import 'tailwindcss';
 @import '@autumnsgrove/prism/css';
 @import '@autumnsgrove/prism/tailwind.css';
+
+/* Engine components live in node_modules, so point Tailwind at the source */
+@source '../../../libs/engine/src/lib';
 ```
 
-### 2. CSS Import
+The layer's colours live in `@theme inline` so they inline `rgb(var(--grove-500))`
+rather than copying a value into `:root` — a scoped palette (`.dark`,
+`.theme-aspen`) still changes what a utility renders. It also provides the `dark`
+custom variant. An app may add its own `@theme` values (a Lexend font stack, an
+app-specific colour like `--color-domain-600`) without overriding the base tokens.
 
-In your app's `app.css` (or equivalent global stylesheet), import the token CSS before the Tailwind directives:
-
-```css
-@import '@autumnsgrove/prism/css';
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-```
-
-This loads all CSS custom properties into `:root` (light mode) and `.dark` (dark mode). Without this import, every CSS variable reference in the Tailwind preset resolves to nothing, and your colors disappear.
+This loads all CSS custom properties into `:root` (light mode) and `.dark` (dark mode).
+Without the `@autumnsgrove/prism/css` import, every CSS variable the layer references
+resolves to nothing and your colors disappear.
 
 ### 3. Package Dependency
 
@@ -204,7 +174,7 @@ const surface = {
 };
 ```
 
-These values are written manually into `grove-tokens.css` under `:root` and `.dark`. The Tailwind preset references them with the `hsl(var(--token))` pattern. If you need to change what "surface" means in dark mode, change it in `semantic-hsl.ts` and then update the corresponding CSS property in `grove-tokens.css`.
+These values are written manually into `grove-tokens.css` under `:root` and `.dark`. The Tailwind layer references them with the `hsl(var(--token))` pattern. If you need to change what "surface" means in dark mode, change it in `semantic-hsl.ts` and then update the corresponding CSS property in `grove-tokens.css`.
 
 ## How to Add a New Color Token
 
@@ -216,7 +186,7 @@ If you need, say, a `grove-575` between `grove-500` and `grove-600`:
 
 1. Add the hex value in `libs/prism/src/lib/tokens/colors.ts`
 2. Add the RGB channels in `libs/prism/src/lib/css/grove-tokens.css` under `:root`
-3. Add the Tailwind mapping in `libs/prism/src/lib/tailwind/preset.js`
+3. Add the Tailwind mapping in `libs/prism/src/lib/css/tailwind.css`
 
 If the token has a dark mode variant, also update the dark token file and the `.dark {}` block in the CSS.
 
@@ -227,7 +197,7 @@ For example, adding a `danger` semantic group:
 1. Define the `HSLTokenSet` pairs in `libs/prism/src/lib/tokens/semantic-hsl.ts`
 2. Add the token to the `HSL_SEMANTIC_TOKENS` object in the same file
 3. Add the CSS custom properties in `grove-tokens.css` under both `:root` and `.dark`
-4. Add the Tailwind color mapping in `preset.js` using the `hsl(var(--token))` pattern
+4. Add the Tailwind color mapping in `css/tailwind.css` using the `hsl(var(--token))` pattern
 
 ### Adding a new status color
 
@@ -256,24 +226,21 @@ This exists because Foliage's theme system also exports a `grove` object (the de
 
 ### Missing colors / invisible elements
 
-If Tailwind classes like `bg-grove-600` produce no visible color, the CSS custom properties are probably not loaded. Check that your app's CSS imports `@autumnsgrove/prism/css` before the `@tailwind` directives.
+If Tailwind classes like `bg-grove-600` produce no visible color, the CSS custom properties are probably not loaded. Check that your app's CSS imports `@autumnsgrove/prism/css` alongside `@autumnsgrove/prism/tailwind.css`.
 
 ### Tailwind purging your classes
 
-Tailwind tree-shakes classes it does not find in your `content` paths. If you use Prism tokens in engine components, your app's `tailwind.config.js` must include the engine source in its content array:
+Tailwind 4 only scans your app's own sources by default. If you use Prism tokens in engine components, your app's `app.css` must point `@source` at the engine source:
 
-```js
-content: [
-  "./src/**/*.{html,js,svelte,ts}",
-  "../../libs/engine/src/lib/**/*.{html,js,svelte,ts}",
-],
+```css
+@source '../../../libs/engine/src/lib';
 ```
 
-Classes constructed dynamically (e.g., `` `bg-grove-${level}` ``) will always be purged. Use the full class name or add it to a safelist.
+Classes constructed dynamically (e.g., `` `bg-grove-${level}` ``) are never generated. Use the full class name or an explicit safelist.
 
 ### Dark mode not working
 
-Dark mode requires the `.dark` class on an ancestor element (typically `<html>` or `<body>`). The Tailwind config must include `darkMode: "class"`. If dark mode tokens are missing or wrong, check the `.dark {}` block in `grove-tokens.css`.
+Dark mode requires the `.dark` class on an ancestor element (typically `<html>` or `<body>`). The `dark` variant comes from `@autumnsgrove/prism/tailwind.css` (`@custom-variant dark (&:is(.dark, .dark *))`) — don't redeclare it in the app. If dark mode tokens are missing or wrong, check the `.dark {}` block in `grove-tokens.css`.
 
 ### Stale builds
 
@@ -295,8 +262,8 @@ The CSS file uses two different formats for different purposes. Scale colors (gr
 | `libs/prism/src/lib/tokens/seasons.ts` | Four seasonal palettes (spring, summer, autumn, winter) |
 | `libs/prism/src/lib/tokens/index.ts` | Token barrel (grove renamed to groveColors here) |
 | `libs/prism/src/lib/css/grove-tokens.css` | The only file that declares CSS custom properties: `:root`, `.dark`, `.theme-aspen`, `.theme-amber` |
-| `libs/prism/src/lib/tailwind/preset.js` | Tailwind preset with colors, typography, animations, utilities |
-| `libs/engine/src/lib/ui/tailwind.preset.js` | Deprecated re-export stub (backward compat only) |
+| `libs/prism/src/lib/css/tailwind.css` | Tailwind 4 layer with colors, typography, animations, utilities |
+| `libs/prism/src/lib/tailwind/prose.js` | Typography plugin overrides (`groveProseConfig`) |
 
 ## Future: Icon Gateway (#1448)
 
@@ -311,7 +278,7 @@ Icon lookups are forgiving via Proxy, accepting case and delimiter variations. S
 1. Define the hex value in `tokens/colors.ts` (and `tokens/dark.ts` if it has a dark variant)
 2. If it is an HSL semantic token, add the `HSLTokenSet` in `tokens/semantic-hsl.ts`
 3. Add CSS custom properties in `css/grove-tokens.css` under `:root` (and `.dark` if applicable)
-4. Add the Tailwind color mapping in `tailwind/preset.js`
+4. Add the Tailwind color mapping in `css/tailwind.css`
 5. Export any new named constants from `tokens/index.ts` and `src/index.ts`
 6. Run `pnpm run check` in `libs/prism/` to verify TypeScript types
 7. Run `pnpm run test:run` in `libs/prism/` to verify tests pass

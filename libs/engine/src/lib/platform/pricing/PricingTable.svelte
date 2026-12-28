@@ -135,7 +135,7 @@
 </script>
 
 <div
-	class="overflow-x-auto bg-white/80 dark:bg-grove-950/25 backdrop-blur-md rounded-xl p-4 border border-white/40 dark:border-grove-800/25 shadow-sm {className}"
+	class="overflow-x-auto bg-white/80 dark:bg-grove-950/25 backdrop-blur-md rounded-xl p-4 border border-white/40 dark:border-grove-800/25 shadow-xs {className}"
 >
 	<table class="w-full text-left border-collapse" aria-label="Pricing tier comparison">
 		<thead>
@@ -181,7 +181,7 @@
 					<!-- Row label -->
 					<th scope="row" class="py-3 px-3 text-foreground-muted font-normal text-left">
 						<span class="inline-flex items-center gap-2">
-							<Icon class="w-4 h-4 text-accent-subtle flex-shrink-0" aria-hidden="true" />
+							<Icon class="w-4 h-4 text-accent-subtle shrink-0" aria-hidden="true" />
 							{rowLabel(row)}
 						</span>
 					</th>
@@ -215,7 +215,7 @@
 				<th scope="row" class="py-4 px-3 text-foreground-muted font-normal text-left">
 					<span class="inline-flex items-center gap-2">
 						<metricIcons.calendarDays
-							class="w-4 h-4 text-accent-subtle flex-shrink-0"
+							class="w-4 h-4 text-accent-subtle shrink-0"
 							aria-hidden="true"
 						/>
 						Yearly

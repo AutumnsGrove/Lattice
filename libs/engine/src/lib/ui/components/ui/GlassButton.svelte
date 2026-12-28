@@ -81,7 +81,7 @@
 			text-foreground
 			hover:bg-white/90 dark:hover:bg-cream-200/35
 			hover:border-white/50 dark:hover:border-cream-400/30
-			shadow-sm hover:shadow-md
+			shadow-xs hover:shadow-md
 		`
 			.trim()
 			.replace(/\s+/g, " "),
@@ -92,7 +92,7 @@
 			text-primary-foreground
 			hover:brightness-95
 			hover:border-primary/80 dark:hover:border-primary/70
-			shadow-sm hover:shadow-md shadow-primary/20
+			shadow-xs hover:shadow-md shadow-primary/20
 		`
 			.trim()
 			.replace(/\s+/g, " "),

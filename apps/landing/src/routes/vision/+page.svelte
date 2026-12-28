@@ -333,7 +333,7 @@
 		- Mobile menu overlay (9990)
 		- Mobile menu (9999)
 		- Modals (50+)
-		See tailwind.preset.js for the full z-index scale.
+		See libs/prism/src/lib/css/tailwind.css for the full z-index scale.
 	-->
 	<nav
 		class="fixed top-1/2 right-6 -translate-y-1/2 z-grove-fab hidden lg:flex flex-col gap-2"

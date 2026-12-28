@@ -104,7 +104,7 @@
 		<!-- Popup content -->
 		<DialogPrimitive.Content
 			class={cn(
-				"fixed left-[50%] md:left-[calc(50%+128px)] top-[50%] z-grove-modal w-full max-w-lg translate-x-[-50%] translate-y-[-50%] p-4 outline-none",
+				"fixed left-[50%] md:left-[calc(50%+128px)] top-[50%] z-grove-modal w-full max-w-lg translate-x-[-50%] translate-y-[-50%] p-4 outline-hidden",
 				"data-[state=open]:animate-in data-[state=closed]:animate-out",
 				"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 				"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -120,14 +120,14 @@
 				>
 					{#if loading}
 						<div
-							class="flex-shrink-0 p-2.5 rounded-full bg-bark-200 dark:bg-bark-700 animate-pulse w-10 h-10"
+							class="shrink-0 p-2.5 rounded-full bg-bark-200 dark:bg-bark-700 animate-pulse w-10 h-10"
 						></div>
 						<div class="flex-1 min-w-0">
 							<div class="h-6 w-3/4 bg-bark-200 dark:bg-bark-700 rounded animate-pulse"></div>
 							<div class="h-4 w-1/2 bg-bark-200 dark:bg-bark-700 rounded animate-pulse mt-2"></div>
 						</div>
 					{:else if error}
-						<div class="flex-shrink-0 p-2.5 rounded-full bg-error-bg">
+						<div class="shrink-0 p-2.5 rounded-full bg-error-bg">
 							<natureIcons.leaf class="w-5 h-5 text-error" />
 						</div>
 						<div class="flex-1 min-w-0">
@@ -142,7 +142,7 @@
 					{:else if displayEntry}
 						<!-- Category badge -->
 						<div
-							class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium text-white"
+							class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium text-white"
 							style="background-color: {getCategoryColor(displayEntry.category)}"
 						>
 							{GROVE_TERM_CATEGORY_LABELS[displayEntry.category]}
@@ -166,7 +166,7 @@
 							</DialogPrimitive.Description>
 						</div>
 					{:else}
-						<div class="flex-shrink-0 p-2.5 rounded-full bg-cream-100 dark:bg-bark-800">
+						<div class="shrink-0 p-2.5 rounded-full bg-cream-100 dark:bg-bark-800">
 							<natureIcons.leaf class="w-5 h-5 text-muted-foreground" />
 						</div>
 						<div class="flex-1 min-w-0">
@@ -180,7 +180,7 @@
 					{/if}
 
 					<DialogPrimitive.Close
-						class="flex-shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-cream-100 dark:hover:bg-bark-800 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+						class="shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-cream-100 dark:hover:bg-bark-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-accent focus:ring-offset-2"
 						aria-label="Close term popup"
 					>
 						<stateIcons.x class="w-5 h-5" />
@@ -225,7 +225,7 @@
 										{#if related}
 											<button
 												type="button"
-												class="px-2 py-1 text-xs rounded-md bg-cream-100 dark:bg-bark-800 text-bark-700 dark:text-cream-300 hover:bg-cream-200 dark:hover:bg-bark-700 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1"
+												class="px-2 py-1 text-xs rounded-md bg-cream-100 dark:bg-bark-800 text-bark-700 dark:text-cream-300 hover:bg-cream-200 dark:hover:bg-bark-700 transition-colors focus:outline-hidden focus:ring-2 focus:ring-accent focus:ring-offset-1"
 												onclick={() => handleRelatedClick(relatedSlug)}
 											>
 												{related.term}
@@ -248,7 +248,7 @@
 						{#if relatedEntry}
 							<button
 								type="button"
-								class="text-sm text-accent hover:underline focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
+								class="text-sm text-accent hover:underline focus:outline-hidden focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
 								onclick={handleBackClick}
 							>
 								← Back to {entry?.term}
@@ -259,7 +259,7 @@
 						{#if href}
 							<a
 								{href}
-								class="inline-flex items-center gap-1.5 text-sm font-medium text-grove-700 dark:text-grove-400 hover:text-grove-800 dark:hover:text-grove-300 hover:underline underline-offset-2 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
+								class="inline-flex items-center gap-1.5 text-sm font-medium text-grove-700 dark:text-grove-400 hover:text-grove-800 dark:hover:text-grove-300 hover:underline underline-offset-2 transition-colors focus:outline-hidden focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded"
 								target="_blank"
 								rel="noopener noreferrer"
 							>

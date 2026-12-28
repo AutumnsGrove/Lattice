@@ -118,7 +118,7 @@
 
 	const containerClass = $derived(
 		cn(
-			"rounded-lg border shadow-sm",
+			"rounded-lg border shadow-xs",
 			variantClasses[variant],
 			compact ? "px-3 py-2" : "px-4 py-3",
 			className,
@@ -177,7 +177,7 @@
 					{#if showColors && (item.color || item.colorClass)}
 						<span
 							class={cn(
-								"rounded-full flex-shrink-0",
+								"rounded-full shrink-0",
 								compact ? "w-2 h-2" : "w-2.5 h-2.5",
 								item.colorClass ?? colorClasses[item.color ?? "slate"],
 							)}
@@ -187,7 +187,7 @@
 					{#if item.icon}
 						{@const IconComponent = item.icon}
 						<IconComponent
-							class={cn("flex-shrink-0 text-foreground-muted", compact ? "w-3 h-3" : "w-4 h-4")}
+							class={cn("shrink-0 text-foreground-muted", compact ? "w-3 h-3" : "w-4 h-4")}
 						/>
 					{/if}
 

@@ -174,7 +174,7 @@
 			<!-- Section icon button -->
 			<a
 				href={getSectionHref(section)}
-				class="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-cream-100 shadow-md {colors.border} {colors.hoverBg} focus-visible:outline-none focus-visible:ring-2 {colors.focusRing} focus-visible:ring-offset-2 transition-all duration-200 motion-reduce:transition-none"
+				class="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-cream-100 shadow-md {colors.border} {colors.hoverBg} focus-visible:outline-hidden focus-visible:ring-2 {colors.focusRing} focus-visible:ring-offset-2 transition-all duration-200 motion-reduce:transition-none"
 				aria-label="Jump to {section.name}"
 				title="{section.name}{itemCount > 0 ? ` (${itemCount})` : ''}"
 			>
@@ -212,7 +212,7 @@
 						{@const ItemIcon = isValidIcon(item.icon) ? item.icon : null}
 						<a
 							href={getItemHref ? getItemHref(item, section) : `#${item.id}`}
-							class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-cream-100 shadow-md {colors.border} {colors.chipText} {colors.chipHover} focus-visible:outline-none focus-visible:ring-2 {colors.focusRing} transition-colors motion-reduce:transition-none whitespace-nowrap"
+							class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-cream-100 shadow-md {colors.border} {colors.chipText} {colors.chipHover} focus-visible:outline-hidden focus-visible:ring-2 {colors.focusRing} transition-colors motion-reduce:transition-none whitespace-nowrap"
 							title={item.description}
 						>
 							{#if ItemIcon}
@@ -237,7 +237,7 @@
 	<button
 		type="button"
 		onclick={() => (isMobileOpen = !isMobileOpen)}
-		class="w-12 h-12 rounded-full {colors.buttonBg} text-white shadow-lg flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 {colors.focusRing} focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+		class="w-12 h-12 rounded-full {colors.buttonBg} text-white shadow-lg flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 {colors.focusRing} focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 		aria-expanded={isMobileOpen}
 		aria-label="Table of contents"
 	>
@@ -264,7 +264,7 @@
 				<button
 					type="button"
 					onclick={() => (isMobileOpen = false)}
-					class="text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 {colors.focusRing} rounded transition-colors motion-reduce:transition-none"
+					class="text-foreground-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 {colors.focusRing} rounded transition-colors motion-reduce:transition-none"
 					aria-label="Close"
 				>
 					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -287,7 +287,7 @@
 					<a
 						href={getSectionHref(section)}
 						onclick={handleMobileClick}
-						class="flex items-center gap-3 px-4 py-2 text-foreground-muted hover:text-foreground {colors.mobileHover} focus-visible:outline-none focus-visible:text-foreground transition-colors motion-reduce:transition-none"
+						class="flex items-center gap-3 px-4 py-2 text-foreground-muted hover:text-foreground {colors.mobileHover} focus-visible:outline-hidden focus-visible:text-foreground transition-colors motion-reduce:transition-none"
 					>
 						{#if SectionIcon}
 							<SectionIcon class="w-5 h-5 {colors.iconText}" />

@@ -88,7 +88,7 @@
 	"hidden md:block rounded-xl overflow-hidden",
 	"bg-white/80 dark:bg-bark-800/50 backdrop-blur-md",
 	"border border-white/40 dark:border-bark-700/40",
-	"shadow-sm",
+	"shadow-xs",
 	className
 )}>
 	<div class="overflow-x-auto">
@@ -182,7 +182,7 @@
 				"rounded-xl overflow-hidden",
 				"bg-white/80 dark:bg-bark-800/50 backdrop-blur-md",
 				"border border-white/40 dark:border-bark-700/40",
-				"shadow-sm"
+				"shadow-xs"
 			)}
 		>
 			<!-- Card header: Grove vs Competitor -->

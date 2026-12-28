@@ -127,7 +127,7 @@
 
 		<!-- Dialog content - positioned and wrapped in GlassCard -->
 		<DialogPrimitive.Content
-			class="fixed left-[50%] top-[50%] z-grove-modal w-full max-w-md translate-x-[-50%] translate-y-[-50%] p-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+			class="fixed left-[50%] top-[50%] z-grove-modal w-full max-w-md translate-x-[-50%] translate-y-[-50%] p-4 outline-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
 			aria-labelledby="confirm-dialog-title"
 		>
 			<GlassCard variant="frosted" class="overflow-hidden">
@@ -135,7 +135,7 @@
 				<div class="px-6 pt-6 pb-4 flex items-start gap-4">
 					<div
 						class={cn(
-							"flex-shrink-0 p-3 rounded-full",
+							"shrink-0 p-3 rounded-full",
 							variant === "danger" && "bg-error-bg",
 							variant === "warning" && "bg-warning-bg",
 							variant === "default" && "bg-accent/10 dark:bg-accent/20",

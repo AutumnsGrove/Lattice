@@ -48,7 +48,7 @@
 	</a>
 	<button
 		type="button"
-		class="remove-btn flex-shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] rounded border-none bg-transparent text-foreground-subtle cursor-pointer opacity-40 transition-opacity
+		class="remove-btn shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] rounded border-none bg-transparent text-foreground-subtle cursor-pointer opacity-40 transition-opacity
 			group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]
 			hover:text-destructive disabled:opacity-25 disabled:cursor-not-allowed"
 		onclick={removeFriend}

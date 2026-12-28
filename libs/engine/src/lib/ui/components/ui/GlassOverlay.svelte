@@ -62,7 +62,7 @@
 	// Blur intensities
 	const intensityClasses: Record<BlurIntensity, string> = {
 		none: "",
-		light: "backdrop-blur-sm",
+		light: "backdrop-blur-xs",
 		medium: "backdrop-blur",
 		strong: "backdrop-blur-md",
 	};

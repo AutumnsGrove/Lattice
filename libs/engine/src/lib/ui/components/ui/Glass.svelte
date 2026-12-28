@@ -54,7 +54,7 @@
 
 	type Intensity =
 		| "none" // No blur (just transparency)
-		| "light" // backdrop-blur-sm (4px)
+		| "light" // backdrop-blur-xs (4px)
 		| "medium" // backdrop-blur (8px)
 		| "strong"; // backdrop-blur-md (12px)
 
@@ -217,11 +217,11 @@
 
 	// Shadow classes
 	const shadowClasses: Record<GlassVariantName, string> = {
-		surface: "shadow-sm",
-		tint: "shadow-sm",
-		card: "shadow-sm",
-		frosted: "shadow-sm",
-		accent: "shadow-sm",
+		surface: "shadow-xs",
+		tint: "shadow-xs",
+		card: "shadow-xs",
+		frosted: "shadow-xs",
+		accent: "shadow-xs",
 		overlay: "shadow-2xl",
 		muted: "",
 	};

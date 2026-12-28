@@ -66,7 +66,7 @@
 		{/if}
 
 		<!-- Retailer Badge -->
-		<div class="absolute bottom-3 right-3 bg-white/90 dark:bg-bark-800/90 backdrop-blur-sm px-2 py-1 rounded text-xs font-medium text-bark dark:text-cream">
+		<div class="absolute bottom-3 right-3 bg-white/90 dark:bg-bark-800/90 backdrop-blur-xs px-2 py-1 rounded text-xs font-medium text-bark dark:text-cream">
 			{retailer}
 		</div>
 	</div>

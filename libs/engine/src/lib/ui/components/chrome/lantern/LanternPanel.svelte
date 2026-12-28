@@ -122,7 +122,7 @@
 							role="tab"
 							id="lantern-tab-destinations"
 							class="tab-btn flex-1 py-1.5 px-2 border-none rounded-md text-foreground-muted text-[0.8125rem] font-medium cursor-pointer transition-colors
-								{lanternStore.activeTab === 'destinations' ? 'bg-surface-elevated text-foreground shadow-sm' : ''}
+								{lanternStore.activeTab === 'destinations' ? 'bg-surface-elevated text-foreground shadow-xs' : ''}
 								focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 							aria-selected={lanternStore.activeTab === "destinations"}
 							aria-controls="lantern-tabpanel"
@@ -136,7 +136,7 @@
 							role="tab"
 							id="lantern-tab-services"
 							class="tab-btn flex-1 py-1.5 px-2 border-none rounded-md text-foreground-muted text-[0.8125rem] font-medium cursor-pointer transition-colors
-								{lanternStore.activeTab === 'services' ? 'bg-surface-elevated text-foreground shadow-sm' : ''}
+								{lanternStore.activeTab === 'services' ? 'bg-surface-elevated text-foreground shadow-xs' : ''}
 								focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 							aria-selected={lanternStore.activeTab === "services"}
 							aria-controls="lantern-tabpanel"

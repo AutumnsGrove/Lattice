@@ -89,7 +89,7 @@
 				"flex-1 resize-none rounded-lg border border-input bg-surface-subtle px-4 py-3",
 				"text-sm leading-relaxed text-inherit font-[inherit]",
 				"placeholder:text-foreground-muted/40",
-				"focus:outline-none focus:border-accent/50",
+				"focus:outline-hidden focus:border-accent/50",
 				"disabled:opacity-50 disabled:cursor-not-allowed",
 				"min-h-[44px] max-h-[150px]",
 			)}

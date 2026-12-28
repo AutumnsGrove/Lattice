@@ -31,7 +31,6 @@ my-site/
 ├── wrangler.toml               # Your Cloudflare config
 ├── package.json
 ├── svelte.config.js
-├── tailwind.config.js          # Extends engine's preset
 └── vite.config.js
 ```
 
@@ -48,14 +47,16 @@ my-site/
     "preview": "vite preview"
   },
   "dependencies": {
-    "@autumnsgrove/lattice": "^0.4.0"
+    "@autumnsgrove/lattice": "^0.4.0",
+    "@autumnsgrove/prism": "^0.1.1"
   },
   "devDependencies": {
     "@sveltejs/adapter-cloudflare": "^7.0.0",
     "@sveltejs/kit": "^2.0.0",
     "@sveltejs/vite-plugin-svelte": "^4.0.0",
+    "@tailwindcss/vite": "^4.3.5",
     "svelte": "^5.0.0",
-    "tailwindcss": "^3.4.0",
+    "tailwindcss": "^4.3.5",
     "vite": "^5.4.0"
   }
 }
@@ -185,25 +186,18 @@ import {
 </style>
 ```
 
-## tailwind.config.js
+## Tailwind 4
 
-```javascript
-import grovePreset from "@autumnsgrove/lattice/ui/tailwind";
+Apps on Tailwind 4 configure it in `app.css` (no `tailwind.config.js`), with
+`tailwindcss()` from `@tailwindcss/vite` in `vite.config.js`:
 
-/** @type {import('tailwindcss').Config} */
-export default {
-  presets: [grovePreset],
-  content: [
-    "./src/**/*.{html,js,svelte,ts}",
-    // Include engine components for Tailwind to scan
-    "./node_modules/@autumnsgrove/lattice/**/*.{html,js,svelte,ts}",
-  ],
-  theme: {
-    extend: {
-      // Your site-specific theme extensions
-    },
-  },
-};
+```css
+@import 'tailwindcss';
+@import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
+
+/* Engine components live in node_modules; Tailwind doesn't scan it by default. */
+@source '../node_modules/@autumnsgrove/lattice/dist';
 ```
 
 ## hooks.server.js Example

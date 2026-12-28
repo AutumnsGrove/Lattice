@@ -100,7 +100,7 @@
 <div
 	class="
     p-5 rounded-xl
-    bg-white/60 dark:bg-cream-100/85 backdrop-blur-sm
+    bg-white/60 dark:bg-cream-100/85 backdrop-blur-xs
     border border-white/40 dark:border-cream-300/40
     {className}
   "

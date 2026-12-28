@@ -181,22 +181,18 @@ pnpm build && wrangler pages deploy .svelte-kit/cloudflare --project-name <proje
 
 ---
 
-## Tailwind Preset
+## Tailwind 4
 
-All consumer apps **must** use the engine's shared Tailwind preset. Without it, engine component styles (custom z-index, animations, colors) won't generate correctly.
+All consumer apps **must** import Prism's shared Tailwind 4 layer. Without it, engine component styles (custom z-index, animations, colors) won't generate correctly. Apps have no `tailwind.config.js`:
 
-```javascript
-// tailwind.config.js in any app
-import grovePreset from "../../libs/engine/src/lib/ui/tailwind.preset.js";
+```css
+/* src/app.css in any app */
+@import "tailwindcss";
+@import "@autumnsgrove/prism/css";
+@import "@autumnsgrove/prism/tailwind.css";
 
-export default {
-	presets: [grovePreset],
-	content: [
-		"./src/**/*.{html,js,svelte,ts}",
-		// REQUIRED: scan engine components for Tailwind classes
-		"../../libs/engine/src/lib/**/*.{html,js,svelte,ts}",
-	],
-};
+/* REQUIRED: scan engine components for Tailwind classes */
+@source '../../../libs/engine/src/lib';
 ```
 
 ---
@@ -246,4 +242,4 @@ Lattice/
 
 **Missing Cloudflare bindings:** If you see D1/KV/R2 errors in local dev, make sure you're using `pnpm dev:wrangler` (engine only) or that the app's `wrangler.toml` is configured.
 
-**Tailwind classes not working:** Make sure the app imports the engine's Tailwind preset and scans engine component paths in its `content` array. See the Tailwind Preset section above.
+**Tailwind classes not working:** Make sure the app imports `@autumnsgrove/prism/tailwind.css` and points `@source` at the engine source (`@source '../../../libs/engine/src/lib';`). See the Tailwind 4 section above.

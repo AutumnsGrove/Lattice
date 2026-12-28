@@ -120,7 +120,7 @@
 			transition-all duration-200
 			hover:shadow-lg hover:bg-white/85 dark:hover:bg-cream-100/60
 			hover:-translate-y-0.5
-			focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grove-500/50 focus-visible:ring-offset-2
+			focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grove-500/50 focus-visible:ring-offset-2
 			{className}"
 		role="link"
 		tabindex="0"
@@ -130,7 +130,7 @@
 	>
 		<!-- Album artwork -->
 		{#if meta.artworkUrl && !artworkError}
-			<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 shadow-sm">
+			<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 shadow-xs">
 				<img
 					src={meta.artworkUrl}
 					alt="Album artwork for {meta.title ?? 'Unknown'}"
@@ -172,7 +172,7 @@
 				<button
 					class="rounded-md transition-transform duration-150
 						hover:scale-110
-						focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grove-500/50"
+						focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grove-500/50"
 					aria-label="Show other platforms"
 					aria-expanded={trayOpen}
 					onclick={handleTrayToggle}
