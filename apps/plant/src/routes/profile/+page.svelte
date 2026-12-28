@@ -163,7 +163,7 @@
 					bind:value={displayName}
 					placeholder="How should we call you?"
 					required
-					class="w-full px-4 py-3 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-sm border border-border/50 text-foreground placeholder:text-foreground-faint transition-all focus:outline-none focus:border-primary focus:bg-white/80 dark:focus:bg-bark-800/70 focus:ring-2 focus:ring-primary/20"
+					class="w-full px-4 py-3 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-xs border border-border/50 text-foreground placeholder:text-foreground-faint transition-all focus:outline-hidden focus:border-primary focus:bg-white/80 dark:focus:bg-bark-800/70 focus:ring-2 focus:ring-primary/20"
 				/>
 				<p class="text-xs text-foreground-subtle mt-1">
 					This is how your name appears on your blog.
@@ -184,7 +184,7 @@
 						oninput={onUsernameInput}
 						placeholder="yourname"
 						required
-						class="w-full px-4 py-3 pr-32 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-sm border text-foreground placeholder:text-foreground-faint transition-all focus:outline-none focus:bg-white/80 dark:focus:bg-bark-800/70 focus:ring-2 focus:ring-primary/20 {usernameStatus ===
+						class="w-full px-4 py-3 pr-32 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-xs border text-foreground placeholder:text-foreground-faint transition-all focus:outline-hidden focus:bg-white/80 dark:focus:bg-bark-800/70 focus:ring-2 focus:ring-primary/20 {usernameStatus ===
 						'available'
 							? 'border-success focus:border-success'
 							: usernameStatus === 'taken' || usernameStatus === 'error'
@@ -225,7 +225,7 @@
 								<button
 									type="button"
 									onclick={() => selectSuggestion(suggestion)}
-									class="text-xs px-3 py-1.5 rounded-md bg-white/60 dark:bg-bark-800/40 backdrop-blur-sm border border-border/50 text-foreground hover:bg-white/70 dark:hover:bg-bark-800/60 hover:border-primary transition-all"
+									class="text-xs px-3 py-1.5 rounded-md bg-white/60 dark:bg-bark-800/40 backdrop-blur-xs border border-border/50 text-foreground hover:bg-white/70 dark:hover:bg-bark-800/60 hover:border-primary transition-all"
 								>
 									{suggestion}
 								</button>
@@ -237,7 +237,7 @@
 
 			<!-- Favorite Color (Optional) -->
 			<fieldset
-				class="relative p-4 pt-5 rounded-lg bg-white/50 dark:bg-bark-800/30 backdrop-blur-sm border border-border/40"
+				class="relative p-4 pt-5 rounded-lg bg-white/50 dark:bg-bark-800/30 backdrop-blur-xs border border-border/40"
 			>
 				<!-- Native <legend> straddles the fieldset border with no background of its own,
 				     making it unreadable — position it as a solid chip instead, matching the
@@ -290,7 +290,7 @@
 						<button
 							type="button"
 							onclick={() => toggleInterest(interest.id)}
-							class="flex items-center gap-3 p-4 rounded-lg backdrop-blur-sm border text-left text-sm transition-all relative {selectedInterests.includes(
+							class="flex items-center gap-3 p-4 rounded-lg backdrop-blur-xs border text-left text-sm transition-all relative {selectedInterests.includes(
 								interest.id,
 							)
 								? 'bg-white/70 dark:bg-bark-800/60 border-primary border-2 shadow-md'

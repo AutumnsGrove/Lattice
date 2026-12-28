@@ -75,14 +75,14 @@
 <div class="min-h-screen bg-page flex flex-col relative">
 	<VineBackground />
 	<!-- Unified Header -->
-	<header class="sticky top-0 z-grove-sticky py-4 px-6 border-b border-default bg-surface/95 backdrop-blur-sm">
+	<header class="sticky top-0 z-grove-sticky py-4 px-6 border-b border-default bg-surface/95 backdrop-blur-xs">
 		<div class="max-w-4xl mx-auto flex items-center justify-between">
 			<!-- Logo area -->
 			<div class="flex items-center gap-3">
 				<!-- Logo icon - clickable to toggle dark/light mode -->
 				<button
 					onclick={handleLogoClick}
-					class="flex-shrink-0 transition-transform hover:scale-110 active:scale-95"
+					class="shrink-0 transition-transform hover:scale-110 active:scale-95"
 					aria-label="Toggle dark or light theme"
 					title="Toggle dark/light mode"
 				>
