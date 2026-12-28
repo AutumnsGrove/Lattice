@@ -1,8 +1,43 @@
+@import "tailwindcss";
 @import "@autumnsgrove/prism/css";
+@import "@autumnsgrove/prism/tailwind.css";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Engine components rendered here (Header, Footer, AdminHeader, GlassCard,
+   GlassButton, GroveTermPopup) carry Tailwind classes from outside this app;
+   Tailwind 4 does not scan node_modules. */
+@source '../../../libs/engine/src/lib';
+
+/* Domains' type stack and its app-specific palettes: domain (admin purple)
+   and forage (search teal), formerly in tailwind.config theme.extend. */
+@theme {
+	--font-serif: Lexend, system-ui, -apple-system, sans-serif;
+	--font-sans: Lexend, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+	--color-domain-50: #f5f3ff;
+	--color-domain-100: #ede9fe;
+	--color-domain-200: #ddd6fe;
+	--color-domain-300: #c4b5fd;
+	--color-domain-400: #a78bfa;
+	--color-domain-500: #8b5cf6;
+	--color-domain-600: #7c3aed;
+	--color-domain-700: #6d28d9;
+	--color-domain-800: #5b21b6;
+	--color-domain-900: #4c1d95;
+	--color-domain-950: #2e1065;
+
+	--color-forage-50: #f0fdfa;
+	--color-forage-100: #ccfbf1;
+	--color-forage-200: #99f6e4;
+	--color-forage-300: #5eead4;
+	--color-forage-400: #2dd4bf;
+	--color-forage-500: #14b8a6;
+	--color-forage-600: #0d9488;
+	--color-forage-700: #0f766e;
+	--color-forage-800: #115e59;
+	--color-forage-900: #134e4a;
+	--color-forage-950: #042f2e;
+}
 
 @font-face {
 	font-family: "Lexend";
@@ -35,7 +70,7 @@
 		@apply bg-domain-600 hover:bg-domain-700 dark:bg-domain-500 dark:hover:bg-domain-600
 			text-white font-sans font-medium
 			px-6 py-3 rounded-lg transition-colors duration-200
-			focus:outline-none focus:ring-2 focus:ring-domain-500 focus:ring-offset-2
+			focus:outline-hidden focus:ring-2 focus:ring-domain-500 focus:ring-offset-2
 			dark:focus:ring-offset-card;
 	}
 
@@ -43,7 +78,7 @@
 		@apply bg-grove-600 hover:bg-grove-700 dark:bg-grove-500 dark:hover:bg-grove-600
 			text-white font-sans font-medium
 			px-6 py-3 rounded-lg transition-colors duration-200
-			focus:outline-none focus:ring-2 focus:ring-grove-500 focus:ring-offset-2
+			focus:outline-hidden focus:ring-2 focus:ring-grove-500 focus:ring-offset-2
 			dark:focus:ring-offset-card;
 	}
 
@@ -51,14 +86,14 @@
 		@apply bg-transparent hover:bg-bark/5 dark:hover:bg-surface-hover
 			text-bark dark:text-foreground font-sans font-medium
 			px-4 py-2 rounded-lg transition-colors duration-200
-			focus:outline-none focus:ring-2 focus:ring-bark/20 dark:focus:ring-grove-800;
+			focus:outline-hidden focus:ring-2 focus:ring-bark/20 dark:focus:ring-grove-800;
 	}
 
 	.input-field {
 		@apply w-full px-4 py-3 rounded-lg border border-grove-200 dark:border-card
 			focus:border-domain-500 dark:focus:border-domain-400
 			focus:ring-2 focus:ring-domain-500/20 dark:focus:ring-domain-400/20
-			focus:outline-none transition-all duration-200
+			focus:outline-hidden transition-all duration-200
 			bg-surface-elevated dark:bg-surface-subtle
 			text-bark dark:text-foreground
 			placeholder:text-bark/40 dark:placeholder:text-foreground-muted;
@@ -66,7 +101,7 @@
 
 	.card {
 		@apply bg-surface-elevated dark:bg-card rounded-xl
-			border border-grove-200 dark:border-grove-800 shadow-sm;
+			border border-grove-200 dark:border-grove-800 shadow-xs;
 	}
 
 	.badge {
@@ -130,9 +165,13 @@
 	animation: pulse-slow 2s ease-in-out infinite;
 }
 
-/* Domain result card hover effect */
+/* Domain result card hover effect.
+   Tailwind 4 cannot @apply the custom .card class, so its utilities are
+   spelled out here. */
 .domain-card {
-	@apply card p-4 transition-all duration-200
+	@apply bg-surface-elevated dark:bg-card rounded-xl
+		border border-grove-200 dark:border-grove-800 shadow-xs
+		p-4 transition-all duration-200
 		hover:shadow-md hover:border-domain-300 dark:hover:border-domain-600;
 }
 
@@ -142,7 +181,8 @@
 }
 
 .status-dot-running {
-	@apply bg-domain-500 dark:bg-domain-400 animate-pulse-slow;
+	@apply bg-domain-500 dark:bg-domain-400;
+	animation: pulse-slow 2s ease-in-out infinite;
 }
 
 .status-dot-complete {
@@ -158,7 +198,8 @@
 }
 
 .status-dot-warning {
-	@apply bg-warning dark:bg-warning animate-pulse-slow;
+	@apply bg-warning dark:bg-warning;
+	animation: pulse-slow 2s ease-in-out infinite;
 }
 
 /* =============================================================================
@@ -187,7 +228,7 @@
 
 /* Glass card - fallback for native HTML elements (details, etc.) */
 .glass-card {
-	@apply backdrop-blur-md rounded-xl shadow-sm transition-all duration-200;
+	@apply backdrop-blur-md rounded-xl shadow-xs transition-all duration-200;
 	background-color: hsl(var(--surface-elevated) / 0.75);
 	border: 1px solid hsl(var(--surface-elevated) / 0.5);
 }

@@ -60,7 +60,7 @@
 				{#if result.pricing_category || evalData?.pricing_category}
 					{@const category = result.pricing_category || evalData?.pricing_category}
 					<span
-						class="flex-shrink-0 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-sans rounded-full
+						class="shrink-0 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-sans rounded-full
 						{category === 'bundled'
 							? 'bg-grove-100 text-grove-700'
 							: category === 'recommended'
@@ -144,7 +144,7 @@
 				{/if}
 			</div>
 		</div>
-		<div class="text-right flex-shrink-0 ml-3 sm:ml-4 flex items-center gap-2 sm:gap-3">
+		<div class="text-right shrink-0 ml-3 sm:ml-4 flex items-center gap-2 sm:gap-3">
 			<span
 				class="{getPriceClass(
 					result.pricing_category || evalData?.pricing_category,
@@ -153,7 +153,7 @@
 				{result.price_display || formatPrice(result.price_cents)}/yr
 			</span>
 			<svg
-				class="w-5 h-5 text-foreground-faint transition-transform flex-shrink-0 {isExpanded
+				class="w-5 h-5 text-foreground-faint transition-transform shrink-0 {isExpanded
 					? 'rotate-180'
 					: ''}"
 				viewBox="0 0 20 20"

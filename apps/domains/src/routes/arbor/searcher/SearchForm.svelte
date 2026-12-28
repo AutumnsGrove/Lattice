@@ -210,7 +210,7 @@
 			onclick={() => onSearchModeChange("vibe")}
 			class="flex-1 px-4 py-2 text-sm font-sans font-medium rounded-md transition-all {searchMode ===
 			'vibe'
-				? 'bg-surface-elevated dark:bg-card text-bark dark:text-foreground shadow-sm'
+				? 'bg-surface-elevated dark:bg-card text-bark dark:text-foreground shadow-xs'
 				: 'text-foreground-muted hover:text-foreground'}"
 			disabled={isFormDisabled}
 		>
@@ -221,7 +221,7 @@
 			onclick={() => onSearchModeChange("detailed")}
 			class="flex-1 px-4 py-2 text-sm font-sans font-medium rounded-md transition-all {searchMode ===
 			'detailed'
-				? 'bg-surface-elevated dark:bg-card text-bark dark:text-foreground shadow-sm'
+				? 'bg-surface-elevated dark:bg-card text-bark dark:text-foreground shadow-xs'
 				: 'text-foreground-muted hover:text-foreground'}"
 			disabled={isFormDisabled}
 		>
