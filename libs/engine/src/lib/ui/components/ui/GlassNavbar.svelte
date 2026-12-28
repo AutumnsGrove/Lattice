@@ -98,13 +98,13 @@
 			{:else if onLogoClick}
 				<button
 					onclick={handleLogoClick}
-					class="flex-shrink-0 transition-transform hover:scale-110 active:scale-95"
+					class="shrink-0 transition-transform hover:scale-110 active:scale-95"
 					aria-label="Go to homepage"
 				>
 					<Logo class="w-7 h-7" />
 				</button>
 			{:else}
-				<a href={logoHref} class="flex-shrink-0 transition-transform hover:scale-105">
+				<a href={logoHref} class="shrink-0 transition-transform hover:scale-105">
 					<Logo class="w-7 h-7" />
 				</a>
 			{/if}

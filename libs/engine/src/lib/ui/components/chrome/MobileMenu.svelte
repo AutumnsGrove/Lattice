@@ -156,7 +156,7 @@
 {#if open}
 	<button
 		type="button"
-		class="fixed inset-0 z-grove-mobile-menu-backdrop bg-black/50 backdrop-blur-sm transition-opacity md:hidden"
+		class="fixed inset-0 z-grove-mobile-menu-backdrop bg-black/50 backdrop-blur-xs transition-opacity md:hidden"
 		onclick={handleClose}
 		aria-label="Close menu"
 	></button>
@@ -250,7 +250,7 @@
 					placeholder={searchPlaceholder}
 					class="flex-1 px-3 py-2 text-sm rounded-lg border border-default bg-surface
 						text-foreground placeholder:text-foreground-subtle
-						focus:outline-none focus:ring-2 focus:ring-accent/50"
+						focus:outline-hidden focus:ring-2 focus:ring-accent/50"
 				/>
 				<button
 					type="submit"
@@ -280,7 +280,7 @@
 					: 'text-foreground hover:bg-surface-hover hover:text-accent-muted'}"
 			>
 				{#if Icon}
-					<Icon class="w-5 h-5 flex-shrink-0" />
+					<Icon class="w-5 h-5 shrink-0" />
 				{/if}
 				<span class="text-sm font-medium">{labelFor(item)}</span>
 				{#if item.external}
@@ -316,7 +316,7 @@
 							: 'text-foreground hover:bg-surface-hover hover:text-accent-muted'}"
 					>
 						{#if Icon}
-							<Icon class="w-5 h-5 flex-shrink-0" />
+							<Icon class="w-5 h-5 shrink-0" />
 						{/if}
 						<span class="text-sm font-medium">{labelFor(link)}</span>
 						{#if link.external}
@@ -354,7 +354,7 @@
 							: 'text-foreground hover:bg-surface-hover hover:text-accent-muted'}"
 					>
 						{#if Icon}
-							<Icon class="w-5 h-5 flex-shrink-0" />
+							<Icon class="w-5 h-5 shrink-0" />
 						{/if}
 						<span class="text-sm font-medium">{labelFor(link)}</span>
 						{#if link.external}

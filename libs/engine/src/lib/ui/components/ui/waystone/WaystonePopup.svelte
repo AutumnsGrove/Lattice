@@ -71,7 +71,7 @@
 		<!-- Centered in viewport on mobile, offset for sidebar on desktop (sidebar is 256px, so offset by 128px) -->
 		<DialogPrimitive.Content
 			class={cn(
-				"fixed left-[50%] md:left-[calc(50%+128px)] top-[50%] z-grove-modal w-full max-w-lg translate-x-[-50%] translate-y-[-50%] p-4 outline-none",
+				"fixed left-[50%] md:left-[calc(50%+128px)] top-[50%] z-grove-modal w-full max-w-lg translate-x-[-50%] translate-y-[-50%] p-4 outline-hidden",
 				"data-[state=open]:animate-in data-[state=closed]:animate-out",
 				"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
 				"data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -82,8 +82,8 @@
 		>
 			<GlassCard variant="frosted" flush class="overflow-hidden max-h-[70vh] flex flex-col">
 				<!-- Header -->
-				<div class="flex-shrink-0 px-6 pt-5 pb-4 flex items-start gap-4 border-b border-divider">
-					<div class="flex-shrink-0 p-2.5 rounded-full bg-accent/10 dark:bg-accent/20">
+				<div class="shrink-0 px-6 pt-5 pb-4 flex items-start gap-4 border-b border-divider">
+					<div class="shrink-0 p-2.5 rounded-full bg-accent/10 dark:bg-accent/20">
 						<stateIcons.help class="w-5 h-5 text-accent-muted" />
 					</div>
 					<div class="flex-1 min-w-0">
@@ -121,7 +121,7 @@
 						{/if}
 					</div>
 					<DialogPrimitive.Close
-						class="flex-shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-cream-100 dark:hover:bg-bark-800 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+						class="shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-cream-100 dark:hover:bg-bark-800 transition-colors focus:outline-hidden focus:ring-2 focus:ring-accent focus:ring-offset-2"
 						aria-label="Close help popup"
 					>
 						<stateIcons.x class="w-5 h-5" />
@@ -154,9 +154,9 @@
 					{/if}
 				</div>
 
-				<!-- Footer with link to full article - flex-shrink-0 ensures always visible -->
+				<!-- Footer with link to full article - shrink-0 ensures always visible -->
 				<div
-					class="flex-shrink-0 px-6 py-4 bg-surface-subtle border-t border-divider flex items-center justify-between"
+					class="shrink-0 px-6 py-4 bg-surface-subtle border-t border-divider flex items-center justify-between"
 				>
 					<div class="flex items-center gap-2 text-sm text-muted-foreground">
 						{#if excerpt?.readingTime}
@@ -170,7 +170,7 @@
 							href={fullArticleUrl}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-accent text-white hover:bg-accent/90 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+							class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-accent text-white hover:bg-accent/90 transition-colors focus:outline-hidden focus:ring-2 focus:ring-accent focus:ring-offset-2"
 						>
 							Read full article
 							<span class="sr-only">(opens in new tab)</span>

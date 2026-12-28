@@ -300,7 +300,7 @@
 		const base = size ? '' : (className || 'w-8 h-8');
 		// Uses motion-safe: to respect prefers-reduced-motion for transitions
 		const interactiveClass = interactive
-			? 'cursor-pointer motion-safe:transition-transform motion-safe:hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current rounded-sm'
+			? 'cursor-pointer motion-safe:transition-transform motion-safe:hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current rounded-xs'
 			: '';
 		return [base, interactiveClass].filter(Boolean).join(' ');
 	});

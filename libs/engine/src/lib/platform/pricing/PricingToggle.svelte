@@ -29,16 +29,16 @@
 <div
 	role="group"
 	aria-label="Billing period selection"
-	class="inline-flex items-center gap-3 p-1 bg-white/40 dark:bg-surface/80 backdrop-blur-sm rounded-full border border-border/40 {className}"
+	class="inline-flex items-center gap-3 p-1 bg-white/40 dark:bg-surface/80 backdrop-blur-xs rounded-full border border-border/40 {className}"
 >
 	<!-- Monthly option -->
 	<button
 		type="button"
 		onclick={() => selectPeriod("monthly")}
 		aria-pressed={billingPeriod === "monthly"}
-		class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none {billingPeriod ===
+		class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-hidden {billingPeriod ===
 		'monthly'
-			? 'bg-primary text-white shadow-sm'
+			? 'bg-primary text-white shadow-xs'
 			: 'text-foreground-subtle hover:text-foreground'}"
 	>
 		Monthly
@@ -49,9 +49,9 @@
 		type="button"
 		onclick={() => selectPeriod("annual")}
 		aria-pressed={billingPeriod === "annual"}
-		class="relative px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none {billingPeriod ===
+		class="relative px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-hidden {billingPeriod ===
 		'annual'
-			? 'bg-primary text-white shadow-sm'
+			? 'bg-primary text-white shadow-xs'
 			: 'text-foreground-subtle hover:text-foreground'}"
 	>
 		Annual

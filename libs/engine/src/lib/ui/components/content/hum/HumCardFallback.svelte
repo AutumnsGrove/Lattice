@@ -24,7 +24,7 @@
 		p-3 no-underline
 		transition-all duration-200
 		hover:shadow-md hover:bg-white/80 dark:hover:bg-cream-100/50
-		focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grove-500/50 focus-visible:ring-offset-2
+		focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grove-500/50 focus-visible:ring-offset-2
 		{className}"
 	aria-label="Open {info.name} link"
 >

@@ -172,7 +172,7 @@
 			group relative overflow-hidden rounded-xl
 			bg-white/80 dark:bg-surface-subtle backdrop-blur-md
 			border border-white/40 dark:border-border
-			shadow-sm transition-all duration-200
+			shadow-xs transition-all duration-200
 		`;
 
 		const hover = disabled
@@ -196,8 +196,8 @@
 		}
 		// Side positioning
 		return variant === "compact"
-			? "w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0"
-			: "w-28 h-28 sm:w-36 sm:h-36 flex-shrink-0";
+			? "w-20 h-20 sm:w-24 sm:h-24 shrink-0"
+			: "w-28 h-28 sm:w-36 sm:h-36 shrink-0";
 	});
 
 	// Content padding classes
@@ -252,7 +252,7 @@
 				<!-- Gradient overlay for top images -->
 				{#if effectiveImagePosition === "top"}
 					<div
-						class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/20 to-transparent"
+						class="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-black/20 to-transparent"
 					></div>
 				{/if}
 			</div>
@@ -266,7 +266,7 @@
 					<img
 						src={displayFavicon}
 						alt=""
-						class="w-4 h-4 rounded-sm"
+						class="w-4 h-4 rounded-xs"
 						loading="lazy"
 						onerror={(e) => {
 							(e.target as HTMLImageElement).style.display = "none";

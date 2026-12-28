@@ -54,7 +54,7 @@
 
 	// Variant classes
 	const variantClasses = {
-		primary: "bg-accent hover:bg-accent-hover text-white shadow-sm hover:shadow",
+		primary: "bg-accent hover:bg-accent-hover text-white shadow-xs hover:shadow",
 		secondary:
 			"bg-white/80 dark:bg-grove-800/40 hover:bg-white/90 dark:hover:bg-grove-800/60 text-foreground border border-white/40 dark:border-grove-700/40",
 		outline:

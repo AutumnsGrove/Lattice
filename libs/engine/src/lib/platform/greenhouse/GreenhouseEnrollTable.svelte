@@ -150,7 +150,7 @@
 											<button
 												type="button"
 												onclick={() => handleEditNotes(tenant)}
-												class="p-2 text-foreground-faint hover:text-grove-600 dark:hover:text-grove-400 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grove-500 focus-visible:ring-offset-2"
+												class="p-2 text-foreground-faint hover:text-grove-600 dark:hover:text-grove-400 transition-colors rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grove-500 focus-visible:ring-offset-2"
 												aria-label="Edit notes for {getDisplayName(tenant.tenantId)}"
 											>
 												<featureIcons.fileEdit class="w-4 h-4" />
@@ -159,7 +159,7 @@
 										<button
 											type="button"
 											onclick={() => handleRemove(tenant)}
-											class="p-2 text-foreground-faint hover:text-error dark:hover:text-error transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2"
+											class="p-2 text-foreground-faint hover:text-error dark:hover:text-error transition-colors rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2"
 											aria-label="Remove {getDisplayName(tenant.tenantId)} from greenhouse"
 										>
 											<actionIcons.trash class="w-4 h-4" />

@@ -40,7 +40,7 @@
 	{/if}
 	<div class="scout-match-score {heightClass}">
 		<div
-			class="scout-match-score-fill bg-gradient-to-r {getScoreColor(clampedScore)}"
+			class="scout-match-score-fill bg-linear-to-r {getScoreColor(clampedScore)}"
 			style="width: {clampedScore}%; {animated ? '--score-width: ' + clampedScore + '%' : ''}"
 			class:animate-score-fill={animated}
 		></div>

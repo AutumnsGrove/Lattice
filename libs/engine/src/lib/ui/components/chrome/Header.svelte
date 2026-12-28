@@ -149,7 +149,7 @@
 </script>
 
 <header
-	class="sticky top-0 z-grove-sticky py-3 px-6 border-b border-default bg-surface/95 backdrop-blur-sm"
+	class="sticky top-0 z-grove-sticky py-3 px-6 border-b border-default bg-surface/95 backdrop-blur-xs"
 >
 	<div class="{maxWidthClass[maxWidth]} mx-auto flex items-center justify-between">
 		<!-- Logo area -->
@@ -240,7 +240,7 @@
 								onkeydown={handleSearchKeydown}
 								class="w-40 lg:w-48 px-3 py-1.5 text-sm rounded-lg border border-default bg-surface
 									text-foreground placeholder:text-foreground-subtle
-									focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all"
+									focus:outline-hidden focus:ring-2 focus:ring-accent/50 transition-all"
 							/>
 						</form>
 					{/if}

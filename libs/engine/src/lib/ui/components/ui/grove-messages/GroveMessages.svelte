@@ -146,7 +146,7 @@
 				<!-- Centered banner variant (landing page) -->
 				<div
 					class={cn(
-						"relative rounded-xl border backdrop-blur-sm px-5 py-4 text-center",
+						"relative rounded-xl border backdrop-blur-xs px-5 py-4 text-center",
 						"transition-opacity duration-200",
 						config.bg,
 						config.border,
@@ -176,7 +176,7 @@
 				<!-- Default variant (arbor admin) -->
 				<div
 					class={cn(
-						"relative rounded-xl border backdrop-blur-sm px-4 py-3",
+						"relative rounded-xl border backdrop-blur-xs px-4 py-3",
 						"transition-opacity duration-200",
 						config.bg,
 						config.border,
@@ -185,7 +185,7 @@
 				>
 					<div class="flex items-start gap-3">
 						<!-- Icon -->
-						<div class={cn("mt-0.5 flex-shrink-0", config.accent)}>
+						<div class={cn("mt-0.5 shrink-0", config.accent)}>
 							<config.icon class="w-5 h-5" aria-hidden="true" />
 						</div>
 
@@ -232,7 +232,7 @@
 							<button
 								type="button"
 								onclick={() => dismiss(message.id)}
-								class="flex-shrink-0 p-1 rounded-md text-foreground-faint hover:text-foreground-muted hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+								class="shrink-0 p-1 rounded-md text-foreground-faint hover:text-foreground-muted hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
 								aria-label="Dismiss message: {message.title}"
 							>
 								<stateIcons.x class="w-4 h-4" />

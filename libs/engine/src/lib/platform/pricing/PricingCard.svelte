@@ -67,7 +67,7 @@
 	class="
     relative flex flex-col h-full p-6 rounded-xl
     bg-white/80 dark:bg-grove-950/25 backdrop-blur-md
-    border shadow-sm transition-all duration-200
+    border shadow-xs transition-all duration-200
     {highlighted
 		? 'border-accent dark:border-accent shadow-accent/20 scale-[1.02]'
 		: 'border-white/40 dark:border-grove-800/25 hover:shadow-md'}
@@ -121,7 +121,7 @@
 	<ul class="flex-1 space-y-3 mb-6">
 		{#each displayFeatures as feature}
 			<li class="flex items-start gap-2 text-sm text-foreground-muted">
-				<stateIcons.check class="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
+				<stateIcons.check class="w-4 h-4 text-accent mt-0.5 shrink-0" />
 				<span>{feature}</span>
 			</li>
 		{/each}

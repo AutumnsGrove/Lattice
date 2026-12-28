@@ -80,7 +80,7 @@
 
 	// Calculate percentages for the language bar
 	// Colors from Prism lang.* tokens — dedicated data viz palette, not semantic UI tokens.
-	// See libs/prism/src/lib/tailwind/preset.js for hex values and rationale.
+	// See libs/prism/src/lib/tokens/colors.ts for hex values and rationale.
 	const languageBreakdown = $derived(() => {
 		if (!data.latest) return [];
 		const total = data.latest.totalCodeLines;

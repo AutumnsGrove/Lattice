@@ -186,7 +186,7 @@
 			{:else if currentStep === 0}
 				<!-- Welcome illustration -->
 				<div
-					class="aspect-video bg-white/40 dark:bg-bark-800/20 backdrop-blur-sm rounded-lg mb-6 flex items-center justify-center border border-border/40"
+					class="aspect-video bg-white/40 dark:bg-bark-800/20 backdrop-blur-xs rounded-lg mb-6 flex items-center justify-center border border-border/40"
 				>
 					<div class="text-center">
 						<natureIcons.sprout class="w-16 h-16 mx-auto mb-4 text-primary" />
@@ -196,7 +196,7 @@
 			{:else if isLastStep}
 				<!-- Completion illustration -->
 				<div
-					class="aspect-video bg-white/40 dark:bg-bark-800/20 backdrop-blur-sm rounded-lg mb-6 flex items-center justify-center border border-border/40"
+					class="aspect-video bg-white/40 dark:bg-bark-800/20 backdrop-blur-xs rounded-lg mb-6 flex items-center justify-center border border-border/40"
 				>
 					<div class="text-center">
 						<phaseIcons.partyPopper class="w-16 h-16 mx-auto mb-4 text-primary" />
@@ -219,7 +219,7 @@
 					{#each tourStops as stop, i}
 						<button
 							onclick={() => (currentStep = i)}
-							class="w-2 h-2 rounded-full transition-all backdrop-blur-sm {i !== currentStep
+							class="w-2 h-2 rounded-full transition-all backdrop-blur-xs {i !== currentStep
 								? 'bg-border/50'
 								: ''}"
 							class:bg-primary={i === currentStep}
@@ -250,7 +250,7 @@
 
 	<!-- Skip confirmation modal -->
 	{#if showSkipConfirm}
-		<div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+		<div class="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
 			<GlassCard variant="frosted" class="max-w-sm w-full animate-slide-up">
 				<div class="flex justify-between items-start mb-4">
 					<h2 class="text-lg font-medium text-foreground">Skip the tour?</h2>

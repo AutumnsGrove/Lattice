@@ -81,7 +81,7 @@
 					type="text"
 					bind:value={enrollNotes}
 					placeholder="Why are they being enrolled?"
-					class="mt-1 w-full px-3 py-2 text-sm font-sans rounded-lg border border-border/50 bg-white/50 dark:bg-cream-100/10 text-foreground placeholder:text-foreground-subtle focus:outline-none focus:ring-2 focus:ring-grove-500/30"
+					class="mt-1 w-full px-3 py-2 text-sm font-sans rounded-lg border border-border/50 bg-white/50 dark:bg-cream-100/10 text-foreground placeholder:text-foreground-subtle focus:outline-hidden focus:ring-2 focus:ring-grove-500/30"
 				/>
 			</label>
 			<button
@@ -134,7 +134,7 @@
 							type="text"
 							bind:value={editNotesValue}
 							aria-label="Enrollment notes"
-							class="w-full px-3 py-2 text-sm font-sans rounded-lg border border-border/50 bg-white/50 dark:bg-cream-100/10 text-foreground focus:outline-none focus:ring-2 focus:ring-grove-500/30"
+							class="w-full px-3 py-2 text-sm font-sans rounded-lg border border-border/50 bg-white/50 dark:bg-cream-100/10 text-foreground focus:outline-hidden focus:ring-2 focus:ring-grove-500/30"
 						/>
 						<div class="flex gap-2">
 							<button

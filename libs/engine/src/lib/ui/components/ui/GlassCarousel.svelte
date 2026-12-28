@@ -316,7 +316,7 @@
 
 	const containerClass = $derived(
 		cn(
-			"relative overflow-hidden rounded-2xl border p-4 outline-none",
+			"relative overflow-hidden rounded-2xl border p-4 outline-hidden",
 			"focus-visible:ring-2 focus-visible:ring-grove-500 focus-visible:ring-offset-2",
 			variant !== "minimal" && variantClasses[variant],
 			variant === "minimal" && "p-0",
@@ -371,7 +371,7 @@
 						/>
 						{#if images[index].caption}
 							<div
-								class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent"
+								class="absolute bottom-0 left-0 right-0 p-4 bg-linear-to-t from-black/70 to-transparent"
 							>
 								<p class="text-white text-sm font-medium">{images[index].caption}</p>
 							</div>
@@ -393,8 +393,8 @@
 						"absolute left-4 bottom-4 z-20",
 						"w-11 h-11 rounded-full flex items-center justify-center",
 						"bg-black/15 hover:bg-black/30 active:bg-black/40",
-						"backdrop-blur-sm text-white/90 hover:text-white",
-						"shadow-sm transition-all duration-200",
+						"backdrop-blur-xs text-white/90 hover:text-white",
+						"shadow-xs transition-all duration-200",
 					)}
 					onclick={goPrev}
 					aria-label="Previous slide"
@@ -415,8 +415,8 @@
 						"absolute right-4 bottom-4 z-20",
 						"w-11 h-11 rounded-full flex items-center justify-center",
 						"bg-black/15 hover:bg-black/30 active:bg-black/40",
-						"backdrop-blur-sm text-white/90 hover:text-white",
-						"shadow-sm transition-all duration-200",
+						"backdrop-blur-xs text-white/90 hover:text-white",
+						"shadow-xs transition-all duration-200",
 					)}
 					onclick={goNext}
 					aria-label="Next slide"
@@ -435,7 +435,7 @@
 
 			{#if showDots}
 				<div
-					class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-sm"
+					class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-xs"
 				>
 					{#each { length: totalItems } as _, index (index)}
 						<button
@@ -466,7 +466,7 @@
 						type="button"
 						class={cn(
 							"w-10 h-10 rounded-full flex items-center justify-center",
-							"bg-white/80 dark:bg-grove-950/40 backdrop-blur-sm",
+							"bg-white/80 dark:bg-grove-950/40 backdrop-blur-xs",
 							"border border-white/40 dark:border-grove-800/30",
 							"text-foreground dark:text-foreground",
 							"hover:bg-white/95 dark:hover:bg-grove-950/60",
@@ -516,7 +516,7 @@
 						type="button"
 						class={cn(
 							"w-10 h-10 rounded-full flex items-center justify-center",
-							"bg-white/80 dark:bg-grove-950/40 backdrop-blur-sm",
+							"bg-white/80 dark:bg-grove-950/40 backdrop-blur-xs",
 							"border border-white/40 dark:border-grove-800/30",
 							"text-foreground dark:text-foreground",
 							"hover:bg-white/95 dark:hover:bg-grove-950/60",

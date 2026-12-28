@@ -171,7 +171,7 @@
 {#if open}
 	<!-- Backdrop -->
 	<div
-		class="fixed inset-0 bg-black/50 backdrop-blur-sm z-grove-modal flex items-center justify-center p-4"
+		class="fixed inset-0 bg-black/50 backdrop-blur-xs z-grove-modal flex items-center justify-center p-4"
 		onclick={onClose}
 		role="presentation"
 	>
@@ -262,7 +262,7 @@
 							</div>
 							<a
 								href={upgradeUrl}
-								class="px-4 py-2 bg-info hover:bg-info-muted text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+								class="px-4 py-2 bg-info hover:bg-info-muted text-white text-sm font-medium rounded-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-info focus:ring-offset-2 dark:focus:ring-offset-gray-800"
 							>
 								Upgrade
 							</a>
@@ -276,7 +276,7 @@
 				{#if canProceed && onProceed}
 					<button
 						onclick={onProceed}
-						class="w-full px-4 py-2 bg-warning hover:bg-warning-muted text-white font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-warning focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+						class="w-full px-4 py-2 bg-warning hover:bg-warning-muted text-white font-medium rounded-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-warning focus:ring-offset-2 dark:focus:ring-offset-gray-800"
 					>
 						Continue Anyway
 					</button>
@@ -285,14 +285,14 @@
 				<div class="flex gap-3">
 					<a
 						href="/arbor/posts"
-						class="flex-1 px-4 py-2 bg-cream-100 hover:bg-cream-200 dark:bg-bark-700 dark:hover:bg-bark-600 text-foreground text-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-bark-800"
+						class="flex-1 px-4 py-2 bg-cream-100 hover:bg-cream-200 dark:bg-bark-700 dark:hover:bg-bark-600 text-foreground text-center font-medium rounded-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-bark-800"
 					>
 						Manage Posts
 					</a>
 
 					<button
 						onclick={onClose}
-						class="flex-1 px-4 py-2 border border-cream-300 dark:border-bark-600 hover:bg-cream-50 dark:hover:bg-bark-700 text-foreground font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-bark-800"
+						class="flex-1 px-4 py-2 border border-cream-300 dark:border-bark-600 hover:bg-cream-50 dark:hover:bg-bark-700 text-foreground font-medium rounded-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-bark-800"
 					>
 						Cancel
 					</button>

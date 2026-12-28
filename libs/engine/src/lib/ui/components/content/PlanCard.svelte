@@ -61,7 +61,7 @@
 		<ul class="space-y-3 mb-6 flex-1">
 			{#each features as feature}
 				<li class="flex items-start gap-2 text-sm text-bark-600 dark:text-cream-400">
-					<Icons name="check" size="sm" class="text-grove-500 mt-0.5 flex-shrink-0" />
+					<Icons name="check" size="sm" class="text-grove-500 mt-0.5 shrink-0" />
 					<span>{feature}</span>
 				</li>
 			{/each}

@@ -63,7 +63,7 @@
 						class="flex items-center gap-3 p-2 rounded-md hover:bg-surface transition-colors group"
 					>
 						<div
-							class="w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors"
+							class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
 							class:border-primary={item.completed}
 							class:bg-primary={item.completed}
 							class:border-default={!item.completed}
@@ -85,7 +85,7 @@
 				{:else}
 					<div class="flex items-center gap-3 p-2">
 						<div
-							class="w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0"
+							class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
 							class:border-primary={item.completed}
 							class:bg-primary={item.completed}
 							class:border-default={!item.completed}

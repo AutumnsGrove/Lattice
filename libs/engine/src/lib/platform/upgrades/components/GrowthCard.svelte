@@ -71,7 +71,7 @@
 <div
 	class="
     relative flex flex-col h-full p-5 rounded-lg
-    bg-white/60 dark:bg-grove-950/20 backdrop-blur-sm
+    bg-white/60 dark:bg-grove-950/20 backdrop-blur-xs
     border transition-all duration-200
     {isCurrent ? 'border-accent/50 bg-accent/5' : 'border-border/40'}
     {isNext ? 'ring-2 ring-accent/30 scale-[1.02]' : ''}
@@ -99,7 +99,7 @@
 	<!-- Header -->
 	<div class="flex items-center gap-3 mb-3">
 		<div
-			class="flex-shrink-0 w-10 h-10 rounded-full bg-grove-100/50 dark:bg-grove-900/30 flex items-center justify-center"
+			class="shrink-0 w-10 h-10 rounded-full bg-grove-100/50 dark:bg-grove-900/30 flex items-center justify-center"
 		>
 			<IconComponent class="w-5 h-5 text-grove-600 dark:text-grove-400" />
 		</div>
@@ -128,7 +128,7 @@
 		<ul class="flex-1 space-y-1.5 mb-4 text-sm">
 			{#each showAllFeatures ? features : features.slice(0, 4) as feature}
 				<li class="flex items-center gap-1.5 text-foreground-muted">
-					<stateIcons.check class="w-3.5 h-3.5 text-accent flex-shrink-0" />
+					<stateIcons.check class="w-3.5 h-3.5 text-accent shrink-0" />
 					<span class={showAllFeatures ? "" : "truncate"}>{feature}</span>
 				</li>
 			{/each}

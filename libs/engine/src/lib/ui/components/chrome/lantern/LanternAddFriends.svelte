@@ -90,7 +90,7 @@
 		<input
 			bind:this={searchInput}
 			type="text"
-			class="w-full py-2 px-3 rounded-lg border border-default bg-surface text-foreground text-sm outline-none transition-colors focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/50"
+			class="w-full py-2 px-3 rounded-lg border border-default bg-surface text-foreground text-sm outline-hidden transition-colors focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/50"
 			placeholder="Search groves..."
 			value={lanternStore.searchQuery}
 			oninput={handleInput}
