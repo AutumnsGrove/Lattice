@@ -641,7 +641,7 @@
 			<GlassCard variant="accent" class="p-6 border-2 border-warning/60 dark:border-warning/40">
 				<div class="flex items-start gap-3 mb-4">
 					<div
-						class="flex-shrink-0 w-10 h-10 rounded-full bg-surface-subtle flex items-center justify-center"
+						class="shrink-0 w-10 h-10 rounded-full bg-surface-subtle flex items-center justify-center"
 					>
 						<svg class="w-5 h-5 text-warning" viewBox="0 0 20 20" fill="currentColor">
 							<path
@@ -704,7 +704,7 @@
 					<div class="space-y-6">
 						<!-- Context summary -->
 						<div
-							class="bg-gradient-to-r from-grove-50 to-domain-50 p-4 rounded-lg border border-grove-200"
+							class="bg-linear-to-r from-grove-50 to-domain-50 p-4 rounded-lg border border-grove-200"
 						>
 							<div class="flex items-center justify-between">
 								<div>
@@ -731,10 +731,10 @@
 						<!-- Questions -->
 						<div class="space-y-5">
 							{#each followupQuiz.questions as question, idx}
-								<div class="bg-surface-elevated p-4 rounded-lg border border-grove-100 shadow-sm">
+								<div class="bg-surface-elevated p-4 rounded-lg border border-grove-100 shadow-xs">
 									<div class="flex items-start gap-3 mb-3">
 										<div
-											class="flex-shrink-0 w-6 h-6 rounded-full bg-domain-100 text-domain-700 text-xs font-sans font-bold flex items-center justify-center"
+											class="shrink-0 w-6 h-6 rounded-full bg-domain-100 text-domain-700 text-xs font-sans font-bold flex items-center justify-center"
 										>
 											{idx + 1}
 										</div>
@@ -789,7 +789,7 @@
 														}
 													}}
 													class="px-3 py-2 rounded-lg text-sm font-sans transition-all {selected
-														? 'bg-domain-100 text-domain-700 border-2 border-domain-300 shadow-sm'
+														? 'bg-domain-100 text-domain-700 border-2 border-domain-300 shadow-xs'
 														: 'bg-bark/5 text-foreground-muted border border-transparent hover:bg-bark/10 dark:hover:bg-surface-elevated/10 hover:border-bark/20'}"
 												>
 													{opt.label}
