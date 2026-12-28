@@ -191,7 +191,7 @@
 	.following-title {
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		margin: 0;
 		display: flex;
 		align-items: center;
@@ -204,7 +204,7 @@
 		padding: 0.0625rem 0.375rem;
 		border-radius: 9999px;
 		background: var(--grove-accent-25, rgba(0, 0, 0, 0.08));
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.tabs {
@@ -225,7 +225,7 @@
 		border: none;
 		border-radius: 0.375rem;
 		background: transparent;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		font-size: 0.75rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -235,26 +235,26 @@
 	}
 
 	.tab:hover {
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.tab.active {
-		background: hsl(var(--background, 0 0% 100%));
-		color: hsl(var(--foreground));
+		background: var(--background, oklch(100% 0 0));
+		color: var(--foreground);
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 	}
 
 	.people-count {
 		font-size: 0.625rem;
 		font-weight: 600;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 	}
 
 	.empty-link {
 		margin-top: 0.5rem;
 		border: none;
 		background: transparent;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		font-size: 0.75rem;
 		text-decoration: underline;
 		cursor: pointer;
@@ -270,13 +270,13 @@
 		border: none;
 		border-radius: 0.375rem;
 		background: transparent;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		cursor: pointer;
 		transition: color 0.15s ease;
 	}
 
 	.icon-btn:hover {
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.feed-list {
@@ -305,16 +305,16 @@
 		padding: 0.375rem 0.5rem;
 		border-radius: 0.375rem;
 		text-decoration: none;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.feed-link:hover {
-		background: hsl(var(--surface-hover, 0 0% 96%));
+		background: var(--surface-hover, oklch(96.96% 0 0));
 	}
 
 	.feed-grove {
 		font-size: 0.6875rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		line-height: 1;
 	}
 
@@ -328,7 +328,7 @@
 
 	.feed-date {
 		font-size: 0.6875rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		line-height: 1;
 	}
 
@@ -340,13 +340,13 @@
 		min-height: 44px;
 		border: none;
 		background: transparent;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		cursor: pointer;
 		border-radius: 0.375rem;
 	}
 
 	.unfollow-btn:hover:not(:disabled) {
-		color: hsl(var(--destructive, 0 84% 60%));
+		color: var(--destructive, oklch(63.56% 0.208 25.4));
 	}
 
 	.unfollow-btn:disabled {
@@ -356,7 +356,7 @@
 
 	.following-empty {
 		text-align: center;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		padding: 0.75rem 0.25rem;
 	}
 
@@ -371,7 +371,7 @@
 
 	.following-status {
 		font-size: 0.8125rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		display: flex;
 		align-items: center;
 		gap: 0.375rem;
@@ -381,7 +381,7 @@
 	.following-error {
 		margin: 0;
 		font-size: 0.75rem;
-		color: hsl(var(--destructive, 0 84% 60%));
+		color: var(--destructive, oklch(63.56% 0.208 25.4));
 	}
 
 	.spinner {

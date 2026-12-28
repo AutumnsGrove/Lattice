@@ -50,8 +50,8 @@
 
 The engine has **two parallel CSS variable systems** loaded in order by `+layout.svelte`:
 
-1. **`app.css`** (via Tailwind directives) — shadcn-style HSL system (`--primary`, `--foreground`, `--border`). Values are bare HSL channels, used as `hsl(var(--primary))`.
-2. **`tokens.css`** (`libs/engine/src/lib/styles/tokens.css`) — Grove's full semantic token system (`--color-text`, `--color-border`, `--glass-bg`, `--grove-overlay-*`, etc.). Values are complete color expressions.
+1. **`app.css`** (via Tailwind directives) — shadcn-shaped roles (`--primary`, `--foreground`, `--border`). Values are full `oklch()` colours, used directly as `var(--primary)`.
+2. **`tokens.css`** (`libs/engine/src/lib/styles/tokens.css`) — Grove's full semantic token system (`--color-text`, `--color-border`, `--glass-bg`, `--grove-overlay-*`, etc.). Values are complete colour expressions too — `oklch()` for solids, `color-mix()` for soft/alpha variants.
 
 **tokens.css loads after app.css**, so it wins the cascade for any shared names. Do NOT add aliases to `app.css` for variables that `tokens.css` already defines — they'll be overridden silently.
 

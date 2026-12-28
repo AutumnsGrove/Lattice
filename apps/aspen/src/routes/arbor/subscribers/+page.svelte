@@ -344,7 +344,7 @@
 	.reply-error {
 		margin-top: 0.75rem;
 		font-size: 0.875rem;
-		color: hsl(var(--destructive, 0 84% 60%));
+		color: var(--destructive, oklch(63.56% 0.208 25.4));
 	}
 
 	.empty-hint {

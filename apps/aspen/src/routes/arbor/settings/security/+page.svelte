@@ -226,33 +226,33 @@
 		border-color: var(--color-primary);
 		background: linear-gradient(
 			135deg,
-			hsl(var(--primary-color) / 0.08) 0%,
-			hsl(var(--primary-color) / 0.03) 100%
+			color-mix(in srgb, var(--primary-color) 8%, transparent) 0%,
+			color-mix(in srgb, var(--primary-color) 3%, transparent) 100%
 		);
 		box-shadow:
-			0 0 0 1px hsl(var(--primary-color) / 0.1),
-			0 0 20px hsl(var(--primary-color) / 0.1);
+			0 0 0 1px color-mix(in srgb, var(--primary-color) 10%, transparent),
+			0 0 20px color-mix(in srgb, var(--primary-color) 10%, transparent);
 		animation: session-glow 3s ease-in-out infinite;
 	}
 	:global(.dark) .session-card.current {
 		border-color: var(--color-primary-light);
 		background: linear-gradient(
 			135deg,
-			hsl(var(--primary-color) / 0.12) 0%,
-			hsl(var(--primary-color) / 0.05) 100%
+			color-mix(in srgb, var(--primary-color) 12%, transparent) 0%,
+			color-mix(in srgb, var(--primary-color) 5%, transparent) 100%
 		);
 	}
 	@keyframes session-glow {
 		0%,
 		100% {
 			box-shadow:
-				0 0 0 1px hsl(var(--primary-color) / 0.1),
-				0 0 20px hsl(var(--primary-color) / 0.1);
+				0 0 0 1px color-mix(in srgb, var(--primary-color) 10%, transparent),
+				0 0 20px color-mix(in srgb, var(--primary-color) 10%, transparent);
 		}
 		50% {
 			box-shadow:
-				0 0 0 1px hsl(var(--primary-color) / 0.15),
-				0 0 25px hsl(var(--primary-color) / 0.15);
+				0 0 0 1px color-mix(in srgb, var(--primary-color) 15%, transparent),
+				0 0 25px color-mix(in srgb, var(--primary-color) 15%, transparent);
 		}
 	}
 	.session-card.revoking {
@@ -270,7 +270,7 @@
 		background: linear-gradient(
 			135deg,
 			var(--color-surface-elevated) 0%,
-			hsl(var(--primary-color) / 0.08) 100%
+			color-mix(in srgb, var(--primary-color) 8%, transparent) 100%
 		);
 		color: var(--color-primary);
 		flex-shrink: 0;

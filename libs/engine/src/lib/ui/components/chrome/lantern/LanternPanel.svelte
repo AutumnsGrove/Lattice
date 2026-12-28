@@ -364,7 +364,7 @@
 		.identity-column {
 			width: 100%;
 			border-left: none;
-			border-top: 1px solid hsl(var(--border));
+			border-top: 1px solid var(--border);
 			padding-left: 0;
 			padding-top: 0.75rem;
 		}

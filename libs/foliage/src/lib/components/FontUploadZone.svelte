@@ -249,7 +249,7 @@
 	}
 
 	.upload-icon.success {
-		color: hsl(var(--success));
+		color: var(--success);
 	}
 
 	.upload-icon.error {

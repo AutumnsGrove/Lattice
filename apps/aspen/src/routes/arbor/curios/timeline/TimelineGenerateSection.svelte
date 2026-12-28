@@ -205,7 +205,7 @@
 	}
 
 	.required {
-		color: hsl(var(--destructive));
+		color: var(--destructive);
 	}
 
 	.field-input {
@@ -224,7 +224,7 @@
 	.field-input:focus {
 		outline: none;
 		border-color: var(--color-primary);
-		box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.15);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-rgb) 15%, transparent);
 	}
 
 	.field-input:disabled {
@@ -287,7 +287,7 @@
 	}
 
 	.stat-failed {
-		color: hsl(var(--destructive));
+		color: var(--destructive);
 	}
 
 	.stat-cost {
@@ -305,9 +305,9 @@
 	}
 
 	.alert-error {
-		background: hsl(var(--destructive) / 0.1);
-		border: 1px solid hsl(var(--destructive) / 0.2);
-		color: hsl(var(--destructive));
+		background: color-mix(in srgb, var(--destructive) 10%, transparent);
+		border: 1px solid color-mix(in srgb, var(--destructive) 20%, transparent);
+		color: var(--destructive);
 	}
 
 	.alert-success {

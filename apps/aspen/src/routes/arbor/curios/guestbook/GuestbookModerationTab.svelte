@@ -94,8 +94,8 @@
 	.action-btn { display: flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem; border: 1px solid var(--color-border, #e5e7eb); border-radius: 0.5rem; background: transparent; cursor: pointer; font-size: 0.8rem; transition: all 0.2s ease; }
 	.action-btn.approve { color: var(--grove-accent); }
 	.action-btn.approve:hover { background: var(--grove-accent-10); border-color: var(--grove-accent); }
-	.action-btn.delete { color: hsl(var(--destructive)); }
-	.action-btn.delete:hover { background: hsl(var(--destructive) / 0.1); border-color: hsl(var(--destructive)); }
+	.action-btn.delete { color: var(--destructive); }
+	.action-btn.delete:hover { background: color-mix(in srgb, var(--destructive) 10%, transparent); border-color: var(--destructive); }
 	:global(.dark) .action-btn.approve:hover { background: rgb(6 78 59 / 0.3); }
 	:global(.dark) .action-btn.delete:hover { background: rgb(127 29 29 / 0.3); }
 

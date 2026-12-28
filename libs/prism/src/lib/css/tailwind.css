@@ -8,7 +8,7 @@
  *   @import '@autumnsgrove/prism/css';
  *   @import '@autumnsgrove/prism/tailwind.css';
  *
- * The colour layer is `@theme inline` on purpose: it inlines rgb(var(--grove-500))
+ * The colour layer is `@theme inline` on purpose: it inlines var(--grove-500)
  * into each utility instead of copying the value into :root, so a scoped palette
  * (.theme-aspen, .theme-amber, .dark) still changes what the utility renders.
  */
@@ -21,104 +21,104 @@
 
 @theme inline {
 	/* ── palette & semantic colours ─────────────────────────────── */
-	--color-grove-50: rgb(var(--grove-50));
-	--color-grove-100: rgb(var(--grove-100));
-	--color-grove-200: rgb(var(--grove-200));
-	--color-grove-300: rgb(var(--grove-300));
-	--color-grove-400: rgb(var(--grove-400));
-	--color-grove-500: rgb(var(--grove-500));
-	--color-grove-600: rgb(var(--grove-600));
-	--color-grove-700: rgb(var(--grove-700));
-	--color-grove-800: rgb(var(--grove-800));
-	--color-grove-900: rgb(var(--grove-900));
-	--color-grove-950: rgb(var(--grove-950));
-	--color-cream-50: rgb(var(--cream-50));
-	--color-cream-100: rgb(var(--cream-100));
-	--color-cream-200: rgb(var(--cream-200));
-	--color-cream-300: rgb(var(--cream-300));
-	--color-cream-400: rgb(var(--cream-400));
-	--color-cream-500: rgb(var(--cream-500));
-	--color-cream: rgb(var(--cream-50));
-	--color-bark-50: rgb(var(--bark-50));
-	--color-bark-100: rgb(var(--bark-100));
-	--color-bark-200: rgb(var(--bark-200));
-	--color-bark-300: rgb(var(--bark-300));
-	--color-bark-400: rgb(var(--bark-400));
-	--color-bark-500: rgb(var(--bark-500));
-	--color-bark-600: rgb(var(--bark-600));
-	--color-bark-700: rgb(var(--bark-700));
-	--color-bark-800: rgb(var(--bark-800));
-	--color-bark-900: rgb(var(--bark-900));
-	--color-bark-950: rgb(var(--bark-950));
-	--color-bark: rgb(var(--bark-900));
-	--color-neutral-50: #fafaf9;
-	--color-neutral-100: #f5f5f4;
-	--color-neutral-200: #e7e5e4;
-	--color-neutral-300: #d6d3d1;
-	--color-neutral-400: #a8a29e;
-	--color-neutral-500: #78716c;
-	--color-neutral-600: #57534e;
-	--color-neutral-700: #44403c;
-	--color-neutral-800: #292524;
-	--color-neutral-900: #1c1917;
-	--color-neutral-950: #0c0a09;
-	--color-primary: rgb(var(--grove-600));
-	--color-primary-foreground: #ffffff;
-	--color-secondary: rgb(var(--cream-500));
-	--color-secondary-foreground: rgb(var(--bark-900));
-	--color-background: rgb(var(--cream-50));
-	--color-foreground: rgb(var(--bark-900));
-	--color-foreground-muted: rgb(var(--bark-700));
-	--color-foreground-subtle: rgb(var(--bark-600));
-	--color-foreground-faint: hsl(var(--foreground-faint, 25 15% 62%));
-	--color-muted: rgb(var(--cream-300));
-	--color-muted-foreground: rgb(var(--bark-700));
+	--color-grove-50: var(--grove-50);
+	--color-grove-100: var(--grove-100);
+	--color-grove-200: var(--grove-200);
+	--color-grove-300: var(--grove-300);
+	--color-grove-400: var(--grove-400);
+	--color-grove-500: var(--grove-500);
+	--color-grove-600: var(--grove-600);
+	--color-grove-700: var(--grove-700);
+	--color-grove-800: var(--grove-800);
+	--color-grove-900: var(--grove-900);
+	--color-grove-950: var(--grove-950);
+	--color-cream-50: var(--cream-50);
+	--color-cream-100: var(--cream-100);
+	--color-cream-200: var(--cream-200);
+	--color-cream-300: var(--cream-300);
+	--color-cream-400: var(--cream-400);
+	--color-cream-500: var(--cream-500);
+	--color-cream: var(--cream-50);
+	--color-bark-50: var(--bark-50);
+	--color-bark-100: var(--bark-100);
+	--color-bark-200: var(--bark-200);
+	--color-bark-300: var(--bark-300);
+	--color-bark-400: var(--bark-400);
+	--color-bark-500: var(--bark-500);
+	--color-bark-600: var(--bark-600);
+	--color-bark-700: var(--bark-700);
+	--color-bark-800: var(--bark-800);
+	--color-bark-900: var(--bark-900);
+	--color-bark-950: var(--bark-950);
+	--color-bark: var(--bark-900);
+	--color-neutral-50: oklch(98.48% 0.001 106.4);
+	--color-neutral-100: oklch(96.99% 0.001 106.4);
+	--color-neutral-200: oklch(92.32% 0.003 48.7);
+	--color-neutral-300: oklch(86.87% 0.004 56.4);
+	--color-neutral-400: oklch(71.61% 0.009 56.3);
+	--color-neutral-500: oklch(55.34% 0.012 58.1);
+	--color-neutral-600: oklch(44.44% 0.01 73.6);
+	--color-neutral-700: oklch(37.41% 0.009 67.6);
+	--color-neutral-800: oklch(26.85% 0.006 34.3);
+	--color-neutral-900: oklch(21.61% 0.006 56);
+	--color-neutral-950: oklch(14.69% 0.004 49.2);
+	--color-primary: var(--grove-600);
+	--color-primary-foreground: oklch(100% 0 0);
+	--color-secondary: var(--cream-500);
+	--color-secondary-foreground: var(--bark-900);
+	--color-background: var(--cream-50);
+	--color-foreground: var(--bark-900);
+	--color-foreground-muted: var(--bark-700);
+	--color-foreground-subtle: var(--bark-600);
+	--color-foreground-faint: var(--foreground-faint, oklch(70.3% 0.027 57.8));
+	--color-muted: var(--cream-300);
+	--color-muted-foreground: var(--bark-700);
 	--color-accent: var(--grove-accent-10);
 	--color-accent-foreground: var(--grove-accent-dark);
 	--color-accent-muted: var(--grove-accent-dark);
 	--color-accent-subtle: var(--grove-accent-8);
-	--color-surface: hsl(var(--surface, 0 0% 100%));
-	--color-surface-hover: hsl(var(--surface-hover, 30 10% 96%));
-	--color-surface-elevated: hsl(var(--surface-elevated, 0 0% 100%));
-	--color-surface-subtle: hsl(var(--surface-subtle, 30 15% 97%));
-	--color-surface-alt: hsl(var(--surface-alt, 30 10% 95%));
-	--color-card: hsl(var(--card, 0 0% 100%));
-	--color-card-foreground: hsl(var(--card-foreground, 0 0% 20%));
-	--color-popover: hsl(var(--popover, 0 0% 100%));
-	--color-popover-foreground: hsl(var(--popover-foreground, 0 0% 20%));
-	--color-divider: rgb(var(--cream-200));
-	--color-error: hsl(var(--error, 0 72% 51%));
-	--color-error-foreground: hsl(var(--error-foreground, 0 70% 30%));
-	--color-error-bg: hsl(var(--error-bg, 0 86% 97%));
-	--color-error-muted: hsl(var(--error-muted, 0 84% 60%));
-	--color-warning: hsl(var(--warning, 38 92% 50%));
-	--color-warning-foreground: hsl(var(--warning-foreground, 38 92% 20%));
-	--color-warning-bg: hsl(var(--warning-bg, 48 96% 95%));
-	--color-warning-muted: hsl(var(--warning-muted, 45 93% 47%));
-	--color-success: hsl(var(--success, 160 84% 39%));
-	--color-success-foreground: hsl(var(--success-foreground, 160 84% 15%));
-	--color-success-bg: hsl(var(--success-bg, 152 76% 95%));
-	--color-success-muted: hsl(var(--success-muted, 160 60% 45%));
-	--color-info: hsl(var(--info, 217 91% 60%));
-	--color-info-foreground: hsl(var(--info-foreground, 217 91% 20%));
-	--color-info-bg: hsl(var(--info-bg, 214 95% 96%));
-	--color-info-muted: hsl(var(--info-muted, 217 70% 55%));
-	--color-default: hsl(var(--default, 0 0% 88%));
-	--color-subtle: hsl(var(--subtle, 0 0% 92%));
-	--color-destructive: #dc2626;
-	--color-destructive-foreground: #ffffff;
-	--color-border: rgb(var(--cream-200));
-	--color-input: rgb(var(--cream-200));
-	--color-ring: rgb(var(--grove-500));
-	--color-lang-typescript: #60a5fa;
-	--color-lang-svelte: #ef4444;
-	--color-lang-python: #fbbf24;
-	--color-lang-go: #22d3ee;
-	--color-lang-sql: #b87333;
-	--color-lang-javascript: #a3e635;
-	--color-lang-css: #a78bfa;
-	--color-lang-shell: #9ca3af;
-	--color-lang-tsx: #fb923c;
+	--color-surface: var(--surface, oklch(100% 0 0));
+	--color-surface-hover: var(--surface-hover, oklch(97% 0.002 67.8));
+	--color-surface-elevated: var(--surface-elevated, oklch(100% 0 0));
+	--color-surface-subtle: var(--surface-subtle, oklch(97.77% 0.002 67.8));
+	--color-surface-alt: var(--surface-alt, oklch(96.25% 0.002 67.8));
+	--color-card: var(--card, oklch(100% 0 0));
+	--color-card-foreground: var(--card-foreground, oklch(32.11% 0 0));
+	--color-popover: var(--popover, oklch(100% 0 0));
+	--color-popover-foreground: var(--popover-foreground, oklch(32.11% 0 0));
+	--color-divider: var(--cream-200);
+	--color-error: var(--error, oklch(57.86% 0.214 27.2));
+	--color-error-foreground: var(--error-foreground, oklch(39.56% 0.142 26.7));
+	--color-error-bg: var(--error-bg, oklch(96.78% 0.014 17.4));
+	--color-error-muted: var(--error-muted, oklch(63.56% 0.208 25.4));
+	--color-warning: var(--warning, oklch(76.97% 0.165 70.6));
+	--color-warning-foreground: var(--warning-foreground, oklch(39.98% 0.083 73.5));
+	--color-warning-bg: var(--warning-bg, oklch(98.25% 0.026 95.3));
+	--color-warning-muted: var(--warning-muted, oklch(78.58% 0.16 85.3));
+	--color-success: var(--success, oklch(69.02% 0.148 162.4));
+	--color-success-foreground: var(--success-foreground, oklch(35.19% 0.071 164.3));
+	--color-success-bg: var(--success-bg, oklch(97.42% 0.024 166.2));
+	--color-success-muted: var(--success-muted, oklch(69.83% 0.134 165.5));
+	--color-info: var(--info, oklch(62.61% 0.186 259.6));
+	--color-info-foreground: var(--info-foreground, oklch(29.41% 0.109 259.9));
+	--color-info-bg: var(--info-bg, oklch(96.26% 0.017 255));
+	--color-info-muted: var(--info-muted, oklch(58.86% 0.164 259.5));
+	--color-default: var(--default, oklch(90.79% 0 0));
+	--color-subtle: var(--subtle, oklch(93.89% 0 0));
+	--color-destructive: oklch(57.71% 0.215 27.3);
+	--color-destructive-foreground: oklch(100% 0 0);
+	--color-border: var(--cream-200);
+	--color-input: var(--cream-200);
+	--color-ring: var(--grove-500);
+	--color-lang-typescript: oklch(71.37% 0.143 254.6);
+	--color-lang-svelte: oklch(63.68% 0.208 25.3);
+	--color-lang-python: oklch(83.69% 0.164 84.4);
+	--color-lang-go: oklch(79.71% 0.134 211.5);
+	--color-lang-sql: oklch(61.8% 0.117 60.4);
+	--color-lang-javascript: oklch(84.93% 0.207 128.8);
+	--color-lang-css: oklch(70.9% 0.159 293.5);
+	--color-lang-shell: oklch(71.37% 0.019 261.3);
+	--color-lang-tsx: oklch(75.76% 0.159 55.9);
 }
 
 @theme {
@@ -255,65 +255,79 @@
 @utility shadow-grove-sm {
 	--tw-shadow: var(--shadow-grove-sm);
 	box-shadow:
-		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-inset-ring-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-offset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-shadow, 0 0 oklch(0% 0 0 / 0)), var(--tw-shadow);
 }
 
 @utility shadow-grove {
 	--tw-shadow: var(--shadow-grove);
 	box-shadow:
-		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-inset-ring-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-offset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-shadow, 0 0 oklch(0% 0 0 / 0)), var(--tw-shadow);
 }
 
 @utility shadow-grove-md {
 	--tw-shadow: var(--shadow-grove-md);
 	box-shadow:
-		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-inset-ring-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-offset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-shadow, 0 0 oklch(0% 0 0 / 0)), var(--tw-shadow);
 }
 
 @utility shadow-grove-lg {
 	--tw-shadow: var(--shadow-grove-lg);
 	box-shadow:
-		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-inset-ring-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-offset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-shadow, 0 0 oklch(0% 0 0 / 0)), var(--tw-shadow);
 }
 
 @utility shadow-grove-xl {
 	--tw-shadow: var(--shadow-grove-xl);
 	box-shadow:
-		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-inset-ring-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-offset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-shadow, 0 0 oklch(0% 0 0 / 0)), var(--tw-shadow);
 }
 
 @utility shadow-grove-inner {
 	--tw-shadow: var(--shadow-grove-inner);
 	box-shadow:
-		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-inset-ring-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-offset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-shadow, 0 0 oklch(0% 0 0 / 0)), var(--tw-shadow);
 }
 
 @utility shadow-grove-glow {
 	--tw-shadow: var(--shadow-grove-glow);
 	box-shadow:
-		var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-		var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		var(--tw-inset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-inset-ring-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-offset-shadow, 0 0 oklch(0% 0 0 / 0)),
+		var(--tw-ring-shadow, 0 0 oklch(0% 0 0 / 0)), var(--tw-shadow);
 }
 
 @utility focus-grove {
 	&:focus {
 		outline: none;
 		box-shadow:
-			0 0 0 2px rgb(var(--cream-50)),
-			0 0 0 4px rgb(var(--grove-500));
+			0 0 0 2px var(--cream-50),
+			0 0 0 4px var(--grove-500);
 	}
 }
 
 @utility focus-grove-inset {
 	&:focus {
 		outline: none;
-		box-shadow: inset 0 0 0 2px rgb(var(--grove-500));
+		box-shadow: inset 0 0 0 2px var(--grove-500);
 	}
 }
 
@@ -503,14 +517,14 @@
 @layer components {
 	/* The old v3 preset's addComponents block, with theme() lookups resolved. */
 	.grove-prose {
-		color: rgb(var(--bark-900));
+		color: var(--bark-900);
 		font-size: 1rem;
 		line-height: 1.75;
 	}
 	.grove-prose :is(h1, h2, h3, h4, h5, h6) {
 		font-family: Georgia, Cambria, "Times New Roman", Times, serif;
 		font-weight: 400;
-		color: rgb(var(--bark-900));
+		color: var(--bark-900);
 	}
 	.grove-prose h1 {
 		font-size: 2.5rem;
@@ -533,32 +547,32 @@
 		margin-bottom: 1.25rem;
 	}
 	.grove-prose a {
-		color: rgb(var(--grove-600));
+		color: var(--grove-600);
 		text-decoration: underline;
-		text-decoration-color: rgb(var(--grove-300));
+		text-decoration-color: var(--grove-300);
 		text-underline-offset: 2px;
 		transition: all 200ms;
 	}
 	.grove-prose a:hover {
-		color: rgb(var(--grove-700));
-		text-decoration-color: rgb(var(--grove-500));
+		color: var(--grove-700);
+		text-decoration-color: var(--grove-500);
 	}
 	.grove-prose blockquote {
-		border-left: 3px solid rgb(var(--grove-300));
+		border-left: 3px solid var(--grove-300);
 		padding-left: 1.25rem;
 		font-style: italic;
-		color: rgb(var(--bark-700));
+		color: var(--bark-700);
 	}
 	.grove-prose code {
-		background-color: rgb(var(--cream-300));
+		background-color: var(--cream-300);
 		padding: 0.125rem 0.375rem;
 		border-radius: 0.25rem;
 		font-size: 0.875em;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 	}
 	.grove-prose pre {
-		background-color: rgb(var(--bark-900));
-		color: rgb(var(--cream-100));
+		background-color: var(--bark-900);
+		color: var(--cream-100);
 		padding: 1rem 1.25rem;
 		border-radius: 0.75rem;
 		overflow: auto;
@@ -583,7 +597,7 @@
 		list-style-type: decimal;
 	}
 	.grove-prose hr {
-		border-color: rgb(var(--cream-400));
+		border-color: var(--cream-400);
 		margin-top: 2rem;
 		margin-bottom: 2rem;
 	}
@@ -597,11 +611,11 @@
 	}
 	.grove-prose :is(th, td) {
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid rgb(var(--cream-400));
+		border-bottom: 1px solid var(--cream-400);
 		text-align: left;
 	}
 	.grove-prose th {
 		font-weight: 600;
-		background-color: rgb(var(--cream-200));
+		background-color: var(--cream-200);
 	}
 }

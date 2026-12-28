@@ -803,7 +803,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
-		color: hsl(var(--warning));
+		color: var(--warning);
 		margin-bottom: 0.75rem;
 	}
 	.warning-list {
@@ -855,10 +855,10 @@
 	}
 	.domain-cta:hover {
 		border-color: var(--color-primary);
-		background: hsl(var(--primary-color) / 0.03);
+		background: color-mix(in srgb, var(--primary-color) 3%, transparent);
 	}
 	:global(.dark) .domain-cta:hover {
-		background: hsl(var(--primary-color) / 0.05);
+		background: color-mix(in srgb, var(--primary-color) 5%, transparent);
 	}
 	.domain-cta__inner {
 		display: flex;

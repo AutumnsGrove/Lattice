@@ -564,7 +564,8 @@
 	.field-textarea:focus {
 		outline: none;
 		border-color: var(--color-accent);
-		box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb, 22, 163, 74), 0.15);
+		box-shadow: 0 0 0 3px
+			color-mix(in srgb, var(--color-accent-rgb, oklch(62.71% 0.17 149.2)) 15%, transparent);
 	}
 
 	.field-input::placeholder,

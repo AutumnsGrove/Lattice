@@ -104,7 +104,7 @@
 	.step-btn:hover:not(:disabled),
 	.step-btn:focus-visible {
 		border-color: var(--color-primary);
-		background: hsl(var(--primary-color) / 0.08);
+		background: color-mix(in srgb, var(--primary-color) 8%, transparent);
 	}
 	.step-btn:disabled {
 		opacity: 0.4;

@@ -457,7 +457,7 @@
 		border-radius: 0.5rem;
 		font-size: 0.9rem;
 		color: var(--color-foreground);
-		background: rgb(var(--cream));
+		background: var(--cream);
 		transition: border-color 0.2s ease;
 		font-family: inherit;
 		width: 100%;
@@ -495,7 +495,7 @@
 		padding: 0.625rem 0.75rem;
 		border: 1px solid var(--color-border);
 		border-radius: 0.5rem;
-		background: rgb(var(--cream));
+		background: var(--cream);
 		cursor: pointer;
 		font-size: 1.1rem;
 		min-height: 2.5rem;
@@ -515,7 +515,7 @@
 		grid-template-columns: repeat(6, 1fr);
 		gap: 0.25rem;
 		padding: 0.75rem;
-		background: rgb(var(--cream));
+		background: var(--cream);
 		border: 1px solid var(--color-border);
 		border-radius: 0.75rem;
 		box-shadow:
@@ -540,7 +540,7 @@
 	}
 
 	.emoji-option:hover {
-		background: rgb(var(--cream-200));
+		background: var(--cream-200);
 		transform: scale(1.2);
 	}
 
@@ -759,7 +759,7 @@
 	.color-swatch.active {
 		border-color: var(--color-foreground);
 		box-shadow:
-			0 0 0 2px rgb(var(--cream)),
+			0 0 0 2px var(--cream),
 			0 0 0 4px var(--swatch-color);
 	}
 

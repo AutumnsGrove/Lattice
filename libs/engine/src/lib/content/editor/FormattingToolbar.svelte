@@ -256,11 +256,11 @@
 		background: color-mix(in srgb, var(--editor-accent, #8bc48b) 15%, transparent);
 	}
 	.toolbar-icon-btn.full-btn {
-		color: hsl(var(--info));
+		color: var(--info);
 	}
 	.toolbar-icon-btn.full-btn:hover {
-		color: hsl(var(--info-muted));
-		background: color-mix(in srgb, hsl(var(--info)) 10%, transparent);
+		color: var(--info-muted);
+		background: color-mix(in srgb, var(--info) 10%, transparent);
 	}
 	.toolbar-icon-btn.zen-btn {
 		color: #d4a5ff;
@@ -359,7 +359,7 @@
 		opacity: 0.4;
 	}
 	.status-saving {
-		color: hsl(var(--warning));
+		color: var(--warning);
 		animation: pulse 1s ease-in-out infinite;
 	}
 	.status-draft-saving {
@@ -371,11 +371,11 @@
 		font-weight: 500;
 	}
 	.status-draft-unsaved {
-		color: hsl(var(--warning-muted));
+		color: var(--warning-muted);
 		font-style: italic;
 	}
 	.status-server-syncing {
-		color: hsl(var(--info-muted));
+		color: var(--info-muted);
 		font-style: italic;
 	}
 	.status-server-synced {

@@ -926,7 +926,7 @@
 		display: block;
 		margin-top: 0.35rem;
 		font-size: 0.75rem;
-		color: hsl(var(--warning-foreground));
+		color: var(--warning-foreground);
 		transition: color 0.3s ease;
 	}
 	.char-count {
@@ -939,10 +939,10 @@
 		color: var(--accent-success);
 	}
 	.char-count.warning {
-		color: hsl(var(--warning-foreground));
+		color: var(--warning-foreground);
 	}
 	.form-input.char-warning {
-		border-color: hsl(var(--warning-foreground));
+		border-color: var(--warning-foreground);
 	}
 	.tags-preview {
 		display: flex;
@@ -952,7 +952,7 @@
 	}
 	.tag-preview {
 		padding: 0.2rem 0.6rem;
-		background: hsl(var(--success) / 0.7);
+		background: color-mix(in srgb, var(--success) 70%, transparent);
 		backdrop-filter: blur(4px);
 		color: white;
 		border-radius: 12px;
@@ -1024,8 +1024,8 @@
 	.toggle-vines-btn {
 		margin-top: 0.75rem;
 		padding: 0.5rem 1rem;
-		background: hsl(var(--success) / 0.1);
-		border: 1px solid hsl(var(--success) / 0.2);
+		background: color-mix(in srgb, var(--success) 10%, transparent);
+		border: 1px solid color-mix(in srgb, var(--success) 20%, transparent);
 		border-radius: var(--border-radius-button);
 		color: var(--color-primary);
 		font-size: 0.85rem;
@@ -1035,17 +1035,17 @@
 		align-self: flex-end;
 	}
 	.toggle-vines-btn:hover {
-		background: hsl(var(--success) / 0.18);
-		border-color: hsl(var(--success) / 0.35);
+		background: color-mix(in srgb, var(--success) 18%, transparent);
+		border-color: color-mix(in srgb, var(--success) 35%, transparent);
 	}
 	:global(.dark) .toggle-vines-btn {
-		background: hsl(var(--success) / 0.12);
-		border-color: hsl(var(--success) / 0.2);
-		color: hsl(var(--success));
+		background: color-mix(in srgb, var(--success) 12%, transparent);
+		border-color: color-mix(in srgb, var(--success) 20%, transparent);
+		color: var(--success);
 	}
 	:global(.dark) .toggle-vines-btn:hover {
-		background: hsl(var(--success) / 0.2);
-		border-color: hsl(var(--success) / 0.35);
+		background: color-mix(in srgb, var(--success) 20%, transparent);
+		border-color: color-mix(in srgb, var(--success) 35%, transparent);
 	}
 
 	.field-full {

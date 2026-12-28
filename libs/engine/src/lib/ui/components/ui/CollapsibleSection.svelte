@@ -65,16 +65,16 @@
 
 <style>
 	.collapsible-section {
-		border: 1px solid hsl(var(--border));
+		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		overflow: hidden;
 	}
 
 	.collapsible-trigger {
-		background: hsl(var(--background));
+		background: var(--background);
 	}
 
 	.collapsible-content {
-		background: hsl(var(--card));
+		background: var(--card);
 	}
 </style>

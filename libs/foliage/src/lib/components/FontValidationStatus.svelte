@@ -75,13 +75,13 @@
 	}
 
 	.validation-section.warning {
-		background: hsl(var(--warning-bg));
-		border-color: hsl(var(--warning));
+		background: var(--warning-bg);
+		border-color: var(--warning);
 	}
 
 	.validation-section.success {
-		background: hsl(var(--success-bg));
-		border-color: hsl(var(--success));
+		background: var(--success-bg);
+		border-color: var(--success);
 	}
 
 	.validation-title {
@@ -95,11 +95,11 @@
 	}
 
 	.validation-section.warning .validation-title {
-		color: hsl(var(--warning-foreground));
+		color: var(--warning-foreground);
 	}
 
 	.validation-section.success .validation-title {
-		color: hsl(var(--success-foreground));
+		color: var(--success-foreground);
 	}
 
 	.validation-message {
@@ -121,7 +121,7 @@
 	.validation-list li {
 		font-size: 0.875rem;
 		line-height: 1.5;
-		color: hsl(var(--warning-foreground));
+		color: var(--warning-foreground);
 		margin-bottom: 0.25rem;
 	}
 

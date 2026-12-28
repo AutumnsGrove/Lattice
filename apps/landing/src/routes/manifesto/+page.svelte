@@ -497,6 +497,6 @@
 	 * deep accent/surface backgrounds.
 	 */
 	:global(.text-warning) {
-		text-shadow: 0 0 20px hsl(var(--warning) / 0.15);
+		text-shadow: 0 0 20px color-mix(in srgb, var(--warning) 15%, transparent);
 	}
 </style>

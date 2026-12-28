@@ -243,7 +243,7 @@
 	.border-subtle { border-color: var(--color-border-subtle); }
 
 	.text-accent-muted { color: var(--color-accent-muted); }
-	.bg-accent-subtle\/20 { background-color: rgba(var(--color-accent-subtle), 0.2); }
+	.bg-accent-subtle\/20 { background-color: color-mix(in srgb, var(--color-accent-subtle) 20%, transparent); }
 }
 
 /* Frosted glass effect for content cards - universal across all Grove sites */

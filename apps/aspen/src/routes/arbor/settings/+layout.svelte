@@ -58,11 +58,11 @@
 	}
 	.settings-shared :global(.logo-toggle:has(input:checked)) {
 		border-color: var(--user-accent, var(--color-primary));
-		background: hsl(var(--primary-color) / 0.05);
+		background: color-mix(in srgb, var(--primary-color) 5%, transparent);
 	}
 	:global(.dark .settings-shared .logo-toggle:has(input:checked)) {
 		border-color: var(--color-primary-light);
-		background: hsl(var(--primary-color) / 0.1);
+		background: color-mix(in srgb, var(--primary-color) 10%, transparent);
 	}
 	.settings-shared :global(.logo-toggle input[type="checkbox"]) {
 		margin-top: 0.2rem;
@@ -118,7 +118,8 @@
 	.settings-shared :global(.canopy-input:focus) {
 		outline: none;
 		border-color: var(--user-accent, var(--color-primary));
-		box-shadow: 0 0 0 2px hsl(var(--primary-color, 145 63% 42%) / 0.15);
+		box-shadow: 0 0 0 2px
+			color-mix(in srgb, var(--primary-color, oklch(66.45% 0.161 152.2)) 15%, transparent);
 	}
 	.settings-shared :global(.canopy-input::placeholder) {
 		color: var(--color-text-subtle, var(--color-text-muted));

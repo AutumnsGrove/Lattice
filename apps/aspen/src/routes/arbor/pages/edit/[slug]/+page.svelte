@@ -565,21 +565,21 @@
 		user-select: none;
 	}
 	.status-badge.live {
-		background: hsl(var(--success) / 0.1);
-		color: hsl(var(--success));
-		border: 1px solid hsl(var(--success) / 0.3);
+		background: color-mix(in srgb, var(--success) 10%, transparent);
+		color: var(--success);
+		border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
 	}
 	:global(.dark) .status-badge.live {
-		background: hsl(var(--success) / 0.12);
-		color: hsl(var(--success) / 0.7);
-		border-color: hsl(var(--success) / 0.25);
+		background: color-mix(in srgb, var(--success) 12%, transparent);
+		color: color-mix(in srgb, var(--success) 70%, transparent);
+		border-color: color-mix(in srgb, var(--success) 25%, transparent);
 	}
 	.status-dot {
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
 		flex-shrink: 0;
-		background: hsl(var(--success));
+		background: var(--success);
 	}
 
 	/* More menu (overflow) */
@@ -621,16 +621,16 @@
 		background: var(--color-bg-secondary);
 	}
 	.menu-item.danger {
-		color: hsl(var(--destructive));
+		color: var(--destructive);
 	}
 	.menu-item.danger:hover {
-		background: hsl(var(--destructive) / 0.08);
+		background: color-mix(in srgb, var(--destructive) 8%, transparent);
 	}
 	:global(.dark) .menu-item.danger {
-		color: hsl(var(--destructive) / 0.7);
+		color: color-mix(in srgb, var(--destructive) 70%, transparent);
 	}
 	:global(.dark) .menu-item.danger:hover {
-		background: hsl(var(--destructive) / 0.1);
+		background: color-mix(in srgb, var(--destructive) 10%, transparent);
 	}
 
 	/* Editor Layout — vertical flow */

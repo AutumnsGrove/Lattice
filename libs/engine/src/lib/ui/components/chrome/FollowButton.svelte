@@ -153,7 +153,7 @@
 		top: calc(100% + 0.5rem);
 		left: 50%;
 		transform: translateX(-50%);
-		background: hsl(var(--destructive, 0 84% 60%));
+		background: var(--destructive, oklch(63.56% 0.208 25.4));
 		color: white;
 		padding: 0.375rem 0.75rem;
 		border-radius: 0.5rem;
