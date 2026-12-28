@@ -14,7 +14,7 @@
 
 **Before using ANY Tailwind color class, verify it exists in the Grove design system.** LLMs frequently hallucinate class names that look right but aren't defined.
 
-**Valid Grove color families** (defined in `tailwind.preset.js`):
+**Valid Grove color families** (defined in prism's `tailwind.css` layer):
 
 | Token         | Variants                              | Example classes                         |
 | ------------- | ------------------------------------- | --------------------------------------- |
@@ -44,7 +44,7 @@
 
 **DO NOT use** standard Tailwind colors (`gray-*`, `slate-*`, `zinc-*`, `neutral-*`, `stone-*`, `red-*`, `blue-*`, `green-*`, `amber-*`, `purple-*`, `pink-*`, `emerald-*`, `indigo-*`, `teal-*`). These are not in the Grove palette and will render as transparent/invisible.
 
-**When unsure**, check the preset: `libs/prism/src/lib/tailwind/preset.js`
+**When unsure**, check the layer: `libs/prism/src/lib/css/tailwind.css`
 
 ## Dual Token System (CSS Custom Properties)
 
@@ -61,24 +61,21 @@ The engine has **two parallel CSS variable systems** loaded in order by `+layout
 
 **`@autumnsgrove/prism`** is the single source of truth for ALL design tokens and icons:
 
-- **Colors/tokens:** `@autumnsgrove/prism` (TS tokens), `@autumnsgrove/prism/css` (CSS custom properties), `@autumnsgrove/prism/tailwind` (Tailwind preset)
+- **Colors/tokens:** `@autumnsgrove/prism` (TS tokens), `@autumnsgrove/prism/css` (CSS custom properties), `@autumnsgrove/prism/tailwind.css` (Tailwind 4 layer)
 - **Icons:** `@autumnsgrove/prism/icons` (408 icons across 12 semantic groups)
 
-**All 8 apps + engine import the Tailwind preset from `@autumnsgrove/prism/tailwind`:**
+**Every app imports the Tailwind 4 layer from `@autumnsgrove/prism/tailwind.css` (there is no `tailwind.config.js`):**
 
-```javascript
-import grovePreset from "@autumnsgrove/prism/tailwind";
+```css
+@import 'tailwindcss';
+@import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
 
-export default {
-	presets: [grovePreset],
-	content: [
-		"./src/**/*.{html,js,svelte,ts}",
-		"../../libs/engine/src/lib/**/*.{html,js,svelte,ts}",
-	],
-};
+/* Engine components live in node_modules; Tailwind 4 only scans your own sources. */
+@source '../../../libs/engine/src/lib';
 ```
 
-> **Note:** Engine has a deprecated re-export stub at `src/lib/ui/tailwind.preset.js` for backward compat. New code should import from Prism directly.
+> Apps that render engine `prose` blocks also load `@plugin "@tailwindcss/typography"` and `@config` on `libs/prism/src/lib/tailwind/prose.config.js`.
 
 ## CRITICAL: Accent Colors — The Grove Accent Scale
 

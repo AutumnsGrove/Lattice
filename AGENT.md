@@ -132,7 +132,7 @@ This is the behavioral sibling of Data Primacy. Where Data Primacy says _values 
 | Email                | `@autumnsgrove/lattice/zephyr`             | `createZephyrClient()`, `zephyr.send()`                    | Use raw `new Resend()` or direct email API calls         |
 | Credentials          | Warden (service binding)                   | `createWardenClient()`                                     | Store raw API keys in worker env or code                 |
 | Icons                | `@autumnsgrove/prism/icons`                | Semantic groups (`stateIcons`, `navIcons`, etc.)           | Import from `@lucide/svelte` directly                    |
-| Design tokens        | `@autumnsgrove/prism`                      | CSS vars (`var(--grove-*)`) + Tailwind preset              | Hardcode hex values or duplicate token definitions       |
+| Design tokens        | `@autumnsgrove/prism`                      | CSS vars (`var(--grove-*)`) + `prism/tailwind.css` layer   | Hardcode hex values or duplicate token definitions       |
 | Type-safe boundaries | `@autumnsgrove/lattice/server`             | `parseFormData()`, `safeJsonParse()`, `isRedirect()`       | Cast with `as any` or `as SomeType` on external data     |
 | Client-side fetch    | `$lib/utils/api`                           | `apiRequest()` (auto-injects CSRF)                         | Use raw `fetch()` for internal API calls                 |
 

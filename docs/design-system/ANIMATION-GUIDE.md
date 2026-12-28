@@ -390,24 +390,20 @@ Always test your work with reduced motion enabled:
 
 Need an animation that isn't in the preset? Here's how to add it properly.
 
-### Adding to the Preset
+### Adding to the Theme
 
-Edit `libs/engine/src/lib/ui/tailwind.preset.js`:
+Edit `libs/prism/src/lib/css/tailwind.css`:
 
-```javascript
-// In the animation section
-animation: {
-  // ... existing animations
-  'your-animation': 'grove-your-animation 0.4s ease-out',
-},
+```css
+@theme {
+  /* ... existing animations */
+  --animate-your-animation: grove-your-animation 0.4s ease-out;
+}
 
-// In the keyframes section
-keyframes: {
-  // ... existing keyframes
-  'grove-your-animation': {
-    '0%': { /* start state */ },
-    '100%': { /* end state */ },
-  },
+@keyframes grove-your-animation {
+  0% { /* start state */ }
+  100% { /* end state */ }
+}
 },
 ```
 
@@ -472,10 +468,10 @@ For elements that both animate on entrance and respond to interaction:
 All animations are defined in:
 
 ```
-libs/engine/src/lib/ui/tailwind.preset.js
+libs/prism/src/lib/css/tailwind.css
 ```
 
-The preset is automatically included when apps import the Grove Tailwind configuration. See `AGENT.md` for integration details.
+The layer is automatically included when apps import `@autumnsgrove/prism/tailwind.css`. See `AGENT.md` for integration details.
 
 ---
 

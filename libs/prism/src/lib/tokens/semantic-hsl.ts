@@ -1,7 +1,7 @@
 /**
  * HSL Semantic Tokens
  *
- * These define the HSL values used by the Tailwind preset's
+ * These define the HSL values used by the Tailwind layer's
  * hsl(var(--token)) pattern. Every token has both a light and dark value.
  *
  * Format: "H S% L%" — no commas, matching CSS hsl() modern syntax.

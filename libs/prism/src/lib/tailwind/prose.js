@@ -4,12 +4,9 @@
  * Maps Grove's semantic CSS custom properties onto the tw-prose-* variables
  * so the `prose` utility class inherits the Grove design system automatically.
  *
- * Usage in tailwind.config.js:
- *   import { groveProseConfig } from "@autumnsgrove/prism/tailwind/prose";
- *   export default {
- *     theme: { extend: { ...groveProseConfig } },
- *     plugins: [require("@tailwindcss/typography")],
- *   };
+ * Tailwind 4 apps load it through the bridge config (prose.config.js):
+ *   @plugin "@tailwindcss/typography";
+ *   @config "../../../libs/prism/src/lib/tailwind/prose.config.js";
  */
 
 /** @type {{ typography: (theme: Function) => Record<string, unknown> }} */

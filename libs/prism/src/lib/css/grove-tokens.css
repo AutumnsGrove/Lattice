@@ -97,7 +97,7 @@
 	--color-accent-text-subtle: rgb(var(--grove-500));
 
 	/* ── HSL Semantic Tokens ──
-     Used by Tailwind preset's hsl(var(--token)) pattern.
+     Used by the Tailwind layer's hsl(var(--token)) pattern.
      Values from semantic-hsl.ts — change there, update here. */
 
 	/* Surface hierarchy */

@@ -18,7 +18,6 @@
 			"default": "./src/index.ts"
 		},
 		"./css": "./src/lib/css/grove-tokens.css",
-		"./tailwind": "./src/lib/tailwind/preset.js",
 		"./tailwind.css": "./src/lib/css/tailwind.css",
 		"./tailwind/prose": "./src/lib/tailwind/prose.js",
 		"./icons": {
