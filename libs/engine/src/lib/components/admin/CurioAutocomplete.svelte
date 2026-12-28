@@ -333,7 +333,7 @@
 	}
 
 	.status-dot.system {
-		background: hsl(var(--info));
+		background: var(--info);
 	}
 
 	.curio-empty {

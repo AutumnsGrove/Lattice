@@ -1,11 +1,12 @@
 /**
  * HSL Semantic Tokens
  *
- * These define the HSL values used by the Tailwind layer's
- * hsl(var(--token)) pattern. Every token has both a light and dark value.
+ * These define the semantic colour decisions as HSL triples; grove-tokens.css
+ * carries their equivalent oklch() values as the CSS custom properties that
+ * apps and the Tailwind layer consume directly with var(--token). Every token
+ * has both a light and dark value.
  *
  * Format: "H S% L%" — no commas, matching CSS hsl() modern syntax.
- * These are written into CSS custom properties by grove-tokens.css.
  *
  * This is the canonical source for all semantic color decisions:
  * what "surface" means in light mode vs dark mode, what "accent-foreground"

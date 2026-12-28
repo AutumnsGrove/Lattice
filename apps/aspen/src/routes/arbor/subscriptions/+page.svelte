@@ -140,12 +140,12 @@
 		gap: 0.5rem;
 		font-size: 1.5rem;
 		font-weight: 600;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.page-header .subtitle {
 		margin-top: 0.5rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		font-size: 0.875rem;
 	}
 
@@ -184,19 +184,19 @@
 	:global(.empty-icon) {
 		width: 2.5rem;
 		height: 2.5rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		margin: 0 auto 1rem;
 	}
 
 	.empty-state h2 {
 		font-size: 1.125rem;
 		font-weight: 600;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		margin-bottom: 0.5rem;
 	}
 
 	.empty-state p {
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		font-size: 0.875rem;
 		max-width: 24rem;
 		margin: 0 auto;
@@ -215,7 +215,7 @@
 		gap: 1rem;
 		margin-bottom: 1rem;
 		padding-bottom: 1rem;
-		border-bottom: 1px solid hsl(var(--foreground) / 0.1);
+		border-bottom: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
 	}
 
 	.sub-grove-info {
@@ -226,7 +226,7 @@
 
 	.sub-grove-name {
 		font-weight: 600;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		text-decoration: none;
 	}
 
@@ -236,7 +236,7 @@
 
 	.sub-grove-url {
 		font-size: 0.75rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 	}
 
 	.sub-prefs {
@@ -255,15 +255,15 @@
 	.pref-label {
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 	}
 
 	.pref-select {
 		padding: 0.375rem 0.5rem;
 		border-radius: 0.375rem;
-		border: 1px solid hsl(var(--foreground) / 0.15);
-		background: hsl(var(--background));
-		color: hsl(var(--foreground));
+		border: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+		background: var(--background);
+		color: var(--foreground);
 		font-size: 0.8125rem;
 		min-height: 36px;
 	}

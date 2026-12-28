@@ -487,7 +487,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: hsl(var(--background));
+		background: var(--background);
 		padding: 2rem;
 	}
 	.not-found-content {
@@ -532,7 +532,7 @@
 		font-family: var(--font-family-main);
 		line-height: 1.6;
 		color: var(--color-text);
-		background: hsl(var(--background));
+		background: var(--background);
 		transition:
 			background-color 0.3s ease,
 			color 0.3s ease;
@@ -576,7 +576,7 @@
 		flex-direction: column;
 	}
 	footer {
-		background: hsl(var(--card));
+		background: var(--card);
 		border-top: 1px solid var(--color-border);
 		padding: 2rem;
 		display: flex;

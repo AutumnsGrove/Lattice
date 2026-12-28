@@ -6,7 +6,11 @@
  *
  * All values derived from Prism token definitions:
  *   - Color scales: tokens/colors.ts (light), tokens/dark.ts (dark)
- *   - HSL semantics: tokens/semantic-hsl.ts
+ *   - shadcn-shaped roles: tokens/semantic-hsl.ts
+ *
+ * Every colour value below is a full oklch() colour — no RGB/HSL channel
+ * triplets. Soft and translucent variants are color-mix(...) or an oklch()
+ * alpha. Consume them directly with var(--token).
  *
  * ONE FILE. This is the only place in the repo that declares a token value
  * (.github/scripts/one-token-file.test.mjs enforces it, via the `One Token File`
@@ -30,131 +34,130 @@
 	color-scheme: light;
 
 	/* Primary: Grove Green (consistent across modes)
-     Format: R G B — enables Tailwind's rgb(var(--x) / alpha) syntax */
-	--grove-50: 240 253 244;
-	--grove-100: 220 252 231;
-	--grove-200: 187 247 208;
-	--grove-300: 134 239 172;
-	--grove-400: 74 222 128;
-	--grove-500: 34 197 94;
-	--grove-600: 22 163 74;
-	--grove-700: 21 128 61;
-	--grove-800: 22 101 52;
-	--grove-900: 20 83 45;
-	--grove-950: 5 46 22;
+     Full oklch() values — use var(--grove-500) directly. */
+	--grove-50: oklch(98.19% 0.018 155.8);
+	--grove-100: oklch(96.24% 0.043 156.7);
+	--grove-200: oklch(92.5% 0.081 156);
+	--grove-300: oklch(87.12% 0.136 154.4);
+	--grove-400: oklch(80.03% 0.182 151.7);
+	--grove-500: oklch(72.27% 0.192 149.6);
+	--grove-600: oklch(62.71% 0.17 149.2);
+	--grove-700: oklch(52.73% 0.137 150.1);
+	--grove-800: oklch(44.79% 0.108 151.3);
+	--grove-900: oklch(39.25% 0.09 152.5);
+	--grove-950: oklch(26.64% 0.063 152.9);
 
 	/* Neutral: Cream — warm off-white backgrounds */
-	--cream: 254 253 251;
-	--cream-50: 254 253 251;
-	--cream-100: 253 252 248;
-	--cream-200: 250 248 243;
-	--cream-300: 245 242 234;
-	--cream-400: 237 233 222;
-	--cream-500: 226 221 208;
+	--cream: oklch(99.43% 0.003 84.6);
+	--cream-50: oklch(99.43% 0.003 84.6);
+	--cream-100: oklch(99.07% 0.005 95.1);
+	--cream-200: oklch(97.93% 0.007 88.6);
+	--cream-300: oklch(96.13% 0.011 89.7);
+	--cream-400: oklch(93.41% 0.015 90.2);
+	--cream-500: oklch(89.79% 0.018 89.4);
 
 	/* Neutral: Bark — warm brown text and accents */
-	--bark: 61 41 20;
-	--bark-50: 249 246 243;
-	--bark-100: 240 233 225;
-	--bark-200: 224 210 194;
-	--bark-300: 204 181 156;
-	--bark-400: 182 149 117;
-	--bark-500: 165 124 90;
-	--bark-600: 138 99 71;
-	--bark-700: 111 77 57;
-	--bark-800: 90 63 48;
-	--bark-900: 61 41 20;
-	--bark-950: 42 27 13;
+	--bark: oklch(29.98% 0.045 66);
+	--bark-50: oklch(97.46% 0.005 67.8);
+	--bark-100: oklch(93.73% 0.013 71.3);
+	--bark-200: oklch(87.08% 0.027 71.2);
+	--bark-300: oklch(78.62% 0.043 69.5);
+	--bark-400: oklch(69.2% 0.06 65.7);
+	--bark-500: oklch(61.83% 0.07 60.7);
+	--bark-600: oklch(53.33% 0.065 56.5);
+	--bark-700: oklch(45.22% 0.056 51.3);
+	--bark-800: oklch(39.38% 0.045 50);
+	--bark-900: oklch(29.98% 0.045 66);
+	--bark-950: oklch(23.75% 0.034 63);
 
-	/* ── Semantic Colors (RGB) ── */
-	--color-background: rgb(var(--cream));
-	--color-foreground: rgb(var(--bark));
-	--color-foreground-muted: rgba(61, 41, 20, 0.7);
-	--color-foreground-subtle: rgba(61, 41, 20, 0.5);
-	--color-foreground-faint: rgba(61, 41, 20, 0.4);
+	/* ── Semantic Colors ── */
+	--color-background: var(--cream);
+	--color-foreground: var(--bark);
+	--color-foreground-muted: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+	--color-foreground-subtle: color-mix(in srgb, var(--color-foreground) 50%, transparent);
+	--color-foreground-faint: color-mix(in srgb, var(--color-foreground) 40%, transparent);
 
-	--color-primary: rgb(var(--grove-600));
-	--color-primary-hover: rgb(var(--grove-700));
-	--color-primary-foreground: #ffffff;
+	--color-primary: var(--grove-600);
+	--color-primary-hover: var(--grove-700);
+	--color-primary-foreground: oklch(100% 0 0);
 
 	/* Badge: small indicators (session badge, status pills) */
-	--color-badge: linear-gradient(135deg, rgb(var(--grove-600)), rgb(var(--grove-800)));
-	--color-badge-foreground: #ffffff;
-	--color-badge-shadow: rgb(var(--grove-600) / 0.2);
+	--color-badge: linear-gradient(135deg, var(--grove-600), var(--grove-800));
+	--color-badge-foreground: oklch(100% 0 0);
+	--color-badge-shadow: color-mix(in srgb, var(--grove-600) 20%, transparent);
 
-	--color-border: rgb(var(--grove-200));
-	--color-border-subtle: rgb(var(--grove-100));
-	--color-divider: rgb(var(--grove-300));
+	--color-border: var(--grove-200);
+	--color-border-subtle: var(--grove-100);
+	--color-divider: var(--grove-300);
 
-	--color-surface: rgba(255, 255, 255, 0.5);
-	--color-surface-elevated: #ffffff;
-	--color-surface-hover: rgba(0, 0, 0, 0.05);
+	--color-surface: color-mix(in srgb, var(--color-surface-elevated) 50%, transparent);
+	--color-surface-elevated: oklch(100% 0 0);
+	--color-surface-hover: color-mix(in srgb, black 5%, transparent);
 
-	--color-accent-bg: rgb(var(--grove-50));
-	--color-accent-border: rgb(var(--grove-200));
-	--color-accent-text: rgb(var(--grove-800));
-	--color-accent-text-muted: rgb(var(--grove-600));
-	--color-accent-text-subtle: rgb(var(--grove-500));
+	--color-accent-bg: var(--grove-50);
+	--color-accent-border: var(--grove-200);
+	--color-accent-text: var(--grove-800);
+	--color-accent-text-muted: var(--grove-600);
+	--color-accent-text-subtle: var(--grove-500);
 
-	/* ── HSL Semantic Tokens ──
-     Used by the Tailwind layer's hsl(var(--token)) pattern.
-     Values from semantic-hsl.ts — change there, update here. */
+	/* ── shadcn-shaped roles (surface / card / accent / status) ──
+     Full oklch() conversions of semantic-hsl.ts (which holds HSL triples). */
 
 	/* Surface hierarchy */
-	--surface: 0 0% 100%;
-	--surface-hover: 30 10% 96%;
-	--surface-elevated: 0 0% 100%;
-	--surface-subtle: 30 15% 97%;
-	--surface-alt: 30 10% 95%;
+	--surface: oklch(100% 0 0);
+	--surface-hover: oklch(97% 0.002 67.8);
+	--surface-elevated: oklch(100% 0 0);
+	--surface-subtle: oklch(97.77% 0.002 67.8);
+	--surface-alt: oklch(96.25% 0.002 67.8);
 
 	/* Card & popover */
-	--card: 0 0% 100%;
-	--card-foreground: 25 30% 15%;
-	--popover: 0 0% 100%;
-	--popover-foreground: 25 30% 15%;
+	--card: oklch(100% 0 0);
+	--card-foreground: oklch(27.46% 0.026 56.9);
+	--popover: oklch(100% 0 0);
+	--popover-foreground: oklch(27.46% 0.026 56.9);
 
 	/* Accent */
-	--accent: 142 76% 93%;
-	--accent-foreground: 142 50% 22%;
-	--accent-muted: 121 37% 32%;
-	--accent-subtle: 142 40% 92%;
+	--accent: oklch(96.29% 0.036 157.9);
+	--accent-foreground: oklch(39.93% 0.084 152.6);
+	--accent-muted: oklch(48.89% 0.111 144);
+	--accent-subtle: oklch(94.85% 0.022 158.2);
 
 	/* Foreground */
-	--foreground-faint: 25 15% 62%;
+	--foreground-faint: oklch(70.3% 0.027 57.8);
 
 	/* Status: Error */
-	--error: 0 72% 51%;
-	--error-foreground: 0 70% 30%;
-	--error-bg: 0 86% 97%;
-	--error-muted: 0 84% 60%;
+	--error: oklch(57.86% 0.214 27.2);
+	--error-foreground: oklch(39.56% 0.142 26.7);
+	--error-bg: oklch(96.78% 0.014 17.4);
+	--error-muted: oklch(63.56% 0.208 25.4);
 
 	/* Status: Warning */
-	--warning: 38 92% 50%;
-	--warning-foreground: 38 92% 20%;
-	--warning-bg: 48 96% 95%;
-	--warning-muted: 45 93% 47%;
+	--warning: oklch(76.97% 0.165 70.6);
+	--warning-foreground: oklch(39.98% 0.083 73.5);
+	--warning-bg: oklch(98.25% 0.026 95.3);
+	--warning-muted: oklch(78.58% 0.16 85.3);
 
 	/* Status: Success */
-	--success: 160 84% 39%;
-	--success-foreground: 160 84% 15%;
-	--success-bg: 152 76% 95%;
-	--success-muted: 160 60% 45%;
+	--success: oklch(69.02% 0.148 162.4);
+	--success-foreground: oklch(35.19% 0.071 164.3);
+	--success-bg: oklch(97.42% 0.024 166.2);
+	--success-muted: oklch(69.83% 0.134 165.5);
 
 	/* Status: Info */
-	--info: 217 91% 60%;
-	--info-foreground: 217 91% 20%;
-	--info-bg: 214 95% 96%;
-	--info-muted: 217 70% 55%;
+	--info: oklch(62.61% 0.186 259.6);
+	--info-foreground: oklch(29.41% 0.109 259.9);
+	--info-bg: oklch(96.26% 0.017 255);
+	--info-muted: oklch(58.86% 0.164 259.5);
 
 	/* Neutrals */
-	--default: 0 0% 88%;
-	--subtle: 0 0% 92%;
+	--default: oklch(90.79% 0 0);
+	--subtle: oklch(93.89% 0 0);
 
-	/* Status Colors (RGB — legacy) */
-	--color-error: #dc2626;
-	--color-error-bg: #fee2e2;
-	--color-error-border: #fecaca;
-	--color-error-text: #991b1b;
+	/* Status Colors (legacy) */
+	--color-error: oklch(57.71% 0.215 27.3);
+	--color-error-bg: oklch(93.56% 0.031 17.7);
+	--color-error-border: oklch(88.45% 0.059 18.3);
+	--color-error-text: oklch(44.37% 0.161 26.9);
 
 	/* ── Grove Accent Scale ──────────────────────────────
 	   The user's chosen accent color with pre-computed opacity stops.
@@ -166,7 +169,7 @@
 	     var(--grove-accent-15)   — 15% opacity tint
 	     var(--grove-accent-dark) — darkened for hover states
 	   ──────────────────────────────────────────────────── */
-	--grove-accent: var(--user-accent, #22c55e);
+	--grove-accent: var(--user-accent, oklch(72.27% 0.192 149.6));
 
 	/* Opacity stops */
 	--grove-accent-5:  color-mix(in srgb, var(--grove-accent) 5%, transparent);
@@ -185,25 +188,25 @@
 	--grove-accent-80: color-mix(in srgb, var(--grove-accent) 80%, transparent);
 
 	/* Shade variants — mixed with warm tones, not pure white/black */
-	--grove-accent-dark:  color-mix(in srgb, var(--grove-accent) 70%, #3d2914);
-	--grove-accent-light: color-mix(in srgb, var(--grove-accent) 70%, #faf6f0);
+	--grove-accent-dark:  color-mix(in srgb, var(--grove-accent) 70%, oklch(29.98% 0.045 66));
+	--grove-accent-light: color-mix(in srgb, var(--grove-accent) 70%, oklch(97.46% 0.009 78.3));
 
 	/* Shadows */
-	--shadow-sm: 0 1px 2px 0 rgb(61 41 20 / 0.05);
-	--shadow-md: 0 4px 6px -1px rgb(61 41 20 / 0.1);
-	--shadow-focus: 0 0 0 2px rgb(var(--cream)), 0 0 0 4px var(--grove-accent);
+	--shadow-sm: 0 1px 2px 0 oklch(29.98% 0.045 66 / 0.05);
+	--shadow-md: 0 4px 6px -1px oklch(29.98% 0.045 66 / 0.1);
+	--shadow-focus: 0 0 0 2px var(--cream), 0 0 0 4px var(--grove-accent);
 
 	/* ─── Engine extensions (moved from @autumnsgrove/lattice/styles/tokens.css) ─── */
-	--color-primary-light: hsl(121 37% 45%);
-	--color-primary-light-hover: hsl(121 37% 52%);
-	--color-primary-rgb: 44, 95, 45;
-	--color-text: hsl(0 0% 20%);
-	--color-text-muted: hsl(25 32% 33%);
-	--color-text-subtle: hsl(0 0% 53%);
-	--color-muted: hsl(var(--muted));
-	--color-muted-foreground: hsl(var(--muted-foreground));
-	--color-bg-secondary: hsl(0 0% 96%);
-	--color-bg-tertiary: hsl(0 0% 94%);
+	--color-primary-light: oklch(62.41% 0.145 143.9);
+	--color-primary-light-hover: oklch(68.63% 0.153 144);
+	--color-primary-rgb: oklch(43.69% 0.096 144.1);
+	--color-text: oklch(32.11% 0 0);
+	--color-text-muted: oklch(45.8% 0.054 56.4);
+	--color-text-subtle: oklch(62.39% 0 0);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-bg-secondary: oklch(96.96% 0 0);
+	--color-bg-tertiary: oklch(95.42% 0 0);
 	--grove-overlay-4: var(--grove-accent-5);
 	--grove-overlay-5: var(--grove-accent-5);
 	--grove-overlay-8: var(--grove-accent-8);
@@ -219,105 +222,125 @@
 	--grove-border-subtle: var(--grove-accent-10);
 	--grove-border: var(--grove-accent-20);
 	--grove-border-strong: var(--grove-accent-35);
-	--grove-green-rgb: 34, 197, 94;
-	--grove-green-light-rgb: 74, 222, 128;
-	--grove-green-dark-rgb: 74, 124, 89;
-	--grove-sage-rgb: 167, 199, 183;
-	--glass-bg: rgba(255, 255, 255, 0.85);
-	--glass-bg-medium: rgba(255, 255, 255, 0.6);
-	--glass-bg-subtle: rgba(255, 255, 255, 0.5);
-	--glass-border: rgba(255, 255, 255, 0.3);
-	--glass-border-strong: rgba(255, 255, 255, 0.4);
-	--overlay-dark-5: rgba(0, 0, 0, 0.05);
-	--overlay-dark-10: rgba(0, 0, 0, 0.1);
-	--overlay-dark-40: rgba(0, 0, 0, 0.4);
-	--overlay-light-5: rgba(255, 255, 255, 0.05);
-	--overlay-light-10: rgba(255, 255, 255, 0.1);
-	--overlay-light-20: rgba(255, 255, 255, 0.2);
-	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
-	--shadow-grove: 0 2px 8px -2px rgb(61 41 20 / 0.08), 0 1px 2px -1px rgb(61 41 20 / 0.04);
-	--shadow-grove-sm: 0 1px 2px 0 rgb(61 41 20 / 0.05);
-	--shadow-grove-md: 0 4px 12px -4px rgb(61 41 20 / 0.1), 0 2px 4px -2px rgb(61 41 20 / 0.05);
-	--shadow-grove-lg: 0 8px 24px -8px rgb(61 41 20 / 0.12), 0 4px 8px -4px rgb(61 41 20 / 0.06);
-	--shadow-grove-xl: 0 16px 48px -16px rgb(61 41 20 / 0.15), 0 8px 16px -8px rgb(61 41 20 / 0.08);
-	--shadow-grove-inner: inset 0 1px 2px 0 rgb(61 41 20 / 0.05);
+	--grove-green-rgb: oklch(72.27% 0.192 149.6);
+	--grove-green-light-rgb: oklch(80.03% 0.182 151.7);
+	--grove-green-dark-rgb: oklch(54.06% 0.077 152.7);
+	--grove-sage-rgb: oklch(80.15% 0.041 163.7);
+	--glass-bg: color-mix(in srgb, white 85%, transparent);
+	--glass-bg-medium: color-mix(in srgb, white 60%, transparent);
+	--glass-bg-subtle: color-mix(in srgb, white 50%, transparent);
+	--glass-border: color-mix(in srgb, white 30%, transparent);
+	--glass-border-strong: color-mix(in srgb, white 40%, transparent);
+	--overlay-dark-5: color-mix(in srgb, black 5%, transparent);
+	--overlay-dark-10: color-mix(in srgb, black 10%, transparent);
+	--overlay-dark-40: color-mix(in srgb, black 40%, transparent);
+	--overlay-light-5: color-mix(in srgb, white 5%, transparent);
+	--overlay-light-10: color-mix(in srgb, white 10%, transparent);
+	--overlay-light-20: color-mix(in srgb, white 20%, transparent);
+	--shadow-lg: 0 8px 24px oklch(0% 0 0 / 0.1);
+	--shadow-grove: 0 2px 8px -2px oklch(29.98% 0.045 66 / 0.08), 0 1px 2px -1px oklch(29.98% 0.045 66 / 0.04);
+	--shadow-grove-sm: 0 1px 2px 0 oklch(29.98% 0.045 66 / 0.05);
+	--shadow-grove-md: 0 4px 12px -4px oklch(29.98% 0.045 66 / 0.1), 0 2px 4px -2px oklch(29.98% 0.045 66 / 0.05);
+	--shadow-grove-lg: 0 8px 24px -8px oklch(29.98% 0.045 66 / 0.12), 0 4px 8px -4px oklch(29.98% 0.045 66 / 0.06);
+	--shadow-grove-xl: 0 16px 48px -16px oklch(29.98% 0.045 66 / 0.15), 0 8px 16px -8px oklch(29.98% 0.045 66 / 0.08);
+	--shadow-grove-inner: inset 0 1px 2px 0 oklch(29.98% 0.045 66 / 0.05);
 	--shadow-grove-glow: 0 0 0 3px var(--grove-accent-15);
-	--color-text-dark: hsl(0 0% 94%);
-	--color-text-muted-dark: hsl(30 6% 75%);
-	--color-text-subtle-dark: hsl(0 0% 72%);
-	--color-bg-secondary-dark: hsl(0 0% 10%);
-	--color-bg-tertiary-dark: hsl(0 0% 16%);
-	--color-border-dark: hsl(0 0% 20%);
-	--color-danger: hsl(354 66% 54%);
-	--color-danger-hover: hsl(354 75% 45%);
-	--mobile-menu-bg: hsl(0 0% 100%);
-	--mobile-menu-border: hsl(0 0% 88%);
-	--tag-bg: hsl(270 38% 49%);
-	--tag-bg-hover: hsl(270 45% 45%);
+	--color-text-dark: oklch(95.42% 0 0);
+	--color-text-muted-dark: oklch(80.74% 0.007 67.7);
+	--color-text-subtle-dark: oklch(78.13% 0 0);
+	--color-bg-secondary-dark: oklch(21.56% 0 0);
+	--color-bg-tertiary-dark: oklch(28.01% 0 0);
+	--color-border-dark: oklch(32.11% 0 0);
+	--color-danger: oklch(59.07% 0.191 19.9);
+	--color-danger-hover: oklch(53.73% 0.203 23.6);
+	--mobile-menu-bg: oklch(100% 0 0);
+	--mobile-menu-border: oklch(90.79% 0 0);
+	--tag-bg: oklch(51.93% 0.149 304.8);
+	--tag-bg-hover: oklch(48.2% 0.161 304);
 	--border-radius-standard: 0.5rem;
 	--border-radius-small: calc(0.5rem - 4px);
 	--border-radius-button: calc(0.5rem - 2px);
 	--blog-header-title: var(--grove-accent-dark);
-	--blog-header-text: #666;
-	--admin-indicator: #28a745;
-	--admin-link-text: #666;
-	--admin-link-hover-bg: rgba(0, 0, 0, 0.05);
-	--viewer-border: #e0e0e0;
-	--viewer-bg: #fafafa;
+	--blog-header-text: oklch(51.03% 0 0);
+	--admin-indicator: oklch(64.01% 0.175 146.7);
+	--admin-link-text: oklch(51.03% 0 0);
+	--admin-link-hover-bg: oklch(0% 0 0 / 0.05);
+	--viewer-border: oklch(90.67% 0 0);
+	--viewer-bg: oklch(98.51% 0 0);
 	--viewer-hover-shadow: var(--grove-accent-15);
-	--viewer-date-text: #888;
-	--viewer-content-text: #555;
-	--viewer-footer-border: #e8e8e8;
-	--viewer-tag-bg: #e8f5e9;
-	--viewer-caption-text: #777;
-	--viewer-caption-border: #ddd;
-	--light-bg-primary: #ffffff;
-	--light-bg-secondary: #f9f9f9;
-	--light-bg-tertiary: #f5f5f5;
-	--light-bg-hover: rgba(0, 0, 0, 0.05);
-	--light-text-primary: #333;
-	--light-text-secondary: #555;
-	--light-text-tertiary: #777;
-	--light-text-muted: #888;
-	--light-text-light: #999;
-	--light-text-very-light: #aaa;
-	--light-border-primary: #e0e0e0;
-	--light-border-secondary: #e8e8e8;
-	--light-border-light: #ddd;
-	--accent-success: #28a745;
-	--accent-success-dark: #4cae4c;
-	--accent-success-light: #5cb85f;
-	--accent-warning: #ffc107;
-	--accent-warning-dark: #f0ad4e;
-	--accent-danger: #dc3545;
-	--accent-danger-dark: #d73a49;
-	--accent-info: #17a2b8;
-	--status-success-bg: #e8f5e9;
-	--status-warning-bg: #fff3cd;
-	--status-danger-bg: #fdecea;
-	--status-info-bg: #f0f7f0;
-	--card-border: #e0e0e0;
-	--chart-gray: #777;
-	--chart-gray-dark: #b8b8b8;
-	--chart-gray-light: #666;
-	--chart-purple: #a87ddb;
-	--chart-error-red: #e57373;
-	--chart-success-green: #39d353;
-	--chart-info-blue: #5865f2;
+	--viewer-date-text: oklch(62.68% 0 0);
+	--viewer-content-text: oklch(44.95% 0 0);
+	--viewer-footer-border: oklch(93.1% 0 0);
+	--viewer-tag-bg: oklch(95.71% 0.021 147.6);
+	--viewer-caption-text: oklch(56.93% 0 0);
+	--viewer-caption-border: oklch(89.75% 0 0);
+	--light-bg-primary: oklch(100% 0 0);
+	--light-bg-secondary: oklch(98.21% 0 0);
+	--light-bg-tertiary: oklch(97.02% 0 0);
+	--light-bg-hover: oklch(0% 0 0 / 0.05);
+	--light-text-primary: oklch(32.11% 0 0);
+	--light-text-secondary: oklch(44.95% 0 0);
+	--light-text-tertiary: oklch(56.93% 0 0);
+	--light-text-muted: oklch(62.68% 0 0);
+	--light-text-light: oklch(68.3% 0 0);
+	--light-text-very-light: oklch(73.8% 0 0);
+	--light-border-primary: oklch(90.67% 0 0);
+	--light-border-secondary: oklch(93.1% 0 0);
+	--light-border-light: oklch(89.75% 0 0);
+	--accent-success: oklch(64.01% 0.175 146.7);
+	--accent-success-dark: oklch(67% 0.165 143.5);
+	--accent-success-light: oklch(70.48% 0.153 144.4);
+	--accent-warning: oklch(84.42% 0.172 84.9);
+	--accent-warning-dark: oklch(79.39% 0.135 73);
+	--accent-danger: oklch(59.15% 0.202 21.2);
+	--accent-danger-dark: oklch(58.79% 0.193 20.5);
+	--accent-info: oklch(65.52% 0.11 212.2);
+	--status-success-bg: oklch(95.71% 0.021 147.6);
+	--status-warning-bg: oklch(96.4% 0.051 92.6);
+	--status-danger-bg: oklch(95.6% 0.019 25.6);
+	--status-info-bg: oklch(96.89% 0.012 145.5);
+	--card-border: oklch(90.67% 0 0);
+	--chart-gray: oklch(56.93% 0 0);
+	--chart-gray-dark: oklch(78.26% 0 0);
+	--chart-gray-light: oklch(51.03% 0 0);
+	--chart-purple: oklch(66.93% 0.141 303.9);
+	--chart-error-red: oklch(68.75% 0.142 21.5);
+	--chart-success-green: oklch(76.19% 0.212 145.6);
+	--chart-info-blue: oklch(57.74% 0.209 273.9);
 
 	/* ─── Shared app tokens (billing, clearing, login, plant, domains) ─── */
-	--color-success: #16a34a;
-	--color-warning: #d97706;
-	--color-glass-grove: rgba(255, 255, 255, 0.7);
-	--color-accent-subtle: rgb(var(--grove-100));
-	--color-accent-muted: rgb(var(--grove-600));
-	--color-success-bg: #dcfce7;
-	--color-warning-bg: #fef3c7;
-	--status-operational: #22c55e;
-	--status-degraded: #eab308;
-	--status-partial: #f97316;
-	--status-major: #ef4444;
-	--status-maintenance: #3b82f6;
+	--color-success: oklch(62.71% 0.17 149.2);
+	--color-warning: oklch(66.58% 0.157 58.3);
+	--color-glass-grove: oklch(100% 0 0 / 0.7);
+	--color-accent-subtle: var(--grove-100);
+	--color-accent-muted: var(--grove-600);
+	--color-success-bg: oklch(96.24% 0.043 156.7);
+	--color-warning-bg: oklch(96.19% 0.058 95.6);
+	--status-operational: oklch(72.27% 0.192 149.6);
+	--status-degraded: oklch(79.52% 0.162 86);
+	--status-partial: oklch(70.49% 0.187 47.6);
+	--status-major: oklch(63.68% 0.208 25.3);
+	--status-maintenance: oklch(62.31% 0.188 259.8);
+
+	/* ─── Homelab role vocabulary ──────────────────────────────
+	   The house names shared with the homelab apps (Polaris, Meridian,
+	   Harbor): bg / surface ladder / border-strong / text ladder /
+	   accent-strong + accent-soft / status. Grove already owns some of
+	   these names with the same meaning (--color-surface, --color-border,
+	   --color-text), and --color-accent is Grove's soft accent wash, so
+	   the aliases below cover the rest and the solid accent stays
+	   --grove-accent. ─────────────────────────────────────────── */
+	--color-bg: var(--color-background);
+	--color-surface-2: var(--color-surface-elevated);
+	--color-border-strong: var(--color-divider);
+	--color-text-dim: var(--color-text-muted);
+	--color-text-faint: var(--color-text-subtle);
+	--color-accent-strong: var(--grove-accent-dark);
+	--color-accent-soft: var(--grove-accent-10);
+	--status-ok: var(--color-success);
+	/* --status-degraded is already Grove's own shared status token above. */
+	--status-down: var(--color-error);
+	--status-unknown: var(--color-foreground-subtle);
 }
 
 /* ─── DARK MODE ──────────────────────────────────────────────── */
@@ -329,133 +352,133 @@
 
 	/* Neutral: Cream → warm dark browns
      The wood grain of the grove at night */
-	--cream: 26 22 18;
-	--cream-50: 26 22 18;
-	--cream-100: 33 28 23;
-	--cream-200: 42 36 30;
-	--cream-300: 56 48 40;
-	--cream-400: 74 64 54;
-	--cream-500: 99 86 73;
+	--cream: oklch(20.35% 0.01 67.2);
+	--cream-50: oklch(20.35% 0.01 67.2);
+	--cream-100: oklch(23.05% 0.012 67.2);
+	--cream-200: oklch(26.5% 0.014 67.2);
+	--cream-300: oklch(31.52% 0.018 67.1);
+	--cream-400: oklch(37.87% 0.022 67.1);
+	--cream-500: oklch(46.2% 0.027 67.1);
 
 	/* Neutral: Bark → inverted (light cream-brown text)
      Text that glows against darkness */
-	--bark: 245 242 234;
-	--bark-50: 42 27 13;
-	--bark-100: 61 41 20;
-	--bark-200: 90 63 48;
-	--bark-300: 111 77 57;
-	--bark-400: 138 99 71;
-	--bark-500: 165 124 90;
-	--bark-600: 182 149 117;
-	--bark-700: 204 181 156;
-	--bark-800: 224 210 194;
-	--bark-900: 240 233 225;
-	--bark-950: 249 246 243;
+	--bark: oklch(96.13% 0.011 89.7);
+	--bark-50: oklch(23.75% 0.034 63);
+	--bark-100: oklch(29.98% 0.045 66);
+	--bark-200: oklch(39.38% 0.045 50);
+	--bark-300: oklch(45.22% 0.056 51.3);
+	--bark-400: oklch(53.33% 0.065 56.5);
+	--bark-500: oklch(61.83% 0.07 60.7);
+	--bark-600: oklch(69.2% 0.06 65.7);
+	--bark-700: oklch(78.62% 0.043 69.5);
+	--bark-800: oklch(87.08% 0.027 71.2);
+	--bark-900: oklch(93.73% 0.013 71.3);
+	--bark-950: oklch(97.46% 0.005 67.8);
 
 	/* ── Semantic Colors — Dark Mode ── */
-	--color-background: rgb(var(--cream));
-	--color-foreground: rgb(var(--bark));
-	--color-foreground-muted: rgba(245, 242, 234, 0.7);
-	--color-foreground-subtle: rgba(245, 242, 234, 0.5);
-	--color-foreground-faint: rgba(245, 242, 234, 0.4);
+	--color-background: var(--cream);
+	--color-foreground: var(--bark);
+	--color-foreground-muted: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+	--color-foreground-subtle: color-mix(in srgb, var(--color-foreground) 50%, transparent);
+	--color-foreground-faint: color-mix(in srgb, var(--color-foreground) 40%, transparent);
 
-	--color-border: rgb(var(--cream-300));
-	--color-border-subtle: rgb(var(--cream-200));
-	--color-divider: rgb(var(--cream-400));
+	--color-border: var(--cream-300);
+	--color-border-subtle: var(--cream-200);
+	--color-divider: var(--cream-400);
 
-	--color-surface: rgba(33, 28, 23, 0.7);
-	--color-surface-elevated: rgb(var(--cream-100));
-	--color-surface-hover: rgba(255, 255, 255, 0.06);
+	--color-surface: color-mix(in srgb, var(--color-surface-elevated) 70%, transparent);
+	--color-surface-elevated: var(--cream-100);
+	--color-surface-hover: color-mix(in srgb, white 6%, transparent);
 
 	/* Badge: inverted for dark mode — bright green pill, dark text */
-	--color-badge: linear-gradient(135deg, rgb(var(--grove-400)), rgb(var(--grove-300)));
-	--color-badge-foreground: rgb(var(--grove-950));
-	--color-badge-shadow: rgb(var(--grove-400) / 0.3);
+	--color-badge: linear-gradient(135deg, var(--grove-400), var(--grove-300));
+	--color-badge-foreground: var(--grove-950);
+	--color-badge-shadow: color-mix(in srgb, var(--grove-400) 30%, transparent);
 
-	/* ── HSL Semantic Tokens — Dark Mode ── */
+	/* ── shadcn-shaped roles — Dark Mode ── */
 
 	/* Surface hierarchy */
-	--surface: 25 18% 10%;
-	--surface-hover: 25 15% 13%;
-	--surface-elevated: 25 18% 12%;
-	--surface-subtle: 25 18% 14%;
-	--surface-alt: 25 15% 12%;
+	--surface: oklch(21.72% 0.011 57.6);
+	--surface-hover: oklch(25% 0.012 57.7);
+	--surface-elevated: oklch(23.95% 0.013 57.6);
+	--surface-subtle: oklch(26.13% 0.015 57.5);
+	--surface-alt: oklch(23.91% 0.011 57.7);
 
 	/* Card & popover */
-	--card: 25 18% 12%;
-	--card-foreground: 40 20% 94%;
-	--popover: 25 18% 12%;
-	--popover-foreground: 40 20% 94%;
+	--card: oklch(23.95% 0.013 57.6);
+	--card-foreground: oklch(95.77% 0.006 84.6);
+	--popover: oklch(23.95% 0.013 57.6);
+	--popover-foreground: oklch(95.77% 0.006 84.6);
 
 	/* Accent — rich green on dark bg */
-	--accent: 142 40% 30%;
-	--accent-foreground: 142 60% 75%;
-	--accent-muted: 142 50% 55%;
-	--accent-subtle: 142 30% 16%;
+	--accent: oklch(47.66% 0.09 153.5);
+	--accent-foreground: oklch(86.05% 0.102 155.8);
+	--accent-muted: oklch(74.1% 0.148 153);
+	--accent-subtle: oklch(30.38% 0.042 155.2);
 
 	/* Foreground */
-	--foreground-faint: 30 20% 60%;
+	--foreground-faint: oklch(69.54% 0.038 67.1);
 
 	/* Status: Error */
-	--error: 0 91% 71%;
-	--error-foreground: 0 90% 88%;
-	--error-bg: 0 60% 14%;
-	--error-muted: 0 84% 60%;
+	--error: oklch(71.23% 0.166 22.2);
+	--error-foreground: oklch(87.18% 0.063 18.4);
+	--error-bg: oklch(23.89% 0.068 23.8);
+	--error-muted: oklch(63.56% 0.208 25.4);
 
 	/* Status: Warning */
-	--warning: 38 92% 50%;
-	--warning-foreground: 40 80% 90%;
-	--warning-bg: 35 60% 14%;
-	--warning-muted: 45 80% 55%;
+	--warning: oklch(76.97% 0.165 70.6);
+	--warning-foreground: oklch(94.77% 0.039 84.6);
+	--warning-bg: oklch(28.93% 0.047 73.2);
+	--warning-muted: oklch(80.85% 0.152 88.9);
 
 	/* Status: Success */
-	--success: 152 60% 42%;
-	--success-foreground: 152 50% 90%;
-	--success-bg: 152 40% 13%;
-	--success-muted: 152 50% 50%;
+	--success: oklch(65.96% 0.141 157.7);
+	--success-foreground: oklch(94% 0.031 166);
+	--success-bg: oklch(27.74% 0.04 161.9);
+	--success-muted: oklch(72.06% 0.142 159);
 
 	/* Status: Info */
-	--info: 217 80% 60%;
-	--info-foreground: 214 80% 90%;
-	--info-bg: 217 40% 15%;
-	--info-muted: 217 60% 58%;
+	--info: oklch(62.84% 0.165 259.5);
+	--info-foreground: oklch(90.91% 0.037 255.1);
+	--info-bg: oklch(25.37% 0.04 259.6);
+	--info-muted: oklch(61.82% 0.132 259.5);
 
 	/* Neutrals */
-	--default: 25 10% 25%;
-	--subtle: 25 12% 18%;
+	--default: oklch(37.23% 0.014 57.9);
+	--subtle: oklch(30.24% 0.012 57.8);
 
 	/* Accent backgrounds */
-	--color-accent-bg: rgb(var(--grove-950));
-	--color-accent-border: rgb(var(--grove-900));
-	--color-accent-text: rgb(var(--grove-200));
-	--color-accent-text-muted: rgb(var(--grove-400));
-	--color-accent-text-subtle: rgb(var(--grove-500));
+	--color-accent-bg: var(--grove-950);
+	--color-accent-border: var(--grove-900);
+	--color-accent-text: var(--grove-200);
+	--color-accent-text-muted: var(--grove-400);
+	--color-accent-text-subtle: var(--grove-500);
 
-	/* Status Colors — Dark Mode (RGB legacy) */
-	--color-error: #f87171;
-	--color-error-bg: rgba(220, 38, 38, 0.15);
-	--color-error-border: rgba(220, 38, 38, 0.3);
-	--color-error-text: #fecaca;
+	/* Status Colors — Dark Mode (legacy) */
+	--color-error: oklch(71.06% 0.166 22.2);
+	--color-error-bg: oklch(57.71% 0.215 27.3 / 0.15);
+	--color-error-border: oklch(57.71% 0.215 27.3 / 0.3);
+	--color-error-text: oklch(88.45% 0.059 18.3);
 
 	/* ── Grove Accent Scale — Dark Mode ──
 	   Opacity stops cascade unchanged. Shade variants swap direction:
 	   "dark" becomes the lighter readable shade (for text on dark bg),
 	   "light" becomes the deeper muted shade (for subdued elements).
 	   ──────────────────────────────────────────────────── */
-	--grove-accent-dark: color-mix(in srgb, var(--grove-accent) 75%, #faf6f0);
-	--grove-accent-light: color-mix(in srgb, var(--grove-accent) 60%, #1a1614);
+	--grove-accent-dark: color-mix(in srgb, var(--grove-accent) 75%, oklch(97.46% 0.009 78.3));
+	--grove-accent-light: color-mix(in srgb, var(--grove-accent) 60%, oklch(20.42% 0.008 48.3));
 
 	/* Shadows — Dark Mode */
-	--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
-	--shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
-	--shadow-focus: 0 0 0 2px rgb(var(--cream)), 0 0 0 4px var(--grove-accent);
+	--shadow-sm: 0 1px 2px 0 oklch(0% 0 0 / 0.2);
+	--shadow-md: 0 4px 6px -1px oklch(0% 0 0 / 0.3);
+	--shadow-focus: 0 0 0 2px var(--cream), 0 0 0 4px var(--grove-accent);
 
 	/* ─── Engine extensions (dark) ─── */
-	--color-primary-rgb: 92, 184, 95;
-	--color-text: hsl(0 0% 94%);
-	--color-text-muted: hsl(30 6% 75%);
-	--color-text-subtle: hsl(0 0% 72%);
-	--color-bg-secondary: hsl(0 0% 10%);
+	--color-primary-rgb: oklch(70.48% 0.153 144.4);
+	--color-text: oklch(95.42% 0 0);
+	--color-text-muted: oklch(80.74% 0.007 67.7);
+	--color-text-subtle: oklch(78.13% 0 0);
+	--color-bg-secondary: oklch(21.56% 0 0);
 	--grove-overlay-4: var(--grove-accent-5);
 	--grove-overlay-5: var(--grove-accent-5);
 	--grove-overlay-8: var(--grove-accent-8);
@@ -471,73 +494,73 @@
 	--grove-border-subtle: var(--grove-accent-10);
 	--grove-border: var(--grove-accent-20);
 	--grove-border-strong: var(--grove-accent-35);
-	--glass-bg: rgba(20, 30, 25, 0.92);
-	--glass-bg-medium: rgba(30, 45, 35, 0.6);
-	--glass-bg-subtle: rgba(30, 41, 59, 0.4);
-	--glass-border: rgba(74, 124, 89, 0.25);
-	--glass-border-strong: rgba(74, 124, 89, 0.3);
-	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
-	--shadow-grove: 0 2px 8px -2px rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.2);
-	--shadow-grove-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
-	--shadow-grove-md: 0 4px 12px -4px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.25);
-	--shadow-grove-lg: 0 8px 24px -8px rgb(0 0 0 / 0.5), 0 4px 8px -4px rgb(0 0 0 / 0.3);
-	--shadow-grove-xl: 0 16px 48px -16px rgb(0 0 0 / 0.6), 0 8px 16px -8px rgb(0 0 0 / 0.4);
-	--shadow-grove-inner: inset 0 1px 2px 0 rgb(0 0 0 / 0.2);
+	--glass-bg: oklch(22.34% 0.017 162.9 / 0.92);
+	--glass-bg-medium: oklch(28.01% 0.027 155.1 / 0.6);
+	--glass-bg-subtle: oklch(27.95% 0.037 260 / 0.4);
+	--glass-border: oklch(54.06% 0.077 152.7 / 0.25);
+	--glass-border-strong: oklch(54.06% 0.077 152.7 / 0.3);
+	--shadow-lg: 0 8px 24px oklch(0% 0 0 / 0.3);
+	--shadow-grove: 0 2px 8px -2px oklch(0% 0 0 / 0.3), 0 1px 2px -1px oklch(0% 0 0 / 0.2);
+	--shadow-grove-sm: 0 1px 2px 0 oklch(0% 0 0 / 0.2);
+	--shadow-grove-md: 0 4px 12px -4px oklch(0% 0 0 / 0.4), 0 2px 4px -2px oklch(0% 0 0 / 0.25);
+	--shadow-grove-lg: 0 8px 24px -8px oklch(0% 0 0 / 0.5), 0 4px 8px -4px oklch(0% 0 0 / 0.3);
+	--shadow-grove-xl: 0 16px 48px -16px oklch(0% 0 0 / 0.6), 0 8px 16px -8px oklch(0% 0 0 / 0.4);
+	--shadow-grove-inner: inset 0 1px 2px 0 oklch(0% 0 0 / 0.2);
 	--shadow-grove-glow: 0 0 0 3px var(--grove-accent-20);
-	--tag-bg: hsl(270 38% 60%);
-	--tag-bg-hover: hsl(270 38% 55%);
+	--tag-bg: oklch(62.19% 0.12 306.2);
+	--tag-bg-hover: oklch(57.41% 0.136 305.6);
 	--blog-header-title: var(--grove-accent);
 	--blog-header-text: var(--color-text-muted-dark);
 	--admin-indicator: var(--grove-accent);
-	--admin-link-text: #a8a8a8;
-	--admin-link-hover-bg: rgba(255, 255, 255, 0.05);
-	--viewer-border: #3a3a3a;
-	--viewer-bg: #1a1a1a;
+	--admin-link-text: oklch(73.16% 0 0);
+	--admin-link-hover-bg: oklch(100% 0 0 / 0.05);
+	--viewer-border: oklch(34.85% 0 0);
+	--viewer-bg: oklch(21.78% 0 0);
 	--viewer-hover-shadow: var(--grove-accent-20);
-	--viewer-date-text: #a8a8a8;
-	--viewer-content-text: #c8c8c8;
-	--viewer-footer-border: #333;
-	--viewer-tag-bg: #1f3a1f;
-	--viewer-caption-text: #a0a0a0;
-	--viewer-caption-border: #444;
-	--light-bg-primary: #1a1a1a;
-	--light-bg-secondary: #252525;
-	--light-bg-tertiary: #2a2a2a;
-	--light-bg-hover: rgba(255, 255, 255, 0.05);
-	--light-text-primary: #f5f5f5;
-	--light-text-secondary: #d4d4d4;
-	--light-text-tertiary: #c0c0c0;
-	--light-text-muted: #a8a8a8;
-	--light-text-light: #909090;
-	--light-text-very-light: #eeeeee;
-	--light-border-primary: #3a3a3a;
-	--light-border-secondary: #333;
-	--light-border-light: #444;
-	--accent-success: #5cb85f;
-	--accent-success-dark: #4cae4c;
-	--accent-success-light: #7cd97f;
-	--accent-warning: #ffc107;
-	--accent-warning-dark: #f0ad4e;
-	--accent-danger: #ff8080;
-	--accent-danger-dark: #dc3545;
-	--accent-info: #17a2b8;
-	--status-success-bg: #1f3a1f;
-	--status-warning-bg: #3d3520;
-	--status-danger-bg: #3d2020;
-	--status-info-bg: #1a3a1b;
-	--card-border: #333;
-	--grove-text-muted: rgba(167, 199, 183, 0.75);
-	--grove-text-subtle: rgba(167, 199, 183, 0.6);
-	--grove-text-strong: rgba(167, 199, 183, 0.9);
+	--viewer-date-text: oklch(73.16% 0 0);
+	--viewer-content-text: oklch(83.28% 0 0);
+	--viewer-footer-border: oklch(32.11% 0 0);
+	--viewer-tag-bg: oklch(31.86% 0.057 144.1);
+	--viewer-caption-text: oklch(70.58% 0 0);
+	--viewer-caption-border: oklch(38.67% 0 0);
+	--light-bg-primary: oklch(21.78% 0 0);
+	--light-bg-secondary: oklch(26.45% 0 0);
+	--light-bg-tertiary: oklch(28.5% 0 0);
+	--light-bg-hover: oklch(100% 0 0 / 0.05);
+	--light-text-primary: oklch(97.02% 0 0);
+	--light-text-secondary: oklch(86.99% 0 0);
+	--light-text-tertiary: oklch(80.78% 0 0);
+	--light-text-muted: oklch(73.16% 0 0);
+	--light-text-light: oklch(65.34% 0 0);
+	--light-text-very-light: oklch(94.91% 0 0);
+	--light-border-primary: oklch(34.85% 0 0);
+	--light-border-secondary: oklch(32.11% 0 0);
+	--light-border-light: oklch(38.67% 0 0);
+	--accent-success: oklch(70.48% 0.153 144.4);
+	--accent-success-dark: oklch(67% 0.165 143.5);
+	--accent-success-light: oklch(80.57% 0.153 144.7);
+	--accent-warning: oklch(84.42% 0.172 84.9);
+	--accent-warning-dark: oklch(79.39% 0.135 73);
+	--accent-danger: oklch(74.45% 0.155 21.5);
+	--accent-danger-dark: oklch(59.15% 0.202 21.2);
+	--accent-info: oklch(65.52% 0.11 212.2);
+	--status-success-bg: oklch(31.86% 0.057 144.1);
+	--status-warning-bg: oklch(33.15% 0.036 89.5);
+	--status-danger-bg: oklch(28.25% 0.045 20.3);
+	--status-info-bg: oklch(31.48% 0.066 144.4);
+	--card-border: oklch(32.11% 0 0);
+	--grove-text-muted: oklch(80.15% 0.041 163.7 / 0.75);
+	--grove-text-subtle: oklch(80.15% 0.041 163.7 / 0.6);
+	--grove-text-strong: oklch(80.15% 0.041 163.7 / 0.9);
 
 	/* ─── Shared app tokens (dark) ─── */
-	--color-success: #4ade80;
-	--color-warning: #fbbf24;
-	--color-glass-grove: rgba(30, 34, 39, 0.75);
-	--color-accent-subtle: rgb(var(--grove-900));
+	--color-success: oklch(80.03% 0.182 151.7);
+	--color-warning: oklch(83.69% 0.164 84.4);
+	--color-glass-grove: oklch(25% 0.011 254 / 0.75);
+	--color-accent-subtle: var(--grove-900);
 	--color-accent-muted: var(--grove-accent);
-	--color-success-bg: rgba(22, 163, 74, 0.15);
-	--color-warning-bg: rgba(217, 119, 6, 0.15);
+	--color-success-bg: oklch(62.71% 0.17 149.2 / 0.15);
+	--color-warning-bg: oklch(66.58% 0.157 58.3 / 0.15);
 }
 
 
@@ -547,93 +570,93 @@
    <html class="theme-aspen">; overrides the Grove roles above.
    ═══════════════════════════════════════════════════════════════ */
 .theme-aspen {
-	--primary: 121 37% 27%;
-	--primary-foreground: 0 0% 100%;
-	--secondary: 0 0% 96%;
-	--secondary-foreground: 0 0% 20%;
-	--muted: 0 0% 96%;
-	--muted-foreground: 25 32% 33%;
-	--accent: 270 38% 49%;
-	--accent-foreground: 0 0% 100%;
-	--destructive: 354 66% 54%;
-	--destructive-foreground: 0 0% 100%;
-	--background: 0 0% 98%;
-	--foreground: 0 0% 20%;
-	--foreground-muted: 25 30% 38%;
-	--foreground-subtle: 25 25% 45%;
-	--card: 0 0% 100%;
-	--card-foreground: 0 0% 20%;
-	--popover: 0 0% 100%;
-	--popover-foreground: 0 0% 20%;
-	--surface: 0 0% 100%;
-	--surface-hover: 30 10% 96%;
-	--surface-elevated: 0 0% 100%;
-	--surface-subtle: 30 15% 97%;
-	--surface-alt: 30 10% 95%;
-	--border: 0 0% 88%;
-	--input: 0 0% 88%;
-	--ring: 121 37% 27%;
-	--default: 0 0% 88%;
-	--subtle: 0 0% 92%;
-	--foreground-faint: 25 15% 62%;
-	--warning: 38 92% 50%;
-	--warning-foreground: 38 92% 20%;
-	--warning-bg: 48 96% 95%;
-	--warning-muted: 45 93% 47%;
-	--success: 160 84% 39%;
-	--success-foreground: 160 84% 15%;
-	--success-bg: 152 76% 95%;
-	--success-muted: 160 60% 45%;
-	--info: 217 91% 60%;
-	--info-foreground: 217 91% 20%;
-	--info-bg: 214 95% 96%;
-	--info-muted: 217 70% 55%;
+	--primary: oklch(43.45% 0.096 144);
+	--primary-foreground: oklch(100% 0 0);
+	--secondary: oklch(96.96% 0 0);
+	--secondary-foreground: oklch(32.11% 0 0);
+	--muted: oklch(96.96% 0 0);
+	--muted-foreground: oklch(45.8% 0.054 56.4);
+	--accent: oklch(51.93% 0.149 304.8);
+	--accent-foreground: oklch(100% 0 0);
+	--destructive: oklch(59.07% 0.191 19.9);
+	--destructive-foreground: oklch(100% 0 0);
+	--background: oklch(98.48% 0 0);
+	--foreground: oklch(32.11% 0 0);
+	--foreground-muted: oklch(50.41% 0.057 56.5);
+	--foreground-subtle: oklch(56.51% 0.055 56.9);
+	--card: oklch(100% 0 0);
+	--card-foreground: oklch(32.11% 0 0);
+	--popover: oklch(100% 0 0);
+	--popover-foreground: oklch(32.11% 0 0);
+	--surface: oklch(100% 0 0);
+	--surface-hover: oklch(97% 0.002 67.8);
+	--surface-elevated: oklch(100% 0 0);
+	--surface-subtle: oklch(97.77% 0.002 67.8);
+	--surface-alt: oklch(96.25% 0.002 67.8);
+	--border: oklch(90.79% 0 0);
+	--input: oklch(90.79% 0 0);
+	--ring: oklch(43.45% 0.096 144);
+	--default: oklch(90.79% 0 0);
+	--subtle: oklch(93.89% 0 0);
+	--foreground-faint: oklch(70.3% 0.027 57.8);
+	--warning: oklch(76.97% 0.165 70.6);
+	--warning-foreground: oklch(39.98% 0.083 73.5);
+	--warning-bg: oklch(98.25% 0.026 95.3);
+	--warning-muted: oklch(78.58% 0.16 85.3);
+	--success: oklch(69.02% 0.148 162.4);
+	--success-foreground: oklch(35.19% 0.071 164.3);
+	--success-bg: oklch(97.42% 0.024 166.2);
+	--success-muted: oklch(69.83% 0.134 165.5);
+	--info: oklch(62.61% 0.186 259.6);
+	--info-foreground: oklch(29.41% 0.109 259.9);
+	--info-bg: oklch(96.26% 0.017 255);
+	--info-muted: oklch(58.86% 0.164 259.5);
 	--primary-color: var(--primary);
 	--radius: 0.5rem;
 }
 
 .dark.theme-aspen {
-	--primary: 121 37% 45%;
-	--primary-foreground: 0 0% 100%;
-	--secondary: 0 0% 10%;
-	--secondary-foreground: 0 0% 90%;
-	--muted: 0 0% 15%;
-	--muted-foreground: 30 6% 75%;
-	--accent: 270 38% 60%;
-	--accent-foreground: 0 0% 100%;
-	--destructive: 354 66% 54%;
-	--destructive-foreground: 0 0% 100%;
-	--background: 0 0% 10%;
-	--foreground: 0 0% 94%;
-	--foreground-muted: 30 6% 65%;
-	--foreground-subtle: 30 5% 58%;
-	--card: 0 0% 14%;
-	--card-foreground: 0 0% 94%;
-	--popover: 0 0% 14%;
-	--popover-foreground: 0 0% 94%;
-	--surface: 0 0% 12%;
-	--surface-hover: 0 0% 18%;
-	--surface-elevated: 0 0% 16%;
-	--surface-subtle: 0 0% 14%;
-	--surface-alt: 0 0% 16%;
-	--border: 0 0% 20%;
-	--input: 0 0% 20%;
-	--ring: 121 37% 45%;
-	--default: 0 0% 20%;
-	--subtle: 0 0% 16%;
-	--foreground-faint: 30 5% 45%;
-	--warning: 45 93% 47%;
-	--warning-foreground: 48 96% 89%;
-	--warning-bg: 38 75% 15%;
-	--warning-muted: 45 80% 55%;
-	--success: 160 70% 45%;
-	--success-foreground: 152 76% 90%;
-	--success-bg: 160 50% 12%;
-	--success-muted: 160 55% 50%;
-	--info: 217 80% 60%;
-	--info-foreground: 214 95% 90%;
-	--info-bg: 217 60% 15%;
-	--info-muted: 217 65% 55%;
+	--primary: oklch(62.41% 0.145 143.9);
+	--primary-foreground: oklch(100% 0 0);
+	--secondary: oklch(21.56% 0 0);
+	--secondary-foreground: oklch(92.34% 0 0);
+	--muted: oklch(26.97% 0 0);
+	--muted-foreground: oklch(80.74% 0.007 67.7);
+	--accent: oklch(62.19% 0.12 306.2);
+	--accent-foreground: oklch(100% 0 0);
+	--destructive: oklch(59.07% 0.191 19.9);
+	--destructive-foreground: oklch(100% 0 0);
+	--background: oklch(21.56% 0 0);
+	--foreground: oklch(95.42% 0 0);
+	--foreground-muted: oklch(72.72% 0.01 67.7);
+	--foreground-subtle: oklch(66.92% 0.01 67.7);
+	--card: oklch(25.91% 0 0);
+	--card-foreground: oklch(95.42% 0 0);
+	--popover: oklch(25.91% 0 0);
+	--popover-foreground: oklch(95.42% 0 0);
+	--surface: oklch(23.76% 0 0);
+	--surface-hover: oklch(30.08% 0 0);
+	--surface-elevated: oklch(28.01% 0 0);
+	--surface-subtle: oklch(25.91% 0 0);
+	--surface-alt: oklch(28.01% 0 0);
+	--border: oklch(32.11% 0 0);
+	--input: oklch(32.11% 0 0);
+	--ring: oklch(62.41% 0.145 143.9);
+	--default: oklch(32.11% 0 0);
+	--subtle: oklch(28.01% 0 0);
+	--foreground-faint: oklch(55.8% 0.011 67.6);
+	--warning: oklch(78.58% 0.16 85.3);
+	--warning-foreground: oklch(96.22% 0.057 95.6);
+	--warning-bg: oklch(31.82% 0.058 76.9);
+	--warning-muted: oklch(80.85% 0.152 88.9);
+	--success: oklch(72.69% 0.148 164.1);
+	--success-foreground: oklch(94.93% 0.047 165.5);
+	--success-bg: oklch(27.4% 0.041 168.6);
+	--success-muted: oklch(73.98% 0.137 166.1);
+	--info: oklch(62.84% 0.165 259.5);
+	--info-foreground: oklch(90.67% 0.044 255.2);
+	--info-bg: oklch(24.91% 0.059 259.5);
+	--info-muted: oklch(59% 0.153 259.5);
 	--primary-color: var(--primary);
 }
 
@@ -644,48 +667,48 @@
    Applied by <html class="theme-amber">.
    ═══════════════════════════════════════════════════════════════ */
 .theme-amber {
---color-bg-primary: #0f0d0a;
-	--color-bg-secondary: #1a1612;
-	--color-bg-tertiary: #231e18;
-	--color-bg-elevated: #2a241c;
-	--color-bg-hover: #352d22;
-	--color-surface: #231e18;
-	--color-surface-hover: #352d22;
-	--color-surface-active: #403629;
-	--color-amber-50: #fffbeb;
-	--color-amber-100: #fef3c7;
-	--color-amber-200: #fde68a;
-	--color-amber-300: #fcd34d;
-	--color-amber-400: #fbbf24;
-	--color-amber-500: #f59e0b;
-	--color-amber-600: #d97706;
-	--color-amber-700: #b45309;
-	--color-amber-800: #92400e;
-	--color-amber-900: #78350f;
-	--color-primary: #f59e0b;
-	--color-primary-hover: #d97706;
-	--color-primary-muted: rgba(245, 158, 11, 0.15);
-	--color-text-primary: #f5f0e8;
-	--color-text-secondary: #a8a092;
-	--color-text-tertiary: #6b6358;
-	--color-text-muted: #4a453d;
-	--color-text-inverse: #0f0d0a;
-	--color-border: #3d352a;
-	--color-border-subtle: #2d261f;
-	--color-border-strong: #524838;
-	--color-success: #4ade80;
-	--color-success-muted: rgba(74, 222, 128, 0.15);
-	--color-warning: #fbbf24;
-	--color-warning-muted: rgba(251, 191, 36, 0.15);
-	--color-error: #f87171;
-	--color-error-muted: rgba(248, 113, 113, 0.15);
-	--color-info: #60a5fa;
-	--color-info-muted: rgba(96, 165, 250, 0.15);
-	--color-badge: #f59e0b;
-	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
-	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+--color-bg-primary: oklch(16.04% 0.007 78.1);
+	--color-bg-secondary: oklch(20.35% 0.01 67.2);
+	--color-bg-tertiary: oklch(23.87% 0.013 72.2);
+	--color-bg-elevated: oklch(26.44% 0.017 74.9);
+	--color-bg-hover: oklch(30.24% 0.022 75.6);
+	--color-surface: oklch(23.87% 0.013 72.2);
+	--color-surface-hover: oklch(30.24% 0.022 75.6);
+	--color-surface-active: oklch(33.96% 0.026 74);
+	--color-amber-50: oklch(98.69% 0.021 95.3);
+	--color-amber-100: oklch(96.19% 0.058 95.6);
+	--color-amber-200: oklch(92.43% 0.115 95.7);
+	--color-amber-300: oklch(87.9% 0.153 91.6);
+	--color-amber-400: oklch(83.69% 0.164 84.4);
+	--color-amber-500: oklch(76.86% 0.165 70.1);
+	--color-amber-600: oklch(66.58% 0.157 58.3);
+	--color-amber-700: oklch(55.53% 0.146 49);
+	--color-amber-800: oklch(47.32% 0.125 46.2);
+	--color-amber-900: oklch(41.37% 0.105 45.9);
+	--color-primary: oklch(76.86% 0.165 70.1);
+	--color-primary-hover: oklch(66.58% 0.157 58.3);
+	--color-primary-muted: oklch(76.86% 0.165 70.1 / 0.15);
+	--color-text-primary: oklch(95.68% 0.012 79.8);
+	--color-text-secondary: oklch(70.85% 0.022 81.8);
+	--color-text-tertiary: oklch(50.38% 0.02 76);
+	--color-text-muted: oklch(39.28% 0.015 79.7);
+	--color-text-inverse: oklch(16.04% 0.007 78.1);
+	--color-border: oklch(33.4% 0.022 75.7);
+	--color-border-subtle: oklch(27.41% 0.016 67.1);
+	--color-border-strong: oklch(40.7% 0.029 79.4);
+	--color-success: oklch(80.03% 0.182 151.7);
+	--color-success-muted: oklch(80.03% 0.182 151.7 / 0.15);
+	--color-warning: oklch(83.69% 0.164 84.4);
+	--color-warning-muted: oklch(83.69% 0.164 84.4 / 0.15);
+	--color-error: oklch(71.06% 0.166 22.2);
+	--color-error-muted: oklch(71.06% 0.166 22.2 / 0.15);
+	--color-info: oklch(71.37% 0.143 254.6);
+	--color-info-muted: oklch(71.37% 0.143 254.6 / 0.15);
+	--color-badge: oklch(76.86% 0.165 70.1);
+	--shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.3);
+	--shadow-md: 0 4px 6px -1px oklch(0% 0 0 / 0.4), 0 2px 4px -2px oklch(0% 0 0 / 0.3);
+	--shadow-lg: 0 10px 15px -3px oklch(0% 0 0 / 0.5), 0 4px 6px -4px oklch(0% 0 0 / 0.4);
+	--shadow-xl: 0 20px 25px -5px oklch(0% 0 0 / 0.5), 0 8px 10px -6px oklch(0% 0 0 / 0.4);
 	--font-sans: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	--font-mono: "JetBrains Mono", "Fira Code", monospace;
 	--text-xs: 0.75rem;
@@ -727,30 +750,30 @@
 }
 
 .theme-amber[data-theme="light"] {
---color-bg-primary: #faf8f5;
-	--color-bg-secondary: #ffffff;
-	--color-bg-tertiary: #f5f2ed;
-	--color-bg-elevated: #ffffff;
-	--color-bg-hover: #f0ebe3;
-	--color-surface: #ffffff;
-	--color-surface-hover: #f5f2ed;
-	--color-surface-active: #f0ebe3;
-	--color-primary: #d97706;
-	--color-primary-hover: #b45309;
-	--color-primary-muted: rgba(217, 119, 6, 0.1);
-	--color-text-primary: #1a1612;
-	--color-text-secondary: #4a453d;
-	--color-text-tertiary: #6b6358;
-	--color-text-muted: #a8a092;
-	--color-text-inverse: #faf8f5;
-	--color-border: #e0d9ce;
-	--color-border-subtle: #f0ebe3;
-	--color-border-strong: #c9bfaf;
-	--color-badge: #d97706;
-	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+--color-bg-primary: oklch(97.98% 0.005 78.3);
+	--color-bg-secondary: oklch(100% 0 0);
+	--color-bg-tertiary: oklch(96.21% 0.007 80.7);
+	--color-bg-elevated: oklch(100% 0 0);
+	--color-bg-hover: oklch(94.18% 0.012 79.8);
+	--color-surface: oklch(100% 0 0);
+	--color-surface-hover: oklch(96.21% 0.007 80.7);
+	--color-surface-active: oklch(94.18% 0.012 79.8);
+	--color-primary: oklch(66.58% 0.157 58.3);
+	--color-primary-hover: oklch(55.53% 0.146 49);
+	--color-primary-muted: oklch(66.58% 0.157 58.3 / 0.1);
+	--color-text-primary: oklch(20.35% 0.01 67.2);
+	--color-text-secondary: oklch(39.28% 0.015 79.7);
+	--color-text-tertiary: oklch(50.38% 0.02 76);
+	--color-text-muted: oklch(70.85% 0.022 81.8);
+	--color-text-inverse: oklch(97.98% 0.005 78.3);
+	--color-border: oklch(88.78% 0.017 79.3);
+	--color-border-subtle: oklch(94.18% 0.012 79.8);
+	--color-border-strong: oklch(80.85% 0.025 79.7);
+	--color-badge: oklch(66.58% 0.157 58.3);
+	--shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.05);
+	--shadow-md: 0 4px 6px -1px oklch(0% 0 0 / 0.1), 0 2px 4px -2px oklch(0% 0 0 / 0.1);
+	--shadow-lg: 0 10px 15px -3px oklch(0% 0 0 / 0.1), 0 4px 6px -4px oklch(0% 0 0 / 0.1);
+	--shadow-xl: 0 20px 25px -5px oklch(0% 0 0 / 0.1), 0 8px 10px -6px oklch(0% 0 0 / 0.1);
 }
 
 @media (max-width: 768px) {

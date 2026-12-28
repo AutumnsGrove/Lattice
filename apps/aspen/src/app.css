@@ -32,7 +32,7 @@
 @layer utilities {
 	/* Text color utilities using HSL CSS variables */
 	.text-foreground-subtle {
-		color: hsl(var(--foreground-subtle));
+		color: var(--foreground-subtle);
 	}
 }
 

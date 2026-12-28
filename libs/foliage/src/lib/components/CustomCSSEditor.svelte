@@ -410,7 +410,7 @@
 	}
 
 	.size-value.warning {
-		color: hsl(var(--warning));
+		color: var(--warning);
 	}
 
 	.size-value.error {
@@ -432,7 +432,7 @@
 
 	.size-fill {
 		height: 100%;
-		background: hsl(var(--success));
+		background: var(--success);
 		transition:
 			width 0.2s ease,
 			background-color 0.15s ease;
@@ -440,7 +440,7 @@
 	}
 
 	.size-fill.warning {
-		background: hsl(var(--warning));
+		background: var(--warning);
 	}
 
 	.size-fill.error {
@@ -460,13 +460,13 @@
 	}
 
 	.validation-section.warnings {
-		background: hsl(var(--warning-bg));
-		border-color: hsl(var(--warning));
+		background: var(--warning-bg);
+		border-color: var(--warning);
 	}
 
 	.validation-section.success {
-		background: hsl(var(--success-bg));
-		border-color: hsl(var(--success));
+		background: var(--success-bg);
+		border-color: var(--success);
 	}
 
 	.validation-title {
@@ -480,11 +480,11 @@
 	}
 
 	.validation-section.warnings .validation-title {
-		color: hsl(var(--warning-foreground));
+		color: var(--warning-foreground);
 	}
 
 	.validation-section.success .validation-title {
-		color: hsl(var(--success-foreground));
+		color: var(--success-foreground);
 	}
 
 	.validation-list {
@@ -508,7 +508,7 @@
 	}
 
 	.validation-item.warning {
-		color: hsl(var(--warning-foreground));
+		color: var(--warning-foreground);
 	}
 
 	/* Responsive adjustments */

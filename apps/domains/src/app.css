@@ -229,30 +229,30 @@
 /* Glass card - fallback for native HTML elements (details, etc.) */
 .glass-card {
 	@apply backdrop-blur-md rounded-xl shadow-xs transition-all duration-200;
-	background-color: hsl(var(--surface-elevated) / 0.75);
-	border: 1px solid hsl(var(--surface-elevated) / 0.5);
+	background-color: color-mix(in srgb, var(--surface-elevated) 75%, transparent);
+	border: 1px solid color-mix(in srgb, var(--surface-elevated) 50%, transparent);
 }
 
 .dark .glass-card {
-	background-color: hsl(var(--card) / 0.75);
-	border-color: hsl(var(--card) / 0.5);
+	background-color: color-mix(in srgb, var(--card) 75%, transparent);
+	border-color: color-mix(in srgb, var(--card) 50%, transparent);
 }
 
 /* Glass internal dividers - lighter than card borders for subtle separation */
 .glass-divider {
-	border-color: hsl(var(--surface-elevated) / 0.3);
+	border-color: color-mix(in srgb, var(--surface-elevated) 30%, transparent);
 }
 
 .dark .glass-divider {
-	border-color: hsl(var(--card) / 0.4);
+	border-color: color-mix(in srgb, var(--card) 40%, transparent);
 }
 
 .glass-divide > * + * {
-	border-color: hsl(var(--surface-elevated) / 0.3);
+	border-color: color-mix(in srgb, var(--surface-elevated) 30%, transparent);
 }
 
 .dark .glass-divide > * + * {
-	border-color: hsl(var(--card) / 0.4);
+	border-color: color-mix(in srgb, var(--card) 40%, transparent);
 }
 
 /* =============================================================================

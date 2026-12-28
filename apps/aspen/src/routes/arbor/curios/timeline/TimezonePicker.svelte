@@ -275,7 +275,7 @@
 	.zone-search:focus {
 		outline: none;
 		border-color: var(--color-primary);
-		box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.15);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-rgb) 15%, transparent);
 	}
 
 	.zone-search::placeholder {

@@ -203,13 +203,13 @@
 	}
 
 	.inbox-pending {
-		background: rgb(var(--warning-bg) / 0.5);
-		color: rgb(var(--warning-foreground));
+		background: color-mix(in srgb, var(--warning-bg) 50%, transparent);
+		color: var(--warning-foreground);
 	}
 
 	:global(.dark) .inbox-pending {
-		background: rgb(var(--warning-bg) / 0.7);
-		color: rgb(var(--warning-muted));
+		background: color-mix(in srgb, var(--warning-bg) 70%, transparent);
+		color: var(--warning-muted);
 	}
 
 	.inbox-private {
@@ -275,13 +275,13 @@
 	}
 
 	.mod-block {
-		color: rgb(var(--warning-foreground));
-		background: rgb(var(--warning-bg) / 0.4);
-		border-color: rgb(var(--warning) / 0.3);
+		color: var(--warning-foreground);
+		background: color-mix(in srgb, var(--warning-bg) 40%, transparent);
+		border-color: color-mix(in srgb, var(--warning) 30%, transparent);
 	}
 
 	.mod-block:hover:not(:disabled) {
-		background: rgb(var(--warning-bg) / 0.7);
+		background: color-mix(in srgb, var(--warning-bg) 70%, transparent);
 	}
 
 	.empty-state {

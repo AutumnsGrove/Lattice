@@ -141,14 +141,14 @@
 			},
 			accent: {
 				// Accent uses custom accentColor if provided, otherwise seasonal colors
-				gradientStart: accentColor ? `${accentColor}cc` : (seasonColors?.primary ?? 'rgba(var(--accent-rgb, 16, 185, 129), 0.8)'),
-				gradientEnd: accentColor ? `${accentColor}99` : (seasonColors?.secondary ?? 'rgba(var(--accent-rgb, 16, 185, 129), 0.6)'),
+				gradientStart: accentColor ? `${accentColor}cc` : (seasonColors?.primary ?? 'color-mix(in srgb, var(--accent-rgb, oklch(69.59% 0.149 162.5)) 80%, transparent)'),
+				gradientEnd: accentColor ? `${accentColor}99` : (seasonColors?.secondary ?? 'color-mix(in srgb, var(--accent-rgb, oklch(69.59% 0.149 162.5)) 60%, transparent)'),
 				highlight: 'rgba(255, 255, 255, 0.6)',
-				shadow: accentColor ? `${accentColor}40` : (seasonColors?.shadow ?? 'rgba(var(--accent-rgb, 16, 185, 129), 0.25)'),
+				shadow: accentColor ? `${accentColor}40` : (seasonColors?.shadow ?? 'color-mix(in srgb, var(--accent-rgb, oklch(69.59% 0.149 162.5)) 25%, transparent)'),
 				trunk: monochrome
-					? (accentColor ? `${accentColor}99` : (seasonColors?.primary ?? 'rgba(var(--accent-rgb, 16, 185, 129), 0.6)'))
+					? (accentColor ? `${accentColor}99` : (seasonColors?.primary ?? 'color-mix(in srgb, var(--accent-rgb, oklch(69.59% 0.149 162.5)) 60%, transparent)'))
 					: 'rgba(93, 64, 55, 0.8)',
-				glowColor: accentColor ? `${accentColor}50` : (seasonColors?.glow ?? 'rgba(var(--accent-rgb, 16, 185, 129), 0.3)')
+				glowColor: accentColor ? `${accentColor}50` : (seasonColors?.glow ?? 'color-mix(in srgb, var(--accent-rgb, oklch(69.59% 0.149 162.5)) 30%, transparent)')
 			},
 			frosted: {
 				// Frosted: more opaque, tinted with season

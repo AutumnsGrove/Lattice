@@ -640,9 +640,9 @@
 	}
 
 	.alert-error {
-		background: hsl(var(--destructive) / 0.1);
-		border: 1px solid hsl(var(--destructive) / 0.2);
-		color: hsl(var(--destructive));
+		background: color-mix(in srgb, var(--destructive) 10%, transparent);
+		border: 1px solid color-mix(in srgb, var(--destructive) 20%, transparent);
+		color: var(--destructive);
 	}
 
 	.alert-success {
@@ -705,7 +705,7 @@
 	}
 
 	.required {
-		color: hsl(var(--destructive));
+		color: var(--destructive);
 	}
 
 	:global(.token-badge) {
@@ -732,7 +732,7 @@
 	.field-textarea:focus {
 		outline: none;
 		border-color: var(--color-primary);
-		box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.15);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-rgb) 15%, transparent);
 	}
 
 	.field-input::placeholder,
@@ -785,8 +785,8 @@
 		font-size: 0.8rem;
 		font-weight: 500;
 		color: var(--color-primary);
-		background: rgba(var(--color-primary-rgb), 0.08);
-		border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+		background: color-mix(in srgb, var(--color-primary-rgb) 8%, transparent);
+		border: 1px solid color-mix(in srgb, var(--color-primary-rgb) 20%, transparent);
 		border-radius: var(--border-radius-standard);
 		cursor: pointer;
 		transition:
@@ -795,8 +795,8 @@
 	}
 
 	.token-save-btn:hover:not(:disabled) {
-		background: rgba(var(--color-primary-rgb), 0.15);
-		border-color: rgba(var(--color-primary-rgb), 0.35);
+		background: color-mix(in srgb, var(--color-primary-rgb) 15%, transparent);
+		border-color: color-mix(in srgb, var(--color-primary-rgb) 35%, transparent);
 	}
 
 	.token-save-btn:disabled {
@@ -817,7 +817,7 @@
 	}
 
 	.token-fail {
-		color: hsl(var(--destructive));
+		color: var(--destructive);
 	}
 
 	/* Password Field */
@@ -930,7 +930,7 @@
 
 	.voice-option.selected {
 		border-color: var(--color-primary);
-		background: rgba(var(--color-primary-rgb), 0.05);
+		background: color-mix(in srgb, var(--color-primary-rgb) 5%, transparent);
 	}
 
 	.voice-radio {
@@ -983,7 +983,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.375rem;
-		color: hsl(var(--destructive, 0 84% 60%));
+		color: var(--destructive, oklch(63.56% 0.208 25.4));
 		font-size: 0.875rem;
 		margin: 0;
 	}

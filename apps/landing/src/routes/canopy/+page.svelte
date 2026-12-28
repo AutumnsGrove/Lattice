@@ -233,10 +233,10 @@
     align-items: center;
     gap: 0.375rem;
     padding: 0.5rem 1rem;
-    border: 2px solid rgb(var(--border) / 1);
+    border: 2px solid var(--border);
     border-radius: 9999px;
     background: transparent;
-    color: rgb(var(--foreground) / 1);
+    color: var(--foreground);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;

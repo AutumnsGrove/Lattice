@@ -297,7 +297,7 @@
 	.input-group { margin-bottom: 1rem; }
 	.input-group:last-child { margin-bottom: 0; }
 	.input-label { display: block; font-size: 0.9rem; font-weight: 500; color: var(--color-text); margin-bottom: 0.5rem; }
-	.number-input, .text-input { width: 100%; padding: 0.625rem 0.875rem; border: 1px solid var(--color-border, #e5e7eb); border-radius: 0.5rem; font-size: 0.9rem; color: var(--color-text); background: hsl(var(--background)); transition: border-color 0.2s ease; }
+	.number-input, .text-input { width: 100%; padding: 0.625rem 0.875rem; border: 1px solid var(--color-border, #e5e7eb); border-radius: 0.5rem; font-size: 0.9rem; color: var(--color-text); background: var(--background); transition: border-color 0.2s ease; }
 	.number-input:focus, .text-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent); }
 	.number-input { max-width: 150px; }
 	.form-actions { display: flex; justify-content: flex-end; padding-top: 1rem; }

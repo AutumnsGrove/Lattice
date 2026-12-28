@@ -105,7 +105,7 @@
 	}
 
 	.suggestion.severity-warning {
-		border-left-color: hsl(var(--warning));
+		border-left-color: var(--warning);
 	}
 
 	.suggestion.severity-style {

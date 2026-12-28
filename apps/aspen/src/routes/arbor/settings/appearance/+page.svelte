@@ -487,11 +487,11 @@
 	}
 	.font-option:hover {
 		border-color: var(--color-primary);
-		background: hsl(var(--primary-color) / 0.05);
+		background: color-mix(in srgb, var(--primary-color) 5%, transparent);
 	}
 	.font-option.selected {
 		border-color: var(--color-primary);
-		background: hsl(var(--primary-color) / 0.08);
+		background: color-mix(in srgb, var(--primary-color) 8%, transparent);
 	}
 	.font-option input[type="radio"] {
 		accent-color: var(--color-primary);
@@ -626,7 +626,7 @@
 	}
 	.vine-mode-btn.active {
 		border-color: var(--color-primary);
-		background: hsl(var(--primary-color) / 0.1);
+		background: color-mix(in srgb, var(--primary-color) 10%, transparent);
 		color: var(--color-text);
 	}
 	.vine-match-hint {

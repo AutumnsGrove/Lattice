@@ -284,7 +284,7 @@
 	}
 
 	.person-row:hover {
-		background: hsl(var(--surface-hover, 0 0% 96%));
+		background: var(--surface-hover, oklch(96.96% 0 0));
 	}
 
 	.person-link {
@@ -296,7 +296,7 @@
 		flex-direction: column;
 		gap: 0.125rem;
 		text-decoration: none;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		border-radius: 0.375rem;
 	}
 
@@ -310,7 +310,7 @@
 
 	.person-host {
 		font-size: 0.6875rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		line-height: 1;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -330,12 +330,12 @@
 
 	.marker-friend {
 		background: var(--grove-accent-15, rgba(0, 0, 0, 0.06));
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.marker-subscribed {
 		background: var(--grove-accent-25, rgba(0, 0, 0, 0.08));
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.person-actions {
@@ -349,7 +349,7 @@
 	   one. Quiet, small, and underneath the name it belongs to. */
 	.marker-quiet {
 		font-size: 0.625rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		line-height: 1.3;
 		padding: 0;
 	}
@@ -362,13 +362,13 @@
 		min-height: 32px;
 		border: none;
 		background: transparent;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		cursor: pointer;
 		border-radius: 0.375rem;
 	}
 
 	.person-btn:hover:not(:disabled) {
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 	}
 
 	.person-btn:disabled {
@@ -378,7 +378,7 @@
 
 	.people-empty {
 		text-align: center;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		padding: 0.75rem 0.25rem;
 	}
 
@@ -400,7 +400,7 @@
 		border: 1px solid var(--grove-accent-25, rgba(0, 0, 0, 0.1));
 		border-radius: 0.375rem;
 		background: transparent;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		font-size: 0.75rem;
 		cursor: pointer;
 	}
@@ -411,7 +411,7 @@
 
 	.people-status {
 		font-size: 0.8125rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		display: flex;
 		align-items: center;
 		gap: 0.375rem;
@@ -421,7 +421,7 @@
 	.people-error {
 		margin: 0;
 		font-size: 0.75rem;
-		color: hsl(var(--destructive, 0 84% 60%));
+		color: var(--destructive, oklch(63.56% 0.208 25.4));
 	}
 
 	.spinner {

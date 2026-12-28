@@ -904,12 +904,12 @@
 
 	.no-anchor-warning {
 		font-size: 0.7rem;
-		color: hsl(var(--warning));
+		color: var(--warning);
 		font-style: italic;
 	}
 
 	:global(.dark) .no-anchor-warning {
-		color: hsl(var(--warning-muted));
+		color: var(--warning-muted);
 	}
 
 	.item-actions {
@@ -1399,13 +1399,13 @@
 	}
 
 	.preview-badge .embed-resolved-label {
-		color: hsl(var(--info));
-		background: hsl(var(--info-bg));
+		color: var(--info);
+		background: var(--info-bg);
 	}
 
 	:global(.dark) .preview-badge .embed-resolved-label {
-		color: hsl(var(--info));
-		background: hsl(var(--info-bg));
+		color: var(--info);
+		background: var(--info-bg);
 	}
 
 	.embed-resolved-title {

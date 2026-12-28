@@ -142,14 +142,14 @@
 
 	.visiting-label {
 		font-size: 0.75rem;
-		color: hsl(var(--foreground-muted));
+		color: var(--foreground-muted);
 		line-height: 1;
 	}
 
 	.visiting-name {
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -190,7 +190,7 @@
 		border-radius: 0.375rem;
 		border: 1px solid var(--grove-accent-25);
 		background: var(--grove-accent-6);
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		font-size: 0.75rem;
 		font-weight: 500;
 		min-height: 44px;
@@ -198,7 +198,7 @@
 
 	.visiting-subscribe.subscribed {
 		background: var(--grove-accent-15);
-		color: hsl(var(--foreground));
+		color: var(--foreground);
 		border: 1px solid var(--grove-accent-25);
 	}
 
@@ -217,7 +217,7 @@
 	.visiting-error {
 		flex-basis: 100%;
 		font-size: 0.75rem;
-		color: hsl(var(--destructive, 0 84% 60%));
+		color: var(--destructive, oklch(63.56% 0.208 25.4));
 	}
 
 	.visiting-add:hover:not(:disabled),

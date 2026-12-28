@@ -960,7 +960,7 @@
 
 	.gallery-card.selected {
 		border-color: var(--color-primary);
-		background: var(--grove-overlay-10, rgba(var(--color-primary-rgb, 76, 133, 87), 0.1));
+		background: var(--grove-overlay-10, color-mix(in srgb, var(--color-primary-rgb, oklch(56.47% 0.093 148.9)) 10%, transparent));
 		box-shadow: 0 0 0 2px var(--color-primary);
 	}
 

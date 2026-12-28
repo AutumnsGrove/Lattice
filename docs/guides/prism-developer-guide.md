@@ -36,9 +36,9 @@ Layer 3: Tailwind 4 layer
 
 **Layer 1** defines the actual color values as TypeScript constants. The `grove` scale is forest greens, `cream` is warm off-whites, `bark` is earthy browns. Semantic mappings (`primary`, `accent`, `border`) and status colors (`success`, `warning`, `error`, `info`) build on these primitives.
 
-**Layer 2** translates those hex values into CSS custom properties. The grove, cream, and bark scales use space-separated RGB channels (`--grove-600: 22 163 74`) so Tailwind can apply opacity modifiers. HSL semantic tokens like `--surface`, `--accent`, and `--warning` carry both light and dark values.
+**Layer 2** translates those values into CSS custom properties. Every colour is a full `oklch()` value (`--grove-600: oklch(62.71% 0.17 149.2)`), not an RGB/HSL channel triplet — consume it directly with `var(--token)`. Soft and translucent variants are derived with `color-mix()` (or an `oklch()` alpha). Semantic roles like `--surface`, `--accent`, and `--warning` carry both light and dark values.
 
-**Layer 3** maps CSS variables to Tailwind utility classes in an `@theme inline` block. Colors reference the CSS properties (e.g., `rgb(var(--grove-600))`) so that `bg-grove-600`, `text-bark-900`, and `bg-surface` all work out of the box. The layer also defines typography scales, animations, spacing, shadows, z-index, and component classes like `.grove-prose`.
+**Layer 3** maps CSS variables to Tailwind utility classes in an `@theme inline` block. Colors reference the CSS properties directly (e.g., `var(--grove-600)`) so that `bg-grove-600`, `text-bark-900`, and `bg-surface` all work out of the box — Tailwind 4 applies opacity modifiers over any CSS colour. The layer also defines typography scales, animations, spacing, shadows, z-index, and component classes like `.grove-prose`.
 
 ### Package Exports
 
@@ -94,7 +94,7 @@ Tailwind 4 apps configure it entirely from `app.css` (no `tailwind.config.js`):
 @source '../../../libs/engine/src/lib';
 ```
 
-The layer's colours live in `@theme inline` so they inline `rgb(var(--grove-500))`
+The layer's colours live in `@theme inline` so they inline `var(--grove-500)`
 rather than copying a value into `:root` — a scoped palette (`.dark`,
 `.theme-aspen`) still changes what a utility renders. It also provides the `dark`
 custom variant. An app may add its own `@theme` values (a Lexend font stack, an
@@ -174,7 +174,7 @@ const surface = {
 };
 ```
 
-These values are written manually into `grove-tokens.css` under `:root` and `.dark`. The Tailwind layer references them with the `hsl(var(--token))` pattern. If you need to change what "surface" means in dark mode, change it in `semantic-hsl.ts` and then update the corresponding CSS property in `grove-tokens.css`.
+These values are written into `grove-tokens.css` as their `oklch()` equivalents under `:root` and `.dark`. The Tailwind layer references them directly with `var(--token)`. If you need to change what "surface" means in dark mode, change it in `semantic-hsl.ts` and then update the corresponding oklch value in `grove-tokens.css`.
 
 ## How to Add a New Color Token
 
@@ -185,7 +185,7 @@ Adding a token touches up to three files, depending on the kind of token.
 If you need, say, a `grove-575` between `grove-500` and `grove-600`:
 
 1. Add the hex value in `libs/prism/src/lib/tokens/colors.ts`
-2. Add the RGB channels in `libs/prism/src/lib/css/grove-tokens.css` under `:root`
+2. Add the `oklch()` value in `libs/prism/src/lib/css/grove-tokens.css` under `:root`
 3. Add the Tailwind mapping in `libs/prism/src/lib/css/tailwind.css`
 
 If the token has a dark mode variant, also update the dark token file and the `.dark {}` block in the CSS.
@@ -197,7 +197,7 @@ For example, adding a `danger` semantic group:
 1. Define the `HSLTokenSet` pairs in `libs/prism/src/lib/tokens/semantic-hsl.ts`
 2. Add the token to the `HSL_SEMANTIC_TOKENS` object in the same file
 3. Add the CSS custom properties in `grove-tokens.css` under both `:root` and `.dark`
-4. Add the Tailwind color mapping in `css/tailwind.css` using the `hsl(var(--token))` pattern
+4. Add the Tailwind color mapping in `css/tailwind.css` using `var(--token)`
 
 ### Adding a new status color
 
@@ -246,9 +246,9 @@ Dark mode requires the `.dark` class on an ancestor element (typically `<html>` 
 
 Prism is source-only (no build step), so changes to token files take effect immediately for any consumer that re-runs its own build. If you see stale colors after editing Prism, restart your dev server. The SvelteKit dev server sometimes caches resolved modules.
 
-### HSL / RGB mismatch
+### One colour representation
 
-The CSS file uses two different formats for different purposes. Scale colors (grove, cream, bark) use space-separated RGB channels for Tailwind's `<alpha-value>` opacity syntax. Semantic tokens (surface, accent, warning) use HSL values for the `hsl(var())` pattern. Mixing the two formats in a single `var()` reference will produce broken colors.
+Every colour custom property is a full `oklch()` value (or a `color-mix()` derived from one). Do not wrap a token in `rgb()` or `hsl()` — `var(--grove-600)` is already a complete colour, and Tailwind 4 applies opacity modifiers over any CSS colour. To add alpha in plain CSS use `color-mix(in srgb, var(--token) 20%, transparent)`. The TypeScript token files still hold their source hex/HSL values; convert them to `oklch()` when writing them into `grove-tokens.css`.
 
 ## Key Files
 

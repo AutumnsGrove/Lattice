@@ -480,7 +480,7 @@
 		border-radius: 0.5rem;
 		font-size: 0.9rem;
 		color: var(--color-text);
-		background: hsl(var(--background));
+		background: var(--background);
 	}
 	.text-input:focus,
 	.select-input:focus {
@@ -534,8 +534,8 @@
 		border-radius: 0.25rem;
 	}
 	.remove-option:hover {
-		color: hsl(var(--destructive));
-		background: hsl(var(--destructive) / 0.1);
+		color: var(--destructive);
+		background: color-mix(in srgb, var(--destructive) 10%, transparent);
 	}
 	.add-option-btn {
 		background: none;
@@ -637,9 +637,9 @@
 		transition: all 0.2s ease;
 	}
 	.remove-btn:hover {
-		color: hsl(var(--destructive));
-		background: hsl(var(--destructive) / 0.1);
-		border-color: hsl(var(--destructive) / 0.2);
+		color: var(--destructive);
+		background: color-mix(in srgb, var(--destructive) 10%, transparent);
+		border-color: color-mix(in srgb, var(--destructive) 20%, transparent);
 	}
 
 	.poll-options-preview {

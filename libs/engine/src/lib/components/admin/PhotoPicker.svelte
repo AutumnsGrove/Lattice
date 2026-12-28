@@ -798,7 +798,7 @@
 		text-decoration: underline;
 	}
 	.picker-error {
-		color: hsl(var(--destructive));
+		color: var(--destructive);
 	}
 	.retry-link {
 		background: transparent;
