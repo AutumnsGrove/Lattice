@@ -37,7 +37,7 @@
 	class="flex items-start gap-3 p-4 rounded-lg {style.li} {borderClass}
 		{feature.internal && style.showInternalBadge ? 'opacity-75' : ''}"
 >
-	<IconComponent class="w-5 h-5 {resolvedIconColor} mt-0.5 flex-shrink-0" aria-hidden="true" />
+	<IconComponent class="w-5 h-5 {resolvedIconColor} mt-0.5 shrink-0" aria-hidden="true" />
 	<div class="flex-1">
 		<div class="flex items-center gap-2">
 			<span class="font-medium {style.nameColor}">

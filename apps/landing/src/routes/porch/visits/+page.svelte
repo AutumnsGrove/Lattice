@@ -102,7 +102,7 @@
 										{porchCategoryLabel(visit.category)} &middot; {formatDate(visit.created_at)}
 									</p>
 								</div>
-								<ArrowRight class="w-5 h-5 text-foreground/30 flex-shrink-0 mt-2" />
+								<ArrowRight class="w-5 h-5 text-foreground/30 shrink-0 mt-2" />
 							</div>
 						</GlassCard>
 					</a>

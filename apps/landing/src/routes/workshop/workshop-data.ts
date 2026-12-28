@@ -66,9 +66,9 @@ export function getStatusBadge(status: string) {
 
 export function getCardClass(categoryName: string) {
 	if (categoryName === "Patterns") {
-		return "p-6 rounded-xl bg-warning-bg shadow-sm border border-border";
+		return "p-6 rounded-xl bg-warning-bg shadow-xs border border-border";
 	}
-	return "p-6 rounded-xl bg-surface shadow-sm border border-border";
+	return "p-6 rounded-xl bg-surface shadow-xs border border-border";
 }
 
 export function getToolId(toolName: string): string {

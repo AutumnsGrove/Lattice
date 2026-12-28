@@ -86,8 +86,8 @@
 				<button
 					type="button"
 					class={cn(
-						"flex-1 rounded-sm transition-all duration-150",
-						"hover:opacity-80 hover:scale-y-110 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-grove-500",
+						"flex-1 rounded-xs transition-all duration-150",
+						"hover:opacity-80 hover:scale-y-110 focus:outline-hidden focus:ring-2 focus:ring-offset-1 focus:ring-grove-500",
 						getStatusColor(day.status),
 					)}
 					style="height: 100%"

@@ -124,7 +124,7 @@
 						bind:value={content}
 						placeholder="What's on your mind? Share it with the wind..."
 						rows="4"
-						class="w-full px-4 py-3 rounded-lg border border-border bg-surface/50 text-foreground placeholder:text-foreground-subtle focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none font-sans"
+						class="w-full px-4 py-3 rounded-lg border border-border bg-surface/50 text-foreground placeholder:text-foreground-subtle focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent resize-none font-sans"
 						disabled={posting}
 					></textarea>
 

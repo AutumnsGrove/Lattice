@@ -98,7 +98,7 @@
 			<div class="glass-card p-6 mb-8">
 				<div class="flex items-start gap-4">
 					<div class={cn(
-						'p-3 rounded-xl flex-shrink-0',
+						'p-3 rounded-xl shrink-0',
 						incident.status === 'resolved' ? 'bg-success-bg' : 'bg-warning-bg'
 					)}>
 						<TypeIcon class={cn(

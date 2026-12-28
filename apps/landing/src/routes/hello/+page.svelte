@@ -73,15 +73,15 @@
 	<section class="w-full max-w-lg mb-10">
 		<ul class="grid gap-3">
 			<li class="flex items-start gap-3 text-foreground-subtle font-sans">
-				<Shield class="w-5 h-5 text-accent-muted flex-shrink-0 mt-0.5" />
+				<Shield class="w-5 h-5 text-accent-muted shrink-0 mt-0.5" />
 				<span><span class="text-foreground font-medium">AI protection</span> — we block the bots that want to harvest your writing</span>
 			</li>
 			<li class="flex items-start gap-3 text-foreground-subtle font-sans">
-				<Users class="w-5 h-5 text-accent-muted flex-shrink-0 mt-0.5" />
+				<Users class="w-5 h-5 text-accent-muted shrink-0 mt-0.5" />
 				<span><span class="text-foreground font-medium">You're the customer</span> — not the product being sold to advertisers</span>
 			</li>
 			<li class="flex items-start gap-3 text-foreground-subtle font-sans">
-				<Download class="w-5 h-5 text-accent-muted flex-shrink-0 mt-0.5" />
+				<Download class="w-5 h-5 text-accent-muted shrink-0 mt-0.5" />
 				<span><span class="text-foreground font-medium">Take it with you</span> — export everything anytime, no lock-in</span>
 			</li>
 		</ul>

@@ -50,7 +50,7 @@
 				<img
 					src="https://cdn.grove.place/profile-mjxaqbpu.jpeg"
 					alt="Autumn, creator of Grove"
-					class="w-full h-full rounded-full object-cover border-2 border-accent-subtle shadow-sm"
+					class="w-full h-full rounded-full object-cover border-2 border-accent-subtle shadow-xs"
 				/>
 			</div>
 

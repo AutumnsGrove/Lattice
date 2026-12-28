@@ -63,7 +63,7 @@
 
 <!-- Mobile: Compact horizontal stepper -->
 <div class="md:hidden">
-	<GlassCard variant="frosted" class="!p-3">
+	<GlassCard variant="frosted" class="p-3!">
 		<div class="flex items-center justify-between">
 			{#each steps as step, index}
 				{@const status = getStepStatus(step.id)}
@@ -77,7 +77,7 @@
 							? 'bg-success/90 text-white shadow-md shadow-success/30'
 							: status === 'current'
 								? 'bg-primary/90 text-white shadow-lg shadow-primary/40 ring-2 ring-primary/30 ring-offset-2 ring-offset-surface'
-								: 'bg-white/70 dark:bg-bark-700/50 text-foreground-muted backdrop-blur-sm border border-border/50'}"
+								: 'bg-white/70 dark:bg-bark-700/50 text-foreground-muted backdrop-blur-xs border border-border/50'}"
 	>
 						{#if status === 'completed'}
 							<stateIcons.check size={16} strokeWidth={2.5} />
@@ -123,7 +123,7 @@
 								? 'bg-success/90 text-white shadow-md shadow-success/25'
 								: status === 'current'
 									? 'bg-primary/90 text-white shadow-lg shadow-primary/30 ring-2 ring-primary/20 ring-offset-2 ring-offset-surface/30'
-									: 'bg-white/80 dark:bg-bark-700/60 text-foreground-muted backdrop-blur-sm border border-border/50'}"
+									: 'bg-white/80 dark:bg-bark-700/60 text-foreground-muted backdrop-blur-xs border border-border/50'}"
 						>
 							{#if status === 'completed'}
 								<stateIcons.check size={18} strokeWidth={2.5} />

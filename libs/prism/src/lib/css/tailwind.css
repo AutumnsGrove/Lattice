@@ -14,7 +14,11 @@
  * Generated from preset.js; the two must agree until the v3 preset is removed.
  */
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* :is(), not :where(), to keep v3's dark-mode specificity. In v3 the dark
+   selector was `.dark\:x:is(.dark *)` (0,2,0); :where() dropped it to (0,1,0),
+   so an app's custom colour utility later in the utilities layer beat its
+   dark: override (e.g. `text-accent dark:text-accent-muted`). */
+@custom-variant dark (&:is(.dark, .dark *));
 
 @theme inline {
 	/* ── palette & semantic colours ─────────────────────────────── */

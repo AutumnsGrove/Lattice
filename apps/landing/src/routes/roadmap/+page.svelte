@@ -41,7 +41,7 @@
 
 	// Style for the "Always Growing" ongoing-work banner — not tied to a phase
 	const ongoingStyle: PhaseStyle = {
-		li: "bg-white/70 dark:bg-cream-50/20 backdrop-blur-sm shadow-sm",
+		li: "bg-white/70 dark:bg-cream-50/20 backdrop-blur-xs shadow-xs",
 		iconColor: "text-foreground-muted",
 		nameColor: "text-foreground",
 		descColor: "text-foreground-muted",
@@ -239,7 +239,7 @@
 
 	<!-- Hero Section -->
 	<section
-		class="relative py-16 px-6 text-center overflow-hidden bg-gradient-to-b from-cream-100 via-cream-50 to-white dark:to-cream-50"
+		class="relative py-16 px-6 text-center overflow-hidden bg-linear-to-b from-cream-100 via-cream-50 to-white dark:to-cream-50"
 	>
 		<div class="max-w-3xl mx-auto relative z-10">
 			<h1 class="text-4xl md:text-5xl font-serif text-foreground mb-4">The Journey Ahead</h1>
@@ -251,7 +251,7 @@
 			<!-- Quick link to version history -->
 			<a
 				href="/journey"
-				class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-elevated/80 backdrop-blur-sm border border-divider text-sm text-foreground hover:bg-surface-elevated transition-colors"
+				class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-elevated/80 backdrop-blur-xs border border-divider text-sm text-foreground hover:bg-surface-elevated transition-colors"
 			>
 				<Tag class="w-4 h-4" />
 				View the Journey
@@ -275,7 +275,7 @@
 
 	<!-- Navigation Pills -->
 	<nav
-		class="sticky top-[73px] z-30 bg-surface-elevated/80 backdrop-blur-sm border-b border-divider py-3 px-4"
+		class="sticky top-[73px] z-30 bg-surface-elevated/80 backdrop-blur-xs border-b border-divider py-3 px-4"
 		aria-label="Development phases"
 	>
 		<div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-2">
@@ -323,7 +323,7 @@
 		<section
 			id="first-frost"
 			class="relative py-20 px-6 overflow-hidden transition-colors duration-700
-				bg-gradient-to-b from-bark-200 via-cream-100 to-cream-50
+				bg-linear-to-b from-bark-200 via-cream-100 to-cream-50
 				dark:from-cream-300 dark:via-cream-100 dark:to-cream-50"
 		>
 			<!-- Snowfall -->
@@ -379,7 +379,7 @@
 		<section
 			id="thaw"
 			class="relative py-20 px-6 overflow-hidden
-				bg-gradient-to-b from-bark-200 via-surface-hover to-surface-subtle
+				bg-linear-to-b from-bark-200 via-surface-hover to-surface-subtle
 				dark:from-cream-200 dark:via-cream-100 dark:to-cream-50"
 		>
 			<!-- Light snowfall - the thaw -->
@@ -456,7 +456,7 @@
 		<section
 			id="first-buds"
 			class="relative py-20 px-6 overflow-hidden
-				bg-gradient-to-b from-surface-subtle via-surface-hover to-surface-hover
+				bg-linear-to-b from-surface-subtle via-surface-hover to-surface-hover
 				dark:from-grove-950/40 dark:via-cream-50 dark:to-cream-50"
 		>
 			<!-- Spring petals -->
@@ -555,7 +555,7 @@
 		<section
 			id="full-bloom"
 			class="relative py-20 px-6 overflow-hidden
-				bg-gradient-to-b from-surface-subtle via-surface-hover to-surface-hover
+				bg-linear-to-b from-surface-subtle via-surface-hover to-surface-hover
 				dark:from-grove-950/30 dark:via-cream-100 dark:to-cream-50"
 		>
 			<!-- Fireflies in the summer evening -->
@@ -644,7 +644,7 @@
 		<section
 			id="golden-hour"
 			class="relative py-24 px-6 overflow-hidden min-h-[600px]
-				bg-gradient-to-b from-surface-subtle via-surface-hover to-surface-hover
+				bg-linear-to-b from-surface-subtle via-surface-hover to-surface-hover
 				dark:from-cream-300/40 dark:via-cream-200/20 dark:to-cream-100"
 		>
 			<!-- MASSIVE Falling autumn leaves - the magic! Uses dynamically generated trees -->
@@ -668,7 +668,7 @@
 
 			<!-- Warm sunlight rays (CSS effect) -->
 			<div
-				class="absolute inset-0 bg-gradient-to-br from-surface/30 via-transparent to-surface/25 pointer-events-none"
+				class="absolute inset-0 bg-linear-to-br from-surface/30 via-transparent to-surface/25 pointer-events-none"
 				aria-hidden="true"
 			></div>
 
@@ -724,7 +724,7 @@
 				<div class="text-center mb-12">
 					{#if phaseStatus["golden-hour"] === "future"}
 						<span
-							class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-bg text-warning-foreground text-sm font-medium mb-4 shadow-sm"
+							class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-bg text-warning-foreground text-sm font-medium mb-4 shadow-xs"
 						>
 							<Gem class="w-3.5 h-3.5" />
 							Refinement
@@ -753,7 +753,7 @@
 		<section
 			id="deep-roots"
 			class="relative py-20 px-6 overflow-hidden
-				bg-gradient-to-b from-cream-200 via-bark-100 to-surface/60
+				bg-linear-to-b from-cream-200 via-bark-100 to-surface/60
 				dark:from-cream-200/20 dark:via-bark-900/15 dark:to-surface/80"
 		>
 			<!-- A single dim lantern - patience, not spectacle -->
@@ -802,7 +802,7 @@
 				<div class="text-center mb-12">
 					{#if phaseStatus["deep-roots"] === "future"}
 						<span
-							class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bark-200 text-bark-700 text-sm font-medium mb-4 shadow-sm"
+							class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bark-200 text-bark-700 text-sm font-medium mb-4 shadow-xs"
 						>
 							<Anchor class="w-3.5 h-3.5" />
 							Taking Root
@@ -833,7 +833,7 @@
 		<section
 			id="midnight-bloom"
 			class="relative py-24 px-6 overflow-hidden
-				bg-gradient-to-b from-surface/50 via-surface to-surface"
+				bg-linear-to-b from-surface/50 via-surface to-surface"
 		>
 			<!-- Stars -->
 			<div class="absolute top-12 left-[10%]" aria-hidden="true">
@@ -911,7 +911,7 @@
 
 				<!-- The vision quote -->
 				<blockquote
-					class="max-w-xl mx-auto mb-12 p-6 rounded-lg bg-surface-subtle border border-border backdrop-blur-sm"
+					class="max-w-xl mx-auto mb-12 p-6 rounded-lg bg-surface-subtle border border-border backdrop-blur-xs"
 				>
 					<p class="text-foreground-subtle italic leading-relaxed">
 						"A soft glow spilling onto quiet sidewalks after the world has gone still. The kind of

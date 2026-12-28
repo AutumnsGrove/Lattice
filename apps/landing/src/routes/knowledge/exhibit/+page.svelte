@@ -65,7 +65,7 @@
 
 	<!-- Hero -->
 	<section
-		class="relative py-12 px-6 text-center bg-gradient-to-b from-surface via-surface-subtle to-surface-elevated dark:from-surface dark:via-surface-subtle dark:to-surface-elevated"
+		class="relative py-12 px-6 text-center bg-linear-to-b from-surface via-surface-subtle to-surface-elevated dark:from-surface dark:via-surface-subtle dark:to-surface-elevated"
 	>
 		<div class="max-w-3xl mx-auto">
 			<nav
@@ -74,7 +74,7 @@
 			>
 				<a
 					href="/knowledge"
-					class="hover:text-accent focus-visible:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded transition-colors"
+					class="hover:text-accent focus-visible:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded transition-colors"
 					>Knowledge Base</a
 				>
 				<span aria-hidden="true">/</span>
@@ -128,11 +128,11 @@
 							{#each wingExhibits as exhibit}
 								{@const ExhibitIcon = getToolIcon(exhibit.icon)}
 								<article
-									class="p-5 rounded-xl bg-surface dark:bg-surface shadow-sm border border-border hover:shadow-md hover:border-border dark:hover:border-border focus-within:shadow-md focus-within:border-border dark:focus-within:border-border transition-all motion-reduce:transition-none"
+									class="p-5 rounded-xl bg-surface dark:bg-surface shadow-xs border border-border hover:shadow-md hover:border-border dark:hover:border-border focus-within:shadow-md focus-within:border-border dark:focus-within:border-border transition-all motion-reduce:transition-none"
 								>
 									<div class="flex items-start gap-3 mb-3">
 										<div
-											class="w-9 h-9 rounded-lg {colors.iconBg} {colors.iconBgDark} flex items-center justify-center {colors.text} {colors.textDark} flex-shrink-0"
+											class="w-9 h-9 rounded-lg {colors.iconBg} {colors.iconBgDark} flex items-center justify-center {colors.text} {colors.textDark} shrink-0"
 										>
 											<ExhibitIcon class="w-4 h-4" />
 										</div>
@@ -140,7 +140,7 @@
 											<h3 class="text-lg font-semibold text-foreground leading-tight">
 												<a
 													href="/knowledge/exhibit/{exhibit.slug}"
-													class="text-accent hover:text-accent-muted focus-visible:outline-none transition-colors motion-reduce:transition-none"
+													class="text-accent hover:text-accent-muted focus-visible:outline-hidden transition-colors motion-reduce:transition-none"
 												>
 													{exhibit.title}
 												</a>
@@ -177,7 +177,7 @@
 				</p>
 				<a
 					href="/knowledge/exhibit/MUSEUM"
-					class="inline-flex items-center px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:bg-accent-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+					class="inline-flex items-center px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:bg-accent-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 				>
 					Start the Tour
 					<svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -198,13 +198,13 @@
 		<div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-4">
 			<a
 				href="/knowledge"
-				class="px-4 py-2 rounded-lg bg-surface-subtle dark:bg-surface-subtle text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+				class="px-4 py-2 rounded-lg bg-surface-subtle dark:bg-surface-subtle text-foreground-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 			>
 				← Knowledge Base
 			</a>
 			<a
 				href="/knowledge/specs"
-				class="px-4 py-2 rounded-lg bg-surface-subtle dark:bg-surface-subtle text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
+				class="px-4 py-2 rounded-lg bg-surface-subtle dark:bg-surface-subtle text-foreground-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none"
 			>
 				Technical Specifications →
 			</a>

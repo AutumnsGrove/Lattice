@@ -59,7 +59,7 @@ describe("Tailwind 4 layer ↔ v3 preset", () => {
 		// bg-grove-500 would be frozen at :root and ignore .dark / .theme-aspen.
 		const inlineBlock = css.match(/@theme inline \{([\s\S]*?)\n\}/)?.[1] ?? "";
 		expect(inlineBlock).toContain("--color-grove-500: rgb(var(--grove-500));");
-		expect(css).toContain("@custom-variant dark (&:where(.dark, .dark *));");
+		expect(css).toContain("@custom-variant dark (&:is(.dark, .dark *));");
 	});
 
 	it("every preset scale has its theme variables", () => {

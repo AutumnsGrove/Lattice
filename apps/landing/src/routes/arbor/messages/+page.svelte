@@ -180,7 +180,7 @@
 		{:else}
 			<!-- Display -->
 			<div class="flex items-start gap-3">
-				<TypeIcon class="w-5 h-5 mt-0.5 flex-shrink-0 {config.color}" />
+				<TypeIcon class="w-5 h-5 mt-0.5 shrink-0 {config.color}" />
 				<div class="flex-1 min-w-0">
 					<div class="flex items-center gap-2 mb-0.5">
 						<span class="text-sm font-sans font-medium text-foreground">{msg.title}</span>
@@ -197,7 +197,7 @@
 						{/if}
 					</div>
 				</div>
-				<div class="flex items-center gap-1 flex-shrink-0">
+				<div class="flex items-center gap-1 shrink-0">
 					<!-- Publish toggle -->
 					<form method="POST" action="?/publish" use:enhance>
 						<input type="hidden" name="id" value={msg.id} />

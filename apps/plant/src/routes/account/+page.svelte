@@ -165,7 +165,7 @@
 								placeholder="000000"
 								maxlength="6"
 								pattern="[0-9]{6}"
-								class="w-32 px-3 py-2 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-sm border border-error/30 text-foreground placeholder:text-foreground-faint text-sm text-center tracking-wider font-mono transition-all focus:outline-none focus:border-error focus:ring-2 focus:ring-error/20"
+								class="w-32 px-3 py-2 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-xs border border-error/30 text-foreground placeholder:text-foreground-faint text-sm text-center tracking-wider font-mono transition-all focus:outline-hidden focus:border-error focus:ring-2 focus:ring-error/20"
 							/>
 							<button type="submit" class="btn-primary bg-error hover:bg-error/90 text-sm">
 								Confirm
@@ -235,7 +235,7 @@
 							maxlength="6"
 							pattern="[0-9]{6}"
 							required
-							class="w-full px-4 py-3 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-sm border border-border/50 text-foreground placeholder:text-foreground-faint text-center text-xl tracking-widest font-mono transition-all focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+							class="w-full px-4 py-3 rounded-lg bg-white/70 dark:bg-bark-800/50 backdrop-blur-xs border border-border/50 text-foreground placeholder:text-foreground-faint text-center text-xl tracking-widest font-mono transition-all focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20"
 						/>
 						<div class="flex gap-2">
 							<button type="submit" class="btn-primary flex-1"> Verify & Enable </button>

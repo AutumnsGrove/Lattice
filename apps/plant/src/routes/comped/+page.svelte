@@ -142,21 +142,21 @@
 					<h3 class="text-sm font-medium text-foreground mb-3">What's included:</h3>
 					<ul class="space-y-2 text-sm text-foreground-muted">
 						<li class="flex items-center gap-2">
-							<stateIcons.check size={16} class="text-success flex-shrink-0" />
+							<stateIcons.check size={16} class="text-success shrink-0" />
 							<span>Your own blog at <strong>{data.user?.username}.grove.place</strong></span>
 						</li>
 						<li class="flex items-center gap-2">
-							<stateIcons.check size={16} class="text-success flex-shrink-0" />
+							<stateIcons.check size={16} class="text-success shrink-0" />
 							<span>{tierInfo.limits.storageDisplay} storage</span>
 						</li>
 						{#if tierInfo.limits.aiWordsPerMonth > 0}
 							<li class="flex items-center gap-2">
-								<stateIcons.check size={16} class="text-success flex-shrink-0" />
+								<stateIcons.check size={16} class="text-success shrink-0" />
 								<span>{tierInfo.limits.aiWordsPerMonth.toLocaleString()} AI words/month</span>
 							</li>
 						{/if}
 						<li class="flex items-center gap-2">
-							<stateIcons.check size={16} class="text-success flex-shrink-0" />
+							<stateIcons.check size={16} class="text-success shrink-0" />
 							<span>All {tierInfo.display.name} features</span>
 						</li>
 					</ul>

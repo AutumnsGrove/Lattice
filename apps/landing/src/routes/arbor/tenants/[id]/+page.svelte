@@ -476,7 +476,7 @@
 				<button
 					type="button"
 					onclick={() => copyCommand(resumeCommand, 'reactivate')}
-					class="shrink-0 p-2 rounded-lg hover:bg-success hover:bg-opacity-20 transition-colors"
+					class="shrink-0 p-2 rounded-lg hover:bg-success/20 transition-colors"
 					aria-label={copiedCommand === 'reactivate' ? 'Copied!' : 'Copy reactivate command'}
 				>
 					{#if copiedCommand === 'reactivate'}

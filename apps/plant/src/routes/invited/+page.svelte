@@ -90,7 +90,7 @@
 					<div
 						class="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/60 dark:bg-bark-800/40 border border-border/50 dark:border-bark-700/40"
 					>
-						<featureIcons.mail size={16} class="text-foreground-subtle flex-shrink-0" aria-hidden="true" />
+						<featureIcons.mail size={16} class="text-foreground-subtle shrink-0" aria-hidden="true" />
 						<span class="text-foreground">{data.inviteEmail}</span>
 					</div>
 				</div>

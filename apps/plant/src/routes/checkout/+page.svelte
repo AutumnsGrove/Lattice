@@ -168,11 +168,11 @@
 
 	<!-- Security badges -->
 	<div class="flex items-center justify-center gap-6 mt-8">
-		<div class="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white/50 dark:bg-bark-800/30 backdrop-blur-sm border border-border/40 text-foreground-subtle">
+		<div class="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white/50 dark:bg-bark-800/30 backdrop-blur-xs border border-border/40 text-foreground-subtle">
 			<authIcons.shieldCheck size={18} />
 			<span>Secure checkout</span>
 		</div>
-		<div class="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white/50 dark:bg-bark-800/30 backdrop-blur-sm border border-border/40 text-foreground-subtle">
+		<div class="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white/50 dark:bg-bark-800/30 backdrop-blur-xs border border-border/40 text-foreground-subtle">
 			<featureIcons.creditCard size={18} />
 			<span>Powered by Stripe</span>
 		</div>

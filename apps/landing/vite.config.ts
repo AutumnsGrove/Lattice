@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { createGroveViteConfig } from "@autumnsgrove/infra/vite";
+import tailwindcss from "@tailwindcss/vite";
 
 // Baked in at build time — same as apps/aspen/vite.config.ts. Only meaningful
 // for local dev builds; drives the beta chip in arbor/+layout.svelte, which
@@ -13,6 +14,7 @@ function getGitBranch(): string {
 }
 
 export default createGroveViteConfig({
+	plugins: [tailwindcss()],
 	define: {
 		__GIT_BRANCH__: JSON.stringify(getGitBranch()),
 	},

@@ -164,7 +164,7 @@
 			variant="ghost"
 			size="sm"
 			showLogo={false}
-			class="!rounded-full !px-4 !py-2 !text-sm
+			class="rounded-full! px-4! py-2! text-sm!
 				bg-bark-100/60 dark:bg-bark-800/40
 				border-bark-200/50 dark:border-bark-700/40
 				text-foreground-muted hover:text-foreground hover:border-primary/50"
@@ -195,7 +195,7 @@
 				variant="ghost"
 				size="sm"
 				showLogo={false}
-				class="mt-3 !text-sm !text-primary hover:underline"
+				class="mt-3 text-sm! text-primary! hover:underline"
 			/>
 		</GlassCard>
 	{/if}
@@ -328,7 +328,7 @@
 			</div>
 
 			<p class="text-sm text-foreground-subtle flex items-center justify-center gap-2">
-				<authIcons.users class="w-4 h-4 flex-shrink-0" />
+				<authIcons.users class="w-4 h-4 shrink-0" />
 				<span
 					>Join <GroveTerm interactive term="wanderer">wanderers</GroveTerm> building their corner of the web</span
 				>
