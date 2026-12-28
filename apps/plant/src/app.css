@@ -1,8 +1,17 @@
+@import 'tailwindcss';
 @import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Engine components rendered here (Glass, Logo, Footer, ThemeToggle, GroveTerm)
+   carry Tailwind classes from outside this app; Tailwind 4 does not scan node_modules. */
+@source '../../../libs/engine/src/lib';
+
+/* Plant's type stack: Lexend first (was the tailwind.config theme.extend). */
+@theme {
+	--font-serif: Lexend, Georgia, Cambria, "Times New Roman", serif;
+	--font-sans: Lexend, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+		sans-serif;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    FONTS
@@ -214,23 +223,28 @@
    UTILITY CLASSES
    ═══════════════════════════════════════════════════════════════ */
 
-.text-foreground { color: var(--color-foreground); }
-.text-foreground-muted { color: var(--color-foreground-muted); }
-.text-foreground-subtle { color: var(--color-foreground-subtle); }
-.text-primary { color: var(--color-primary); }
-.text-error { color: var(--color-error); }
-.text-success { color: var(--color-success); }
+/* Tailwind 4 emits its utilities inside @layer utilities; unlayered rules
+   outrank layered ones regardless of specificity, so these custom colour
+   classes must live in the same layer for hover:/focus: variants to win. */
+@layer utilities {
+	.text-foreground { color: var(--color-foreground); }
+	.text-foreground-muted { color: var(--color-foreground-muted); }
+	.text-foreground-subtle { color: var(--color-foreground-subtle); }
+	.text-primary { color: var(--color-primary); }
+	.text-error { color: var(--color-error); }
+	.text-success { color: var(--color-success); }
 
-.bg-page { background-color: var(--color-background); }
-.bg-surface { background-color: var(--color-surface); }
-.bg-surface-elevated { background-color: var(--color-surface-elevated); }
-.bg-accent { background-color: var(--color-accent-bg); }
+	.bg-page { background-color: var(--color-background); }
+	.bg-surface { background-color: var(--color-surface); }
+	.bg-surface-elevated { background-color: var(--color-surface-elevated); }
+	.bg-accent { background-color: var(--color-accent-bg); }
 
-.border-default { border-color: var(--color-border); }
-.border-subtle { border-color: var(--color-border-subtle); }
+	.border-default { border-color: var(--color-border); }
+	.border-subtle { border-color: var(--color-border-subtle); }
 
-.text-accent-muted { color: var(--color-accent-muted); }
-.bg-accent-subtle\/20 { background-color: rgba(var(--color-accent-subtle), 0.2); }
+	.text-accent-muted { color: var(--color-accent-muted); }
+	.bg-accent-subtle\/20 { background-color: rgba(var(--color-accent-subtle), 0.2); }
+}
 
 /* Frosted glass effect for content cards - universal across all Grove sites */
 .glass-grove {
