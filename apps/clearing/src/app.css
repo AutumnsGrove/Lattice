@@ -1,8 +1,17 @@
+@import 'tailwindcss';
 @import '@autumnsgrove/prism/css';
+@import '@autumnsgrove/prism/tailwind.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Engine components rendered here (Header, GroveTerm, GroveMessages) carry
+   Tailwind classes from outside this app; Tailwind 4 does not scan node_modules. */
+@source '../../../libs/engine/src/lib';
+
+/* Clearing's type stack: Lexend first (was the tailwind.config theme.extend). */
+@theme {
+	--font-serif: Lexend, Georgia, Cambria, "Times New Roman", serif;
+	--font-sans: Lexend, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+		sans-serif;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    FONTS - served from CDN
@@ -40,31 +49,36 @@
    UTILITIES
    ═══════════════════════════════════════════════════════════════ */
 
-.text-foreground { color: var(--color-foreground); }
-.text-foreground-muted { color: var(--color-foreground-muted); }
-.text-foreground-subtle { color: var(--color-foreground-subtle); }
-.text-primary { color: var(--color-primary); }
+/* Tailwind 4 emits its utilities inside @layer utilities; unlayered rules
+   outrank layered ones regardless of specificity, so these custom colour
+   classes must live in the same layer for hover: variants to win. */
+@layer utilities {
+	.text-foreground { color: var(--color-foreground); }
+	.text-foreground-muted { color: var(--color-foreground-muted); }
+	.text-foreground-subtle { color: var(--color-foreground-subtle); }
+	.text-primary { color: var(--color-primary); }
 
-.bg-page { background-color: var(--color-background); }
-.bg-surface { background-color: var(--color-surface); }
-.bg-surface-elevated { background-color: var(--color-surface-elevated); }
+	.bg-page { background-color: var(--color-background); }
+	.bg-surface { background-color: var(--color-surface); }
+	.bg-surface-elevated { background-color: var(--color-surface-elevated); }
 
-.border-default { border-color: var(--color-border); }
-.border-subtle { border-color: var(--color-border-subtle); }
-.border-divider { border-color: var(--color-divider); }
+	.border-default { border-color: var(--color-border); }
+	.border-subtle { border-color: var(--color-border-subtle); }
+	.border-divider { border-color: var(--color-divider); }
 
-/* Status indicator colors */
-.status-operational { background-color: var(--status-operational); }
-.status-degraded { background-color: var(--status-degraded); }
-.status-partial { background-color: var(--status-partial); }
-.status-major { background-color: var(--status-major); }
-.status-maintenance { background-color: var(--status-maintenance); }
+	/* Status indicator colors */
+	.status-operational { background-color: var(--status-operational); }
+	.status-degraded { background-color: var(--status-degraded); }
+	.status-partial { background-color: var(--status-partial); }
+	.status-major { background-color: var(--status-major); }
+	.status-maintenance { background-color: var(--status-maintenance); }
 
-.text-status-operational { color: var(--status-operational); }
-.text-status-degraded { color: var(--status-degraded); }
-.text-status-partial { color: var(--status-partial); }
-.text-status-major { color: var(--status-major); }
-.text-status-maintenance { color: var(--status-maintenance); }
+	.text-status-operational { color: var(--status-operational); }
+	.text-status-degraded { color: var(--status-degraded); }
+	.text-status-partial { color: var(--status-partial); }
+	.text-status-major { color: var(--status-major); }
+	.text-status-maintenance { color: var(--status-maintenance); }
+}
 
 /* ═══════════════════════════════════════════════════════════════
    GLASS EFFECTS - Clearing specific

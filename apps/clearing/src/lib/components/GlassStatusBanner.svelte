@@ -74,7 +74,7 @@
 <div
 	class={cn(
 		'relative overflow-hidden rounded-2xl border backdrop-blur-md',
-		'bg-gradient-to-br',
+		'bg-linear-to-br',
 		config.bgGradient,
 		config.borderColor,
 		'bg-white/80 dark:bg-bark-900/40',

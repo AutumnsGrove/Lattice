@@ -61,7 +61,7 @@
 	className
 )}>
 	<div class="flex items-start gap-3">
-		<div class="p-2 rounded-lg bg-info-bg flex-shrink-0">
+		<div class="p-2 rounded-lg bg-info-bg shrink-0">
 			<chromeIcons.toolbox class="w-5 h-5 text-info" aria-hidden="true" />
 		</div>
 
