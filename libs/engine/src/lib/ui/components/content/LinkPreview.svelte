@@ -266,7 +266,7 @@
 					<img
 						src={displayFavicon}
 						alt=""
-						class="w-4 h-4 rounded-xs"
+						class="w-4 h-4 rounded-sm"
 						loading="lazy"
 						onerror={(e) => {
 							(e.target as HTMLImageElement).style.display = "none";

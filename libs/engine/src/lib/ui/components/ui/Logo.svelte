@@ -404,7 +404,7 @@
 	const finalClass = $derived.by(() => {
 		const base = size ? '' : (className || 'w-8 h-8');
 		const interactiveClass = interactive
-			? 'cursor-pointer motion-safe:transition-transform motion-safe:hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current rounded-xs'
+			? 'cursor-pointer motion-safe:transition-transform motion-safe:hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current rounded-sm'
 			: '';
 		return [base, interactiveClass].filter(Boolean).join(' ');
 	});
