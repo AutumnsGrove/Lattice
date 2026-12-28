@@ -338,7 +338,7 @@
 	--color-accent-strong: var(--grove-accent-dark);
 	--color-accent-soft: var(--grove-accent-10);
 	--status-ok: var(--color-success);
-	--status-degraded: var(--color-warning);
+	/* --status-degraded is already Grove's own shared status token above. */
 	--status-down: var(--color-error);
 	--status-unknown: var(--color-foreground-subtle);
 }
