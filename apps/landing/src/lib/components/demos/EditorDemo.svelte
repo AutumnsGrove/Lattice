@@ -44,7 +44,7 @@ Here, my words grow at their own pace. No analytics telling me which posts *perf
 </script>
 
 <div
-	class="w-full rounded-2xl overflow-hidden border border-subtle bg-white/70 dark:bg-cream-50/50 backdrop-blur-sm"
+	class="w-full rounded-2xl overflow-hidden border border-subtle bg-white/70 dark:bg-cream-50/50 backdrop-blur-xs"
 >
 	<!-- Toolbar -->
 	<div
@@ -125,7 +125,7 @@ Here, my words grow at their own pace. No analytics telling me which posts *perf
 				<textarea
 					bind:value={content}
 					class="w-full h-full p-4 font-mono text-sm text-foreground bg-transparent resize-none
-						focus:outline-none leading-relaxed placeholder:text-foreground-faint"
+						focus:outline-hidden leading-relaxed placeholder:text-foreground-faint"
 					spellcheck="false"
 					aria-label="Markdown editor"
 				></textarea>

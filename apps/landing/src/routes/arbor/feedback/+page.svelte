@@ -326,7 +326,7 @@
 															name="notes"
 															bind:value={notesText[item.id]}
 															rows="3"
-															class="w-full px-3 py-2 border border-border rounded-lg text-sm font-sans bg-white dark:bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+															class="w-full px-3 py-2 border border-border rounded-lg text-sm font-sans bg-white dark:bg-card text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
 															placeholder="Add notes about this feedback..."
 														></textarea>
 														<div class="flex gap-2 mt-2">

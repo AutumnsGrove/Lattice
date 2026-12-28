@@ -335,7 +335,7 @@
 						type="text"
 						bind:value={newFolderName}
 						placeholder="folder-name"
-						class="px-3 py-1.5 text-sm border border-border dark:border-border rounded-lg bg-surface dark:bg-surface text-foreground focus:border-accent focus:outline-none"
+						class="px-3 py-1.5 text-sm border border-border dark:border-border rounded-lg bg-surface dark:bg-surface text-foreground focus:border-accent focus:outline-hidden"
 					/>
 					<button
 						onclick={() => {
@@ -350,7 +350,7 @@
 					<select
 						id="folder-select"
 						bind:value={selectedFolder}
-						class="px-3 py-1.5 text-sm border border-border dark:border-border rounded-lg bg-surface dark:bg-surface text-foreground focus:border-accent focus:outline-none"
+						class="px-3 py-1.5 text-sm border border-border dark:border-border rounded-lg bg-surface dark:bg-surface text-foreground focus:border-accent focus:outline-hidden"
 					>
 						<option value="/">/ (root)</option>
 						{#each folders.filter((f) => f !== '/') as folder}

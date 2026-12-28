@@ -108,7 +108,7 @@
 				>
 					<div class="flex items-start gap-4">
 						<div
-							class="w-10 h-10 bg-success-bg dark:bg-success-bg/30 rounded-lg flex items-center justify-center text-success dark:text-success flex-shrink-0"
+							class="w-10 h-10 bg-success-bg dark:bg-success-bg/30 rounded-lg flex items-center justify-center text-success dark:text-success shrink-0"
 						>
 							<svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
 								<path
@@ -143,7 +143,7 @@
 				>
 					<div class="flex items-start gap-4">
 						<div
-							class="w-10 h-10 bg-error-bg dark:bg-error-bg/30 rounded-lg flex items-center justify-center text-error dark:text-error flex-shrink-0"
+							class="w-10 h-10 bg-error-bg dark:bg-error-bg/30 rounded-lg flex items-center justify-center text-error dark:text-error shrink-0"
 						>
 							<svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
 								<path
@@ -211,7 +211,7 @@
 							name="name"
 							bind:value={name}
 							placeholder="How should I address you?"
-							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all"
+							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all"
 							disabled={submitting}
 						/>
 					</div>
@@ -229,7 +229,7 @@
 							placeholder="your.email@example.com"
 							required
 							aria-required="true"
-							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all"
+							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all"
 							disabled={submitting}
 						/>
 						<p class="text-xs text-foreground/50 mt-1 font-sans">So I can get back to you</p>
@@ -248,7 +248,7 @@
 							placeholder="Brief summary of what's going on"
 							required
 							aria-required="true"
-							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all"
+							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all"
 							disabled={submitting}
 						/>
 					</div>
@@ -268,7 +268,7 @@
 							aria-required="true"
 							minlength="10"
 							maxlength="5000"
-							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all resize-y"
+							class="w-full px-4 py-3 rounded-lg border border-border dark:border-cream-300 bg-white/50 dark:bg-cream-200/50 text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary focus:border-transparent font-sans transition-all resize-y"
 							disabled={submitting}
 						></textarea>
 						<div class="flex justify-between items-center mt-2 text-xs font-sans">

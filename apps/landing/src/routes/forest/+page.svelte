@@ -579,7 +579,7 @@
 	image="https://grove.place/api/og/forest"
 />
 
-<main class="min-h-screen flex flex-col transition-colors duration-1000 {isMidnight ? 'bg-gradient-to-b from-purple-950 via-slate-900 to-indigo-950' : isWinter ? 'bg-gradient-to-b from-slate-200 via-slate-100 to-slate-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-card' : isAutumn ? 'bg-gradient-to-b from-orange-100 via-amber-50 to-yellow-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-surface-alt' : isSpring ? 'bg-gradient-to-b from-pink-50 via-sky-50 to-lime-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-surface-alt' : 'bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-surface-alt'}">
+<main class="min-h-screen flex flex-col transition-colors duration-1000 {isMidnight ? 'bg-linear-to-b from-purple-950 via-slate-900 to-indigo-950' : isWinter ? 'bg-linear-to-b from-slate-200 via-slate-100 to-slate-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-card' : isAutumn ? 'bg-linear-to-b from-orange-100 via-amber-50 to-yellow-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-surface-alt' : isSpring ? 'bg-linear-to-b from-pink-50 via-sky-50 to-lime-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-surface-alt' : 'bg-linear-to-b from-sky-100 via-sky-50 to-emerald-50 dark:from-surface-subtle dark:via-surface-elevated dark:to-surface-alt'}">
 	<Header user={data.user} />
 
 	<!--
@@ -656,7 +656,7 @@
 		</div>
 
 		<!-- Sky background gradient -->
-		<div class="absolute inset-0 transition-colors duration-1000 {isMidnight ? 'bg-gradient-to-b from-purple-900/60 via-indigo-900/30 to-transparent' : isWinter ? 'bg-gradient-to-b from-slate-300/50 via-transparent to-transparent dark:from-surface-elevated/20' : isAutumn ? 'bg-gradient-to-b from-orange-200/50 via-transparent to-transparent dark:from-surface-elevated/20' : isSpring ? 'bg-gradient-to-b from-pink-200/40 via-sky-100/30 to-transparent dark:from-surface-elevated/20' : 'bg-gradient-to-b from-sky-200/50 via-transparent to-transparent dark:from-surface-elevated/20'}"></div>
+		<div class="absolute inset-0 transition-colors duration-1000 {isMidnight ? 'bg-linear-to-b from-purple-900/60 via-indigo-900/30 to-transparent' : isWinter ? 'bg-linear-to-b from-slate-300/50 via-transparent to-transparent dark:from-surface-elevated/20' : isAutumn ? 'bg-linear-to-b from-orange-200/50 via-transparent to-transparent dark:from-surface-elevated/20' : isSpring ? 'bg-linear-to-b from-pink-200/40 via-sky-100/30 to-transparent dark:from-surface-elevated/20' : 'bg-linear-to-b from-sky-200/50 via-transparent to-transparent dark:from-surface-elevated/20'}"></div>
 
 		<!-- Clouds (decorative) - floating across the sky -->
 		<div class="absolute top-6 left-0 opacity-70" aria-hidden="true">

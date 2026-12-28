@@ -176,7 +176,7 @@
 						rows="4"
 						required
 						aria-required="true"
-						class="w-full px-4 py-3 rounded-lg border border-input bg-white/50 text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent font-sans transition-all resize-y"
+						class="w-full px-4 py-3 rounded-lg border border-input bg-white/50 text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-transparent font-sans transition-all resize-y"
 						disabled={submitting}
 					></textarea>
 					{#if replyToEmail}
@@ -259,7 +259,7 @@
 					<select
 						id="update-status"
 						name="status"
-						class="flex-1 px-3 py-2 rounded-lg border border-input bg-white/50 text-foreground font-sans text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+						class="flex-1 px-3 py-2 rounded-lg border border-input bg-white/50 text-foreground font-sans text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
 					>
 						<option value="open" selected={data.visit.status === "open"}>Open</option>
 						<option value="pending" selected={data.visit.status === "pending"}>Pending</option>
@@ -296,7 +296,7 @@
 						bind:value={adminNotes}
 						placeholder="Private notes (not visible to visitor)..."
 						rows="4"
-						class="w-full px-3 py-2 rounded-lg border border-input bg-white/50 text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent font-sans text-sm transition-all resize-y"
+						class="w-full px-3 py-2 rounded-lg border border-input bg-white/50 text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-transparent font-sans text-sm transition-all resize-y"
 						disabled={savingNotes}
 					></textarea>
 					<div class="flex justify-end mt-2">

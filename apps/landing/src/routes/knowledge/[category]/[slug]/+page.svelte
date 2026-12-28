@@ -251,7 +251,7 @@
 				</div>
 
 				<!-- Table of Contents sidebar -->
-				<aside class="hidden lg:block w-64 flex-shrink-0">
+				<aside class="hidden lg:block w-64 shrink-0">
 					<TableOfContents {headers} />
 				</aside>
 			</div>

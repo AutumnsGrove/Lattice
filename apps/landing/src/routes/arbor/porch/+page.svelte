@@ -90,7 +90,7 @@
 					id="search-visits"
 					bind:value={searchQuery}
 					placeholder="Search visits..."
-					class="w-full pl-10 pr-4 py-2 rounded-lg border border-input bg-white/50 text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent font-sans text-sm"
+					class="w-full pl-10 pr-4 py-2 rounded-lg border border-input bg-white/50 text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-transparent font-sans text-sm"
 				/>
 			</div>
 
@@ -101,7 +101,7 @@
 				<select
 					id="status-filter"
 					bind:value={statusFilter}
-					class="px-3 py-2 rounded-lg border border-input bg-white/50 text-foreground font-sans text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+					class="px-3 py-2 rounded-lg border border-input bg-white/50 text-foreground font-sans text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
 				>
 					<option value="all">All visits</option>
 					<option value="open">Open</option>
@@ -148,7 +148,7 @@
 									{/if}
 								</p>
 							</div>
-							<ArrowRight class="w-5 h-5 text-foreground/30 flex-shrink-0 mt-2" />
+							<ArrowRight class="w-5 h-5 text-foreground/30 shrink-0 mt-2" />
 						</div>
 					</GlassCard>
 				</a>

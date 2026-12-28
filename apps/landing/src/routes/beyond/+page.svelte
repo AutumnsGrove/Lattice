@@ -150,7 +150,7 @@
 
 	<!-- Hero - Night sky theme -->
 	<section
-		class="relative py-16 px-6 text-center overflow-hidden bg-gradient-to-b from-card via-accent-subtle to-surface"
+		class="relative py-16 px-6 text-center overflow-hidden bg-linear-to-b from-card via-accent-subtle to-surface"
 	>
 		<!-- Stars -->
 		<div class="absolute top-8 left-[10%]" aria-hidden="true">
@@ -191,13 +191,13 @@
 
 	<!-- Tools Grid -->
 	<!-- brand-color: intentional — dark background for tools grid -->
-	<section class="flex-1 py-12 px-6 bg-gradient-to-b from-surface to-surface">
+	<section class="flex-1 py-12 px-6 bg-linear-to-b from-surface to-surface">
 		<div class="max-w-4xl mx-auto">
 			<div class="grid gap-8 md:grid-cols-2">
 				{#each tools as tool}
 					{@const badge = getStatusBadge(tool.status)}
 					{@const ToolIcon = getToolIcon(tool.icon)}
-					<article class="p-6 rounded-xl bg-surface-hover border border-border backdrop-blur-sm">
+					<article class="p-6 rounded-xl bg-surface-hover border border-border backdrop-blur-xs">
 						<div class="flex items-start justify-between mb-4">
 							<div class="flex items-center gap-3">
 								<div

@@ -102,7 +102,7 @@
 		<GlassCard class="mb-8">
 			<div class="space-y-6">
 				<div class="flex items-start gap-4">
-					<div class="p-2.5 rounded-lg bg-surface-subtle flex-shrink-0">
+					<div class="p-2.5 rounded-lg bg-surface-subtle shrink-0">
 						<Shield class="w-5 h-5 text-foreground" />
 					</div>
 					<div>
@@ -116,7 +116,7 @@
 				</div>
 
 				<div class="flex items-start gap-4">
-					<div class="p-2.5 rounded-lg bg-surface-subtle flex-shrink-0">
+					<div class="p-2.5 rounded-lg bg-surface-subtle shrink-0">
 						<Clock class="w-5 h-5 text-foreground" />
 					</div>
 					<div>
@@ -129,7 +129,7 @@
 				</div>
 
 				<div class="flex items-start gap-4">
-					<div class="p-2.5 rounded-lg bg-surface-subtle flex-shrink-0">
+					<div class="p-2.5 rounded-lg bg-surface-subtle shrink-0">
 						<Lock class="w-5 h-5 text-foreground" />
 					</div>
 					<div>
@@ -145,7 +145,7 @@
 				</div>
 
 				<div class="flex items-start gap-4">
-					<div class="p-2.5 rounded-lg bg-surface-subtle flex-shrink-0">
+					<div class="p-2.5 rounded-lg bg-surface-subtle shrink-0">
 						<AlertTriangle class="w-5 h-5 text-foreground" />
 					</div>
 					<div>
@@ -207,7 +207,7 @@
 				>
 					<div class="flex items-start gap-4">
 						<div
-							class="w-10 h-10 bg-success-bg rounded-lg flex items-center justify-center text-success flex-shrink-0"
+							class="w-10 h-10 bg-success-bg rounded-lg flex items-center justify-center text-success shrink-0"
 						>
 							<svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
 								<path
@@ -240,7 +240,7 @@
 				<GlassCard class="mb-6 bg-error-bg border-error">
 					<div class="flex items-start gap-4">
 						<div
-							class="w-10 h-10 bg-error-bg rounded-lg flex items-center justify-center text-error flex-shrink-0"
+							class="w-10 h-10 bg-error-bg rounded-lg flex items-center justify-center text-error shrink-0"
 						>
 							<svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
 								<path
@@ -311,7 +311,7 @@
 							name="name"
 							bind:value={name}
 							placeholder="Your name or handle"
-							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all"
+							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all"
 							disabled={submitting}
 						/>
 					</div>
@@ -329,7 +329,7 @@
 							placeholder="your.email@example.com"
 							required
 							aria-required="true"
-							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all"
+							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all"
 							disabled={submitting}
 						/>
 						<p class="text-xs text-foreground/50 mt-1 font-sans">
@@ -350,7 +350,7 @@
 							placeholder="Brief description of the vulnerability"
 							required
 							aria-required="true"
-							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all"
+							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all"
 							disabled={submitting}
 						/>
 					</div>
@@ -373,7 +373,7 @@
 							aria-required="true"
 							minlength="20"
 							maxlength="10000"
-							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all resize-y"
+							class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-foreground placeholder-foreground/40 focus:outline-hidden focus:ring-2 focus:ring-primary/50 focus:border-transparent font-sans transition-all resize-y"
 							disabled={submitting}
 						></textarea>
 						<div class="flex justify-between items-center mt-2 text-xs font-sans">

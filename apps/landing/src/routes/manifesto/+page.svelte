@@ -34,7 +34,7 @@
 
 	<!-- The Manifesto -->
 	<article
-		class="flex-1 relative overflow-hidden bg-gradient-to-b from-accent-subtle via-surface to-surface"
+		class="flex-1 relative overflow-hidden bg-linear-to-b from-accent-subtle via-surface to-surface"
 		aria-label="Grove Manifesto: A declaration of my beliefs, written under the stars"
 	>
 		<!-- Stars scattered throughout -->
@@ -97,9 +97,9 @@
 						What I Believe
 					</h1>
 					<div class="flex items-center justify-center gap-4">
-						<div class="w-16 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-16 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 						<div class="w-2 h-2 rounded-full bg-warning/60"></div>
-						<div class="w-16 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-16 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 				</header>
 
@@ -131,7 +131,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -176,7 +176,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -208,7 +208,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -232,7 +232,7 @@
 
 					<!-- Glass Callout - What Grove Is -->
 					<section class="relative">
-						<div class="bg-accent-subtle backdrop-blur-sm rounded-xl p-8 border border-border">
+						<div class="bg-accent-subtle backdrop-blur-xs rounded-xl p-8 border border-border">
 							<p class="text-lg md:text-xl text-accent-foreground font-serif leading-relaxed mb-4">
 								There's a search engine called Kagi. You pay for it. It doesn't show you ads.
 								It doesn't track you. When you search, you just... search.
@@ -249,7 +249,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -280,7 +280,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -302,7 +302,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -331,7 +331,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -359,7 +359,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -367,7 +367,7 @@
 					<!-- ═══════════════════════════════════════════════════════════════ -->
 
 					<section class="relative">
-						<div class="bg-surface backdrop-blur-sm rounded-xl p-8 border border-border">
+						<div class="bg-surface backdrop-blur-xs rounded-xl p-8 border border-border">
 							<p class="text-lg md:text-xl text-accent-foreground font-serif leading-relaxed mb-4">
 								I'm building this slowly, with care, without venture capital pressure to enshittify.
 							</p>
@@ -393,7 +393,7 @@
 
 					<!-- Divider -->
 					<div class="flex justify-center">
-						<div class="w-24 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+						<div class="w-24 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 					</div>
 
 					<!-- ═══════════════════════════════════════════════════════════════ -->
@@ -436,7 +436,7 @@
 					<!-- ═══════════════════════════════════════════════════════════════ -->
 
 					<section class="relative">
-						<div class="bg-gradient-to-b from-accent-subtle to-surface backdrop-blur-md rounded-2xl p-10 md:p-12 border border-border shadow-2xl">
+						<div class="bg-linear-to-b from-accent-subtle to-surface backdrop-blur-md rounded-2xl p-10 md:p-12 border border-border shadow-2xl">
 							<p class="text-base md:text-lg text-foreground-muted font-serif leading-relaxed mb-6">
 								This is my manifesto.
 								<br />
@@ -479,7 +479,7 @@
 		</div>
 
 		<!-- Bottom gradient fade -->
-		<div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-surface to-transparent pointer-events-none"></div>
+		<div class="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-surface to-transparent pointer-events-none"></div>
 	</article>
 
 	<Footer />

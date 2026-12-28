@@ -172,7 +172,7 @@
 			type="text"
 			bind:value={searchQuery}
 			placeholder="Search by subdomain, name, or email..."
-			class="w-full pl-10 pr-4 py-2 border border-border dark:border-border rounded-lg text-sm font-sans bg-white dark:bg-cream-100 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+			class="w-full pl-10 pr-4 py-2 border border-border dark:border-border rounded-lg text-sm font-sans bg-white dark:bg-cream-100 text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary"
 		/>
 	</div>
 </div>

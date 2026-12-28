@@ -37,7 +37,7 @@
     <!-- Patterns List -->
     <div class="grid gap-6">
       {#each patterns as pattern}
-        <article class="bg-surface-elevated rounded-lg shadow-sm border border-default p-6 hover:shadow-md transition-shadow">
+        <article class="bg-surface-elevated rounded-lg shadow-xs border border-default p-6 hover:shadow-md transition-shadow">
           <div class="flex items-start justify-between mb-4">
             <div class="flex-1">
               <h2 class="text-xl font-semibold text-foreground mb-2">
