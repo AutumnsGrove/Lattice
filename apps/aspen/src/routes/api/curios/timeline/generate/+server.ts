@@ -14,7 +14,7 @@
  * the recipe's model slot speaks to.
  */
 
-import { assertTenantOwner } from "$lib/server/tenant-access";
+import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import {

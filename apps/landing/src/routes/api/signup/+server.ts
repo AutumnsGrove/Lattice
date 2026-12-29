@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { sanitizeRef } from "$lib/server/ref-tracking";
+import { sanitizeRef } from "#lib/server/ref-tracking.js";
 
 /**
  * Start the onboarding sequence via the OnboardingAgent service binding.

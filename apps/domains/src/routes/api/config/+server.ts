@@ -3,7 +3,7 @@
 
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { updateConfig } from '$lib/server/db';
+import { updateConfig } from '#lib/server/db.js';
 
 interface ConfigBody {
 	driver_model?: string;

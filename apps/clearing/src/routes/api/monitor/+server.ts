@@ -8,9 +8,9 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { COMPONENTS } from "$lib/server/monitor/config";
-import { checkAllComponents } from "$lib/server/monitor/health-checks";
-import { processAllResults } from "$lib/server/monitor/incident-manager";
+import { COMPONENTS } from "#lib/server/monitor/config.js";
+import { checkAllComponents } from "#lib/server/monitor/health-checks.js";
+import { processAllResults } from "#lib/server/monitor/incident-manager.js";
 
 export const GET: RequestHandler = async ({ platform }) => {
 	const env = platform?.env;

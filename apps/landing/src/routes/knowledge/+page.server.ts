@@ -1,9 +1,9 @@
-import { scanAllDocs } from "$lib/server/docs-scanner";
+import { scanAllDocs } from "#lib/server/docs-scanner.js";
 import {
   specCategories,
   helpSections,
   exhibitWings,
-} from "$lib/data/category-metadata";
+} from "#lib/data/category-metadata.js";
 
 export const prerender = true;
 

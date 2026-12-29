@@ -16,10 +16,10 @@
 import { redirect } from "@sveltejs/kit";
 import { dev } from "$app/env";
 import type { RequestHandler } from "./$types";
-import { validateRedirectUrl } from "$lib/redirect";
+import { validateRedirectUrl } from "#lib/redirect.js";
 import { clientIpHeaders } from "@autumnsgrove/lattice/server";
-import { isRefusalRedirect } from "$lib/oauth-refusal";
-import { clearSessionCookies } from "$lib/session-cookies";
+import { isRefusalRedirect } from "#lib/oauth-refusal.js";
+import { clearSessionCookies } from "#lib/session-cookies.js";
 
 const DEFAULT_AUTH_URL = "https://login.grove.place";
 

@@ -7,20 +7,20 @@ import { queueFeedPost } from "@autumnsgrove/lattice/server/services/feed";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
-import { invalidatePostCaches } from "$lib/server/post-cache";
+import { invalidatePostCaches } from "#lib/server/post-cache.js";
 import { moderatePublishedContent } from "@autumnsgrove/thorn/hooks";
 import { updateLastActivity } from "@autumnsgrove/lattice/server/activity-tracking";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { TIERS, type TierKey, isValidTier } from "@autumnsgrove/lattice/platform/config/tiers";
-import { isBetaDeployment } from "$lib/server/beta";
+import { isBetaDeployment } from "#lib/server/beta.js";
 import {
 	assertConversationUnclaimed,
 	readFiresideInput,
 	recordAcceptance,
 	requireOwnedFiresideSession,
-} from "$lib/server/fireside/publish";
+} from "#lib/server/fireside/publish.js";
 
 interface PostRecord {
 	id?: string;

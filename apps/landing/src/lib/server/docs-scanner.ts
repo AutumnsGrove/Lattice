@@ -18,7 +18,7 @@ import type {
 	SpecCategory,
 	HelpSection,
 	ExhibitWing,
-} from "$lib/types/docs";
+} from "#lib/types/docs.js";
 
 // Docs are at project root - landing is at apps/landing/
 // so we need to go up two levels to reach the repo root

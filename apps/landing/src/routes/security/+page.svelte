@@ -2,10 +2,10 @@
 	import { enhance } from "$app/forms";
 	import { GlassCard } from "@autumnsgrove/lattice/ui";
 	import { TurnstileWidget } from "@autumnsgrove/lattice/ui/forms";
-	import Header from "$lib/components/Header.svelte";
+	import Header from "#lib/components/Header.svelte";
 	import { seasonStore } from "@autumnsgrove/lattice/ui/chrome";
-	import Footer from "$lib/components/Footer.svelte";
-	import SEO from "$lib/components/SEO.svelte";
+	import Footer from "#lib/components/Footer.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import { Logo } from "@autumnsgrove/lattice/ui/nature";
 	import { authIcons, featureIcons, stateIcons, metricIcons, navIcons } from "@autumnsgrove/prism/icons";
 	const Shield = authIcons.shield;

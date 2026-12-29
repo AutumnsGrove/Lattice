@@ -8,7 +8,7 @@
  * All requests flow through this proxy via Cloudflare service bindings.
  */
 
-import { buildErrorJson, BILLING_ERRORS } from "$lib/errors";
+import { buildErrorJson, BILLING_ERRORS } from "#lib/errors.js";
 
 /**
  * Proxy a request to the billing-api worker via service binding.

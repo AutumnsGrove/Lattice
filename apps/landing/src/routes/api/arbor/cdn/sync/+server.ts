@@ -7,7 +7,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { storage } from "@autumnsgrove/lattice/services";
-import { getUserByEmail } from "$lib/server/db";
+import { getUserByEmail } from "#lib/server/db.js";
 
 export const POST: RequestHandler = async ({ locals, platform }) => {
   // Auth check

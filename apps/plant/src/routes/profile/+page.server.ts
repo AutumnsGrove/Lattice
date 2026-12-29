@@ -1,11 +1,11 @@
 import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
-import { PLANT_ERRORS, logPlantError } from "$lib/errors";
+import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
 import { z } from "zod";
 import { parseFormData } from "@autumnsgrove/lattice/server";
 import { safeParseJson } from "@autumnsgrove/lattice/utils";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 
 // ─── Zod schema for profile form validation (Rootwork Phase 3) ──────
 const ProfileSchema = z.object({

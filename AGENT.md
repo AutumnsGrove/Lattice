@@ -134,7 +134,7 @@ This is the behavioral sibling of Data Primacy. Where Data Primacy says _values 
 | Icons                | `@autumnsgrove/prism/icons`                | Semantic groups (`stateIcons`, `navIcons`, etc.)           | Import from `@lucide/svelte` directly                    |
 | Design tokens        | `@autumnsgrove/prism`                      | CSS vars (`var(--grove-*)`) + `prism/tailwind.css` layer   | Hardcode hex values or duplicate token definitions       |
 | Type-safe boundaries | `@autumnsgrove/lattice/server`             | `parseFormData()`, `safeJsonParse()`, `isRedirect()`       | Cast with `as any` or `as SomeType` on external data     |
-| Client-side fetch    | `$lib/utils/api`                           | `apiRequest()` (auto-injects CSRF)                         | Use raw `fetch()` for internal API calls                 |
+| Client-side fetch    | `#lib/utils/api.js`                           | `apiRequest()` (auto-injects CSRF)                         | Use raw `fetch()` for internal API calls                 |
 
 **Acceptable escape hatches:**
 

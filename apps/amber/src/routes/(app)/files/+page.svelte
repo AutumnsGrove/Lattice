@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount, untrack } from "svelte";
-	import FileGrid from "$lib/components/FileGrid.svelte";
-	import FileList from "$lib/components/FileList.svelte";
-	import Icon from "$lib/components/Icons.svelte";
-	import * as api from "$lib/api";
+	import FileGrid from "#lib/components/FileGrid.svelte";
+	import FileList from "#lib/components/FileList.svelte";
+	import Icon from "#lib/components/Icons.svelte";
+	import * as api from "#lib/api.js";
 	import type { StorageFile } from "$types";
-	import { searchQuery } from "$lib/stores";
+	import { searchQuery } from "#lib/stores.js";
 	import { toast } from "@autumnsgrove/lattice/ui/components/ui/toast";
 
 	// State

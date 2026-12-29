@@ -4,7 +4,7 @@ import {
 	getReplyToAddress,
 	setReplyToAddress,
 } from "@autumnsgrove/lattice/server/services/subscriptions";
-import { requireTenantOwner } from "$lib/server/tenant-access";
+import { requireTenantOwner } from "#lib/server/tenant-access.js";
 import type { Actions, PageServerLoad } from "./$types";
 
 /** Deliberately loose: one @, something either side, a dot in the domain. */

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { getLastCheckAt, getUptimeHistory, isMonitorStale } from "../status";
-import type { StatusComponent } from "$lib/types/status";
+import type { StatusComponent } from "#lib/types/status.js";
 
 /**
  * A D1 stand-in that answers the two aggregate queries getUptimeHistory makes,

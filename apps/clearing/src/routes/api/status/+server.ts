@@ -11,8 +11,8 @@ import {
   getComponents,
   getActiveIncidents,
   getScheduledMaintenance,
-} from "$lib/server/status";
-import { calculateOverallStatus } from "$lib/types/status";
+} from "#lib/server/status.js";
+import { calculateOverallStatus } from "#lib/types/status.js";
 
 export const GET: RequestHandler = async ({ platform }) => {
   // Return mock data if DB not available

@@ -4,7 +4,7 @@
  * Manage tags for the gallery curio.
  */
 
-import { assertTenantOwner } from "$lib/server/tenant-access";
+import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { error, json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import {

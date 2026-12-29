@@ -1,5 +1,5 @@
 import historyData from "../../../static/data/history.csv?raw";
-import { safeParseInt, parseTimestampToDate } from "$lib/utils/journey";
+import { safeParseInt, parseTimestampToDate } from "#lib/utils/journey.js";
 
 /**
  * CSV Schema (23 columns):

@@ -3,7 +3,7 @@
  */
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { getIncidentBySlug } from '$lib/server/status';
+import { getIncidentBySlug } from '#lib/server/status.js';
 
 /**
  * Validates slug format: lowercase alphanumeric with hyphens, max 100 chars

@@ -16,8 +16,8 @@ vi.mock("@sveltejs/kit", () => ({
 	},
 }));
 
-// Mock $lib/server/db
-vi.mock("$lib/server/db", () => ({
+// Mock #lib/server/db
+vi.mock("#lib/server/db.js", () => ({
 	getOrCreateUser: vi.fn().mockResolvedValue({
 		id: "user-1",
 		email: "test@test.com",
@@ -26,7 +26,7 @@ vi.mock("$lib/server/db", () => ({
 	createSession: vi.fn().mockResolvedValue({ id: "sess-1" }),
 }));
 
-import * as dbModule from "$lib/server/db";
+import * as dbModule from "#lib/server/db.js";
 
 // Helper to create mock event
 function makeEvent(

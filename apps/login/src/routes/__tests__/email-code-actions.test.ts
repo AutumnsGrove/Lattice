@@ -12,7 +12,7 @@ vi.mock("$app/env", () => ({ dev: false }));
 vi.mock("@autumnsgrove/lattice/errors", () => ({ logGroveError: vi.fn() }));
 
 import { actions } from "../+page.server";
-import { EMAIL_CODE_MESSAGES } from "$lib/email-code";
+import { EMAIL_CODE_MESSAGES } from "#lib/email-code.js";
 
 type ActionResult = { status?: number; data?: Record<string, unknown> } & Record<string, unknown>;
 

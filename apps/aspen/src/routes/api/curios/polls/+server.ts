@@ -5,7 +5,7 @@
  * POST — Create a new poll (admin)
  */
 
-import { assertTenantOwner } from "$lib/server/tenant-access";
+import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";

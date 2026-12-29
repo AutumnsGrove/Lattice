@@ -4,7 +4,7 @@ import { z } from "zod";
 import { logGroveError } from "@autumnsgrove/lattice/errors";
 import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
-import { requireTenantOwner } from "$lib/server/tenant-access";
+import { requireTenantOwner } from "#lib/server/tenant-access.js";
 import {
 	getAllVoices,
 	DEFAULT_TIMELINE_CONFIG,
@@ -23,7 +23,7 @@ import {
 } from "@autumnsgrove/curios/timeline/secrets.server";
 import { createSecretsManager } from "@autumnsgrove/lattice/server/secrets";
 import { AI_SECRETS } from "@autumnsgrove/lyra-lumen/secrets";
-import { readAiKeySource } from "$lib/server/ai-key";
+import { readAiKeySource } from "#lib/server/ai-key.js";
 
 interface TimelineConfigRow {
 	enabled: number | null;

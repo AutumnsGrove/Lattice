@@ -1,6 +1,6 @@
 import type { Handle } from "@sveltejs/kit";
 import { sequence } from "@sveltejs/kit/hooks";
-import { isGreenhouseMode, GREENHOUSE_AUTH } from "$lib/greenhouse";
+import { isGreenhouseMode, GREENHOUSE_AUTH } from "#lib/greenhouse.js";
 import {
 	isGroveOrigin,
 	isLocalOrigin,

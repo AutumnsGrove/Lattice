@@ -7,7 +7,7 @@
 
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { now } from "$lib/server/db";
+import { now } from "#lib/server/db.js";
 
 interface StartSearchBody {
   business_name?: string;

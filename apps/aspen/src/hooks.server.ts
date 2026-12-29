@@ -27,7 +27,7 @@ import {
 	validateGroveSession,
 } from "@autumnsgrove/lattice/server";
 import { getUserByTenantId } from "@autumnsgrove/lattice/server/services/users";
-import { isSuspendedSubdomain } from "$lib/server/suspension";
+import { isSuspendedSubdomain } from "#lib/server/suspension.js";
 import { isValidSubdomain } from "@autumnsgrove/lattice/utils/subdomain";
 
 /**

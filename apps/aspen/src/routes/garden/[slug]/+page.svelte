@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ContentWithGutter from "@autumnsgrove/lattice/ui/components/custom/ContentWithGutter.svelte";
 	import ReedsThread from "@autumnsgrove/lattice/components/reeds/ReedsThread.svelte";
-	import FiresideAttribution from "$lib/components/FiresideAttribution.svelte";
+	import FiresideAttribution from "#lib/components/FiresideAttribution.svelte";
 	import Button from "@autumnsgrove/lattice/ui/components/ui/Button.svelte";
 	import Badge from "@autumnsgrove/lattice/ui/components/ui/Badge.svelte";
 	import GroveTerm from "@autumnsgrove/lattice/components/terminology/GroveTerm.svelte";

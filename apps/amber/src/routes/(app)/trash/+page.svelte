@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import TrashBin from "$lib/components/TrashBin.svelte";
-	import Icon from "$lib/components/Icons.svelte";
-	import * as api from "$lib/api";
+	import TrashBin from "#lib/components/TrashBin.svelte";
+	import Icon from "#lib/components/Icons.svelte";
+	import * as api from "#lib/api.js";
 	import type { StorageFile } from "$types";
 	import { formatBytes } from "@autumnsgrove/lattice/utils/format";
 	import { toast } from "@autumnsgrove/lattice/ui/components/ui/toast";

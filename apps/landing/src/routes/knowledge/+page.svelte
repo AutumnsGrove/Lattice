@@ -1,11 +1,11 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import SEO from '$lib/components/SEO.svelte';
-  import Header from '$lib/components/Header.svelte';
-  import Footer from '$lib/components/Footer.svelte';
+  import SEO from '#lib/components/SEO.svelte';
+  import Header from '#lib/components/Header.svelte';
+  import Footer from '#lib/components/Footer.svelte';
   import { GroveTerm } from '@autumnsgrove/lattice/ui';
   import { toolIcons, natureIcons, featureIcons, navIcons } from '@autumnsgrove/prism/icons';
-  import { kbCategoryColors } from '$lib/utils/kb-colors';
+  import { kbCategoryColors } from '#lib/utils/kb-colors.js';
 
   let { data } = $props();
   const specs = $derived(data.specs);

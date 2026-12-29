@@ -14,8 +14,8 @@
 	import { ArborPanel } from "@autumnsgrove/lattice/ui/arbor";
 	import { sidebarStore } from "@autumnsgrove/lattice/ui/arbor";
 	import { GlassConfirmDialog } from "@autumnsgrove/lattice/ui";
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import {
 		navIcons,
 		featureIcons,

@@ -1,5 +1,5 @@
-import { scanDocsCategory } from "$lib/server/docs-scanner";
-import { helpSections } from "$lib/data/category-metadata";
+import { scanDocsCategory } from "#lib/server/docs-scanner.js";
+import { helpSections } from "#lib/data/category-metadata.js";
 
 export const prerender = true;
 

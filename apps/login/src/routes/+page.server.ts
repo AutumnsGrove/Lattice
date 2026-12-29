@@ -14,8 +14,8 @@ import { dev } from "$app/env";
 import type { Actions } from "./$types";
 import { logGroveError } from "@autumnsgrove/lattice/errors";
 import { clientIpHeaders } from "@autumnsgrove/lattice/server";
-import { validateRedirectUrl } from "$lib/redirect";
-import { LOGIN_ERRORS } from "$lib/errors";
+import { validateRedirectUrl } from "#lib/redirect.js";
+import { LOGIN_ERRORS } from "#lib/errors.js";
 import {
 	EMAIL_CODE_MESSAGES,
 	normalizeEmail,
@@ -24,7 +24,7 @@ import {
 	messageForVerifyFailure,
 	isRefusal,
 	statusForUpstreamFailure,
-} from "$lib/email-code";
+} from "#lib/email-code.js";
 
 const DEFAULT_AUTH_URL = "https://login.grove.place";
 

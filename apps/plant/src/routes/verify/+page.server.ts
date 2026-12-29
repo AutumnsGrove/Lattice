@@ -7,7 +7,7 @@
 
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { isHumanVerified, safeReturnTo, turnstileEnv } from "$lib/server/human-check";
+import { isHumanVerified, safeReturnTo, turnstileEnv } from "#lib/server/human-check.js";
 
 export const load: PageServerLoad = async ({ cookies, platform, url }) => {
 	const returnTo = safeReturnTo(url.searchParams.get("returnTo"));

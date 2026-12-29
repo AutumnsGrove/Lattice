@@ -6,8 +6,8 @@
 	 * using glassmorphism styling consistent with Grove's design language.
 	 */
 	import { cn } from '@autumnsgrove/lattice/ui/utils';
-	import type { ComponentStatus } from '$lib/types/status';
-	import { getStatusLabel } from '$lib/types/status';
+	import type { ComponentStatus } from '#lib/types/status.js';
+	import { getStatusLabel } from '#lib/types/status.js';
 	import { stateIcons, chromeIcons } from '@autumnsgrove/prism/icons';
 
 	interface Props {

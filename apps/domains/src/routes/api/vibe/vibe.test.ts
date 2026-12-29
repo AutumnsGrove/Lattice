@@ -16,8 +16,8 @@ vi.mock("@sveltejs/kit", () => ({
 	},
 }));
 
-// Mock $lib/server/db
-vi.mock("$lib/server/db", () => ({
+// Mock #lib/server/db
+vi.mock("#lib/server/db.js", () => ({
 	now: vi.fn().mockReturnValue("2026-03-12T00:00:00Z"),
 }));
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import Header from '$lib/components/Header.svelte';
+	import Header from '#lib/components/Header.svelte';
 	import { seasonStore } from '@autumnsgrove/lattice/ui/chrome';
-	import Footer from '$lib/components/Footer.svelte';
-	import SEO from '$lib/components/SEO.svelte';
+	import Footer from '#lib/components/Footer.svelte';
+	import SEO from '#lib/components/SEO.svelte';
 	import { Logo } from '@autumnsgrove/lattice/ui/nature';
 	import { enhance } from '$app/forms';
 	import { featureIcons, stateIcons } from '@autumnsgrove/prism/icons';

@@ -9,8 +9,8 @@ import { getUserHomeGrove, listDemoIdentities } from "@autumnsgrove/lattice/serv
 import type { HomeGrove } from "@autumnsgrove/lattice/server/services/users";
 import type { DemoIdentitiesData } from "@autumnsgrove/lattice/ui/components/chrome";
 import { resolveSeasonPreference } from "@autumnsgrove/lattice/ui/season-meta";
-import { isBetaDeployment } from "$lib/server/beta";
-import { ownsSuspendedSubdomain } from "$lib/server/suspension";
+import { isBetaDeployment } from "#lib/server/beta.js";
+import { ownsSuspendedSubdomain } from "#lib/server/suspension.js";
 
 /** Default accent color — grove green 600. Matches @autumnsgrove/lattice/config/presets */
 const DEFAULT_ACCENT_COLOR = "#16a34a";

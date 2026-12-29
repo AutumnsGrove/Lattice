@@ -11,7 +11,7 @@ import {
 } from "@autumnsgrove/curios/gallery";
 import { z } from "zod";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
-import { requireTenantOwner } from "$lib/server/tenant-access";
+import { requireTenantOwner } from "#lib/server/tenant-access.js";
 
 // ─── Zod schema for gallery config form (Rootwork Phase 3) ──────────
 const GalleryConfigSchema = z.object({

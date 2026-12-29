@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Logo } from "@autumnsgrove/lattice/ui/components";
-	import { signIn } from "$lib/auth";
-	import Icon from "$lib/components/Icons.svelte";
+	import { signIn } from "#lib/auth.js";
+	import Icon from "#lib/components/Icons.svelte";
 
 	function handleGoogleSignIn() {
 		signIn("google");

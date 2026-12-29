@@ -1,7 +1,7 @@
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { shouldSkipCheckout } from "$lib/server/onboarding-helper";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { shouldSkipCheckout } from "#lib/server/onboarding-helper.js";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 
 export const load: PageServerLoad = async ({ parent, cookies, platform, url }) => {
 	const { user, onboarding } = await parent();

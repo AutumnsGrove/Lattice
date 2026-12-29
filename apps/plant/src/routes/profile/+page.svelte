@@ -9,7 +9,7 @@
 	import { GlassCard } from "@autumnsgrove/lattice/ui";
 	import { COLOR_PRESETS, DEFAULT_ACCENT_COLOR } from "@autumnsgrove/lattice/platform/config";
 	import { suggestReadableColor } from "@autumnsgrove/prism";
-	import { submitFormAndGo } from "$lib/submit-form";
+	import { submitFormAndGo } from "#lib/submit-form.js";
 
 	let { data } = $props();
 

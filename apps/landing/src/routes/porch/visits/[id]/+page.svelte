@@ -8,9 +8,9 @@
 		createConversationalChatController,
 	} from "@autumnsgrove/lattice/ui";
 	import type { ChatMessageData } from "@autumnsgrove/lattice/ui";
-	import Header from "$lib/components/Header.svelte";
+	import Header from "#lib/components/Header.svelte";
 	import { seasonStore } from "@autumnsgrove/lattice/ui/chrome";
-	import Footer from "$lib/components/Footer.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { Logo } from "@autumnsgrove/lattice/ui/nature";
 	import { porchCategoryLabel } from "@autumnsgrove/lattice/platform/config";
 	import { featureIcons, metricIcons, stateIcons, navIcons } from "@autumnsgrove/prism/icons";
@@ -18,7 +18,7 @@
 	const Clock = metricIcons.clock;
 	const CheckCircle = stateIcons.checkCircle;
 	const ArrowLeft = navIcons.arrowLeft;
-	import { toChatMessages, PORCH_VISITOR_ROLES } from "$lib/utils/porch";
+	import { toChatMessages, PORCH_VISITOR_ROLES } from "#lib/utils/porch.js";
 	import type { ActionData, PageData } from "./$types";
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();

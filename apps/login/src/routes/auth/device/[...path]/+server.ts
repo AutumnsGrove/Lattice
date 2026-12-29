@@ -11,9 +11,9 @@
  */
 
 import type { RequestHandler } from "./$types";
-import { proxyToHeartwood } from "$lib/proxy";
+import { proxyToHeartwood } from "#lib/proxy.js";
 import { buildErrorJson } from "@autumnsgrove/lattice/errors";
-import { LOGIN_ERRORS } from "$lib/errors";
+import { LOGIN_ERRORS } from "#lib/errors.js";
 
 const handler: RequestHandler = async (event) => {
 	const path = event.params.path || "";

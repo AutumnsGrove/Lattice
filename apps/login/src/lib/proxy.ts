@@ -14,7 +14,7 @@
 import type { Cookies, RequestEvent } from "@sveltejs/kit";
 import { buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { clientIpHeaders, resolveClientIP } from "@autumnsgrove/lattice/server";
-import { LOGIN_ERRORS } from "$lib/errors";
+import { LOGIN_ERRORS } from "#lib/errors.js";
 
 const DEFAULT_AUTH_URL = "https://login.grove.place";
 

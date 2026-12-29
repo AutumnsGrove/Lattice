@@ -7,7 +7,7 @@
 	 * Comped accounts have no subscription to resume (#1542).
 	 */
 
-	import CompedNotice from "$lib/components/CompedNotice.svelte";
+	import CompedNotice from "#lib/components/CompedNotice.svelte";
 
 	let { data } = $props();
 

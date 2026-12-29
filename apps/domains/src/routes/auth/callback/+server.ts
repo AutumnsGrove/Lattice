@@ -15,7 +15,7 @@
 
 import { redirect, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { createSession, getOrCreateUser } from "$lib/server/db";
+import { createSession, getOrCreateUser } from "#lib/server/db.js";
 import { sanitizeReturnTo } from "@autumnsgrove/lattice/utils/grove-url";
 
 // =============================================================================

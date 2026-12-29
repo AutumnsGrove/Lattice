@@ -1,4 +1,4 @@
-import { readAiKeySource } from "$lib/server/ai-key";
+import { readAiKeySource } from "#lib/server/ai-key.js";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals, platform }) => {

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { GroveTerm } from "@autumnsgrove/lattice/ui";
-	import SEO from "$lib/components/SEO.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import {
 		featureIcons,
 		natureIcons,
@@ -17,7 +17,7 @@
 	const Sparkles = phaseIcons.sparkles;
 	const Wrench = chromeIcons.toolbox;
 	const List = actionIcons.list;
-	import { formatNumber, formatBytes, getGrowthIcon } from "$lib/utils/journey";
+	import { formatNumber, formatBytes, getGrowthIcon } from "#lib/utils/journey.js";
 
 	// Floating TOC state
 	let tocOpen = $state(false);

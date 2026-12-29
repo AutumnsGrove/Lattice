@@ -7,7 +7,7 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { createVerificationCode, getRateLimitStatus } from "$lib/server/email-verification";
+import { createVerificationCode, getRateLimitStatus } from "#lib/server/email-verification.js";
 import { CloudflareDatabase, CloudflareKV } from "@autumnsgrove/infra/cloudflare";
 
 export const POST: RequestHandler = async ({ cookies, platform }) => {

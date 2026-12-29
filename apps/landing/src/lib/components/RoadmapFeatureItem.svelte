@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { FeatureStar, GroveTerm } from "@autumnsgrove/lattice/ui";
 	import { stateIcons, resolveAnyIcon } from "@autumnsgrove/prism/icons";
-	import type { Feature, PhaseStyle } from "$lib/data/roadmapData";
+	import type { Feature, PhaseStyle } from "#lib/data/roadmapData.js";
 
 	interface Props {
 		feature: Feature;

@@ -13,7 +13,7 @@
  *    take the feature away from someone paying for it.
  */
 
-import { isBetaDeployment } from "$lib/server/beta";
+import { isBetaDeployment } from "#lib/server/beta.js";
 import { checkFeatureAccess } from "@autumnsgrove/lattice/server/billing";
 import {
 	API_ERRORS,

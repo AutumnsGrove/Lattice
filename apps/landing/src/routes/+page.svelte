@@ -1,10 +1,10 @@
 <script lang="ts">
-	import EmailSignup from "$lib/components/EmailSignup.svelte";
-	import Header from "$lib/components/Header.svelte";
+	import EmailSignup from "#lib/components/EmailSignup.svelte";
+	import Header from "#lib/components/Header.svelte";
 	import { seasonStore } from "@autumnsgrove/lattice/ui/chrome";
-	import Footer from "$lib/components/Footer.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { Logo } from "@autumnsgrove/lattice/ui/nature";
-	import SEO from "$lib/components/SEO.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import {
 		GroveTerm,
 		GroveText,
@@ -17,8 +17,8 @@
 		HeroOwnership,
 		HeroShade,
 		HeroCommunity,
-	} from "$lib/components/hero";
-	import { EditorDemo } from "$lib/components/demos";
+	} from "#lib/components/hero/index.js";
+	import { EditorDemo } from "#lib/components/demos/index.js";
 	import { page } from "$app/state";
 
 	import { natureIcons, authIcons, actionIcons, navIcons } from "@autumnsgrove/prism/icons";

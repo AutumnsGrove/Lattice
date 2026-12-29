@@ -2,8 +2,8 @@
   import { featureIcons, navIcons } from '@autumnsgrove/prism/icons';
   const FileText = featureIcons.fileText;
   const ArrowRight = navIcons.arrowRight;
-  import type { Doc } from '$lib/types/docs';
-  import { kbCategoryColors } from '$lib/utils/kb-colors';
+  import type { Doc } from '#lib/types/docs.js';
+  import { kbCategoryColors } from '#lib/utils/kb-colors.js';
 
   interface Props {
     articles: Doc[];

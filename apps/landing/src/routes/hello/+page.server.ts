@@ -5,7 +5,7 @@ import {
 	REF_COOKIE_OPTIONS,
 	resolveRef,
 	withRef,
-} from "$lib/server/ref-tracking";
+} from "#lib/server/ref-tracking.js";
 
 /**
  * Reads cookies and the query string, so it must run at request time.

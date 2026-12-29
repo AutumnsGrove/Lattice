@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { listSearchJobs, getJobResults } from '$lib/server/db';
+import { listSearchJobs, getJobResults } from '#lib/server/db.js';
 
 export const load: PageServerLoad = async ({ platform }) => {
 	if (!platform?.env?.DB) {

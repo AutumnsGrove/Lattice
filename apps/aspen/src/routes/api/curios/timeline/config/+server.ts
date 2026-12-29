@@ -7,7 +7,7 @@
  * Admin-only endpoint for managing Timeline Curio settings.
  */
 
-import { assertTenantOwner } from "$lib/server/tenant-access";
+import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import {

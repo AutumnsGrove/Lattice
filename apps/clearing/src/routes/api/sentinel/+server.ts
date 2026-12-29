@@ -7,7 +7,7 @@
  * Authentication: Bearer token via SENTINEL_API_KEY secret
  */
 import type { RequestHandler } from "./$types";
-import type { ComponentStatus } from "$lib/types/status";
+import type { ComponentStatus } from "#lib/types/status.js";
 import { timingSafeEqual } from "@autumnsgrove/lattice/utils";
 
 interface SentinelReport {

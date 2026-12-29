@@ -6,13 +6,13 @@
 
 import { redirect } from "@sveltejs/kit";
 import { throwGroveError } from "@autumnsgrove/lattice/errors";
-import { PLANT_ERRORS } from "$lib/errors";
+import { PLANT_ERRORS } from "#lib/errors.js";
 import type { PageServerLoad } from "./$types";
 import {
 	createVerificationCode,
 	isEmailVerified,
 	getRateLimitStatus,
-} from "$lib/server/email-verification";
+} from "#lib/server/email-verification.js";
 import { CloudflareDatabase, CloudflareKV } from "@autumnsgrove/infra/cloudflare";
 
 export const load: PageServerLoad = async ({ cookies, platform }) => {

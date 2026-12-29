@@ -8,13 +8,13 @@
 	import { Header, Footer, type NavItem } from "@autumnsgrove/lattice/ui/chrome";
 	import { GroveMessages, GroveTerm } from "@autumnsgrove/lattice/ui";
 	import { groveModeStore } from "@autumnsgrove/lattice/ui/stores";
-	import GlassStatusBanner from "$lib/components/GlassStatusBanner.svelte";
-	import GlassStatusCard from "$lib/components/GlassStatusCard.svelte";
-	import GlassUptimeBar from "$lib/components/GlassUptimeBar.svelte";
-	import GlassBackupStatus from "$lib/components/GlassBackupStatus.svelte";
-	import IncidentCard from "$lib/components/IncidentCard.svelte";
-	import ScheduledMaintenanceCard from "$lib/components/ScheduledMaintenanceCard.svelte";
-	import { formatDateFull, formatRelativeTime } from "$lib/utils/date";
+	import GlassStatusBanner from "#lib/components/GlassStatusBanner.svelte";
+	import GlassStatusCard from "#lib/components/GlassStatusCard.svelte";
+	import GlassUptimeBar from "#lib/components/GlassUptimeBar.svelte";
+	import GlassBackupStatus from "#lib/components/GlassBackupStatus.svelte";
+	import IncidentCard from "#lib/components/IncidentCard.svelte";
+	import ScheduledMaintenanceCard from "#lib/components/ScheduledMaintenanceCard.svelte";
+	import { formatDateFull, formatRelativeTime } from "#lib/utils/date.js";
 	import {
 		metricIcons,
 		navIcons,

@@ -1,7 +1,7 @@
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { getSafeRedirect } from "$lib/redirect";
-import { isGreenhouseMode } from "$lib/greenhouse";
+import { getSafeRedirect } from "#lib/redirect.js";
+import { isGreenhouseMode } from "#lib/greenhouse.js";
 
 /**
  * Post-payment callback handler

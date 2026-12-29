@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Header from '$lib/components/Header.svelte';
+	import Header from '#lib/components/Header.svelte';
 	import { seasonStore } from '@autumnsgrove/lattice/ui/chrome';
-	import Footer from '$lib/components/Footer.svelte';
-	import SEO from '$lib/components/SEO.svelte';
+	import Footer from '#lib/components/Footer.svelte';
+	import SEO from '#lib/components/SEO.svelte';
 
 	let { data } = $props();
 
@@ -32,7 +32,7 @@
 	import { generateTierColors } from '@autumnsgrove/lattice/ui/utils';
 
 	// Path utilities
-	import { samplePathString } from '$lib/utils/pathUtils';
+	import { samplePathString } from '#lib/utils/pathUtils.js';
 
 	// Season state - using shared store so logo respects forest season
 	const isSpring = $derived(seasonStore.current === 'spring');

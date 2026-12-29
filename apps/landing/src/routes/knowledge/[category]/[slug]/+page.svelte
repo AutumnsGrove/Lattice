@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import { browser } from "$app/env";
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { Trace } from "@autumnsgrove/lattice/ui/feedback";
 	import { GroveTerm } from "@autumnsgrove/lattice/ui";
-	import SEO from "$lib/components/SEO.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import TableOfContents from "@autumnsgrove/lattice/ui/components/custom/TableOfContents.svelte";
 	import MobileTOC from "@autumnsgrove/lattice/ui/components/custom/MobileTOC.svelte";
-	import RelatedArticles from "$lib/components/RelatedArticles.svelte";
-	import { kbCategoryColors, categoryLabels } from "$lib/utils/kb-colors";
-	import type { DocCategory } from "$lib/types/docs";
-	import "$lib/styles/content.css";
+	import RelatedArticles from "#lib/components/RelatedArticles.svelte";
+	import { kbCategoryColors, categoryLabels } from "#lib/utils/kb-colors.js";
+	import type { DocCategory } from "#lib/types/docs.js";
+	import "#lib/styles/content.css";
 
 	let { data } = $props();
 

@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { buildCheckoutUrl } from "@autumnsgrove/lattice/platform/config";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 
 interface CompedInvite {
 	id: string;

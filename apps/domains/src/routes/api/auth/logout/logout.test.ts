@@ -10,12 +10,12 @@ vi.mock("@sveltejs/kit", () => ({
 		}),
 }));
 
-// Mock $lib/server/db
-vi.mock("$lib/server/db", () => ({
+// Mock #lib/server/db
+vi.mock("#lib/server/db.js", () => ({
 	deleteSession: vi.fn().mockResolvedValue(undefined),
 }));
 
-import * as dbModule from "$lib/server/db";
+import * as dbModule from "#lib/server/db.js";
 
 // Helper to create mock event
 function makeEvent(

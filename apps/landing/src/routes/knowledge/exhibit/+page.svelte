@@ -1,15 +1,15 @@
 <script lang="ts">
-	import SEO from "$lib/components/SEO.svelte";
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import SEO from "#lib/components/SEO.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import CategoryNav from "@autumnsgrove/lattice/ui/components/custom/CategoryNav.svelte";
 	import { resolveAnyIcon, stateIcons } from "@autumnsgrove/prism/icons";
 
 	function getToolIcon(iconKey: string | undefined) {
 		return resolveAnyIcon(iconKey ?? "", stateIcons.circle);
 	}
-	import { kbCategoryColors } from "$lib/utils/kb-colors";
-	import type { ExhibitWing } from "$lib/types/docs";
+	import { kbCategoryColors } from "#lib/utils/kb-colors.js";
+	import type { ExhibitWing } from "#lib/types/docs.js";
 
 	const colors = kbCategoryColors.exhibit;
 

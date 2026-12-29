@@ -4,16 +4,16 @@
  * Catch-all route that proxies all /api/auth/* requests to Heartwood
  * via Cloudflare service binding (Worker-to-Worker, no public internet).
  *
- * Security hardening is centralized in $lib/proxy.ts (HAWK-005/006/007).
+ * Security hardening is centralized in #lib/proxy.ts (HAWK-005/006/007).
  *
  * By running on login.grove.place (same origin as the auth UI pages),
  * all cookies are first-party and WebAuthn origin matches automatically.
  */
 
 import type { RequestHandler } from "./$types";
-import { proxyToHeartwood } from "$lib/proxy";
+import { proxyToHeartwood } from "#lib/proxy.js";
 import { buildErrorJson } from "@autumnsgrove/lattice/errors";
-import { LOGIN_ERRORS } from "$lib/errors";
+import { LOGIN_ERRORS } from "#lib/errors.js";
 
 /** Path validation: only letters, digits, hyphens, and slashes */
 function validatePath(path: string): boolean {

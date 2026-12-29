@@ -10,7 +10,7 @@ import { sanitizeObject } from "@autumnsgrove/lattice/utils/validation";
 import { getTenantDb, queryOne } from "@autumnsgrove/lattice/server/services/database";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import * as cache from "@autumnsgrove/lattice/server/services/cache";
-import { invalidatePostCaches } from "$lib/server/post-cache";
+import { invalidatePostCaches } from "#lib/server/post-cache.js";
 import { queueDigestPost } from "@autumnsgrove/lattice/server/services/subscriptions";
 import { queueFeedPost } from "@autumnsgrove/lattice/server/services/feed";
 import { moderatePublishedContent } from "@autumnsgrove/thorn/hooks";
@@ -24,7 +24,7 @@ import {
 	readFiresideInput,
 	recordAcceptance,
 	requireOwnedFiresideSession,
-} from "$lib/server/fireside/publish";
+} from "#lib/server/fireside/publish.js";
 
 // ============================================================================
 // Types
@@ -66,7 +66,7 @@ interface PostInput {
 // ============================================================================
 // Cache Invalidation
 // ============================================================================
-// Defined in `$lib/server/post-cache` and re-exported here, so the two callers
+// Defined in `#lib/server/post-cache` and re-exported here, so the two callers
 // that reach for it through this module keep working — and so Fireside can purge
 // the same keys without importing this file (which would be a cycle).
 

@@ -19,7 +19,7 @@
 	 */
 	import { navIcons } from "@autumnsgrove/prism/icons";
 	import type { Snippet } from "svelte";
-	import type { TranscriptEntry } from "$lib/server/fireside/transcript";
+	import type { TranscriptEntry } from "#lib/server/fireside/transcript.js";
 
 	interface Props {
 		/** `posts.fireside_assisted`: the truth, never the presentation. */
@@ -79,7 +79,7 @@
 		try {
 			const token = csrfToken();
 			const response = await fetch(
-				// The panel's own reason for a bare fetch: `$lib/utils/api` hangs the
+				// The panel's own reason for a bare fetch: `#lib/utils/api` hangs the
 				// component suite, and this carries both things the helper exists for.
 				`/api/fireside/${transcriptSwitch.sessionId}/transcript`, // csrf-ok
 				{

@@ -1,4 +1,4 @@
-import { scanAllDocs } from "$lib/server/docs-scanner";
+import { scanAllDocs } from "#lib/server/docs-scanner.js";
 
 export const prerender = true;
 

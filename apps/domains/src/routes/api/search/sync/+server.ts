@@ -6,7 +6,7 @@
 
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { getSearchJob, now } from "$lib/server/db";
+import { getSearchJob, now } from "#lib/server/db.js";
 
 interface WorkerJob {
   job_id: string;

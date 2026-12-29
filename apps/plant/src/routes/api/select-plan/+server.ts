@@ -11,11 +11,11 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { transformAllTiers, type PricingTier } from "@autumnsgrove/lattice/platform/pricing";
 import { type TierKey, isValidTier } from "@autumnsgrove/lattice/platform/config";
-import { PLANT_ERRORS, logPlantError } from "$lib/errors";
+import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";
-import { createTenant, getTenantForOnboarding, SignupBlockedError } from "$lib/server/tenant";
-import { shouldSkipCheckout } from "$lib/server/onboarding-helper";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { createTenant, getTenantForOnboarding, SignupBlockedError } from "#lib/server/tenant.js";
+import { shouldSkipCheckout } from "#lib/server/onboarding-helper.js";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
 
 // Valid billing cycles for database storage

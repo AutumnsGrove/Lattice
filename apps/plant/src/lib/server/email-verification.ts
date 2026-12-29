@@ -5,7 +5,7 @@
  * Uses D1 for code storage and KV for rate limiting.
  */
 
-import { PLANT_ERRORS, logPlantError } from "$lib/errors";
+import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
 import { sendEmail } from "./send-email";
 import { getVerificationEmail } from "./verification-email-template";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";

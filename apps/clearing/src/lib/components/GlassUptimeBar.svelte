@@ -7,9 +7,9 @@
 	 * Hover reveals details about specific days.
 	 */
 	import { cn } from "@autumnsgrove/lattice/ui/utils";
-	import { formatDateShort } from "$lib/utils/date";
-	import type { DailyStatus, DailyStatusKind } from "$lib/types/status";
-	import { getStatusLabel } from "$lib/types/status";
+	import { formatDateShort } from "#lib/utils/date.js";
+	import type { DailyStatus, DailyStatusKind } from "#lib/types/status.js";
+	import { getStatusLabel } from "#lib/types/status.js";
 
 	interface Props {
 		componentName: string;

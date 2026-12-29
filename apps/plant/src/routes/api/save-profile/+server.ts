@@ -9,8 +9,8 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { PLANT_ERRORS, logPlantError } from "$lib/errors";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 
 const USERNAME_REGEX = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 

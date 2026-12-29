@@ -7,7 +7,7 @@ import {
 	applyLinkPolicy,
 } from "@autumnsgrove/grove-markdown";
 import type { PageServerLoad } from "./$types.js";
-import { linkPolicyFromContext } from "$lib/server/link-policy";
+import { linkPolicyFromContext } from "#lib/server/link-policy.js";
 
 interface HeroData {
 	title?: string;

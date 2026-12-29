@@ -1,6 +1,6 @@
 import { getAllPosts } from "@autumnsgrove/grove-markdown";
 import * as cache from "@autumnsgrove/lattice/server/services/cache";
-import { postListCacheKey, readPostCacheGeneration } from "$lib/server/post-cache";
+import { postListCacheKey, readPostCacheGeneration } from "#lib/server/post-cache.js";
 import { emailsMatch } from "@autumnsgrove/lattice/utils/user";
 import type { PageServerLoad } from "./$types.js";
 

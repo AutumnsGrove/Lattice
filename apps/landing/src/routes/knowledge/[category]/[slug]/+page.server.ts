@@ -1,7 +1,7 @@
-import { getArticle, listAllArticles } from "$lib/server/kb-d1";
-import { loadDocBySlug } from "$lib/utils/docs-loader";
-import { scanAllDocs } from "$lib/server/docs-scanner";
-import type { Doc, DocCategory } from "$lib/types/docs";
+import { getArticle, listAllArticles } from "#lib/server/kb-d1.js";
+import { loadDocBySlug } from "#lib/utils/docs-loader.js";
+import { scanAllDocs } from "#lib/server/docs-scanner.js";
+import type { Doc, DocCategory } from "#lib/types/docs.js";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { readFileSync } from "fs";

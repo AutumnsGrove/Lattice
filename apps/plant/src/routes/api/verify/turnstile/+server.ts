@@ -8,8 +8,8 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { PLANT_ERRORS, logPlantError } from "$lib/errors";
-import { completeHumanCheck, isLocalDevOrigin, turnstileEnv } from "$lib/server/human-check";
+import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
+import { completeHumanCheck, isLocalDevOrigin, turnstileEnv } from "#lib/server/human-check.js";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";

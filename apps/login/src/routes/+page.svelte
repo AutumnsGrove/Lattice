@@ -16,8 +16,8 @@
 	import { page } from "$app/state";
 	import { dev } from "$app/env";
 	import { enhance } from "$app/forms";
-	import { validateRedirectUrl } from "$lib/redirect";
-	import { EMAIL_CODE_MESSAGES } from "$lib/email-code";
+	import { validateRedirectUrl } from "#lib/redirect.js";
+	import { EMAIL_CODE_MESSAGES } from "#lib/email-code.js";
 	import { buildPorchUrl } from "@autumnsgrove/lattice/platform/config/porch";
 	import { Waystone } from "@autumnsgrove/lattice/ui";
 

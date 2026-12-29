@@ -10,8 +10,8 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
-import { requireFireside } from "$lib/server/fireside/guard";
-import { listMessages, loadOwnedSession } from "$lib/server/fireside/session";
+import { requireFireside } from "#lib/server/fireside/guard.js";
+import { listMessages, loadOwnedSession } from "#lib/server/fireside/session.js";
 import { invalidatePostCaches } from "../../blooms/[slug]/bloom-service";
 
 export const GET: RequestHandler = async (event) => {

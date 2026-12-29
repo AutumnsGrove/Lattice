@@ -6,8 +6,8 @@
 	 */
 	import { Header, Footer, type NavItem } from '@autumnsgrove/lattice/ui/chrome';
 	import { cn } from '@autumnsgrove/lattice/ui/utils';
-	import { getIncidentStatusLabel } from '$lib/types/status';
-	import type { IncidentStatus } from '$lib/types/status';
+	import { getIncidentStatusLabel } from '#lib/types/status.js';
+	import type { IncidentStatus } from '#lib/types/status.js';
 	import { navIcons, stateIcons, chromeIcons, authIcons, metricIcons, natureIcons } from '@autumnsgrove/prism/icons';
 
 	// Status page navigation - just a way home

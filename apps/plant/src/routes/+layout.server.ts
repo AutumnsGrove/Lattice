@@ -1,7 +1,7 @@
 import type { LayoutServerLoad } from "./$types";
 import { loadChannelMessages } from "@autumnsgrove/lattice/services";
 import { safeParseJson } from "@autumnsgrove/lattice/utils";
-import { PLANT_ERRORS } from "$lib/errors";
+import { PLANT_ERRORS } from "#lib/errors.js";
 
 export const load: LayoutServerLoad = async ({ cookies, platform }) => {
 	// Mirrors Aspen's grove_demo_mode cookie check — set by /auth/demo,

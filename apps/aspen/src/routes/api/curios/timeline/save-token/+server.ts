@@ -6,7 +6,7 @@
  * then reads it back to verify it's retrievable. Returns inline success/failure.
  */
 
-import { assertTenantOwner } from "$lib/server/tenant-access";
+import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { json, type RequestHandler } from "@sveltejs/kit";
 import {
 	setTimelineToken,

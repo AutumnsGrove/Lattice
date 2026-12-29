@@ -24,7 +24,7 @@ import type { RequestHandler } from "./$types";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, throwGroveError, buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { validateUUID } from "@autumnsgrove/lattice/utils/validation";
-import { readWorkerJson } from "$lib/server/export-worker";
+import { readWorkerJson } from "#lib/server/export-worker.js";
 
 interface WorkerStatus {
 	exportId: string;
