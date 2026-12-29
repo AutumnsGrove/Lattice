@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { tick } from "svelte";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 	import GlassCard from "../GlassCard.svelte";
 	import ChatMessage from "./ChatMessage.svelte";
 	import ChatInput from "./ChatInput.svelte";

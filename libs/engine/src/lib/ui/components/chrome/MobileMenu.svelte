@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import { stateIcons, navIcons, authIcons } from "@autumnsgrove/prism/icons";
-	import type { NavItem, FooterLink, HeaderUser } from "$lib/ui/components/chrome/types";
+	import type { NavItem, FooterLink, HeaderUser } from "#lib/ui/components/chrome/types.js";
 	import {
 		isActivePath,
 		resolveDisplayName,
 		resolveInitial,
-	} from "$lib/ui/components/chrome/types";
+	} from "#lib/ui/components/chrome/types.js";
 	import {
 		DEFAULT_MOBILE_NAV_ITEMS,
 		DEFAULT_MOBILE_RESOURCE_LINKS,
 		DEFAULT_MOBILE_CONNECT_LINKS,
 		DIVIDER_HORIZONTAL,
-	} from "$lib/ui/components/chrome/defaults";
-	import GroveDivider from "$lib/ui/components/nature/GroveDivider.svelte";
-	import { groveModeStore } from "$lib/ui/stores/grove-mode.svelte";
-	import { resolveNavLabel } from "$lib/ui/components/chrome/types";
-	import defaultManifestData from "$lib/data/grove-term-manifest.json";
+	} from "#lib/ui/components/chrome/defaults.js";
+	import GroveDivider from "#lib/ui/components/nature/GroveDivider.svelte";
+	import { groveModeStore } from "#lib/ui/stores/grove-mode.svelte.js";
+	import { resolveNavLabel } from "#lib/ui/components/chrome/types.js";
+	import defaultManifestData from "#lib/data/grove-term-manifest.json";
 
 	interface Props {
 		open: boolean;

@@ -9,8 +9,8 @@
 	import { groveDirectivePlugin } from "@autumnsgrove/grove-markdown/directives";
 	editorMd.use(groveDirectivePlugin);
 	editorMd.use(suppressHeadingPlugin);
-	import "$lib/styles/content.css";
-	import { toast } from "$lib/ui/components/ui/toast";
+	import "#lib/styles/content.css";
+	import { toast } from "#lib/ui/components/ui/toast.js";
 	import PhotoPicker from "../../components/admin/PhotoPicker.svelte";
 	import { browser } from "$app/env";
 	import { useEditorTheme, useDraftManager, type StoredDraft } from "./composables";

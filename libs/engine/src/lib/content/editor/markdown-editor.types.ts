@@ -1,5 +1,5 @@
 import type { StoredDraft } from "./composables";
-import type { GutterItem as GutterItemProp } from "$lib/utils/gutter";
+import type { GutterItem as GutterItemProp } from "#lib/utils/gutter.js";
 
 export type FlagsRecord = Record<string, boolean>;
 

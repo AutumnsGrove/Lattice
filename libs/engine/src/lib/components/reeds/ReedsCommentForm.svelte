@@ -6,8 +6,8 @@
 	 * Includes the reply/comment toggle and submission feedback.
 	 */
 
-	import { toast } from "$lib/ui/components/ui/toast";
-	import { getCSRFToken } from "$lib/utils/api.js";
+	import { toast } from "#lib/ui/components/ui/toast.js";
+	import { getCSRFToken } from "#lib/utils/api.js";
 
 	interface Props {
 		slug: string;

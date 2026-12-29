@@ -17,8 +17,8 @@
 	 */
 
 	import type { GreenhouseEnrollDialogProps } from "./types.js";
-	import Dialog from "$lib/ui/components/ui/Dialog.svelte";
-	import Button from "$lib/ui/components/ui/Button.svelte";
+	import Dialog from "#lib/ui/components/ui/Dialog.svelte";
+	import Button from "#lib/ui/components/ui/Button.svelte";
 	import { natureIcons } from "@autumnsgrove/prism/icons";
 
 	let {

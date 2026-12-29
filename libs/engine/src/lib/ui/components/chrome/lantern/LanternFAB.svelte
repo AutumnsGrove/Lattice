@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { toolIcons, navIcons } from "@autumnsgrove/prism/icons";
-	import { groveModeStore } from "$lib/ui/stores/grove-mode.svelte";
-	import { lanternStore } from "$lib/ui/stores/lantern.svelte";
+	import { groveModeStore } from "#lib/ui/stores/grove-mode.svelte.js";
+	import { lanternStore } from "#lib/ui/stores/lantern.svelte.js";
 
 	const label = $derived(
 		groveModeStore.current

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ContentWithGutter from "$lib/ui/components/custom/ContentWithGutter.svelte";
-	import type { GutterItem as GutterItemProp } from "$lib/utils/gutter";
+	import ContentWithGutter from "#lib/ui/components/custom/ContentWithGutter.svelte";
+	import type { GutterItem as GutterItemProp } from "#lib/utils/gutter.js";
 
 	interface Props {
 		show: boolean;

@@ -29,8 +29,8 @@
 	import { browser } from "$app/env";
 	import type { ComponentProps } from "svelte";
 	import { buildLoginUrl } from "./config.js";
-	import GlassButton from "$lib/ui/components/ui/GlassButton.svelte";
-	import Logo from "$lib/ui/components/ui/Logo.svelte";
+	import GlassButton from "#lib/ui/components/ui/GlassButton.svelte";
+	import Logo from "#lib/ui/components/ui/Logo.svelte";
 
 	type GlassButtonProps = ComponentProps<typeof GlassButton>;
 

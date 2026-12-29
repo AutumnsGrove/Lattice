@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { navIcons } from "@autumnsgrove/prism/icons";
 	import { Select as SelectPrimitive, type WithoutChildrenOrChild } from "bits-ui";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 
 	// svelte-ignore custom_element_props_identifier
 	let {

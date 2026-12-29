@@ -80,609 +80,609 @@
 	},
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
-			"svelte": "./dist/index.js",
-			"default": "./dist/index.js"
+			"types": "./dist/types/index.d.ts",
+			"svelte": "./dist/src/index.js",
+			"default": "./dist/src/index.js"
 		},
 		"./actions/*": {
-			"types": "./dist/actions/*.d.ts",
-			"default": "./dist/actions/*.js"
+			"types": "./dist/types/actions/*.d.ts",
+			"default": "./dist/src/actions/*.js"
 		},
 		"./media/amber": {
-			"types": "./dist/media/amber/index.d.ts",
-			"default": "./dist/media/amber/index.js"
+			"types": "./dist/types/media/amber/index.d.ts",
+			"default": "./dist/src/media/amber/index.js"
 		},
 		"./media/processing": {
-			"types": "./dist/media/processing/imageProcessor.d.ts",
-			"default": "./dist/media/processing/imageProcessor.js"
+			"types": "./dist/types/media/processing/imageProcessor.d.ts",
+			"default": "./dist/src/media/processing/imageProcessor.js"
 		},
 		"./media/processing/*": {
-			"types": "./dist/media/processing/*.d.ts",
-			"default": "./dist/media/processing/*.js"
+			"types": "./dist/types/media/processing/*.d.ts",
+			"default": "./dist/src/media/processing/*.js"
 		},
 		"./media/validation": {
-			"types": "./dist/media/validation/upload-validation.d.ts",
-			"default": "./dist/media/validation/upload-validation.js"
+			"types": "./dist/types/media/validation/upload-validation.d.ts",
+			"default": "./dist/src/media/validation/upload-validation.js"
 		},
 		"./media/validation/*": {
-			"types": "./dist/media/validation/*.d.ts",
-			"default": "./dist/media/validation/*.js"
+			"types": "./dist/types/media/validation/*.d.ts",
+			"default": "./dist/src/media/validation/*.js"
 		},
 		"./content/markdown": {
-			"types": "./dist/content/markdown/index.d.ts",
-			"default": "./dist/content/markdown/index.js"
+			"types": "./dist/types/content/markdown/index.d.ts",
+			"default": "./dist/src/content/markdown/index.js"
 		},
 		"./content/markdown/*": {
-			"types": "./dist/content/markdown/*.d.ts",
-			"default": "./dist/content/markdown/*.js"
+			"types": "./dist/types/content/markdown/*.d.ts",
+			"default": "./dist/src/content/markdown/*.js"
 		},
 		"./content/editor": {
-			"types": "./dist/content/editor/index.d.ts",
-			"svelte": "./dist/content/editor/index.js",
-			"default": "./dist/content/editor/index.js"
+			"types": "./dist/types/content/editor/index.d.ts",
+			"svelte": "./dist/src/content/editor/index.js",
+			"default": "./dist/src/content/editor/index.js"
 		},
 		"./content/editor/*": {
-			"types": "./dist/content/editor/*.d.ts",
-			"default": "./dist/content/editor/*.js"
+			"types": "./dist/types/content/editor/*.d.ts",
+			"default": "./dist/src/content/editor/*.js"
 		},
 		"./content/editor/*.svelte": {
-			"types": "./dist/content/editor/*.svelte.d.ts",
-			"svelte": "./dist/content/editor/*.svelte",
-			"default": "./dist/content/editor/*.svelte"
+			"types": "./dist/types/content/editor/*.d.svelte.ts",
+			"svelte": "./dist/src/content/editor/*.svelte",
+			"default": "./dist/src/content/editor/*.svelte"
 		},
 		"./components/admin/*.svelte": {
-			"types": "./dist/components/admin/*.svelte.d.ts",
-			"svelte": "./dist/components/admin/*.svelte",
-			"default": "./dist/components/admin/*.svelte"
+			"types": "./dist/types/components/admin/*.d.svelte.ts",
+			"svelte": "./dist/src/components/admin/*.svelte",
+			"default": "./dist/src/components/admin/*.svelte"
 		},
 		"./components/reeds/*.svelte": {
-			"types": "./dist/components/reeds/*.svelte.d.ts",
-			"svelte": "./dist/components/reeds/*.svelte",
-			"default": "./dist/components/reeds/*.svelte"
+			"types": "./dist/types/components/reeds/*.d.svelte.ts",
+			"svelte": "./dist/src/components/reeds/*.svelte",
+			"default": "./dist/src/components/reeds/*.svelte"
 		},
 		"./components/terminology/*.svelte": {
-			"types": "./dist/components/terminology/*.svelte.d.ts",
-			"svelte": "./dist/components/terminology/*.svelte",
-			"default": "./dist/components/terminology/*.svelte"
+			"types": "./dist/types/components/terminology/*.d.svelte.ts",
+			"svelte": "./dist/src/components/terminology/*.svelte",
+			"default": "./dist/src/components/terminology/*.svelte"
 		},
 		"./auth": {
-			"types": "./dist/auth/index.d.ts",
-			"default": "./dist/auth/index.js"
+			"types": "./dist/types/auth/index.d.ts",
+			"default": "./dist/src/auth/index.js"
 		},
 		"./auth/*": {
-			"types": "./dist/auth/*.d.ts",
-			"default": "./dist/auth/*.js"
+			"types": "./dist/types/auth/*.d.ts",
+			"default": "./dist/src/auth/*.js"
 		},
 		"./auth/warden": {
-			"types": "./dist/auth/warden/index.d.ts",
-			"default": "./dist/auth/warden/index.js"
+			"types": "./dist/types/auth/warden/index.d.ts",
+			"default": "./dist/src/auth/warden/index.js"
 		},
 		"./auth/login": {
-			"types": "./dist/auth/login/index.d.ts",
-			"svelte": "./dist/auth/login/index.js",
-			"default": "./dist/auth/login/index.js"
+			"types": "./dist/types/auth/login/index.d.ts",
+			"svelte": "./dist/src/auth/login/index.js",
+			"default": "./dist/src/auth/login/index.js"
 		},
 		"./auth/login/*": {
-			"types": "./dist/auth/login/*.d.ts",
-			"default": "./dist/auth/login/*.js"
+			"types": "./dist/types/auth/login/*.d.ts",
+			"default": "./dist/src/auth/login/*.js"
 		},
 		"./auth/login/server": {
-			"types": "./dist/auth/login/server/index.d.ts",
-			"default": "./dist/auth/login/server/index.js"
+			"types": "./dist/types/auth/login/server/index.d.ts",
+			"default": "./dist/src/auth/login/server/index.js"
 		},
 		"./social/blazes": {
-			"types": "./dist/social/blazes/index.d.ts",
-			"svelte": "./dist/social/blazes/index.js",
-			"default": "./dist/social/blazes/index.js"
+			"types": "./dist/types/social/blazes/index.d.ts",
+			"svelte": "./dist/src/social/blazes/index.js",
+			"default": "./dist/src/social/blazes/index.js"
 		},
 		"./social/blazes/components": {
-			"types": "./dist/social/blazes/components/index.d.ts",
-			"svelte": "./dist/social/blazes/components/index.js",
-			"default": "./dist/social/blazes/components/index.js"
+			"types": "./dist/types/social/blazes/components/index.d.ts",
+			"svelte": "./dist/src/social/blazes/components/index.js",
+			"default": "./dist/src/social/blazes/components/index.js"
 		},
 		"./platform/config": {
-			"types": "./dist/platform/config/index.d.ts",
-			"default": "./dist/platform/config/index.js"
+			"types": "./dist/types/platform/config/index.d.ts",
+			"default": "./dist/src/platform/config/index.js"
 		},
 		"./platform/config/*": {
-			"types": "./dist/platform/config/*.d.ts",
-			"default": "./dist/platform/config/*.js"
+			"types": "./dist/types/platform/config/*.d.ts",
+			"default": "./dist/src/platform/config/*.js"
 		},
 		"./db": {
-			"types": "./dist/server/db/index.d.ts",
-			"default": "./dist/server/db/index.js"
+			"types": "./dist/types/server/db/index.d.ts",
+			"default": "./dist/src/server/db/index.js"
 		},
 		"./db/schema": {
-			"types": "./dist/server/db/schema/index.d.ts",
-			"default": "./dist/server/db/schema/index.js"
+			"types": "./dist/types/server/db/schema/index.d.ts",
+			"default": "./dist/src/server/db/schema/index.js"
 		},
 		"./db/schema/*": {
-			"types": "./dist/server/db/schema/*.d.ts",
-			"default": "./dist/server/db/schema/*.js"
+			"types": "./dist/types/server/db/schema/*.d.ts",
+			"default": "./dist/src/server/db/schema/*.js"
 		},
 		"./durable-objects": {
-			"types": "./dist/durable-objects/index.d.ts",
-			"default": "./dist/durable-objects/index.js"
+			"types": "./dist/types/durable-objects/index.d.ts",
+			"default": "./dist/src/durable-objects/index.js"
 		},
 		"./durable-objects/*": {
-			"types": "./dist/durable-objects/*.d.ts",
-			"default": "./dist/durable-objects/*.js"
+			"types": "./dist/types/durable-objects/*.d.ts",
+			"default": "./dist/src/durable-objects/*.js"
 		},
 		"./email": {
-			"types": "./dist/email/index.d.ts",
-			"default": "./dist/email/index.js"
+			"types": "./dist/types/email/index.d.ts",
+			"default": "./dist/src/email/index.js"
 		},
 		"./email/components": {
-			"types": "./dist/email/components/index.d.ts",
-			"default": "./dist/email/components/index.js"
+			"types": "./dist/types/email/components/index.d.ts",
+			"default": "./dist/src/email/components/index.js"
 		},
 		"./email/porch": {
-			"types": "./dist/email/porch/index.d.ts",
-			"default": "./dist/email/porch/index.js"
+			"types": "./dist/types/email/porch/index.d.ts",
+			"default": "./dist/src/email/porch/index.js"
 		},
 		"./email/render": {
-			"types": "./dist/email/render.d.ts",
-			"default": "./dist/email/render.js"
+			"types": "./dist/types/email/render.d.ts",
+			"default": "./dist/src/email/render.js"
 		},
 		"./email/schedule": {
-			"types": "./dist/email/schedule.d.ts",
-			"default": "./dist/email/schedule.js"
+			"types": "./dist/types/email/schedule.d.ts",
+			"default": "./dist/src/email/schedule.js"
 		},
 		"./email/sequences": {
-			"types": "./dist/email/sequences/index.d.ts",
-			"default": "./dist/email/sequences/index.js"
+			"types": "./dist/types/email/sequences/index.d.ts",
+			"default": "./dist/src/email/sequences/index.js"
 		},
 		"./email/types": {
-			"types": "./dist/email/types.d.ts",
-			"default": "./dist/email/types.js"
+			"types": "./dist/types/email/types.d.ts",
+			"default": "./dist/src/email/types.js"
 		},
 		"./email/updates": {
-			"types": "./dist/email/updates/index.d.ts",
-			"default": "./dist/email/updates/index.js"
+			"types": "./dist/types/email/updates/index.d.ts",
+			"default": "./dist/src/email/updates/index.js"
 		},
 		"./email/urls": {
-			"types": "./dist/email/urls.d.ts",
-			"default": "./dist/email/urls.js"
+			"types": "./dist/types/email/urls.d.ts",
+			"default": "./dist/src/email/urls.js"
 		},
 		"./errors": {
-			"types": "./dist/errors/index.d.ts",
-			"default": "./dist/errors/index.js"
+			"types": "./dist/types/errors/index.d.ts",
+			"default": "./dist/src/errors/index.js"
 		},
 		"./errors/*": {
-			"types": "./dist/errors/*.d.ts",
-			"default": "./dist/errors/*.js"
+			"types": "./dist/types/errors/*.d.ts",
+			"default": "./dist/src/errors/*.js"
 		},
 		"./platform/feature-flags": {
-			"types": "./dist/platform/feature-flags/index.d.ts",
-			"default": "./dist/platform/feature-flags/index.js"
+			"types": "./dist/types/platform/feature-flags/index.d.ts",
+			"default": "./dist/src/platform/feature-flags/index.js"
 		},
 		"./platform/feature-flags/*": {
-			"types": "./dist/platform/feature-flags/*.d.ts",
-			"default": "./dist/platform/feature-flags/*.js"
+			"types": "./dist/types/platform/feature-flags/*.d.ts",
+			"default": "./dist/src/platform/feature-flags/*.js"
 		},
 		"./git": {
-			"types": "./dist/git/index.d.ts",
-			"default": "./dist/git/index.js"
+			"types": "./dist/types/git/index.d.ts",
+			"default": "./dist/src/git/index.js"
 		},
 		"./platform/greenhouse": {
-			"types": "./dist/platform/greenhouse/index.d.ts",
-			"svelte": "./dist/platform/greenhouse/index.js",
-			"default": "./dist/platform/greenhouse/index.js"
+			"types": "./dist/types/platform/greenhouse/index.d.ts",
+			"svelte": "./dist/src/platform/greenhouse/index.js",
+			"default": "./dist/src/platform/greenhouse/index.js"
 		},
 		"./platform/pricing": {
-			"types": "./dist/platform/pricing/index.d.ts",
-			"svelte": "./dist/platform/pricing/index.js",
-			"default": "./dist/platform/pricing/index.js"
+			"types": "./dist/types/platform/pricing/index.d.ts",
+			"svelte": "./dist/src/platform/pricing/index.js",
+			"default": "./dist/src/platform/pricing/index.js"
 		},
 		"./platform/upgrades": {
-			"types": "./dist/platform/upgrades/index.d.ts",
-			"svelte": "./dist/platform/upgrades/index.js",
-			"default": "./dist/platform/upgrades/index.js"
+			"types": "./dist/types/platform/upgrades/index.d.ts",
+			"svelte": "./dist/src/platform/upgrades/index.js",
+			"default": "./dist/src/platform/upgrades/index.js"
 		},
 		"./platform/upgrades/server/api/*": {
-			"types": "./dist/platform/upgrades/server/api/*.d.ts",
-			"default": "./dist/platform/upgrades/server/api/*.js"
+			"types": "./dist/types/platform/upgrades/server/api/*.d.ts",
+			"default": "./dist/src/platform/upgrades/server/api/*.js"
 		},
 		"./platform/uploads": {
-			"types": "./dist/platform/uploads/index.d.ts",
-			"svelte": "./dist/platform/uploads/index.js",
-			"default": "./dist/platform/uploads/index.js"
+			"types": "./dist/types/platform/uploads/index.d.ts",
+			"svelte": "./dist/src/platform/uploads/index.js",
+			"default": "./dist/src/platform/uploads/index.js"
 		},
 		"./ai/lumen": {
-			"types": "./dist/ai/lumen/index.d.ts",
-			"default": "./dist/ai/lumen/index.js"
+			"types": "./dist/types/ai/lumen/index.d.ts",
+			"default": "./dist/src/ai/lumen/index.js"
 		},
 		"./ai/lumen/*": {
-			"types": "./dist/ai/lumen/*.d.ts",
-			"default": "./dist/ai/lumen/*.js"
+			"types": "./dist/types/ai/lumen/*.d.ts",
+			"default": "./dist/src/ai/lumen/*.js"
 		},
 		"./payments": {
-			"types": "./dist/payments/index.d.ts",
-			"default": "./dist/payments/index.js"
+			"types": "./dist/types/payments/index.d.ts",
+			"default": "./dist/src/payments/index.js"
 		},
 		"./payments/*": {
-			"types": "./dist/payments/*.d.ts",
-			"default": "./dist/payments/*.js"
+			"types": "./dist/types/payments/*.d.ts",
+			"default": "./dist/src/payments/*.js"
 		},
 		"./monitoring/sentinel": {
-			"types": "./dist/monitoring/sentinel/index.d.ts",
-			"default": "./dist/monitoring/sentinel/index.js"
+			"types": "./dist/types/monitoring/sentinel/index.d.ts",
+			"default": "./dist/src/monitoring/sentinel/index.js"
 		},
 		"./monitoring/sentinel/*": {
-			"types": "./dist/monitoring/sentinel/*.d.ts",
-			"default": "./dist/monitoring/sentinel/*.js"
+			"types": "./dist/types/monitoring/sentinel/*.d.ts",
+			"default": "./dist/src/monitoring/sentinel/*.js"
 		},
 		"./server": {
-			"types": "./dist/server/index.d.ts",
-			"default": "./dist/server/index.js"
+			"types": "./dist/types/server/index.d.ts",
+			"default": "./dist/src/server/index.js"
 		},
 		"./server/*": {
-			"types": "./dist/server/*.d.ts",
-			"default": "./dist/server/*.js"
+			"types": "./dist/types/server/*.d.ts",
+			"default": "./dist/src/server/*.js"
 		},
 		"./monitoring/observability": {
-			"types": "./dist/monitoring/observability/index.d.ts",
-			"default": "./dist/monitoring/observability/index.js"
+			"types": "./dist/types/monitoring/observability/index.d.ts",
+			"default": "./dist/src/monitoring/observability/index.js"
 		},
 		"./pulse": {
-			"types": "./dist/pulse/index.d.ts",
-			"default": "./dist/pulse/index.js"
+			"types": "./dist/types/pulse/index.d.ts",
+			"default": "./dist/src/pulse/index.js"
 		},
 		"./pulse/*": {
-			"types": "./dist/pulse/*.d.ts",
-			"default": "./dist/pulse/*.js"
+			"types": "./dist/types/pulse/*.d.ts",
+			"default": "./dist/src/pulse/*.js"
 		},
 		"./server/petal": {
-			"types": "./dist/server/petal/index.d.ts",
-			"default": "./dist/server/petal/index.js"
+			"types": "./dist/types/server/petal/index.d.ts",
+			"default": "./dist/src/server/petal/index.js"
 		},
 		"./server/petal/*": {
-			"types": "./dist/server/petal/*.d.ts",
-			"default": "./dist/server/petal/*.js"
+			"types": "./dist/types/server/petal/*.d.ts",
+			"default": "./dist/src/server/petal/*.js"
 		},
 		"./server/services": {
-			"types": "./dist/server/services/index.d.ts",
-			"default": "./dist/server/services/index.js"
+			"types": "./dist/types/server/services/index.d.ts",
+			"default": "./dist/src/server/services/index.js"
 		},
 		"./server/services/*": {
-			"types": "./dist/server/services/*.d.ts",
-			"default": "./dist/server/services/*.js"
+			"types": "./dist/types/server/services/*.d.ts",
+			"default": "./dist/src/server/services/*.js"
 		},
 		"./server/utils": {
-			"types": "./dist/server/utils/index.d.ts",
-			"default": "./dist/server/utils/index.js"
+			"types": "./dist/types/server/utils/index.d.ts",
+			"default": "./dist/src/server/utils/index.js"
 		},
 		"./server/utils/*": {
-			"types": "./dist/server/utils/*.d.ts",
-			"default": "./dist/server/utils/*.js"
+			"types": "./dist/types/server/utils/*.d.ts",
+			"default": "./dist/src/server/utils/*.js"
 		},
 		"./services": {
-			"types": "./dist/server/services/index.d.ts",
-			"default": "./dist/server/services/index.js"
+			"types": "./dist/types/server/services/index.d.ts",
+			"default": "./dist/src/server/services/index.js"
 		},
 		"./services/*": {
-			"types": "./dist/server/services/*.d.ts",
-			"default": "./dist/server/services/*.js"
+			"types": "./dist/types/server/services/*.d.ts",
+			"default": "./dist/src/server/services/*.js"
 		},
-		"./styles/*": "./dist/styles/*",
-		"./styles/fonts-optional.css": "./dist/styles/fonts-optional.css",
-		"./styles/tokens.css": "./dist/styles/tokens.css",
-		"./styles/vine-pattern.css": "./dist/styles/vine-pattern.css",
+		"./styles/*": "./dist/src/styles/*",
+		"./styles/fonts-optional.css": "./dist/src/styles/fonts-optional.css",
+		"./styles/tokens.css": "./dist/src/styles/tokens.css",
+		"./styles/vine-pattern.css": "./dist/src/styles/vine-pattern.css",
 		"./platform/threshold": {
-			"types": "./dist/platform/threshold/index.d.ts",
-			"default": "./dist/platform/threshold/index.js"
+			"types": "./dist/types/platform/threshold/index.d.ts",
+			"default": "./dist/src/platform/threshold/index.js"
 		},
 		"./platform/threshold/*": {
-			"types": "./dist/platform/threshold/*.d.ts",
-			"default": "./dist/platform/threshold/*.js"
+			"types": "./dist/types/platform/threshold/*.d.ts",
+			"default": "./dist/src/platform/threshold/*.js"
 		},
 		"./platform/threshold/hono": {
-			"types": "./dist/platform/threshold/adapters/hono.d.ts",
-			"default": "./dist/platform/threshold/adapters/hono.js"
+			"types": "./dist/types/platform/threshold/adapters/hono.d.ts",
+			"default": "./dist/src/platform/threshold/adapters/hono.js"
 		},
 		"./platform/threshold/sveltekit": {
-			"types": "./dist/platform/threshold/adapters/sveltekit.d.ts",
-			"default": "./dist/platform/threshold/adapters/sveltekit.js"
+			"types": "./dist/types/platform/threshold/adapters/sveltekit.d.ts",
+			"default": "./dist/src/platform/threshold/adapters/sveltekit.js"
 		},
 		"./platform/threshold/worker": {
-			"types": "./dist/platform/threshold/adapters/worker.d.ts",
-			"default": "./dist/platform/threshold/adapters/worker.js"
+			"types": "./dist/types/platform/threshold/adapters/worker.d.ts",
+			"default": "./dist/src/platform/threshold/adapters/worker.js"
 		},
 		"./ui": {
-			"types": "./dist/ui/index.d.ts",
-			"svelte": "./dist/ui/index.js",
-			"default": "./dist/ui/index.js"
+			"types": "./dist/types/ui/index.d.ts",
+			"svelte": "./dist/src/ui/index.js",
+			"default": "./dist/src/ui/index.js"
 		},
 		"./ui/arbor": {
-			"types": "./dist/ui/components/arbor/index.d.ts",
-			"svelte": "./dist/ui/components/arbor/index.js",
-			"default": "./dist/ui/components/arbor/index.js"
+			"types": "./dist/types/ui/components/arbor/index.d.ts",
+			"svelte": "./dist/src/ui/components/arbor/index.js",
+			"default": "./dist/src/ui/components/arbor/index.js"
 		},
 		"./ui/charts": {
-			"types": "./dist/ui/components/charts/index.d.ts",
-			"svelte": "./dist/ui/components/charts/index.js",
-			"default": "./dist/ui/components/charts/index.js"
+			"types": "./dist/types/ui/components/charts/index.d.ts",
+			"svelte": "./dist/src/ui/components/charts/index.js",
+			"default": "./dist/src/ui/components/charts/index.js"
 		},
 		"./ui/chat": {
-			"types": "./dist/ui/chat/index.d.ts",
-			"default": "./dist/ui/chat/index.js"
+			"types": "./dist/types/ui/chat/index.d.ts",
+			"default": "./dist/src/ui/chat/index.js"
 		},
 		"./ui/chat/*": {
-			"types": "./dist/ui/chat/*.d.ts",
-			"default": "./dist/ui/chat/*.js"
+			"types": "./dist/types/ui/chat/*.d.ts",
+			"default": "./dist/src/ui/chat/*.js"
 		},
 		"./ui/chrome": {
-			"types": "./dist/ui/components/chrome/index.d.ts",
-			"svelte": "./dist/ui/components/chrome/index.js",
-			"default": "./dist/ui/components/chrome/index.js"
+			"types": "./dist/types/ui/components/chrome/index.d.ts",
+			"svelte": "./dist/src/ui/components/chrome/index.js",
+			"default": "./dist/src/ui/components/chrome/index.js"
 		},
 		"./ui/components": {
-			"types": "./dist/ui/components/ui/index.d.ts",
-			"svelte": "./dist/ui/components/ui/index.js",
-			"default": "./dist/ui/components/ui/index.js"
+			"types": "./dist/types/ui/components/ui/index.d.ts",
+			"svelte": "./dist/src/ui/components/ui/index.js",
+			"default": "./dist/src/ui/components/ui/index.js"
 		},
 		"./ui/components/arbor": {
-			"types": "./dist/ui/components/arbor/index.d.ts",
-			"svelte": "./dist/ui/components/arbor/index.js",
-			"default": "./dist/ui/components/arbor/index.js"
+			"types": "./dist/types/ui/components/arbor/index.d.ts",
+			"svelte": "./dist/src/ui/components/arbor/index.js",
+			"default": "./dist/src/ui/components/arbor/index.js"
 		},
 		"./ui/components/chrome": {
-			"types": "./dist/ui/components/chrome/index.d.ts",
-			"svelte": "./dist/ui/components/chrome/index.js",
-			"default": "./dist/ui/components/chrome/index.js"
+			"types": "./dist/types/ui/components/chrome/index.d.ts",
+			"svelte": "./dist/src/ui/components/chrome/index.js",
+			"default": "./dist/src/ui/components/chrome/index.js"
 		},
 		"./ui/components/chrome/*": {
-			"types": "./dist/ui/components/chrome/*.d.ts",
-			"default": "./dist/ui/components/chrome/*.js"
+			"types": "./dist/types/ui/components/chrome/*.d.ts",
+			"default": "./dist/src/ui/components/chrome/*.js"
 		},
 		"./ui/components/chrome/*.svelte": {
-			"types": "./dist/ui/components/chrome/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/chrome/*.svelte",
-			"default": "./dist/ui/components/chrome/*.svelte"
+			"types": "./dist/types/ui/components/chrome/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/chrome/*.svelte",
+			"default": "./dist/src/ui/components/chrome/*.svelte"
 		},
 		"./ui/components/chrome/lantern/*": {
-			"types": "./dist/ui/components/chrome/lantern/*.d.ts",
-			"default": "./dist/ui/components/chrome/lantern/*.js"
+			"types": "./dist/types/ui/components/chrome/lantern/*.d.ts",
+			"default": "./dist/src/ui/components/chrome/lantern/*.js"
 		},
 		"./ui/components/chrome/lantern/*.svelte": {
-			"types": "./dist/ui/components/chrome/lantern/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/chrome/lantern/*.svelte",
-			"default": "./dist/ui/components/chrome/lantern/*.svelte"
+			"types": "./dist/types/ui/components/chrome/lantern/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/chrome/lantern/*.svelte",
+			"default": "./dist/src/ui/components/chrome/lantern/*.svelte"
 		},
 		"./ui/components/custom": {
-			"types": "./dist/ui/components/custom/index.d.ts",
-			"svelte": "./dist/ui/components/custom/index.js",
-			"default": "./dist/ui/components/custom/index.js"
+			"types": "./dist/types/ui/components/custom/index.d.ts",
+			"svelte": "./dist/src/ui/components/custom/index.js",
+			"default": "./dist/src/ui/components/custom/index.js"
 		},
 		"./ui/components/custom/*.svelte": {
-			"types": "./dist/ui/components/custom/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/custom/*.svelte",
-			"default": "./dist/ui/components/custom/*.svelte"
+			"types": "./dist/types/ui/components/custom/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/custom/*.svelte",
+			"default": "./dist/src/ui/components/custom/*.svelte"
 		},
 		"./ui/components/content": {
-			"types": "./dist/ui/components/content/index.d.ts",
-			"svelte": "./dist/ui/components/content/index.js",
-			"default": "./dist/ui/components/content/index.js"
+			"types": "./dist/types/ui/components/content/index.d.ts",
+			"svelte": "./dist/src/ui/components/content/index.js",
+			"default": "./dist/src/ui/components/content/index.js"
 		},
 		"./ui/components/content/hum/*": {
-			"types": "./dist/ui/components/content/hum/*.d.ts",
-			"default": "./dist/ui/components/content/hum/*.js"
+			"types": "./dist/types/ui/components/content/hum/*.d.ts",
+			"default": "./dist/src/ui/components/content/hum/*.js"
 		},
 		"./ui/components/domain": {
-			"types": "./dist/ui/components/domain/index.d.ts",
-			"svelte": "./dist/ui/components/domain/index.js",
-			"default": "./dist/ui/components/domain/index.js"
+			"types": "./dist/types/ui/components/domain/index.d.ts",
+			"svelte": "./dist/src/ui/components/domain/index.js",
+			"default": "./dist/src/ui/components/domain/index.js"
 		},
 		"./ui/components/forms": {
-			"types": "./dist/ui/components/forms/index.d.ts",
-			"svelte": "./dist/ui/components/forms/index.js",
-			"default": "./dist/ui/components/forms/index.js"
+			"types": "./dist/types/ui/components/forms/index.d.ts",
+			"svelte": "./dist/src/ui/components/forms/index.js",
+			"default": "./dist/src/ui/components/forms/index.js"
 		},
 		"./ui/components/forms/*.svelte": {
-			"types": "./dist/ui/components/forms/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/forms/*.svelte",
-			"default": "./dist/ui/components/forms/*.svelte"
+			"types": "./dist/types/ui/components/forms/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/forms/*.svelte",
+			"default": "./dist/src/ui/components/forms/*.svelte"
 		},
 		"./ui/components/forms/ContentSearch.svelte": {
-			"types": "./dist/ui/components/forms/ContentSearch.svelte.d.ts",
-			"svelte": "./dist/ui/components/forms/ContentSearch.svelte",
-			"default": "./dist/ui/components/forms/ContentSearch.svelte"
+			"types": "./dist/types/ui/components/forms/ContentSearch.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/forms/ContentSearch.svelte",
+			"default": "./dist/src/ui/components/forms/ContentSearch.svelte"
 		},
 		"./ui/components/icons": {
-			"types": "./dist/ui/components/icons/index.d.ts",
-			"svelte": "./dist/ui/components/icons/index.js",
-			"default": "./dist/ui/components/icons/index.js"
+			"types": "./dist/types/ui/components/icons/index.d.ts",
+			"svelte": "./dist/src/ui/components/icons/index.js",
+			"default": "./dist/src/ui/components/icons/index.js"
 		},
 		"./ui/components/indicators": {
-			"types": "./dist/ui/components/indicators/index.d.ts",
-			"svelte": "./dist/ui/components/indicators/index.js",
-			"default": "./dist/ui/components/indicators/index.js"
+			"types": "./dist/types/ui/components/indicators/index.d.ts",
+			"svelte": "./dist/src/ui/components/indicators/index.js",
+			"default": "./dist/src/ui/components/indicators/index.js"
 		},
 		"./ui/components/nature/*.svelte": {
-			"types": "./dist/ui/components/nature/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/nature/*.svelte",
-			"default": "./dist/ui/components/nature/*.svelte"
+			"types": "./dist/types/ui/components/nature/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/nature/*.svelte",
+			"default": "./dist/src/ui/components/nature/*.svelte"
 		},
 		"./ui/components/nature/palette": {
-			"types": "./dist/ui/components/nature/palette.d.ts",
-			"default": "./dist/ui/components/nature/palette.js"
+			"types": "./dist/types/ui/components/nature/palette.d.ts",
+			"default": "./dist/src/ui/components/nature/palette.js"
 		},
 		"./ui/components/terrarium/*.svelte": {
-			"types": "./dist/ui/components/terrarium/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/terrarium/*.svelte",
-			"default": "./dist/ui/components/terrarium/*.svelte"
+			"types": "./dist/types/ui/components/terrarium/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/terrarium/*.svelte",
+			"default": "./dist/src/ui/components/terrarium/*.svelte"
 		},
 		"./ui/components/typography": {
-			"types": "./dist/ui/components/typography/index.d.ts",
-			"svelte": "./dist/ui/components/typography/index.js",
-			"default": "./dist/ui/components/typography/index.js"
+			"types": "./dist/types/ui/components/typography/index.d.ts",
+			"svelte": "./dist/src/ui/components/typography/index.js",
+			"default": "./dist/src/ui/components/typography/index.js"
 		},
 		"./ui/components/ui/*": {
-			"types": "./dist/ui/components/ui/*/index.d.ts",
-			"svelte": "./dist/ui/components/ui/*/index.js",
-			"default": "./dist/ui/components/ui/*/index.js"
+			"types": "./dist/types/ui/components/ui/*/index.d.ts",
+			"svelte": "./dist/src/ui/components/ui/*/index.js",
+			"default": "./dist/src/ui/components/ui/*/index.js"
 		},
 		"./ui/components/ui/*.svelte": {
-			"types": "./dist/ui/components/ui/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/ui/*.svelte",
-			"default": "./dist/ui/components/ui/*.svelte"
+			"types": "./dist/types/ui/components/ui/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/ui/*.svelte",
+			"default": "./dist/src/ui/components/ui/*.svelte"
 		},
 		"./ui/components/ui/glasschat/*": {
-			"types": "./dist/ui/components/ui/glasschat/*.d.ts",
-			"default": "./dist/ui/components/ui/glasschat/*.js"
+			"types": "./dist/types/ui/components/ui/glasschat/*.d.ts",
+			"default": "./dist/src/ui/components/ui/glasschat/*.js"
 		},
 		"./ui/components/ui/glasschat/*.svelte": {
-			"types": "./dist/ui/components/ui/glasschat/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/ui/glasschat/*.svelte",
-			"default": "./dist/ui/components/ui/glasschat/*.svelte"
+			"types": "./dist/types/ui/components/ui/glasschat/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/ui/glasschat/*.svelte",
+			"default": "./dist/src/ui/components/ui/glasschat/*.svelte"
 		},
 		"./ui/components/ui/groveicon": {
-			"types": "./dist/ui/components/ui/groveicon/index.d.ts",
-			"default": "./dist/ui/components/ui/groveicon/index.js"
+			"types": "./dist/types/ui/components/ui/groveicon/index.d.ts",
+			"default": "./dist/src/ui/components/ui/groveicon/index.js"
 		},
 		"./ui/components/ui/groveicon/*": {
-			"types": "./dist/ui/components/ui/groveicon/*.d.ts",
-			"default": "./dist/ui/components/ui/groveicon/*.js"
+			"types": "./dist/types/ui/components/ui/groveicon/*.d.ts",
+			"default": "./dist/src/ui/components/ui/groveicon/*.js"
 		},
 		"./ui/components/ui/groveicon/*.svelte": {
-			"types": "./dist/ui/components/ui/groveicon/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/ui/groveicon/*.svelte",
-			"default": "./dist/ui/components/ui/groveicon/*.svelte"
+			"types": "./dist/types/ui/components/ui/groveicon/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/ui/groveicon/*.svelte",
+			"default": "./dist/src/ui/components/ui/groveicon/*.svelte"
 		},
 		"./ui/components/ui/toast": {
-			"types": "./dist/ui/components/ui/toast.d.ts",
-			"default": "./dist/ui/components/ui/toast.js"
+			"types": "./dist/types/ui/components/ui/toast.d.ts",
+			"default": "./dist/src/ui/components/ui/toast.js"
 		},
 		"./ui/components/ui/waystone/*": {
-			"types": "./dist/ui/components/ui/waystone/*.d.ts",
-			"default": "./dist/ui/components/ui/waystone/*.js"
+			"types": "./dist/types/ui/components/ui/waystone/*.d.ts",
+			"default": "./dist/src/ui/components/ui/waystone/*.js"
 		},
 		"./ui/components/ui/waystone/*.svelte": {
-			"types": "./dist/ui/components/ui/waystone/*.svelte.d.ts",
-			"svelte": "./dist/ui/components/ui/waystone/*.svelte",
-			"default": "./dist/ui/components/ui/waystone/*.svelte"
+			"types": "./dist/types/ui/components/ui/waystone/*.d.svelte.ts",
+			"svelte": "./dist/src/ui/components/ui/waystone/*.svelte",
+			"default": "./dist/src/ui/components/ui/waystone/*.svelte"
 		},
 		"./ui/content": {
-			"types": "./dist/ui/components/content/index.d.ts",
-			"svelte": "./dist/ui/components/content/index.js",
-			"default": "./dist/ui/components/content/index.js"
+			"types": "./dist/types/ui/components/content/index.d.ts",
+			"svelte": "./dist/src/ui/components/content/index.js",
+			"default": "./dist/src/ui/components/content/index.js"
 		},
 		"./ui/content/hum": {
-			"types": "./dist/ui/components/content/hum/index.d.ts",
-			"svelte": "./dist/ui/components/content/hum/index.js",
-			"default": "./dist/ui/components/content/hum/index.js"
+			"types": "./dist/types/ui/components/content/hum/index.d.ts",
+			"svelte": "./dist/src/ui/components/content/hum/index.js",
+			"default": "./dist/src/ui/components/content/hum/index.js"
 		},
 		"./ui/editor": {
-			"types": "./dist/content/editor/index.d.ts",
-			"svelte": "./dist/content/editor/index.js",
-			"default": "./dist/content/editor/index.js"
+			"types": "./dist/types/content/editor/index.d.ts",
+			"svelte": "./dist/src/content/editor/index.js",
+			"default": "./dist/src/content/editor/index.js"
 		},
 		"./ui/feedback": {
-			"types": "./dist/ui/components/feedback/index.d.ts",
-			"svelte": "./dist/ui/components/feedback/index.js",
-			"default": "./dist/ui/components/feedback/index.js"
+			"types": "./dist/types/ui/components/feedback/index.d.ts",
+			"svelte": "./dist/src/ui/components/feedback/index.js",
+			"default": "./dist/src/ui/components/feedback/index.js"
 		},
 		"./ui/forms": {
-			"types": "./dist/ui/components/forms/index.d.ts",
-			"svelte": "./dist/ui/components/forms/index.js",
-			"default": "./dist/ui/components/forms/index.js"
+			"types": "./dist/types/ui/components/forms/index.d.ts",
+			"svelte": "./dist/src/ui/components/forms/index.js",
+			"default": "./dist/src/ui/components/forms/index.js"
 		},
 		"./ui/gallery": {
-			"types": "./dist/ui/components/gallery/index.d.ts",
-			"svelte": "./dist/ui/components/gallery/index.js",
-			"default": "./dist/ui/components/gallery/index.js"
+			"types": "./dist/types/ui/components/gallery/index.d.ts",
+			"svelte": "./dist/src/ui/components/gallery/index.js",
+			"default": "./dist/src/ui/components/gallery/index.js"
 		},
 		"./ui/icons": {
-			"types": "./dist/ui/components/icons/index.d.ts",
-			"svelte": "./dist/ui/components/icons/index.js",
-			"default": "./dist/ui/components/icons/index.js"
+			"types": "./dist/types/ui/components/icons/index.d.ts",
+			"svelte": "./dist/src/ui/components/icons/index.js",
+			"default": "./dist/src/ui/components/icons/index.js"
 		},
 		"./ui/indicators": {
-			"types": "./dist/ui/components/indicators/index.d.ts",
-			"svelte": "./dist/ui/components/indicators/index.js",
-			"default": "./dist/ui/components/indicators/index.js"
+			"types": "./dist/types/ui/components/indicators/index.d.ts",
+			"svelte": "./dist/src/ui/components/indicators/index.js",
+			"default": "./dist/src/ui/components/indicators/index.js"
 		},
 		"./ui/media-player": {
-			"types": "./dist/ui/components/media-player/index.d.ts",
-			"svelte": "./dist/ui/components/media-player/index.js",
-			"default": "./dist/ui/components/media-player/index.js"
+			"types": "./dist/types/ui/components/media-player/index.d.ts",
+			"svelte": "./dist/src/ui/components/media-player/index.js",
+			"default": "./dist/src/ui/components/media-player/index.js"
 		},
 		"./ui/nature": {
-			"types": "./dist/ui/components/nature/index.d.ts",
-			"svelte": "./dist/ui/components/nature/index.js",
-			"default": "./dist/ui/components/nature/index.js"
+			"types": "./dist/types/ui/components/nature/index.d.ts",
+			"svelte": "./dist/src/ui/components/nature/index.js",
+			"default": "./dist/src/ui/components/nature/index.js"
 		},
 		"./ui/onboarding": {
-			"types": "./dist/ui/components/onboarding/index.d.ts",
-			"svelte": "./dist/ui/components/onboarding/index.js",
-			"default": "./dist/ui/components/onboarding/index.js"
+			"types": "./dist/types/ui/components/onboarding/index.d.ts",
+			"svelte": "./dist/src/ui/components/onboarding/index.js",
+			"default": "./dist/src/ui/components/onboarding/index.js"
 		},
 		"./ui/nature/*": {
-			"types": "./dist/ui/components/nature/*/index.d.ts",
-			"svelte": "./dist/ui/components/nature/*/index.js",
-			"default": "./dist/ui/components/nature/*/index.js"
+			"types": "./dist/types/ui/components/nature/*/index.d.ts",
+			"svelte": "./dist/src/ui/components/nature/*/index.js",
+			"default": "./dist/src/ui/components/nature/*/index.js"
 		},
 		"./ui/season-meta": {
-			"types": "./dist/ui/season-meta.d.ts",
-			"default": "./dist/ui/season-meta.js"
+			"types": "./dist/types/ui/season-meta.d.ts",
+			"default": "./dist/src/ui/season-meta.js"
 		},
 		"./ui/states": {
-			"types": "./dist/ui/components/states/index.d.ts",
-			"svelte": "./dist/ui/components/states/index.js",
-			"default": "./dist/ui/components/states/index.js"
+			"types": "./dist/types/ui/components/states/index.d.ts",
+			"svelte": "./dist/src/ui/components/states/index.js",
+			"default": "./dist/src/ui/components/states/index.js"
 		},
 		"./ui/stores": {
-			"types": "./dist/ui/stores/index.d.ts",
-			"svelte": "./dist/ui/stores/index.js",
-			"default": "./dist/ui/stores/index.js"
+			"types": "./dist/types/ui/stores/index.d.ts",
+			"svelte": "./dist/src/ui/stores/index.js",
+			"default": "./dist/src/ui/stores/index.js"
 		},
 		"./ui/stores/*": {
-			"types": "./dist/ui/stores/*.d.ts",
-			"default": "./dist/ui/stores/*.js"
+			"types": "./dist/types/ui/stores/*.d.ts",
+			"default": "./dist/src/ui/stores/*.js"
 		},
-		"./ui/styles": "./dist/ui/styles/grove.css",
-		"./ui/styles/*": "./dist/ui/styles/*",
+		"./ui/styles": "./dist/src/ui/styles/grove.css",
+		"./ui/styles/*": "./dist/src/ui/styles/*",
 		"./ui/terrarium": {
-			"types": "./dist/ui/components/terrarium/index.d.ts",
-			"svelte": "./dist/ui/components/terrarium/index.js",
-			"default": "./dist/ui/components/terrarium/index.js"
+			"types": "./dist/types/ui/components/terrarium/index.d.ts",
+			"svelte": "./dist/src/ui/components/terrarium/index.js",
+			"default": "./dist/src/ui/components/terrarium/index.js"
 		},
 		"./ui/tokens": {
-			"types": "./dist/ui/tokens/index.d.ts",
-			"default": "./dist/ui/tokens/index.js"
+			"types": "./dist/types/ui/tokens/index.d.ts",
+			"default": "./dist/src/ui/tokens/index.js"
 		},
 		"./ui/tokens/*": {
-			"types": "./dist/ui/tokens/*.d.ts",
-			"default": "./dist/ui/tokens/*.js"
+			"types": "./dist/types/ui/tokens/*.d.ts",
+			"default": "./dist/src/ui/tokens/*.js"
 		},
 		"./ui/types/*": {
-			"types": "./dist/ui/types/*.d.ts",
-			"default": "./dist/ui/types/*.js"
+			"types": "./dist/types/ui/types/*.d.ts",
+			"default": "./dist/src/ui/types/*.js"
 		},
 		"./ui/typography": {
-			"types": "./dist/ui/components/typography/index.d.ts",
-			"svelte": "./dist/ui/components/typography/index.js",
-			"default": "./dist/ui/components/typography/index.js"
+			"types": "./dist/types/ui/components/typography/index.d.ts",
+			"svelte": "./dist/src/ui/components/typography/index.js",
+			"default": "./dist/src/ui/components/typography/index.js"
 		},
 		"./ui/utils": {
-			"types": "./dist/ui/utils/index.d.ts",
-			"default": "./dist/ui/utils/index.js"
+			"types": "./dist/types/ui/utils/index.d.ts",
+			"default": "./dist/src/ui/utils/index.js"
 		},
 		"./ui/utils/*": {
-			"types": "./dist/ui/utils/*.d.ts",
-			"default": "./dist/ui/utils/*.js"
+			"types": "./dist/types/ui/utils/*.d.ts",
+			"default": "./dist/src/ui/utils/*.js"
 		},
 		"./utils": {
-			"types": "./dist/utils/index.d.ts",
-			"default": "./dist/utils/index.js"
+			"types": "./dist/types/utils/index.d.ts",
+			"default": "./dist/src/utils/index.js"
 		},
 		"./utils/*": {
-			"types": "./dist/utils/*.d.ts",
-			"default": "./dist/utils/*.js"
+			"types": "./dist/types/utils/*.d.ts",
+			"default": "./dist/src/utils/*.js"
 		},
 		"./zephyr": {
-			"types": "./dist/zephyr/index.d.ts",
-			"default": "./dist/zephyr/index.js"
+			"types": "./dist/types/zephyr/index.d.ts",
+			"default": "./dist/src/zephyr/index.js"
 		}
 	},
 	"files": [
@@ -749,8 +749,11 @@
 		"test:ui": "vitest --ui",
 		"test:watch": "vitest watch"
 	},
-	"svelte": "./dist/index.js",
+	"svelte": "./dist/src/index.js",
 	"type": "module",
-	"types": "./dist/index.d.ts",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"types": "./dist/types/index.d.ts",
 	"version": "2.0.0"
 }

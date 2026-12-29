@@ -28,8 +28,8 @@
 	 */
 
 	import { page } from "$app/state";
-	import { buildTracePath } from "$lib/utils/trace-path.js";
-	import { cn } from "$lib/ui/utils";
+	import { buildTracePath } from "#lib/utils/trace-path.js";
+	import { cn } from "#lib/ui/utils/index.js";
 	import { chromeIcons, stateIcons } from "@autumnsgrove/prism/icons";
 
 	interface Props {

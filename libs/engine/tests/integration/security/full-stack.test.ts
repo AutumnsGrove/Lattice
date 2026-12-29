@@ -13,9 +13,9 @@
  */
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { generateCSRFToken, validateCSRFToken, validateCSRF } from "$lib/utils/csrf.js";
-import { rateLimit } from "$lib/server/services/cache.js";
-import { checkRateLimit } from "$lib/server/rate-limits/middleware.js";
+import { generateCSRFToken, validateCSRFToken, validateCSRF } from "#lib/utils/csrf.js";
+import { rateLimit } from "#lib/server/services/cache.js";
+import { checkRateLimit } from "#lib/server/rate-limits/middleware.js";
 import { createMockKV } from "../helpers/index.js";
 
 /**

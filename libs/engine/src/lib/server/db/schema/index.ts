@@ -6,12 +6,12 @@
  * a curios table against the engine D1 binding.
  *
  * Usage:
- *   import { engine, curios, obs } from '$lib/server/db/schema';
+ *   import { engine, curios, obs } from '#lib/server/db/schema/index.js';
  *   engine.tenants  // ✓ use with createDb()
  *   curios.timelineCurioConfig  // ✓ use with createCurioDb()
  *
  * For direct table imports (engine DB only, the common case):
- *   import { tenants, posts } from '$lib/server/db/schema/engine';
+ *   import { tenants, posts } from '#lib/server/db/schema/engine.js';
  */
 
 // ── Namespaced exports (safe: makes binding <-> table association clear) ─────

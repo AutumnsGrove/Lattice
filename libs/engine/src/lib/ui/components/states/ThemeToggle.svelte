@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { themeStore } from '$lib/ui/stores/theme.svelte';
+	import { themeStore } from '#lib/ui/stores/theme.svelte.js';
 
 	let { compact = false }: { compact?: boolean } = $props();
 

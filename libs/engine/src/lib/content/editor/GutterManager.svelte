@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Input from "$lib/ui/components/ui/Input.svelte";
-	import Button from "$lib/ui/components/ui/Button.svelte";
-	import Dialog from "$lib/ui/components/ui/Dialog.svelte";
-	import Select from "$lib/ui/components/ui/Select.svelte";
-	import { toast } from "$lib/ui/components/ui/toast";
+	import Input from "#lib/ui/components/ui/Input.svelte";
+	import Button from "#lib/ui/components/ui/Button.svelte";
+	import Dialog from "#lib/ui/components/ui/Dialog.svelte";
+	import Select from "#lib/ui/components/ui/Select.svelte";
+	import { toast } from "#lib/ui/components/ui/toast.js";
 	import { featureIcons, actionIcons, navIcons, stateIcons } from "@autumnsgrove/prism/icons";
-	import { debounce } from "$lib/utils/debounce";
+	import { debounce } from "#lib/utils/debounce.js";
 	import type {
 		GutterItem,
 		GalleryImage,

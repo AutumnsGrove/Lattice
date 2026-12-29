@@ -25,7 +25,7 @@
     class    - Additional CSS classes for the container div
 -->
 <script lang="ts">
-	import { themeStore } from "$lib/ui/stores/theme.svelte";
+	import { themeStore } from "#lib/ui/stores/theme.svelte.js";
 
 	interface Props {
 		/** Show/hide the vine pattern. Default: true */

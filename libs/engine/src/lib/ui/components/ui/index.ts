@@ -4,9 +4,9 @@
 // to prevent hidden re-export cascades that break tree-shaking.
 //
 // Prefer direct imports for Svelte files:
-//   import Button from "$lib/ui/components/ui/Button.svelte"
+//   import Button from "#lib/ui/components/ui/Button.svelte"
 // over barrel imports:
-//   import { Button } from "$lib/ui/components/ui"
+//   import { Button } from "#lib/ui/components/ui/index.js"
 
 // --- Types ---
 export type { GlassVariant } from "./types";
@@ -112,7 +112,7 @@ export {
 	TableHead,
 	TableFooter,
 	TableCaption,
-} from "$lib/ui/components/primitives/table";
+} from "#lib/ui/components/primitives/table/index.js";
 
 // --- Toast Utility ---
 export { toast } from "./toast.js";

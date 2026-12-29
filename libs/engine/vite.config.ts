@@ -4,7 +4,7 @@ import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { createGroveViteConfig } from "@autumnsgrove/infra/vite";
 
 export default defineConfig({
-	...createGroveViteConfig(
+	...((createGroveViteConfig(
 		{
 			build: {
 				// Disable source maps in production to prevent source code exposure
@@ -36,7 +36,7 @@ export default defineConfig({
 				remoteBindings: false,
 			}),
 		},
-	),
+	)) as any),
 	test: {
 		include: ["src/**/*.{test,spec}.{js,ts}"],
 		// Use jsdom for component tests, node for server tests

@@ -14,9 +14,9 @@
 		metricIcons,
 	} from "@autumnsgrove/prism/icons";
 	import type { Component } from "svelte";
-	import GroveTerm from "$lib/components/terminology/GroveTerm.svelte";
+	import GroveTerm from "#lib/components/terminology/GroveTerm.svelte";
 	import type { GardenStatusProps } from "./types.js";
-	import type { TierKey } from "$lib/platform/config/tiers";
+	import type { TierKey } from "#lib/platform/config/tiers.js";
 	import type { FlourishState } from "../types.js";
 
 	let {

@@ -7,11 +7,11 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "@sveltejs/kit";
 import type { GrowthStatus, FlourishState } from "../../types";
-import { throwGroveError, API_ERRORS } from "$lib/errors";
-import { getVerifiedTenantId } from "$lib/auth/session";
-import { createThreshold } from "$lib/platform/threshold/factory.js";
-import { thresholdCheck } from "$lib/platform/threshold/adapters/sveltekit.js";
-import { isCompedAccount } from "$lib/server/billing";
+import { throwGroveError, API_ERRORS } from "#lib/errors/index.js";
+import { getVerifiedTenantId } from "#lib/auth/session.js";
+import { createThreshold } from "#lib/platform/threshold/factory.js";
+import { thresholdCheck } from "#lib/platform/threshold/adapters/sveltekit.js";
+import { isCompedAccount } from "#lib/server/billing.js";
 
 const GROWTH_RATE_LIMIT = { limit: 100, windowSeconds: 3600 }; // 100 per hour
 

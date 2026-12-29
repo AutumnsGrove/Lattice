@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
 	import Logo from '../../ui/Logo.svelte';
-	import type { Season } from '$lib/ui/types/season';
+	import type { Season } from '#lib/ui/types/season.js';
 
 	interface Props {
 		animate?: boolean;

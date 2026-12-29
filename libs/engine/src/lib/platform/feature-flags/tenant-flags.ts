@@ -10,7 +10,7 @@
  *
  * @example
  * ```typescript
- * import { setTenantFlagOverride, getTenantControllableFlags } from '$lib/platform/feature-flags/tenant-flags';
+ * import { setTenantFlagOverride, getTenantControllableFlags } from '#lib/platform/feature-flags/tenant-flags.js';
  *
  * // Get flags a tenant can control
  * const grafts = await getTenantControllableFlags(tenantId, env);

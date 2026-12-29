@@ -5,9 +5,9 @@
 	 * Clean, minimal header with Grove branding and theme toggle.
 	 */
 	import { featureIcons } from '@autumnsgrove/prism/icons';
-	import { defaultSuite, resolveIcon } from '$lib/ui/components/ui/groveicon';
+	import { defaultSuite, resolveIcon } from '#lib/ui/components/ui/groveicon/index.js';
 	import ThemeToggle from './ThemeToggle.svelte';
-	import { cn } from '$lib/utils/cn';
+	import { cn } from '#lib/utils/cn.js';
 
 	const GroveIcon = resolveIcon(defaultSuite.grove.icon);
 

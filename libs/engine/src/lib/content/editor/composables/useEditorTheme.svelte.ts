@@ -3,7 +3,7 @@
  * Applies the Grove theme CSS variables to the editor, reactive to light/dark mode
  */
 
-import { themeStore } from "$lib/ui/stores/theme.svelte";
+import { themeStore } from "#lib/ui/stores/theme.svelte.js";
 
 export interface Theme {
 	name: string;

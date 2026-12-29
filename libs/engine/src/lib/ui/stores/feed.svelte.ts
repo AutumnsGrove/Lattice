@@ -6,8 +6,8 @@
  * visiting card's "email updates" button agrees with what the feed shows.
  */
 
-import { api } from "$lib/utils/api";
-import { subscriptionsStore } from "$lib/ui/stores/subscriptions.svelte";
+import { api } from "#lib/utils/api.js";
+import { subscriptionsStore } from "#lib/ui/stores/subscriptions.svelte.js";
 
 /** A row as FeedDO stores it — `feed_items`, snake_case. */
 interface FeedRow {

@@ -13,8 +13,8 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { classifyWithLumen } from "./lumen-classify.js";
-import { createLumenClient } from "$lib/ai/lumen/index.js";
-import { MODELS } from "$lib/ai/lumen/config.js";
+import { createLumenClient } from "#lib/ai/lumen/index.js";
+import { MODELS } from "#lib/ai/lumen/config.js";
 
 // =============================================================================
 // MOCK FETCH

@@ -71,7 +71,7 @@
 	 * ```
 	 */
 
-	import type { Season } from '$lib/ui/types/season';
+	import type { Season } from '#lib/ui/types/season.js';
 	import { browser } from '$app/env';
 
 	// ─────────────────────────────────────────────────────────────────────────────

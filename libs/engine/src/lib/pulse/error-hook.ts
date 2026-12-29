@@ -35,11 +35,31 @@ function sanitizeStack(stack: string): string {
 }
 
 export function createPulseErrorHook(options: PulseErrorHookOptions): HandleServerError {
-	return ({ error, event, status, message }) => {
+	return ({ kind, error, event }) => {
 		const err = error instanceof Error ? error : undefined;
 		const MAX_STACK_LINES = 5;
 
 		const rawStack = err?.stack?.split("\n").slice(0, MAX_STACK_LINES).join("\n");
+
+		// Kit 3 hands handleError a discriminated CaughtError: framework and
+		// validation errors carry a status and message; app errors carry the
+		// App.Error body; anything else is whatever was thrown.
+		const status =
+			kind === "framework" || kind === "validation"
+				? error.status
+				: err?.name === "HttpError"
+					? 500
+					: 500;
+		const message =
+			kind === "framework" || kind === "validation"
+				? error.message
+				: (err?.message ??
+					(typeof error === "object" &&
+					error !== null &&
+					"message" in error &&
+					typeof error.message === "string"
+						? error.message
+						: "Unknown error"));
 
 		emitPulseEvent("error.server", {
 			app: options.app,
@@ -47,7 +67,7 @@ export function createPulseErrorHook(options: PulseErrorHookOptions): HandleServ
 			method: event.request.method,
 			status,
 			metadata: {
-				message: err?.message ?? message,
+				message,
 				stack: rawStack !== undefined ? sanitizeStack(rawStack) : undefined,
 			},
 		});

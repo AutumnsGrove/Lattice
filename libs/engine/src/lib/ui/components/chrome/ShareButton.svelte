@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { actionIcons, stateIcons } from "@autumnsgrove/prism/icons";
-	import GlassButton from "$lib/ui/components/ui/GlassButton.svelte";
-	import { share } from "$lib/utils/share";
+	import GlassButton from "#lib/ui/components/ui/GlassButton.svelte";
+	import { share } from "#lib/utils/share.js";
 
 	interface Props {
 		/** The title to share (grove name) */

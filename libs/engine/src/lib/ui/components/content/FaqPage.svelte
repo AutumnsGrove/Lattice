@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Glass from "$lib/ui/components/ui/Glass.svelte";
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
-	import GlassButton from "$lib/ui/components/ui/GlassButton.svelte";
-	import Accordion from "$lib/ui/components/ui/Accordion.svelte";
-	import GroveTerm from "$lib/components/terminology/GroveTerm.svelte";
+	import Glass from "#lib/ui/components/ui/Glass.svelte";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+	import GlassButton from "#lib/ui/components/ui/GlassButton.svelte";
+	import Accordion from "#lib/ui/components/ui/Accordion.svelte";
+	import GroveTerm from "#lib/components/terminology/GroveTerm.svelte";
 	import { natureIcons, actionIcons, authIcons, metricIcons, chromeIcons, featureIcons } from "@autumnsgrove/prism/icons";
 
 	// --- Item definitions (titles only, content rendered via snippets) ---

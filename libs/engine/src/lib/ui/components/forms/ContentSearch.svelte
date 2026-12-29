@@ -198,7 +198,7 @@
 		// Skip navigation if query hasn't actually changed
 		if (currentQuery === newQuery) return;
 
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.searchParams.toString());
 		if (newQuery) {
 			params.set(queryParam, newQuery);
 		} else {

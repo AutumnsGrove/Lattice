@@ -152,4 +152,4 @@ export {
 	getFontStack as getFontFamily,
 	type FontPreset,
 	type FontCategory,
-} from "$lib/ui/tokens/fonts";
+} from "#lib/ui/tokens/fonts.js";

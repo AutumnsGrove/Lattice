@@ -12,7 +12,7 @@ const __dirname = new URL(".", import.meta.url).pathname;
  * post-migrator package which has compatible vitest version.
  */
 export default defineConfig({
-	plugins: [svelte({ hot: false })],
+	plugins: [svelte()],
 	test: {
 		globals: true,
 		environment: "happy-dom",

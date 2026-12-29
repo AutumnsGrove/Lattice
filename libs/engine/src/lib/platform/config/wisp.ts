@@ -2,7 +2,7 @@
  * Wisp - Grove Writing Assistant Configuration
  *
  * Rate limits, content constraints, and prompt modes for the Wisp writing assistant.
- * AI inference is now handled by Lumen (see $lib/lumen).
+ * AI inference is now handled by Lumen (see #lib/lumen).
  *
  * @see docs/specs/writing-assistant-unified-spec.md
  */

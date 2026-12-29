@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 	import { blazeIcons } from "@autumnsgrove/prism/icons";
 	import type { Snippet } from "svelte";
 

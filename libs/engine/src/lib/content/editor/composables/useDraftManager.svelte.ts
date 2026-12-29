@@ -3,7 +3,7 @@
  * Handles auto-saving drafts to localStorage and server (TenantDO)
  */
 
-import { apiRequest } from "$lib/utils/api";
+import { apiRequest } from "#lib/utils/api.js";
 
 const AUTO_SAVE_DELAY = 5000; // 5 seconds
 

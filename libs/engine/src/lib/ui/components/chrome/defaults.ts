@@ -9,7 +9,7 @@ import {
 	blazeIcons,
 } from "@autumnsgrove/prism/icons";
 import BlueSky from "../icons/BlueSky.svelte";
-import { defaultSuite, resolveIcon } from "$lib/ui/components/ui/groveicon";
+import { defaultSuite, resolveIcon } from "#lib/ui/components/ui/groveicon/index.js";
 
 // Resolve service icons from the canonical manifest
 const forestsIcon = resolveIcon(defaultSuite.forests.icon);

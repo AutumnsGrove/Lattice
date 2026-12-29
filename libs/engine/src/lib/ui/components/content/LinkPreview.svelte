@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 	import Icons from "../icons/Icons.svelte";
 	import { stateIcons } from "@autumnsgrove/prism/icons";
-	import type { OGMetadata } from "$lib/types/og.js";
+	import type { OGMetadata } from "#lib/types/og.js";
 
 	/**
 	 * LinkPreview - Display Open Graph metadata as a rich link card

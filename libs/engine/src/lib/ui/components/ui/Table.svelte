@@ -5,7 +5,7 @@
 		TableBody,
 		TableRow,
 		TableCell
-	} from "$lib/ui/components/primitives/table";
+	} from "#lib/ui/components/primitives/table/index.js";
 	import type { Snippet } from "svelte";
 
 	/**
@@ -42,7 +42,7 @@
 	 * </Table>
 	 *
 	 * @example
-	 * import { Table, TableHeader, TableBody, TableRow, TableCell } from "$lib/components/ui";
+	 * import { Table, TableHeader, TableBody, TableRow, TableCell } from "#lib/components/ui";
 	 */
 	interface Props {
 		class?: string;

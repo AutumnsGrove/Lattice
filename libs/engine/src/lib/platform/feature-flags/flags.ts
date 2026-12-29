@@ -8,7 +8,7 @@
  * @example
  * ```typescript
  * // In admin/+layout.server.ts
- * import { getEnabledFlags } from '$lib/platform/feature-flags';
+ * import { getEnabledFlags } from '#lib/platform/feature-flags/index.js';
  *
  * const flags = await getEnabledFlags(
  *   { tenantId: locals.tenantId, inGreenhouse },

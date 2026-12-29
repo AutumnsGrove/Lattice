@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { navIcons, authIcons } from "@autumnsgrove/prism/icons";
-	import { lanternStore } from "$lib/ui/stores/lantern.svelte";
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { api } from "$lib/utils/api";
-	import type { Friend } from "$lib/types/friend";
+	import { lanternStore } from "#lib/ui/stores/lantern.svelte.js";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { api } from "#lib/utils/api.js";
+	import type { Friend } from "#lib/types/friend.js";
 	import type { LanternSearchResult } from "./types";
 
 	let searchInput: HTMLInputElement | undefined = $state();

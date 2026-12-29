@@ -2,12 +2,12 @@
  * Inference Utilities - Shared AI Content Processing
  *
  * Utility functions for prompt security and content processing.
- * AI inference itself is now handled by Lumen (see $lib/lumen).
+ * AI inference itself is now handled by Lumen (see #lib/lumen).
  *
  * @see docs/specs/writing-assistant-unified-spec.md
  */
 
-import { stripMarkdownForAnalysis } from "$lib/utils/readability.js";
+import { stripMarkdownForAnalysis } from "#lib/utils/readability.js";
 
 // ============================================================================
 // Prompt Security

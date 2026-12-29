@@ -1,6 +1,6 @@
 <script lang="ts">
 	// @ts-nocheck - Polymorphic button/anchor component with intentionally permissive types
-	import { Button as ShadcnButton } from "$lib/ui/components/primitives/button";
+	import { Button as ShadcnButton } from "#lib/ui/components/primitives/button/index.js";
 	import type { Snippet } from "svelte";
 	import type { HTMLButtonAttributes } from "svelte/elements";
 

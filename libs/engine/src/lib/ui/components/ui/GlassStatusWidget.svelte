@@ -19,8 +19,8 @@
 	 * />
 	 * ```
 	 */
-	import { cn } from "$lib/ui/utils";
-	import { formatRelativeTime } from "$lib/utils/date";
+	import { cn } from "#lib/ui/utils/index.js";
+	import { formatRelativeTime } from "#lib/utils/date.js";
 	import { stateIcons, actionIcons, chromeIcons, navIcons } from "@autumnsgrove/prism/icons";
 
 	type OverallStatus =
@@ -151,7 +151,7 @@
 		}
 	}
 
-	// formatRelativeTime imported from $lib/utils/date
+	// formatRelativeTime imported from #lib/utils/date
 
 	// Setup status fetching with auto-refresh
 	$effect(() => {

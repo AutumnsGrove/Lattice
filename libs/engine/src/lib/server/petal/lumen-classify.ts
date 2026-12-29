@@ -12,8 +12,8 @@
  */
 
 import { logGroveError } from "@autumnsgrove/grove-errors";
-import type { LumenClient } from "$lib/ai/lumen/index.js";
-import { CLASSIFICATION_PROMPT } from "$lib/platform/config/petal.js";
+import type { LumenClient } from "#lib/ai/lumen/index.js";
+import { CLASSIFICATION_PROMPT } from "#lib/platform/config/petal.js";
 import type { ClassificationResult, PetalCategory } from "./types.js";
 import { safeParseJson } from "../../utils/json.js";
 import { PETAL_ERRORS } from "./errors.js";

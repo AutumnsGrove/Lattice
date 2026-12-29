@@ -628,7 +628,7 @@ export default naturePalette;
 //
 // =============================================================================
 
-import { themeStore } from "$lib/ui/stores/theme.svelte";
+import { themeStore } from "#lib/ui/stores/theme.svelte.js";
 
 /**
  * Themed color pairs for elements that need dark mode adaptation.

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { featureIcons } from "@autumnsgrove/prism/icons";
-	import GlassButton from "$lib/ui/components/ui/GlassButton.svelte";
-	import { subscriptionsStore } from "$lib/ui/stores/subscriptions.svelte";
+	import GlassButton from "#lib/ui/components/ui/GlassButton.svelte";
+	import { subscriptionsStore } from "#lib/ui/stores/subscriptions.svelte.js";
 
 	interface Props {
 		/** The tenant ID of the grove to subscribe to */

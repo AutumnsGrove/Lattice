@@ -10,7 +10,7 @@ import {
 	detectProvider,
 	isMusicUrl,
 	getProviderInfo,
-} from "$lib/ui/components/content/hum/providers";
+} from "#lib/ui/components/content/hum/providers.js";
 
 // ============================================================================
 // detectProvider

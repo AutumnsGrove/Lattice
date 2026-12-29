@@ -6,9 +6,9 @@
 		CardDescription,
 		CardContent,
 		CardFooter,
-	} from "$lib/ui/components/primitives/card";
+	} from "#lib/ui/components/primitives/card/index.js";
 	import type { Snippet } from "svelte";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 
 	/**
 	 * Card component wrapper providing structured layout with header, content, and footer

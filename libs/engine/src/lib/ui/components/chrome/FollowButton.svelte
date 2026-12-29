@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { authIcons } from "@autumnsgrove/prism/icons";
-	import GlassButton from "$lib/ui/components/ui/GlassButton.svelte";
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { api } from "$lib/utils/api";
+	import GlassButton from "#lib/ui/components/ui/GlassButton.svelte";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { api } from "#lib/utils/api.js";
 
 	interface Props {
 		/** The tenant ID of the grove owner */

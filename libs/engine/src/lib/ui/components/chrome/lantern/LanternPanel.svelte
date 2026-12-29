@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { groveModeStore } from "$lib/ui/stores/grove-mode.svelte";
-	import { lanternStore } from "$lib/ui/stores/lantern.svelte";
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { wandererStore, getArborHref, buildGroveHref } from "$lib/ui/stores/wanderer.svelte";
+	import { groveModeStore } from "#lib/ui/stores/grove-mode.svelte.js";
+	import { lanternStore } from "#lib/ui/stores/lantern.svelte.js";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { wandererStore, getArborHref, buildGroveHref } from "#lib/ui/stores/wanderer.svelte.js";
 	import { getDestinations, getServices } from "./destinations";
 	import LanternAddFriends from "./LanternAddFriends.svelte";
 	import LanternFollowing from "./LanternFollowing.svelte";
 	import LanternTermHelp from "./LanternTermHelp.svelte";
 	import type { LanternLayoutData } from "./types";
 	import { actionIcons } from "@autumnsgrove/prism/icons";
-	import { api } from "$lib/utils/api";
+	import { api } from "#lib/utils/api.js";
 
 	interface Props {
 		data: LanternLayoutData;

@@ -6,7 +6,7 @@
  *
  * @example
  * ```typescript
- * import { isFeatureEnabled, getFeatureValue, getVariant } from '$lib/platform/feature-flags';
+ * import { isFeatureEnabled, getFeatureValue, getVariant } from '#lib/platform/feature-flags/index.js';
  *
  * // Simple boolean check
  * const uploadsEnabled = await isFeatureEnabled('image_uploads', { tenantId }, env);

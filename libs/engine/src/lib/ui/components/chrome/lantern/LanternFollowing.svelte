@@ -10,9 +10,9 @@
 -->
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { feedStore } from "$lib/ui/stores/feed.svelte";
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { lanternStore } from "$lib/ui/stores/lantern.svelte";
+	import { feedStore } from "#lib/ui/stores/feed.svelte.js";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { lanternStore } from "#lib/ui/stores/lantern.svelte.js";
 	import LanternVisitingCard from "./LanternVisitingCard.svelte";
 	import LanternPeople from "./LanternPeople.svelte";
 	import { authIcons, stateIcons, featureIcons } from "@autumnsgrove/prism/icons";

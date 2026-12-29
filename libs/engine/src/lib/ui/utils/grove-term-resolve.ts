@@ -16,7 +16,7 @@
 
 import { groveModeStore } from "../stores/grove-mode.svelte.js";
 import manifestData from "../../data/grove-term-manifest.json";
-import type { GroveTermEntry, GroveTermManifest } from "$lib/components/terminology/types.js";
+import type { GroveTermEntry, GroveTermManifest } from "#lib/components/terminology/types.js";
 
 const manifest = manifestData as GroveTermManifest;
 

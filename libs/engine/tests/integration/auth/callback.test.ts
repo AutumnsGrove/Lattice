@@ -16,7 +16,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createMockRequestEvent } from "../helpers/index.js";
 
 // Mock rate limiting
-vi.mock("$lib/server/rate-limits/middleware.js", () => ({
+vi.mock("#lib/server/rate-limits/middleware.js", () => ({
 	checkRateLimit: vi.fn(async () => ({
 		result: { remaining: 9, resetAt: Date.now() / 1000 + 60 },
 		response: null,
@@ -26,7 +26,7 @@ vi.mock("$lib/server/rate-limits/middleware.js", () => ({
 }));
 
 // Mock rate limit service functions
-vi.mock("$lib/server/rate-limits", () => ({
+vi.mock("#lib/server/rate-limits/index.js", () => ({
 	checkRateLimit: vi.fn(async () => ({
 		result: { remaining: 9, resetAt: Date.now() / 1000 + 60 },
 		response: null,

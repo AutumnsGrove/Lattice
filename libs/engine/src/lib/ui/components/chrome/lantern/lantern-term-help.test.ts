@@ -12,8 +12,8 @@ import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/sv
 import Lantern from "./Lantern.svelte";
 import LanternPanel from "./LanternPanel.svelte";
 import LanternTermHelp from "./LanternTermHelp.svelte";
-import { groveModeStore } from "$lib/ui/stores/grove-mode.svelte";
-import { lanternStore } from "$lib/ui/stores/lantern.svelte";
+import { groveModeStore } from "#lib/ui/stores/grove-mode.svelte.js";
+import { lanternStore } from "#lib/ui/stores/lantern.svelte.js";
 import type { LanternLayoutData } from "./types";
 
 const DATA: LanternLayoutData = {

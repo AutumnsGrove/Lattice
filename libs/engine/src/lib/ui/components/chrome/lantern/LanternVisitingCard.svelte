@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { authIcons, featureIcons } from "@autumnsgrove/prism/icons";
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { subscriptionsStore } from "$lib/ui/stores/subscriptions.svelte";
-	import { api } from "$lib/utils/api";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { subscriptionsStore } from "#lib/ui/stores/subscriptions.svelte.js";
+	import { api } from "#lib/utils/api.js";
 	import type { VisitingGrove } from "./types";
 
 	interface Props {

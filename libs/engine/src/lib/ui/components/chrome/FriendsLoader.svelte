@@ -7,9 +7,9 @@
 	Renders nothing — purely a data-loading side effect.
 -->
 <script lang="ts">
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { api } from "$lib/utils/api";
-	import type { Friend } from "$lib/types/friend";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { api } from "#lib/utils/api.js";
+	import type { Friend } from "#lib/types/friend.js";
 
 	$effect(() => {
 		if (friendsStore.loaded || friendsStore.loading) return;

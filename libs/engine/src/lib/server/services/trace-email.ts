@@ -5,9 +5,9 @@
  * Uses Zephyr email gateway with Grove's warm, friendly tone.
  */
 
-import { ZephyrClient } from "$lib/zephyr/client.js";
-import { sendAs } from "$lib/platform/config/emails.js";
-import { escapeHtml } from "$lib/utils/escape-html.js";
+import { ZephyrClient } from "#lib/zephyr/client.js";
+import { sendAs } from "#lib/platform/config/emails.js";
+import { escapeHtml } from "#lib/utils/escape-html.js";
 
 const DEFAULT_ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev";
 

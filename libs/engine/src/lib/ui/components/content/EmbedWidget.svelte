@@ -1,6 +1,6 @@
 <script lang="ts">
 	import LinkPreview from './LinkPreview.svelte';
-	import { sanitizeHTML } from '$lib/utils/sanitize';
+	import { sanitizeHTML } from '#lib/utils/sanitize.js';
 
 	/**
 	 * EmbedWidget - Renders interactive embeds or OG preview fallback in the gutter

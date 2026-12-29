@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { cn } from '$lib/ui/utils';
+	import { cn } from '#lib/ui/utils/index.js';
 	import GroveTermPopup from './GroveTermPopup.svelte';
 	import type { GroveTermEntry, GroveTermManifest, GroveTermCategory } from './types';
 	import type { Snippet } from 'svelte';
-	import { groveModeStore } from '$lib/ui/stores';
+	import { groveModeStore } from '#lib/ui/stores/index.js';
 	import { natureIcons } from '@autumnsgrove/prism/icons';
 
 	// Import manifest internally so consumers don't need to
-	import defaultManifestData from '$lib/data/grove-term-manifest.json';
+	import defaultManifestData from '#lib/data/grove-term-manifest.json';
 	const defaultManifest = defaultManifestData as GroveTermManifest;
 
 	// GroveTerm - Unified Grove terminology component

@@ -11,8 +11,8 @@
  * Types defined here are the source of truth — validated at the API boundary.
  */
 
-import type { Friend } from "$lib/types/friend";
-export type { Friend } from "$lib/types/friend";
+import type { Friend } from "#lib/types/friend.js";
+export type { Friend } from "#lib/types/friend.js";
 
 export interface FriendSearchResult {
 	tenantId: string;

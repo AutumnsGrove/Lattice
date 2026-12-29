@@ -6,7 +6,7 @@
 	 * Shows sun icon in dark mode, moon icon in light mode.
 	 */
 
-	import { themeStore } from '$lib/ui/stores/theme.svelte';
+	import { themeStore } from '#lib/ui/stores/theme.svelte.js';
 	import { natureIcons } from '@autumnsgrove/prism/icons';
 
 	// Derive button title from current theme

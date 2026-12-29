@@ -1,11 +1,11 @@
 /**
- * @deprecated Use $lib/threshold/ modules instead.
+ * @deprecated Use #lib/threshold/ modules instead.
  * This barrel is a compatibility shim — all real logic lives in threshold/.
  *
  * Migration paths:
- *   $lib/server/rate-limits         → $lib/threshold
- *   $lib/server/rate-limits/config  → $lib/threshold/config
- *   $lib/server/rate-limits/abuse   → $lib/threshold/abuse
+ *   #lib/server/rate-limits         → #lib/threshold
+ *   #lib/server/rate-limits/config  → #lib/threshold/config
+ *   #lib/server/rate-limits/abuse   → #lib/threshold/abuse
  *   checkRateLimit(...)             → createThreshold() + thresholdCheck()
  */
 

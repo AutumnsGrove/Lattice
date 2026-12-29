@@ -1,5 +1,5 @@
 <script lang="ts">
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
 	import { natureIcons, actionIcons, stateIcons, metricIcons, featureIcons } from "@autumnsgrove/prism/icons";
 	import type { Component } from "svelte";
 

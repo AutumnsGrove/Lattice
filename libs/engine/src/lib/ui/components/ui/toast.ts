@@ -5,7 +5,7 @@ import { toast as sonnerToast } from "svelte-sonner";
  * Wraps sonner toast with consistent defaults and API
  *
  * @example
- * import { toast } from "$lib/components/ui";
+ * import { toast } from "#lib/components/ui";
  * toast.success("Profile updated!");
  *
  * @example

@@ -5,7 +5,7 @@
  */
 
 import { browser } from "$app/env";
-import { api } from "$lib/utils/api";
+import { api } from "#lib/utils/api.js";
 
 /** Pending preference updates, batched by key */
 const pending = new Map<string, unknown>();

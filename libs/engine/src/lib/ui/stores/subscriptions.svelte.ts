@@ -8,7 +8,7 @@
  * exported as a plain object with getters and methods.
  */
 
-import { api } from "$lib/utils/api";
+import { api } from "#lib/utils/api.js";
 
 /** One grove this reader subscribes to, as the People column needs it. */
 export interface SubscribedGrove {

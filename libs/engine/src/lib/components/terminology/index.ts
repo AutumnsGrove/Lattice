@@ -4,7 +4,7 @@
  * Non-interactive by default (silent text swap). Add `interactive` for popup.
  *
  * Usage:
- *   import { GroveTerm } from '$lib/components/terminology';
+ *   import { GroveTerm } from '#lib/components/terminology/index.js';
  *
  *   <GroveTerm term="bloom" />                  <!-- silent swap -->
  *   <GroveTerm term="bloom" interactive />       <!-- popup + underline -->

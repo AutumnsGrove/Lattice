@@ -4,7 +4,7 @@
 		AccordionItem,
 		AccordionTrigger,
 		AccordionContent
-	} from "$lib/ui/components/primitives/accordion";
+	} from "#lib/ui/components/primitives/accordion/index.js";
 	import type { Snippet } from "svelte";
 
 	interface AccordionItemConfig {

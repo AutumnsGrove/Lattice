@@ -25,8 +25,8 @@
  * ```
  */
 
-import type { TierKey } from "$lib/platform/config/tiers.js";
-import { safeDecryptToken, isEncryptedToken } from "$lib/server/encryption.js";
+import type { TierKey } from "#lib/platform/config/tiers.js";
+import { safeDecryptToken, isEncryptedToken } from "#lib/server/encryption.js";
 
 import { assertToolSupport, getTaskConfig, resolveModelId } from "./config.js";
 import { LumenError } from "./errors.js";

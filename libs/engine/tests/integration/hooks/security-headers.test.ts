@@ -17,20 +17,20 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 
 // Mock CSRF utilities
-vi.mock("$lib/utils/csrf.js", () => ({
+vi.mock("#lib/utils/csrf.js", () => ({
 	generateCSRFToken: vi.fn(() => "mock-csrf-token"),
 	validateCSRFToken: vi.fn(() => true),
 	validateCSRF: vi.fn(() => true),
 }));
 
 // Mock Turnstile service
-vi.mock("$lib/server/services/turnstile.js", () => ({
+vi.mock("#lib/server/services/turnstile.js", () => ({
 	TURNSTILE_COOKIE_NAME: "cf_turnstile",
 	validateVerificationCookie: vi.fn(async () => true),
 }));
 
 // Mock tiers config
-vi.mock("$lib/config/tiers.js", () => ({
+vi.mock("#lib/config/tiers.js", () => ({
 	TIERS: {
 		seedling: {
 			limits: { posts: 50, storage: 1073741824 },

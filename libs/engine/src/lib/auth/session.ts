@@ -7,7 +7,7 @@
  */
 
 import type { D1Database } from "@cloudflare/workers-types";
-import { emailsMatch } from "$lib/utils/user.js";
+import { emailsMatch } from "#lib/utils/user.js";
 
 export interface User {
 	email: string;

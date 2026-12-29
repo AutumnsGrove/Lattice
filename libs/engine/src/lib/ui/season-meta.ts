@@ -8,8 +8,8 @@
  * Other seasons use suffixed filenames: icon-192-autumn.png, etc.
  */
 
-import type { Season } from "$lib/ui/types/season";
-import { ALL_SEASONS } from "$lib/ui/types/season";
+import type { Season } from "#lib/ui/types/season.js";
+import { ALL_SEASONS } from "#lib/ui/types/season.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THEME COLORS

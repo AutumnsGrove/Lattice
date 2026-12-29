@@ -6,9 +6,9 @@
 	 * and action buttons (reply, edit, delete).
 	 */
 
-	import Button from "$lib/ui/components/ui/Button.svelte";
+	import Button from "#lib/ui/components/ui/Button.svelte";
 	import ReedsComment from "./ReedsComment.svelte";
-	import { formatRelativeTime } from "$lib/utils/date";
+	import { formatRelativeTime } from "#lib/utils/date.js";
 
 	interface Comment {
 		id: string;

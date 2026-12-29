@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Badge as ShadcnBadge } from "$lib/ui/components/primitives/badge";
+	import { Badge as ShadcnBadge } from "#lib/ui/components/primitives/badge/index.js";
 	import type { Snippet } from "svelte";
 
 	type BadgeVariant = "default" | "secondary" | "destructive" | "tag";

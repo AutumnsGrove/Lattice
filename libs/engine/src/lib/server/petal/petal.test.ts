@@ -23,8 +23,8 @@ import {
 	GENERIC_REJECTION_MESSAGE,
 	PETAL_PROVIDERS,
 	PETAL_PROVIDER_CASCADE,
-} from "$lib/platform/config/petal.js";
-import { MODELS } from "$lib/ai/lumen/config.js";
+} from "#lib/platform/config/petal.js";
+import { MODELS } from "#lib/ai/lumen/config.js";
 
 // ============================================================================
 // Test Fixtures
