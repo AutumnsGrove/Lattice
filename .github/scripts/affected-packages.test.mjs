@@ -114,11 +114,28 @@ test("a svelte config without the SvelteKit dependency is not SvelteKit", () => 
 			devDependencies: { "@sveltejs/kit": "^2.0.0" },
 		},
 		"libs/with-kit/svelte.config.js": "",
+		// The apps keep no svelte.config.js any more — the config lives in
+		// vite.config.ts and `pnpm check` runs `svelte-kit sync` itself.
+		"apps/vite-config/package.json": {
+			name: "vite-config",
+			scripts: { check: "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json" },
+			devDependencies: { "@sveltejs/kit": "^2.0.0" },
+		},
+		"apps/vite-config/vite.config.ts": "",
+		// `libs/infra` in the real workspace: kit is a dependency for the
+		// sveltekit() plugin type only, no config file, plain `tsc` check.
+		"libs/infra-like/package.json": {
+			name: "infra-like",
+			scripts: { check: "tsc --noEmit" },
+			devDependencies: { "@sveltejs/kit": "^2.0.0" },
+		},
 	});
 	try {
 		const packages = discoverPackages(root);
 		assert.equal(packages.get("libs/gossamer").isSvelteKit, false);
 		assert.equal(packages.get("libs/with-kit").isSvelteKit, true);
+		assert.equal(packages.get("apps/vite-config").isSvelteKit, true);
+		assert.equal(packages.get("libs/infra-like").isSvelteKit, false);
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}
