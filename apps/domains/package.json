@@ -11,9 +11,9 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "wrangler pages dev .svelte-kit/cloudflare",
+    "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "deploy": "pnpm run build && wrangler pages deploy .svelte-kit/cloudflare",
+    "deploy": "pnpm run build && cf deploy --prebuilt",
     "test": "vitest run",
     "test:run": "vitest run",
     "test:watch": "vitest"

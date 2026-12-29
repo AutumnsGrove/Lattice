@@ -45,7 +45,10 @@ export default createGroveViteConfig(
 	{
 		preprocess: vitePreprocess(),
 
-		adapter: adapter({ persistState: { path: ".wrangler/state" }, remoteBindings: false }),
+		adapter: adapter({
+			persistState: { path: process.env.ASPEN_STATE_DIR ?? ".wrangler/state" },
+			remoteBindings: false,
+		}),
 
 		// Disable SvelteKit's built-in CSRF origin check for two reasons:
 		//

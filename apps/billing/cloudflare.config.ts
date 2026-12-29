@@ -27,6 +27,8 @@ export default defineConfig({
 			PULSE_COLLECTOR: bindings.worker({ worker: "grove-pulse-collector" }),
 
 			STRIPE_WEBHOOK_SECRET: bindings.secret(),
+			// Optional "true" enables greenhouse mode outside dev
+			GREENHOUSE_ENABLED: bindings.secret(),
 		},
 	},
 });

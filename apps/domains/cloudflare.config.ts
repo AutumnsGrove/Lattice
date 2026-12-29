@@ -28,6 +28,7 @@ export default defineConfig({
 			DOMAIN_WORKER_URL: bindings.secret(),
 			GROVEAUTH_CLIENT_ID: bindings.secret(),
 			GROVEAUTH_CLIENT_SECRET: bindings.secret(),
+			GROVEAUTH_REDIRECT_URI: bindings.secret(),
 		},
 	},
 });

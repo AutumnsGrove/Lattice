@@ -95,7 +95,28 @@ export default defineConfig((ctx) => {
 				// Queues — a published post fans out to each subscriber's FeedDO
 				FEED_QUEUE: bindings.queue({ name: "grove-feed-events" }),
 
-				// Secrets
+				// Observability D1 database (Vista metrics)
+				OBS_DB: bindings.d1({
+					name: "grove-observability-db",
+					id: "59e70f9e-8f9c-4021-96e5-1e130e753766",
+				}),
+
+				// Secrets and dashboard-configured values
+				GITHUB_TOKEN: bindings.secret(),
+				ANTHROPIC_API_KEY: bindings.secret(),
+				ZEPHYR_API_KEY: bindings.secret(),
+				CF_API_TOKEN: bindings.secret(),
+				CF_ZONE_ID: bindings.secret(),
+				TENANT_DOMAIN: bindings.secret(),
+				OPENROUTER_API_KEY: bindings.secret(),
+				LUMEN_API_KEY: bindings.secret(),
+				CLEARING_API_KEY: bindings.secret(),
+				GROVEAUTH_API_URL: bindings.secret(),
+				CDN_BASE_URL: bindings.secret(),
+				CSRF_SECRET: bindings.secret(),
+				DEMO_MODE_SECRET: bindings.secret(),
+				INTERNAL_SERVICE_KEY: bindings.secret(),
+				DEV_AUTH_ENABLED: bindings.secret(),
 				SESSION_SECRET: bindings.secret(),
 				WAYFINDER_EMAILS: bindings.secret(),
 				RESEND_API_KEY: bindings.secret(),

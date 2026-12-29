@@ -4,7 +4,7 @@
 -- here, run with --local only from scripts/dev-stack.sh. Never migrated
 -- to prod.
 --
--- Run with: wrangler d1 execute grove-engine-db --local -c apps/aspen/wrangler.toml --file scripts/db/seed-tenant-003.sql
+-- Run with: pnpm exec cf d1 raw a6394da2-b7a6-48ce-b7fe-b1eb3e730e68 --local --persist-to apps/aspen/.wrangler/state --sql "$(cat scripts/db/seed-tenant-003.sql)"
 
 -- ============================================================
 -- TENANT

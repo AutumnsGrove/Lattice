@@ -51,7 +51,12 @@ export default defineConfig({
 			// KV alias used by greenhouse admin / engine conventions
 			CACHE_KV: bindings.kv({ id: "514e91e81cc44d128a82ec6f668303e4" }),
 
-			// Secrets
+			// Secrets / dashboard-configured values
+			RESEND_API_KEY: bindings.secret(),
+			WAYFINDER_EMAILS: bindings.secret(),
+			GROVEAUTH_URL: bindings.secret(),
+			GROVEAUTH_CLIENT_ID: bindings.secret(),
+			CF_OBSERVABILITY_TOKEN: bindings.secret(),
 			ZEPHYR_API_KEY: bindings.secret(),
 			TURNSTILE_SECRET_KEY: bindings.secret(),
 			UNSUBSCRIBE_SECRET: bindings.secret(),

@@ -42,6 +42,9 @@ export default defineConfig({
 			KV: bindings.kv({ id: "3d3c7bcadf2a49d2ab46aa507d437f2f" }),
 
 			GROVEAUTH_CLIENT_SECRET: bindings.secret(),
+			RESEND_API_KEY: bindings.secret(),
+			PUBLIC_APP_URL: bindings.secret(),
+			DEMO_MODE_SECRET: bindings.secret(),
 			TURNSTILE_SECRET_KEY: bindings.secret(),
 			ZEPHYR_API_KEY: bindings.secret(),
 		},

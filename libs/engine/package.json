@@ -733,7 +733,6 @@
 		"build:sveltekit": "vite build",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"deploy": "wrangler pages deploy .svelte-kit/cloudflare --project-name grove-lattice",
 		"dev": "vite dev",
 		"dev:wrangler": "wrangler pages dev -- vite dev",
 		"email:dev": "email dev -p 3001 --dir src/lib/email",
