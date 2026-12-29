@@ -34,7 +34,7 @@
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
 		"@autumnsgrove/lattice": "workspace:*",
-		"typescript": "^5.9.3",
+		"typescript": "~6.0.3",
 		"vitest": "^4.1.0"
 	},
 	"peerDependencies": {

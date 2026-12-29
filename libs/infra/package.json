@@ -51,9 +51,9 @@
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
-		"@sveltejs/kit": "^2.70.4",
-		"typescript": "^5.9.3",
-		"vite": "^7.3.1",
+		"@sveltejs/kit": "^3.7.0",
+		"typescript": "~6.0.3",
+		"vite": "^8.4.6",
 		"vitest": "^4.1.0"
 	},
 	"keywords": [

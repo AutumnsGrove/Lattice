@@ -20,11 +20,11 @@
 	"devDependencies": {
 		"@autumnsgrove/lyra": "^0.4.0",
 		"@autumnsgrove/lyra-lumen": "workspace:*",
-		"@cloudflare/vitest-plugin": "^1.9.2",
+		"@cloudflare/vitest-plugin": "^1.13.2",
 		"@cloudflare/workers-types": "^4.20260317.1",
-		"typescript": "^5.9.3",
+		"typescript": "~6.0.3",
 		"vitest": "^4.1.0",
-		"wrangler": "^4.126.0",
+		"wrangler": "^4.177.0",
 		"yaml": "^2.9.1"
 	}
 }
