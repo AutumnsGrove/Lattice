@@ -4,7 +4,7 @@
   Licensed under AGPL-3.0
 -->
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { winter } from '../palette';
 	import SnowflakeFalling from './SnowflakeFalling.svelte';
 

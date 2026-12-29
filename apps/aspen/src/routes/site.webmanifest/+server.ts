@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { building } from "$app/environment";
+import { building } from "$app/env";
 import { getSeasonFavicons, resolveSeasonPreference } from "@autumnsgrove/lattice/ui/season-meta";
 import { DEFAULT_SEASON, type Season } from "@autumnsgrove/lattice/ui/types/season";
 

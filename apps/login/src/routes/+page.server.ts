@@ -10,7 +10,7 @@
  */
 
 import { redirect, fail } from "@sveltejs/kit";
-import { dev } from "$app/environment";
+import { dev } from "$app/env";
 import type { Actions } from "./$types";
 import { logGroveError } from "@autumnsgrove/lattice/errors";
 import { clientIpHeaders } from "@autumnsgrove/lattice/server";

@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { cherryBlossomsPeak } from '../palette';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	type PetalVariant = 'round' | 'pointed' | 'heart' | 'curled' | 'tiny';
 

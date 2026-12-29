@@ -1,5 +1,5 @@
 /**
- * Mock for $app/environment in vitest
+ * Mock for $app/env in vitest
  * Used when testing components that import from the engine package
  */
 

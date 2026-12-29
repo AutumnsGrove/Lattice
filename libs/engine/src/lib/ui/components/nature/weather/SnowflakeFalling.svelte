@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { winter } from '../palette';
 	import Snowflake from './Snowflake.svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	type SnowflakeVariant = 'crystal' | 'simple' | 'star' | 'delicate' | 'dot';
 

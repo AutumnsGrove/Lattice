@@ -14,7 +14,7 @@
  */
 
 import { redirect } from "@sveltejs/kit";
-import { dev } from "$app/environment";
+import { dev } from "$app/env";
 import type { RequestHandler } from "./$types";
 import { validateRedirectUrl } from "$lib/redirect";
 import { clientIpHeaders } from "@autumnsgrove/lattice/server";

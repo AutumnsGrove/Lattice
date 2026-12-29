@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 /**
  * Tests for the season store logic.
  *
- * Note: The actual store uses browser APIs (localStorage) and $app/environment
+ * Note: The actual store uses browser APIs (localStorage) and $app/env
  * which are difficult to mock in isolation. These tests verify the season
  * cycling logic and type definitions.
  */

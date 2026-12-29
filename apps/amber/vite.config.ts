@@ -1,17 +1,41 @@
 import { defineConfig } from "vitest/config";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { createGroveViteConfig } from "@autumnsgrove/infra/vite";
 
+// Variable specifier on purpose: adapter-cloudflare 7's ambient App.Platform
+// (env: unknown) would stomp this app's Platform typing. Adapter 10 drops it.
+const adapterSpecifier = "@sveltejs/adapter-cloudflare";
+const { default: adapter } = await import(adapterSpecifier);
+
 export default defineConfig({
-	...(createGroveViteConfig({
-		server: {
-			hmr: {
-				overlay: false,
+	...(createGroveViteConfig(
+		{
+			server: {
+				hmr: {
+					overlay: false,
+				},
+			},
+			resolve: {
+				conditions: ["browser"],
 			},
 		},
-		resolve: {
-			conditions: ["browser"],
+		{
+			preprocess: vitePreprocess(),
+
+			adapter: adapter({
+				routes: {
+					include: ["/*"],
+					exclude: ["<all>"],
+				},
+			}),
+			alias: {
+				$lib: "./src/lib",
+				$components: "./src/lib/components",
+				$server: "./src/lib/server",
+				$types: "./src/lib/types",
+			},
 		},
-	}) as any),
+	) as any),
 	test: {
 		include: ["src/**/*.{test,spec}.{js,ts}"],
 		globals: true,

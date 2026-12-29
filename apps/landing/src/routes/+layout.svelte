@@ -4,7 +4,7 @@
 	// Import theme store from engine to initialize it on page load
 	// The store is self-managing via $effect.root() - just importing it triggers initialization
 	import { themeStore } from "@autumnsgrove/lattice/ui/stores";
-	import { navigating } from "$app/stores";
+	import { navigating } from "$app/state";
 	import { PassageTransition } from "@autumnsgrove/lattice/ui";
 	import VineBackground from "@autumnsgrove/lattice/ui/components/nature/VineBackground.svelte";
 
@@ -24,7 +24,7 @@
 	});
 
 	// Navigation loading state — shows a progress bar during all page transitions
-	let isNavigating = $derived(!!$navigating);
+	let isNavigating = $derived(!!navigating);
 </script>
 
 {#if isNavigating}

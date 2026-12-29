@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto, beforeNavigate } from "$app/navigation";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { onMount } from "svelte";
 	import { useFiresideAutoReading, type FiresideEditor } from "$lib/fireside/auto-reading.svelte";
 	import FiresideSplitResizer from "$lib/fireside/FiresideSplitResizer.svelte";

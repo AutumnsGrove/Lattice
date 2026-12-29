@@ -27,7 +27,7 @@
 	 * ```
 	 */
 
-	import { page } from "$app/stores";
+	import { page } from "$app/state";
 	import { buildTracePath } from "$lib/utils/trace-path.js";
 	import { cn } from "$lib/ui/utils";
 	import { chromeIcons, stateIcons } from "@autumnsgrove/prism/icons";
@@ -63,7 +63,7 @@
 	let feedbackId = $state<string | null>(null);
 
 	// Build the source path from current route + optional suffix
-	const sourcePath = $derived(buildTracePath($page.url.pathname, id));
+	const sourcePath = $derived(buildTracePath(page.url.pathname, id));
 
 	// Size-based classes
 	const sizeClasses = $derived({

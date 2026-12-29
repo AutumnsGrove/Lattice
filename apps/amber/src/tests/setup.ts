@@ -1,9 +1,5 @@
 import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
-// Hoisted like the `vi` import above: `vi.mock` factories run before module
-// initialisation, so the `readable` this factory closes over has to come from an
-// import rather than a `require()` inside the factory.
-import { readable } from "svelte/store";
 
 // Mock SvelteKit modules
 vi.mock("$app/navigation", () => ({
@@ -14,9 +10,10 @@ vi.mock("$app/navigation", () => ({
 	preloadCode: vi.fn(),
 }));
 
-vi.mock("$app/stores", () => {
+// $app/state exposes plain reactive values (not stores)
+vi.mock("$app/state", () => {
 	return {
-		page: readable({
+		page: {
 			url: new URL("http://localhost"),
 			params: {},
 			route: { id: "/" },
@@ -24,16 +21,16 @@ vi.mock("$app/stores", () => {
 			error: null,
 			data: {},
 			form: null,
-		}),
-		navigating: readable(null),
+		},
+		navigating: null,
 		updated: {
-			subscribe: vi.fn(),
+			current: false,
 			check: vi.fn(),
 		},
 	};
 });
 
-vi.mock("$app/environment", () => ({
+vi.mock("$app/env", () => ({
 	browser: true,
 	dev: true,
 	building: false,

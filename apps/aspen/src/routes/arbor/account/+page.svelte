@@ -7,7 +7,7 @@
 		buildResumeUrl,
 		buildCheckoutUrl,
 	} from "@autumnsgrove/lattice/platform/config/billing";
-	import { page } from "$app/stores";
+	import { page } from "$app/state";
 
 	// Garden status hero
 	import { GardenStatus } from "@autumnsgrove/lattice/platform/upgrades";
@@ -28,7 +28,7 @@
 	let { data } = $props();
 
 	// Current page URL for redirect-back after billing hub actions
-	const currentUrl = $derived($page.url.href);
+	const currentUrl = $derived(page.url.href);
 
 	// Tier pricing lookup
 	const tierPricing = $derived(getTier(data.currentPlan as TierKey).pricing);

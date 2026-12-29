@@ -7,7 +7,7 @@
  * - Logged-out users: localStorage fallback
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { syncPreference } from "./sync.svelte";
 
 type Theme = "light" | "dark" | "system";

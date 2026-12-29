@@ -17,7 +17,7 @@
  * currentGrove is derived from the tenant context on each page load.
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 const STORAGE_KEY = "grove-wanderer-home";
 

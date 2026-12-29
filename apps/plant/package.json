@@ -19,7 +19,7 @@
 		"@autumnsgrove/prism": "workspace:*",
 		"@cloudflare/workers-types": "^4.20260317.1",
 		"@sveltejs/adapter-cloudflare": "^7.2.6",
-		"@sveltejs/kit": "^2.50.2",
+		"@sveltejs/kit": "^2.70.4",
 		"@sveltejs/vite-plugin-svelte": "^6.2.4",
 		"@tailwindcss/vite": "^4.3.5",
 		"svelte": "^5.50.1",

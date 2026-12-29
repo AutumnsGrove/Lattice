@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto, beforeNavigate } from "$app/navigation";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import MarkdownEditor from "@autumnsgrove/lattice/content/editor/MarkdownEditor.svelte";
 	import Button from "@autumnsgrove/lattice/ui/components/ui/Button.svelte";
 	import Dialog from "@autumnsgrove/lattice/ui/components/ui/Dialog.svelte";

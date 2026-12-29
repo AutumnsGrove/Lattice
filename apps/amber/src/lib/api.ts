@@ -4,7 +4,7 @@
  */
 
 import type { StorageFile, QuotaStatus, UsageBreakdown, StorageExport } from "$types";
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 // Worker API endpoint
 const WORKER_API_BASE = "https://amber-api.grove.place/api/storage";

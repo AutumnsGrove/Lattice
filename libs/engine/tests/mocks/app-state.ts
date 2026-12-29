@@ -2,7 +2,7 @@
  * Mock for SvelteKit's $app/state module (Svelte 5 / SvelteKit 2)
  * Used in vitest to allow testing components that depend on SvelteKit state
  *
- * Unlike $app/stores which uses Svelte stores with subscribe(),
+ * Unlike the removed $app/stores (Svelte stores with subscribe()),
  * $app/state provides reactive objects directly accessed via runes.
  */
 

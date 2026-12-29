@@ -4,7 +4,7 @@
  * Only runs in the browser. Errors are silently logged (non-critical).
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { api } from "$lib/utils/api";
 
 /** Pending preference updates, batched by key */

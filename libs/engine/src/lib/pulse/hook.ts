@@ -104,7 +104,7 @@ export function pulseHandle(options: PulseHandleOptions): Handle {
  * SvelteKit disables `url.search`/`url.searchParams` while prerendering and
  * throws on access, which would turn every prerendered page into a 500. A
  * prerendered page has no visitor to attribute a ref to, so a throw is treated
- * as "no ref". Probing here rather than importing `$app/environment` keeps this
+ * as "no ref". Probing here rather than importing `$app/env` keeps this
  * module usable outside SvelteKit — the engine barrel is also bundled into
  * plain Workers, where that virtual module does not resolve.
  */

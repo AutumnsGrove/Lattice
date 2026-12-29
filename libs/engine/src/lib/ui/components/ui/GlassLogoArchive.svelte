@@ -25,7 +25,7 @@
 
 	import { tweened } from 'svelte/motion';
 	import { cubicInOut } from 'svelte/easing';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import type { GlassVariant } from './types';
 
 	type Season = 'spring' | 'summer' | 'autumn' | 'winter';

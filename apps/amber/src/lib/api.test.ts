@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-// Mock $app/environment to ensure browser is false (forces real API calls, not mock data)
-vi.mock("$app/environment", () => ({
+// Mock $app/env to ensure browser is false (forces real API calls, not mock data)
+vi.mock("$app/env", () => ({
 	browser: false,
 	dev: false,
 	building: false,

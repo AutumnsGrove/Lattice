@@ -156,7 +156,15 @@ function describePackage(root, dir) {
 		// has one and no `@sveltejs/kit`, so `pnpm exec svelte-kit sync` there is
 		// "Command svelte-kit not found". The sync step needs the binary, and the
 		// binary comes from the dependency, so that is what this asks.
-		isSvelteKit: existsSync(join(abs, "svelte.config.js")) && declaresKit(pkg),
+		//
+		// The dependency alone is not enough either: `libs/infra` carries
+		// `@sveltejs/kit` for the `sveltekit()` plugin type, and its `check` is
+		// plain `tsc`. A package is SvelteKit when it declares the kit and either
+		// keeps a `svelte.config.js` or runs `svelte-kit` itself — the apps moved
+		// their config into `vite.config.ts` and sync inside `pnpm check`.
+		isSvelteKit:
+			declaresKit(pkg) &&
+			(existsSync(join(abs, "svelte.config.js")) || /\bsvelte-kit\b/.test(scripts.check || "")),
 	};
 }
 

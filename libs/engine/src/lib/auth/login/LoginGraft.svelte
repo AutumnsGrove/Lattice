@@ -16,7 +16,7 @@
 	 * - fullpage: Centered card with logo and branding
 	 */
 
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import type { LoginGraftProps, AuthProvider } from "./types.js";
 	import {
 		DEFAULT_PROVIDERS,

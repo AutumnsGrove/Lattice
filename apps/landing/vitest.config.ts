@@ -12,11 +12,9 @@ export default defineConfig({
     alias: {
       $lib: "/src/lib",
       // Mock SvelteKit modules for vitest (used by engine package components)
-      "$app/environment": path.resolve(
-        "./src/lib/test-mocks/app-environment.ts",
-      ),
+      "$app/env": path.resolve("./src/lib/test-mocks/app-env.ts"),
       "$app/navigation": path.resolve("./src/lib/test-mocks/app-navigation.ts"),
-      "$app/stores": path.resolve("./src/lib/test-mocks/app-stores.ts"),
+      "$app/state": path.resolve("./src/lib/test-mocks/app-state.ts"),
     },
   },
   resolve: {
