@@ -56,7 +56,7 @@ export function createGroveHandle(
 	return async ({ event, resolve }) => {
 		const env = cloudflareEnv;
 		if (env) {
-			const ctx = createCloudflareContext(configure(env));
+			const ctx = createCloudflareContext(configure(env as unknown as Record<string, unknown>));
 			event.locals.ctx = ctx;
 		} else {
 			const now = Date.now();
