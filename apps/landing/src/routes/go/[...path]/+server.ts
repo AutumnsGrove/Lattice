@@ -45,7 +45,7 @@ export const GET: RequestHandler = async ({
     // 4. Handle user without a tenant yet
     if (!tenant?.subdomain) {
       // They signed up but haven't planted yet → send to Plant
-      throw redirect(302, "https://plant.grove.place");
+      throw redirect(302, "https://plant.grove.place", { external: true });
     }
 
     // 5. Build arbor panel URL with preserved path

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 vi.mock("@autumnsgrove/lattice/auth/session", () => ({ getVerifiedTenantId: vi.fn() }));
 vi.mock("@autumnsgrove/lattice/services/short-links", () => ({ getGroveOwner: vi.fn() }));
@@ -18,6 +19,7 @@ const owner = { type: "grove", tenantId: "t-1", subdomain: "autumn", customDomai
 
 beforeEach(() => {
 	vi.resetAllMocks();
+	resetCloudflareEnv({ DB });
 	verify.mockResolvedValue("t-1");
 	loadOwner.mockResolvedValue(owner);
 });
@@ -35,11 +37,13 @@ describe("requireGroveLinkAccess", () => {
 	});
 
 	it("reports a missing database before anything else", async () => {
+		resetCloudflareEnv({});
 		expect(await requireGroveLinkAccess({ env: {} } as App.Platform, locals)).toEqual({
 			ok: false,
 			status: 500,
 			error: LINK_ERRORS.DB_NOT_AVAILABLE,
 		});
+		resetCloudflareEnv({});
 		expect(await requireGroveLinkAccess(undefined, locals)).toMatchObject({ status: 500 });
 	});
 

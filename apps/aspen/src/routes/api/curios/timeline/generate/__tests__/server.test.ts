@@ -12,6 +12,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 const {
 	generateDayMock,
@@ -192,8 +193,7 @@ function context(options: ContextOptions = {}) {
 		}),
 	};
 
-	const platform =
-		options.platform ??
+	const platform = (options.platform ??
 		({
 			env: {
 				DB: {},
@@ -202,7 +202,8 @@ function context(options: ContextOptions = {}) {
 				LUMEN: { fetch: vi.fn() },
 				LUMEN_API_KEY: "lumen-key",
 			},
-		} as unknown);
+		} as unknown)) as { env?: Record<string, unknown> };
+	resetCloudflareEnv(platform.env ?? {});
 
 	return {
 		request: new Request("https://grove.place/api/curios/timeline/generate", {

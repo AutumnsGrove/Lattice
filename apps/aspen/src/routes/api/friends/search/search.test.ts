@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { GET } from "./+server";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
@@ -48,7 +49,7 @@ function createRequestEvent(
 ) {
 	return {
 		url: new URL(`https://example.com/api/friends/search?q=${encodeURIComponent(query)}`),
-		platform: { env: { DB: db } },
+		platform: { env: resetCloudflareEnv({ DB: db }) },
 		locals: { user },
 	} as unknown as Parameters<typeof GET>[0];
 }

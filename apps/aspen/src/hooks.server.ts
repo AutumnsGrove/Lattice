@@ -605,6 +605,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 				throw redirect(
 					302,
 					`https://${redirectTarget}.grove.place${event.url.pathname}${event.url.search}`,
+					{ external: true },
 				);
 			}
 			// A suspended grove is not a missing one. The lookup above filters on

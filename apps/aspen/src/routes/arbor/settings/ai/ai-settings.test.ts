@@ -7,6 +7,7 @@
  * feature three screens away.
  */
 
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const { setSecretMock, deleteSecretMock, hasSecretMock, createSecretsManagerMock } = vi.hoisted(
@@ -53,9 +54,8 @@ function dbOwnedBy(email: string) {
 const OWNER = "owner@example.test";
 
 function env(overrides: Record<string, unknown> = {}) {
-	return {
-		env: { DB: dbOwnedBy(OWNER), GROVE_KEK: KEK, ...overrides },
-	} as never;
+	const bindings = resetCloudflareEnv({ DB: dbOwnedBy(OWNER), GROVE_KEK: KEK, ...overrides });
+	return { env: bindings } as never;
 }
 
 function post(fields: Record<string, string>) {
@@ -65,9 +65,12 @@ function post(fields: Record<string, string>) {
 }
 
 function ctx(fields: Record<string, string>, options: { signedIn?: boolean; env?: unknown } = {}) {
+	const platform = (options.env as { env?: Record<string, unknown> } | undefined) ?? env();
+	const bindings = (platform as { env?: Record<string, unknown> }).env;
+	if (bindings) resetCloudflareEnv(bindings);
 	return {
 		request: post(fields),
-		platform: options.env ?? env(),
+		platform,
 		locals: {
 			user: options.signedIn === false ? null : { id: "user_1", email: OWNER },
 			tenantId: "tenant-1",

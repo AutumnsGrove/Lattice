@@ -9,6 +9,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { GET, POST } from "./+server";
 import { DELETE } from "./[tenantId]/+server";
 
@@ -61,7 +62,7 @@ function createMockDB() {
 
 function createGETEvent(db: ReturnType<typeof createMockDB>, user = TEST_USER) {
 	return {
-		platform: { env: { DB: db } },
+		platform: { env: resetCloudflareEnv({ DB: db }) },
 		locals: { user },
 	} as unknown as Parameters<typeof GET>[0];
 }
@@ -77,7 +78,7 @@ function createPOSTEvent(
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(body),
 		}),
-		platform: { env: { DB: db } },
+		platform: { env: resetCloudflareEnv({ DB: db }) },
 		locals: { user },
 	} as unknown as Parameters<typeof POST>[0];
 }
@@ -89,7 +90,7 @@ function createDELETEEvent(
 ) {
 	return {
 		params: { tenantId: friendTenantId },
-		platform: { env: { DB: db } },
+		platform: { env: resetCloudflareEnv({ DB: db }) },
 		locals: { user },
 	} as unknown as Parameters<typeof DELETE>[0];
 }
@@ -282,7 +283,7 @@ describe("POST /api/friends", () => {
 				method: "POST",
 				body: "not json",
 			}),
-			platform: { env: { DB: createMockDB() } },
+			platform: { env: resetCloudflareEnv({ DB: createMockDB() }) },
 			locals: { user: TEST_USER },
 		} as unknown as Parameters<typeof POST>[0];
 

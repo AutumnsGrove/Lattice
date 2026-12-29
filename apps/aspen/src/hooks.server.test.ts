@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // =============================================================================
 // MOCK SETUP
@@ -124,9 +125,10 @@ function createWorld({ tenants = {}, renamed = {} }: World = {}) {
 	};
 
 	// AUTH must exist, or the hook never starts a session lookup and the "no session lookup" tests guard nothing.
+	const env = resetCloudflareEnv({ DB: db, TENANTS, AUTH: {}, TURNSTILE_SECRET_KEY: "secret" });
 	return {
 		calls,
-		platform: { env: { DB: db, TENANTS, AUTH: {}, TURNSTILE_SECRET_KEY: "secret" } },
+		platform: { env },
 	};
 }
 

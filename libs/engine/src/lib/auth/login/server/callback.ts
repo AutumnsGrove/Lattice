@@ -145,7 +145,7 @@ export function createCallbackHandler(config: CallbackHandlerConfig = {}): Reque
 				ip: getClientIP(request),
 			});
 			const sep = errorRedirect.includes("?") ? "&" : "?";
-			redirect(302, `${errorRedirect}${sep}${buildErrorParams(authError)}`);
+			redirect(302, `${errorRedirect}${sep}${buildErrorParams(authError)}`, { external: true });
 		}
 
 		// Get return URL from query params (set by LoginGraft) or use default
@@ -165,7 +165,7 @@ export function createCallbackHandler(config: CallbackHandlerConfig = {}): Reque
 				ip: getClientIP(request),
 			});
 			const sep = errorRedirect.includes("?") ? "&" : "?";
-			redirect(302, `${errorRedirect}${sep}${buildErrorParams(authError)}`);
+			redirect(302, `${errorRedirect}${sep}${buildErrorParams(authError)}`, { external: true });
 		}
 
 		// Success! Redirect to the requested destination

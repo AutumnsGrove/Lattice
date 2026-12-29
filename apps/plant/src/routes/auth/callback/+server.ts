@@ -89,7 +89,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 
 	// If they have a tenant, redirect to arbor
 	if (tenantSubdomain) {
-		redirect(302, `https://${tenantSubdomain}.grove.place/arbor`);
+		redirect(302, `https://${tenantSubdomain}.grove.place/arbor`, { external: true });
 	}
 
 	// Step 5: Set cookies

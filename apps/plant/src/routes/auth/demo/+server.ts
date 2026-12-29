@@ -43,7 +43,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 	);
 
 	if (tenantSubdomain) {
-		redirect(302, `https://${tenantSubdomain}.grove.place/arbor`);
+		redirect(302, `https://${tenantSubdomain}.grove.place/arbor`, { external: true });
 	}
 
 	const cookieOptions = {
