@@ -4,7 +4,7 @@
  * Authentication via Heartwood SessionDO with D1 session fallback for legacy users.
  */
 
-import type { Handle } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { sequence } from "@sveltejs/kit/hooks";
 import { getUserById, getSession, updateSessionTokens } from "#lib/server/db.js";
 import {

@@ -11,7 +11,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { Handle, RequestEvent } from "@sveltejs/kit";
+import type { RequestEvent } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { error, redirect } from "@sveltejs/kit";
 
 // Mock CSRF utilities

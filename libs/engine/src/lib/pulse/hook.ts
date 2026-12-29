@@ -12,7 +12,7 @@
  * @module pulse/hook
  */
 
-import type { Handle } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { initPulse, emitPulseEvent, flushPulse } from "./emitter.js";
 import { hashVisitor } from "./visitor.js";
 import { sanitizeRef } from "../utils/acquisition-ref.js";

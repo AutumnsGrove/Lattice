@@ -1,4 +1,4 @@
-import type { Handle } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { sequence } from "@sveltejs/kit/hooks";
 import { isGreenhouseMode, GREENHOUSE_AUTH } from "#lib/greenhouse.js";
 import {

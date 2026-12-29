@@ -10,7 +10,7 @@
  * @module pulse/error-hook
  */
 
-import type { HandleServerError } from "@sveltejs/kit";
+import type { HandleServerError } from "@sveltejs/kit/hooks";
 import { emitPulseEvent } from "./emitter.js";
 
 export interface PulseErrorHookOptions {
