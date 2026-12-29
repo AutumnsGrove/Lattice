@@ -1,14 +1,14 @@
 <script lang="ts">
-	import SEO from "$lib/components/SEO.svelte";
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import SEO from "#lib/components/SEO.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import CategoryNav from "@autumnsgrove/lattice/ui/components/custom/CategoryNav.svelte";
 	import { resolveAnyIcon, stateIcons } from "@autumnsgrove/prism/icons";
 
 	function getToolIcon(iconKey: string) {
 		return resolveAnyIcon(iconKey, stateIcons.circle);
 	}
-	import type { HelpSection } from "$lib/types/docs";
+	import type { HelpSection } from "#lib/types/docs.js";
 
 	let { data } = $props();
 	const articles = $derived(data.helpArticles);

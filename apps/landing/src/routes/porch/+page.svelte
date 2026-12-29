@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { GlassCard, GlassButton, GroveTerm } from '@autumnsgrove/lattice/ui';
-	import Header from '$lib/components/Header.svelte';
+	import Header from '#lib/components/Header.svelte';
 	import { seasonStore, groveModeStore } from '@autumnsgrove/lattice/ui/stores';
-	import Footer from '$lib/components/Footer.svelte';
+	import Footer from '#lib/components/Footer.svelte';
 	import { Logo } from '@autumnsgrove/lattice/ui/nature';
 	import { featureIcons, metricIcons, navIcons } from '@autumnsgrove/prism/icons';
 	const MessageCircle = featureIcons.messageCircle;

@@ -1,7 +1,7 @@
 import { json, type RequestHandler } from "@sveltejs/kit";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { getOrCreatePostLink } from "@autumnsgrove/lattice/services/short-links";
-import { requireGroveLinkAccess } from "$lib/server/short-links";
+import { requireGroveLinkAccess } from "#lib/server/short-links.js";
 
 /**
  * POST /api/blooms/[slug]/short-link - Get a bloom's short link

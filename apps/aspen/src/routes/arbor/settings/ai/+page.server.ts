@@ -22,8 +22,8 @@ import { fail } from "@sveltejs/kit";
 import { ARBOR_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import { createSecretsManager } from "@autumnsgrove/lattice/server/secrets";
 import { AI_SECRETS } from "@autumnsgrove/lyra-lumen/secrets";
-import { readAiKeySource } from "$lib/server/ai-key";
-import { requireTenantOwner } from "$lib/server/tenant-access";
+import { readAiKeySource } from "#lib/server/ai-key.js";
+import { requireTenantOwner } from "#lib/server/tenant-access.js";
 import type { Actions, PageServerLoad } from "./$types";
 
 /** Lumen refuses a longer key at its own boundary; refuse it here first. */

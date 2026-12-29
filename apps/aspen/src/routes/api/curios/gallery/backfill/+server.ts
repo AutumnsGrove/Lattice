@@ -9,7 +9,7 @@
  * just stores the results. This keeps costs at zero (no CF Image Resizing needed).
  */
 
-import { assertTenantOwner } from "$lib/server/tenant-access";
+import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";

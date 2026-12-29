@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "fs";
 import { join, resolve } from "path";
 import matter from "@11ty/gray-matter";
 import MarkdownIt from "markdown-it";
-import type { Doc, DocCategory, DocWithContent, DocHeader } from "$lib/types/docs";
+import type { Doc, DocCategory, DocWithContent, DocHeader } from "#lib/types/docs.js";
 import { groveTermPlugin } from "./markdown-groveterm";
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 
@@ -59,7 +59,7 @@ md.renderer.rules.fence = function (tokens, idx) {
 };
 
 // Re-export types for convenience
-export type { Doc, DocWithContent } from "$lib/types/docs";
+export type { Doc, DocWithContent } from "#lib/types/docs.js";
 
 // Docs are at project root - landing is now at apps/landing/
 // so we need to go up two levels to reach the repo root

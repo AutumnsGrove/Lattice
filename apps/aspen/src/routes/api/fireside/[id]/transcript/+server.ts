@@ -23,10 +23,10 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
-import { requireFireside } from "$lib/server/fireside/guard";
-import { setTranscriptPublic } from "$lib/server/fireside/publish";
-import { listMessages, loadOwnedSession } from "$lib/server/fireside/session";
-import { buildTranscript } from "$lib/server/fireside/transcript";
+import { requireFireside } from "#lib/server/fireside/guard.js";
+import { setTranscriptPublic } from "#lib/server/fireside/publish.js";
+import { listMessages, loadOwnedSession } from "#lib/server/fireside/session.js";
+import { buildTranscript } from "#lib/server/fireside/transcript.js";
 
 export const POST: RequestHandler = async (event) => {
 	const { db, tenantId, userId } = await requireFireside(event);

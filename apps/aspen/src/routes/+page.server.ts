@@ -8,7 +8,7 @@ import {
 } from "@autumnsgrove/grove-markdown";
 import { SITE_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import type { PageServerLoad } from "./$types.js";
-import { linkPolicyFromContext } from "$lib/server/link-policy";
+import { linkPolicyFromContext } from "#lib/server/link-policy.js";
 
 // Disable prerendering - latest post is fetched from D1 at runtime
 export const prerender = false;

@@ -15,9 +15,9 @@ import type {
 	OverallStatus,
 	IncidentWithDetails,
 	StatusPageData,
-} from "$lib/types/status";
-import { calculateOverallStatus } from "$lib/types/status";
-import { STALE_AFTER_MINUTES } from "$lib/server/monitor/config";
+} from "#lib/types/status.js";
+import { calculateOverallStatus } from "#lib/types/status.js";
+import { STALE_AFTER_MINUTES } from "#lib/server/monitor/config.js";
 
 /**
  * Get all platform components with their current status

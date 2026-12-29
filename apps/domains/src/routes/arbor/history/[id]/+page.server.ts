@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { getSearchJob, getJobResults } from "$lib/server/db";
+import { getSearchJob, getJobResults } from "#lib/server/db.js";
 
 interface WorkerResult {
   domain: string;

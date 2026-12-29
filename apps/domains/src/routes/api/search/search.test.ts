@@ -15,8 +15,8 @@ vi.mock("@sveltejs/kit", () => ({
 	},
 }));
 
-// Mock $lib/server/db
-vi.mock("$lib/server/db", () => ({
+// Mock #lib/server/db
+vi.mock("#lib/server/db.js", () => ({
 	now: vi.fn().mockReturnValue("2026-03-12T00:00:00Z"),
 	getSearchJob: vi.fn().mockResolvedValue(null),
 	updateSearchJobStatus: vi.fn().mockResolvedValue(undefined),
@@ -32,7 +32,7 @@ import { GET as getStream } from "./stream/+server";
 
 // Get references to mocked modules for test setup
 const { json: jsonResponse, error: errorResponse } = await import("@sveltejs/kit");
-const { getSearchJob, updateSearchJobStatus } = await import("$lib/server/db");
+const { getSearchJob, updateSearchJobStatus } = await import("#lib/server/db.js");
 
 // Mock fetch globally
 let fetchMock: any;

@@ -8,7 +8,7 @@
  * on historical rows, so reads (list, resend, revoke) stay type-agnostic.
  */
 
-import { sendInviteEmail } from "$lib/server/invite-email";
+import { sendInviteEmail } from "#lib/server/invite-email.js";
 import { EMAIL_RE } from "./schemas";
 import { queryOne, queryMany, execute } from "@autumnsgrove/lattice/server/services/database";
 

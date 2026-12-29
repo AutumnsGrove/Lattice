@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Icon from "$lib/components/Icons.svelte";
-	import { theme, currentUser } from "$lib/stores";
-	import { signOut } from "$lib/auth";
+	import Icon from "#lib/components/Icons.svelte";
+	import { theme, currentUser } from "#lib/stores.js";
+	import { signOut } from "#lib/auth.js";
 
 	function toggleTheme() {
 		theme.update((t) => {

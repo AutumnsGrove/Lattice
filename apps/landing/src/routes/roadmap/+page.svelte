@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { FeatureStar } from "@autumnsgrove/lattice/ui";
-	import SEO from "$lib/components/SEO.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import MobileTOC from "@autumnsgrove/lattice/ui/components/custom/MobileTOC.svelte";
-	import RoadmapFeatureItem from "$lib/components/RoadmapFeatureItem.svelte";
+	import RoadmapFeatureItem from "#lib/components/RoadmapFeatureItem.svelte";
 
 	// Icon registry (only phase/state icons needed directly in template)
 	import { stateIcons, navIcons, phaseIcons, natureIcons, featureIcons } from "@autumnsgrove/prism/icons";
@@ -23,7 +23,7 @@
 		getFeatureBorderClass,
 		type PhaseKey,
 		type PhaseStyle,
-	} from "$lib/data/roadmapData";
+	} from "#lib/data/roadmapData.js";
 
 	let { data } = $props();
 

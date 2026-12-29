@@ -25,7 +25,7 @@ import {
 	thresholdHeaders,
 } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getEndpointLimitByKey } from "@autumnsgrove/lattice/platform/threshold/config";
-import { readWorkerJson } from "$lib/server/export-worker";
+import { readWorkerJson } from "#lib/server/export-worker.js";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
 
 interface StartExportRequest {

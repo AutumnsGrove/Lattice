@@ -19,10 +19,10 @@
 	import { GrowthCard } from "@autumnsgrove/lattice/platform/upgrades";
 
 	// Shared icon mapping
-	import { tierIcons } from "$lib/ui/tier-icons";
+	import { tierIcons } from "#lib/ui/tier-icons.js";
 
 	// JSON form submission (grove-router POST proxy fix)
-	import { submitFormAndGo } from "$lib/submit-form";
+	import { submitFormAndGo } from "#lib/submit-form.js";
 
 	// Type-safe props
 	import type { PageData } from "./$types";

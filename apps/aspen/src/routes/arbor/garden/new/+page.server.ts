@@ -1,6 +1,6 @@
 import { loadCurioStatus } from "@autumnsgrove/curios/status";
-import { isBetaDeployment } from "$lib/server/beta";
-import { readAiKeySource } from "$lib/server/ai-key";
+import { isBetaDeployment } from "#lib/server/beta.js";
+import { readAiKeySource } from "#lib/server/ai-key.js";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ platform, locals, url }) => {

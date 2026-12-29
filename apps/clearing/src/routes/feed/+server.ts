@@ -5,9 +5,9 @@
  * Users can subscribe to stay informed about platform health.
  */
 import type { RequestHandler } from './$types';
-import { getRecentIncidentsWithUpdates } from '$lib/server/status';
-import { getIncidentStatusLabel } from '$lib/types/status';
-import type { IncidentStatus } from '$lib/types/status';
+import { getRecentIncidentsWithUpdates } from '#lib/server/status.js';
+import { getIncidentStatusLabel } from '#lib/types/status.js';
+import type { IncidentStatus } from '#lib/types/status.js';
 
 export const GET: RequestHandler = async ({ platform }) => {
 	const baseUrl = 'https://status.grove.place';

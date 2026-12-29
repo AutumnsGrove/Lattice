@@ -12,7 +12,7 @@
 	const User = authIcons.user;
 	const Mail = featureIcons.mail;
 	const StickyNote = featureIcons.stickyNote;
-	import { toChatMessages, PORCH_ADMIN_ROLES } from "$lib/utils/porch";
+	import { toChatMessages, PORCH_ADMIN_ROLES } from "#lib/utils/porch.js";
 	import type { ActionData, PageData } from "./$types";
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();

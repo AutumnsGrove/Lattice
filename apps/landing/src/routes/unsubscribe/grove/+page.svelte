@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
-	import SEO from "$lib/components/SEO.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import { seasonStore } from "@autumnsgrove/lattice/ui/chrome";
 	import { Logo } from "@autumnsgrove/lattice/ui/nature";
 	import { stateIcons, featureIcons } from "@autumnsgrove/prism/icons";

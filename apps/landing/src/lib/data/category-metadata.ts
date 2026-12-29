@@ -8,7 +8,7 @@
  * See docs-scanner.ts for the frontmatter-based document discovery.
  */
 
-import type { SpecCategory, HelpSection, ExhibitWing } from "$lib/types/docs";
+import type { SpecCategory, HelpSection, ExhibitWing } from "#lib/types/docs.js";
 
 /**
  * Spec category metadata (mirrors workshop page organization)

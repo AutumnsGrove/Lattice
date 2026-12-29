@@ -2,7 +2,7 @@
 	import { page } from "$app/state";
 	import { GlassCard, GroveTerm } from "@autumnsgrove/lattice/ui";
 	import { stateIcons, navIcons, phaseIcons } from "@autumnsgrove/prism/icons";
-	import { buildBlogUrl, buildAdminUrl } from "$lib/tenant-url";
+	import { buildBlogUrl, buildAdminUrl } from "#lib/tenant-url.js";
 
 	let { data } = $props();
 

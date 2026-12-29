@@ -3,8 +3,8 @@ import { getTenantDb } from "@autumnsgrove/lattice/server/services/database";
 import { loadCurioStatus } from "@autumnsgrove/curios/status";
 import matter from "@11ty/gray-matter";
 import type { PageServerLoad } from "./$types.js";
-import { isBetaDeployment } from "$lib/server/beta";
-import { readAiKeySource } from "$lib/server/ai-key";
+import { isBetaDeployment } from "#lib/server/beta.js";
+import { readAiKeySource } from "#lib/server/ai-key.js";
 
 interface PostRecord {
 	slug: string;

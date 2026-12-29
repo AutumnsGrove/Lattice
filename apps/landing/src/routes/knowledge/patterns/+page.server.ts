@@ -1,4 +1,4 @@
-import { scanDocsCategory } from "$lib/server/docs-scanner";
+import { scanDocsCategory } from "#lib/server/docs-scanner.js";
 
 export const prerender = true;
 

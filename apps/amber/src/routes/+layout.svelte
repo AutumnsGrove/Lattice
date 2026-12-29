@@ -1,5 +1,5 @@
 <script lang="ts">
-	import "$lib/styles/theme.css";
+	import "#lib/styles/theme.css";
 	import type { Snippet } from "svelte";
 
 	let { children }: { children: Snippet } = $props();
@@ -10,7 +10,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<!--
 		Preconnect + preload Lexend (Grove's default typeface) from the
-		locally-served font file declared in $lib/styles/theme.css. Amber
+		locally-served font file declared in #lib/styles/theme.css. Amber
 		used to pull Inter from Google Fonts here, which was dead code —
 		theme.css already loads Lexend from /fonts/Lexend-Regular.ttf, and
 		Grove's convention is Lexend everywhere.

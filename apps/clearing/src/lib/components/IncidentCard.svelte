@@ -5,14 +5,14 @@
 	 * Shows incident title, status, affected components, and timeline of updates.
 	 */
 	import { cn } from "@autumnsgrove/lattice/ui/utils";
-	import { formatTime, formatDuration } from "$lib/utils/date";
+	import { formatTime, formatDuration } from "#lib/utils/date.js";
 	import type {
 		IncidentStatus,
 		IncidentType,
 		StatusUpdate,
 		StatusComponent,
-	} from "$lib/types/status";
-	import { getIncidentStatusLabel } from "$lib/types/status";
+	} from "#lib/types/status.js";
+	import { getIncidentStatusLabel } from "#lib/types/status.js";
 	import { stateIcons, chromeIcons, authIcons, navIcons, metricIcons } from "@autumnsgrove/prism/icons";
 
 	interface Props {

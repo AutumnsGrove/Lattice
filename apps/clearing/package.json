@@ -6,6 +6,9 @@
 	"license": "AGPL-3.0-only",
 	"author": "AutumnsGrove",
 	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && node scripts/build-entry.mjs",

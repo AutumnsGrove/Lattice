@@ -6,7 +6,7 @@
 
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { now } from "$lib/server/db";
+import { now } from "#lib/server/db.js";
 
 interface VibeSearchBody {
   vibe_text: string;

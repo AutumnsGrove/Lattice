@@ -9,9 +9,9 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { createTenant, getTenantForOnboarding, SignupBlockedError } from "$lib/server/tenant";
-import { PLANT_ERRORS, logPlantError } from "$lib/errors";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { createTenant, getTenantForOnboarding, SignupBlockedError } from "#lib/server/tenant.js";
+import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
 
 interface CompedInvite {

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { Doc } from "$lib/data/knowledge-base";
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
-	import SEO from "$lib/components/SEO.svelte";
+	import type { Doc } from "#lib/data/knowledge-base.js";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import ContentSearch from "@autumnsgrove/lattice/ui/components/forms/ContentSearch.svelte";
 
 	let { data } = $props();

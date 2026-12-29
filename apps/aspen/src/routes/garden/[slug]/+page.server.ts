@@ -17,11 +17,11 @@ import {
 	buildCommentTree,
 } from "@autumnsgrove/lattice/server/services/reeds";
 import type { PageServerLoad } from "./$types.js";
-import { linkPolicyFromContext } from "$lib/server/link-policy";
-import { isBetaDeployment } from "$lib/server/beta";
-import { postCacheKey, readPostCacheGeneration } from "$lib/server/post-cache";
-import { listMessages } from "$lib/server/fireside/session";
-import { buildTranscript, type TranscriptEntry } from "$lib/server/fireside/transcript";
+import { linkPolicyFromContext } from "#lib/server/link-policy.js";
+import { isBetaDeployment } from "#lib/server/beta.js";
+import { postCacheKey, readPostCacheGeneration } from "#lib/server/post-cache.js";
+import { listMessages } from "#lib/server/fireside/session.js";
+import { buildTranscript, type TranscriptEntry } from "#lib/server/fireside/transcript.js";
 
 // Disable prerendering - D1 posts are fetched dynamically at runtime
 export const prerender = false;

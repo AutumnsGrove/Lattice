@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { page } from "$app/state";
-	import Icon from "$lib/components/Icons.svelte";
+	import Icon from "#lib/components/Icons.svelte";
 	import { Logo } from "@autumnsgrove/lattice/ui/components";
-	import { theme, currentUser, searchQuery, sidebarOpen } from "$lib/stores";
+	import { theme, currentUser, searchQuery, sidebarOpen } from "#lib/stores.js";
 
 	let { children }: { children: Snippet } = $props();
 

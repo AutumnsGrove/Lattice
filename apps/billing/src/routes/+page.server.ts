@@ -1,8 +1,8 @@
 import { redirect, error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
-import { proxyToBillingApi } from "$lib/billing-proxy";
-import { isValidRedirect, getSafeRedirect } from "$lib/redirect";
-import { isGreenhouseMode } from "$lib/greenhouse";
+import { proxyToBillingApi } from "#lib/billing-proxy.js";
+import { isValidRedirect, getSafeRedirect } from "#lib/redirect.js";
+import { isGreenhouseMode } from "#lib/greenhouse.js";
 
 /**
  * Checkout page loader

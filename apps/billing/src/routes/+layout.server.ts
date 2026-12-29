@@ -1,5 +1,5 @@
 import type { LayoutServerLoad } from "./$types";
-import { isGreenhouseMode } from "$lib/greenhouse";
+import { isGreenhouseMode } from "#lib/greenhouse.js";
 
 /**
  * Root layout server load — makes session info available to all pages.

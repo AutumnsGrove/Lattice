@@ -1,15 +1,15 @@
 import { error, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
-import { proxyToBillingApi } from "$lib/billing-proxy";
-import { getSafeRedirect } from "$lib/redirect";
-import { BILLING_ERRORS } from "$lib/errors";
+import { proxyToBillingApi } from "#lib/billing-proxy.js";
+import { getSafeRedirect } from "#lib/redirect.js";
+import { BILLING_ERRORS } from "#lib/errors.js";
 import {
 	isGreenhouseMode,
 	isGreenhouseCancelled,
 	setGreenhouseCancelled,
 	GREENHOUSE_STATUS,
 	GREENHOUSE_STATUS_CANCELLING,
-} from "$lib/greenhouse";
+} from "#lib/greenhouse.js";
 
 /**
  * Cancellation confirmation page

@@ -1,5 +1,5 @@
 import type { PageServerLoad } from "./$types";
-import { listSearchJobs, getSearchJob, now } from "$lib/server/db";
+import { listSearchJobs, getSearchJob, now } from "#lib/server/db.js";
 
 interface WorkerJob {
   job_id: string;

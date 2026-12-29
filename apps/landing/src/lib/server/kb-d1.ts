@@ -6,7 +6,7 @@
  * At runtime, queries D1 for article metadata and content — fast, reliable, no
  * hydration of massive inline HTML that plagued the prerendered filesystem approach.
  */
-import type { Doc, DocCategory, DocHeader, DocWithContent } from "$lib/types/docs";
+import type { Doc, DocCategory, DocHeader, DocWithContent } from "#lib/types/docs.js";
 
 /** Row shape from the kb_articles table */
 interface KBArticleRow {

@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { proxyRawToBillingApi } from "$lib/billing-proxy";
+import { proxyRawToBillingApi } from "#lib/billing-proxy.js";
 
 /**
  * Stripe Webhook Endpoint — the public-facing URL configured in Stripe Dashboard.

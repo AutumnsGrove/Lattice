@@ -16,7 +16,7 @@
  * - Art Exhibit: Midnight Bloom (museum at night, contemplative) - violet
  */
 
-import type { DocCategory } from "$lib/types/docs";
+import type { DocCategory } from "#lib/types/docs.js";
 
 /**
  * Tailwind color classes for each knowledge base category

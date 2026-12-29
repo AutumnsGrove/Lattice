@@ -8,7 +8,7 @@
 
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
-import { askFeed, feedFor } from "$lib/server/feed";
+import { askFeed, feedFor } from "#lib/server/feed.js";
 
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");

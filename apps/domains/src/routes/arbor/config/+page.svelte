@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from "./$types";
-	import { SEARCH_DEFAULTS } from "$lib/config";
+	import { SEARCH_DEFAULTS } from "#lib/config.js";
 	import { untrack } from "svelte";
 	import { GlassCard, GlassButton } from "@autumnsgrove/lattice/ui";
 

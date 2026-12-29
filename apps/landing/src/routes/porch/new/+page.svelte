@@ -3,9 +3,9 @@
 	import { page } from "$app/state";
 	import { GlassCard } from "@autumnsgrove/lattice/ui";
 	import { TurnstileWidget } from "@autumnsgrove/lattice/ui/forms";
-	import Header from "$lib/components/Header.svelte";
+	import Header from "#lib/components/Header.svelte";
 	import { seasonStore } from "@autumnsgrove/lattice/ui/chrome";
-	import Footer from "$lib/components/Footer.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { Logo } from "@autumnsgrove/lattice/ui/nature";
 	import {
 		DEFAULT_PORCH_CATEGORY,

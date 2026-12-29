@@ -7,7 +7,7 @@
 	 * Comped accounts: shows a notice — there is no portal to open (#1542).
 	 */
 
-	import CompedNotice from "$lib/components/CompedNotice.svelte";
+	import CompedNotice from "#lib/components/CompedNotice.svelte";
 
 	let { data } = $props();
 	const isGreenhouse = $derived(data.greenhouse ?? false);

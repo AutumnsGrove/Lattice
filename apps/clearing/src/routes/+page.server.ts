@@ -4,9 +4,9 @@
  * Loads all status data from D1 database for the main status page.
  */
 import type { PageServerLoad } from "./$types";
-import type { StatusPageData } from "$lib/types/status";
-import { getStatusPageData } from "$lib/server/status";
-import { getBackupStatus, getMockBackupStatus, type BackupStatus } from "$lib/server/backups";
+import type { StatusPageData } from "#lib/types/status.js";
+import { getStatusPageData } from "#lib/server/status.js";
+import { getBackupStatus, getMockBackupStatus, type BackupStatus } from "#lib/server/backups.js";
 import { loadChannelMessages } from "@autumnsgrove/lattice/services";
 
 export const load: PageServerLoad = async ({ platform }) => {

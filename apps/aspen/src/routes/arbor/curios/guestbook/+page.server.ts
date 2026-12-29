@@ -4,7 +4,7 @@ import { z } from "zod";
 import { logGroveError } from "@autumnsgrove/lattice/errors";
 import { CURIO_ERRORS } from "@autumnsgrove/curios/errors";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
-import { requireTenantOwner } from "$lib/server/tenant-access";
+import { requireTenantOwner } from "#lib/server/tenant-access.js";
 import {
 	DEFAULT_GUESTBOOK_CONFIG,
 	GUESTBOOK_STYLE_OPTIONS,

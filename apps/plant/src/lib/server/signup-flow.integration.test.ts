@@ -12,15 +12,15 @@
  *   5. DB failure is surfaced, not silently swallowed
  *
  * Functions under test (imported from their canonical locations):
- *   createTenant, getTenantForOnboarding  — $lib/server/tenant
- *   shouldSkipCheckout                    — $lib/server/onboarding-helper
+ *   createTenant, getTenantForOnboarding  — #lib/server/tenant
+ *   shouldSkipCheckout                    — #lib/server/onboarding-helper
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { GroveDatabase } from "@autumnsgrove/infra";
-import { createTenant, getTenantForOnboarding } from "$lib/server/tenant";
-import type { CreateTenantInput } from "$lib/server/tenant";
-import { shouldSkipCheckout } from "$lib/server/onboarding-helper";
+import { createTenant, getTenantForOnboarding } from "#lib/server/tenant.js";
+import type { CreateTenantInput } from "#lib/server/tenant.js";
+import { shouldSkipCheckout } from "#lib/server/onboarding-helper.js";
 
 // ============================================================================
 // Configurable mock DB

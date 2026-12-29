@@ -10,7 +10,7 @@ import {
   getSearchJob,
   updateSearchJobStatus,
   type SearchStatus,
-} from "$lib/server/db";
+} from "#lib/server/db.js";
 
 interface WorkerStatusResponse {
   job_id: string;

@@ -6,8 +6,8 @@
 	 * Uses glassmorphism with status-appropriate coloring.
 	 */
 	import { cn } from '@autumnsgrove/lattice/ui/utils';
-	import { formatRelativeTime } from '$lib/utils/date';
-	import type { OverallStatus } from '$lib/types/status';
+	import { formatRelativeTime } from '#lib/utils/date.js';
+	import type { OverallStatus } from '#lib/types/status.js';
 	import { stateIcons, chromeIcons } from '@autumnsgrove/prism/icons';
 
 	interface Props {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { GroveTour } from "@autumnsgrove/lattice/ui/onboarding";
-	import { buildAdminUrl } from "$lib/tenant-url";
+	import { buildAdminUrl } from "#lib/tenant-url.js";
 
 	let { data } = $props();
 

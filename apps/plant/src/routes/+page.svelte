@@ -24,7 +24,7 @@
 	import { transformAllTiers, type PricingTier } from "@autumnsgrove/lattice/platform/pricing";
 
 	// Shared icon mapping
-	import { tierIcons } from "$lib/ui/tier-icons";
+	import { tierIcons } from "#lib/ui/tier-icons.js";
 
 	import type { PageData } from "./$types";
 

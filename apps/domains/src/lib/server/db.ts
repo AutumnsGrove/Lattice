@@ -2,7 +2,7 @@
  * Database operations for the Domain Finder system
  */
 
-import { MODELS, SEARCH_DEFAULTS } from "$lib/config";
+import { MODELS, SEARCH_DEFAULTS } from "#lib/config.js";
 import {
 	type D1DatabaseOrSession,
 	generateId,

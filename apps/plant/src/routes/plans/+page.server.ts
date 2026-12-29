@@ -2,7 +2,7 @@ import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
 import { transformAllTiers, type PricingTier } from "@autumnsgrove/lattice/platform/pricing";
 import { type TierKey, isValidTier } from "@autumnsgrove/lattice/platform/config";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 
 // Valid billing cycles for database storage (maps from graft's "annual" to "yearly")
 const VALID_BILLING_CYCLES = ["monthly", "yearly"] as const;

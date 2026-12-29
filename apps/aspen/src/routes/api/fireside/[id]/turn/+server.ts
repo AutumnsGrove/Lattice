@@ -43,7 +43,7 @@ import {
 	logGroveError,
 	throwGroveError,
 } from "@autumnsgrove/lattice/errors";
-import { requireFireside } from "$lib/server/fireside/guard";
+import { requireFireside } from "#lib/server/fireside/guard.js";
 import {
 	addUsage,
 	appendMessage,
@@ -51,12 +51,12 @@ import {
 	loadOwnedSession,
 	renderTranscript,
 	withCurrentMessage,
-} from "$lib/server/fireside/session";
-import { createFiresideTurnRecipe } from "$lib/server/fireside/recipes";
-import { createCurioLibrary } from "$lib/server/fireside/curios";
-import { createPageLibrary } from "$lib/server/fireside/pages";
-import { recentPostsFor } from "$lib/server/fireside/recent-posts";
-import type { FiresideState, FiresideVine } from "$lib/server/fireside/tools";
+} from "#lib/server/fireside/session.js";
+import { createFiresideTurnRecipe } from "#lib/server/fireside/recipes.js";
+import { createCurioLibrary } from "#lib/server/fireside/curios.js";
+import { createPageLibrary } from "#lib/server/fireside/pages.js";
+import { recentPostsFor } from "#lib/server/fireside/recent-posts.js";
+import type { FiresideState, FiresideVine } from "#lib/server/fireside/tools.js";
 
 /**
  * The spec's ceiling. Longer than this is not a message, it is a paste.

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Header from '$lib/components/Header.svelte';
-  import Footer from '$lib/components/Footer.svelte';
-  import SEO from '$lib/components/SEO.svelte';
+  import Header from '#lib/components/Header.svelte';
+  import Footer from '#lib/components/Footer.svelte';
+  import SEO from '#lib/components/SEO.svelte';
   import { Glass, GlassCard, Button, Input, GroveTerm } from '@autumnsgrove/lattice/ui';
   import { navIcons, authIcons, natureIcons } from '@autumnsgrove/prism/icons';
   import {

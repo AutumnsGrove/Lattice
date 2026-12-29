@@ -5,7 +5,7 @@ import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { storage, StorageError } from "@autumnsgrove/lattice/services";
 import { parseFormData } from "@autumnsgrove/lattice/server";
-import { getUserByEmail } from "$lib/server/db";
+import { getUserByEmail } from "#lib/server/db.js";
 import { z } from "zod";
 
 const UploadMetadataSchema = z.object({

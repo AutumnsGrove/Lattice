@@ -8,7 +8,7 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { recordDailyHistory, cleanupOldHistory } from "$lib/server/monitor/daily-history";
+import { recordDailyHistory, cleanupOldHistory } from "#lib/server/monitor/daily-history.js";
 
 export const POST: RequestHandler = async ({ request, platform }) => {
 	const env = platform?.env;

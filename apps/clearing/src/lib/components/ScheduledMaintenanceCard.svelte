@@ -5,7 +5,7 @@
 	 * Shows scheduled maintenance window with affected components.
 	 */
 	import { cn } from '@autumnsgrove/lattice/ui/utils';
-	import type { ScheduledMaintenance, StatusComponent } from '$lib/types/status';
+	import type { ScheduledMaintenance, StatusComponent } from '#lib/types/status.js';
 	import { metricIcons, chromeIcons } from '@autumnsgrove/prism/icons';
 
 	interface Props {

@@ -16,12 +16,12 @@ vi.mock("@sveltejs/kit", () => ({
 	},
 }));
 
-// Mock $lib/server/db
-vi.mock("$lib/server/db", () => ({
+// Mock #lib/server/db
+vi.mock("#lib/server/db.js", () => ({
 	updateConfig: vi.fn(),
 }));
 
-import { updateConfig } from "$lib/server/db";
+import { updateConfig } from "#lib/server/db.js";
 
 function makeEvent(options: { user?: any; body?: any; env?: any } = {}) {
 	const url = new URL("http://localhost:5174/api/config");

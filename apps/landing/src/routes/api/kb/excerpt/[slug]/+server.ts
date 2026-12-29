@@ -10,11 +10,11 @@
 
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler, EntryGenerator } from "./$types";
-import { getDocFilePath, findDocBySlug } from "$lib/server/docs-scanner";
+import { getDocFilePath, findDocBySlug } from "#lib/server/docs-scanner.js";
 import { readFileSync } from "fs";
 import matter from "@11ty/gray-matter";
 import MarkdownIt from "markdown-it";
-import { groveTermPlugin } from "$lib/utils/markdown-groveterm";
+import { groveTermPlugin } from "#lib/utils/markdown-groveterm.js";
 
 // Prerender all excerpt endpoints at build time
 export const prerender = true;

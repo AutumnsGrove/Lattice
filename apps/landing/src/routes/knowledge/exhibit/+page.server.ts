@@ -1,5 +1,5 @@
-import { exhibitWings } from "$lib/data/knowledge-base";
-import { scanDocsCategory } from "$lib/server/docs-scanner";
+import { exhibitWings } from "#lib/data/knowledge-base.js";
+import { scanDocsCategory } from "#lib/server/docs-scanner.js";
 
 export const prerender = true;
 

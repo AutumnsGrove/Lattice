@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { GlassCard } from "@autumnsgrove/lattice/ui";
 	import MobileTOC from "@autumnsgrove/lattice/ui/components/custom/MobileTOC.svelte";
 	import { GroveTerm } from "@autumnsgrove/lattice/ui";
-	import SEO from "$lib/components/SEO.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 
 	let { data } = $props();
 

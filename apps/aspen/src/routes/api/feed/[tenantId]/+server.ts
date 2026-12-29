@@ -10,7 +10,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { unsubscribe } from "@autumnsgrove/lattice/server/services/subscriptions";
-import { askFeed, feedFor } from "$lib/server/feed";
+import { askFeed, feedFor } from "#lib/server/feed.js";
 
 export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");

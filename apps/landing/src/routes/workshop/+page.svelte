@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Header from "$lib/components/Header.svelte";
-	import Footer from "$lib/components/Footer.svelte";
+	import Header from "#lib/components/Header.svelte";
+	import Footer from "#lib/components/Footer.svelte";
 	import { GroveTerm } from "@autumnsgrove/lattice/ui";
-	import SEO from "$lib/components/SEO.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 	import { stateIcons, resolveAnyIcon } from "@autumnsgrove/prism/icons";
 	import { Lantern } from "@autumnsgrove/lattice/ui/nature";
 	import WorkshopToolCard from "./WorkshopToolCard.svelte";

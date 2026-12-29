@@ -4,7 +4,7 @@ import {
   categoryLabels,
   type CategoryColors,
 } from "./kb-colors";
-import type { DocCategory } from "$lib/types/docs";
+import type { DocCategory } from "#lib/types/docs.js";
 
 describe("kb-colors.ts", () => {
   const allCategories: DocCategory[] = [

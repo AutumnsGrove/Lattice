@@ -19,7 +19,7 @@ import {
 	disableLink,
 	listLinks,
 } from "@autumnsgrove/lattice/services/short-links";
-import { requireGroveLinkAccess } from "$lib/server/short-links";
+import { requireGroveLinkAccess } from "#lib/server/short-links.js";
 
 const CreateLinkSchema = z.object({
 	target_url: z.string().trim().min(1, "Please enter where the link should go"),

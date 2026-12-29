@@ -9,7 +9,7 @@
 	import "../app.css";
 	import { Logo } from "@autumnsgrove/lattice/ui/nature";
 	import { ThemeToggle, seasonStore, themeStore } from "@autumnsgrove/lattice/ui/chrome";
-	import { greenhouseStore } from "$lib/stores/greenhouse-mode.svelte";
+	import { greenhouseStore } from "#lib/stores/greenhouse-mode.svelte.js";
 
 	let { data, children } = $props();
 	let showGreenhouseNotice = $state(false);

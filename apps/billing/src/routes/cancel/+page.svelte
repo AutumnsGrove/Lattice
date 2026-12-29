@@ -8,7 +8,7 @@
 	 * Comped accounts have nothing to cancel (#1542).
 	 */
 
-	import CompedNotice from "$lib/components/CompedNotice.svelte";
+	import CompedNotice from "#lib/components/CompedNotice.svelte";
 
 	let { data } = $props();
 

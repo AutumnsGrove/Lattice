@@ -7,9 +7,9 @@
 
 import { redirect, error } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
-import { createTenant, getTenantForOnboarding, SignupBlockedError } from "$lib/server/tenant";
-import { PLANT_ERRORS } from "$lib/errors";
-import { isHumanVerified, turnstileEnv } from "$lib/server/human-check";
+import { createTenant, getTenantForOnboarding, SignupBlockedError } from "#lib/server/tenant.js";
+import { PLANT_ERRORS } from "#lib/errors.js";
+import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
 
 interface CompedInvite {

@@ -1,5 +1,5 @@
 import type { RequestHandler } from "./$types";
-import { proxyToBillingApi } from "$lib/billing-proxy";
+import { proxyToBillingApi } from "#lib/billing-proxy.js";
 
 /**
  * Health check endpoint

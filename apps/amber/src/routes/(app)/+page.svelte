@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import StorageMeter from "$lib/components/StorageMeter.svelte";
-	import UsageBreakdown from "$lib/components/UsageBreakdown.svelte";
-	import AddStorageModal from "$lib/components/AddStorageModal.svelte";
-	import Icon from "$lib/components/Icons.svelte";
-	import * as api from "$lib/api";
+	import StorageMeter from "#lib/components/StorageMeter.svelte";
+	import UsageBreakdown from "#lib/components/UsageBreakdown.svelte";
+	import AddStorageModal from "#lib/components/AddStorageModal.svelte";
+	import Icon from "#lib/components/Icons.svelte";
+	import * as api from "#lib/api.js";
 	import type { QuotaStatus, UsageBreakdown as UsageBreakdownType, StorageFile } from "$types";
 	import { toast } from "@autumnsgrove/lattice/ui/components/ui/toast";
 

@@ -3,7 +3,7 @@
 
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { updateSearchJobStatus } from "$lib/server/db";
+import { updateSearchJobStatus } from "#lib/server/db.js";
 
 export const POST: RequestHandler = async ({ request, locals, platform }) => {
   // Check authentication

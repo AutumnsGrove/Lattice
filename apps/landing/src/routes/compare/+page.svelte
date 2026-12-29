@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Header from '$lib/components/Header.svelte';
-	import Footer from '$lib/components/Footer.svelte';
+	import Header from '#lib/components/Header.svelte';
+	import Footer from '#lib/components/Footer.svelte';
 	import { GlassComparisonTable } from '@autumnsgrove/lattice/ui';
-	import SEO from '$lib/components/SEO.svelte';
+	import SEO from '#lib/components/SEO.svelte';
 	import { navIcons } from '@autumnsgrove/prism/icons';
 	const ArrowLeft = navIcons.arrowLeft;
 

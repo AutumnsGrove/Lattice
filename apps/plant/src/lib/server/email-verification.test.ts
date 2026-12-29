@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { normalizeEmail, isValidEmailFormat } from "./email-verification";
-import { PLANT_ERRORS } from "$lib/errors";
+import { PLANT_ERRORS } from "#lib/errors.js";
 
 // Mock sendEmail to prevent actual emails during tests
 vi.mock("./send-email", () => ({

@@ -6,7 +6,7 @@
  */
 
 import { redirect, isRedirect } from "@sveltejs/kit";
-import { PLANT_ERRORS, logPlantError, buildPlantErrorUrl } from "$lib/errors";
+import { PLANT_ERRORS, logPlantError, buildPlantErrorUrl } from "#lib/errors.js";
 import { normalizeEmail } from "@autumnsgrove/lattice/utils/user";
 import type { GroveDatabase } from "@autumnsgrove/infra";
 

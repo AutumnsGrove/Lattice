@@ -21,7 +21,7 @@
 
 import { moderatePublishedContent } from "@autumnsgrove/thorn/hooks";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
-import { invalidatePostCaches } from "$lib/server/post-cache";
+import { invalidatePostCaches } from "#lib/server/post-cache.js";
 import {
 	listMessages,
 	loadOwnedSession,

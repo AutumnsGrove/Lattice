@@ -10,7 +10,7 @@
 	 * - Organic, welcoming feel
 	 */
 	import { cn } from "@autumnsgrove/lattice/ui/utils";
-	import type { BackupStatus } from "$lib/server/backups";
+	import type { BackupStatus } from "#lib/server/backups.js";
 	import { authIcons, stateIcons, metricIcons, featureIcons } from "@autumnsgrove/prism/icons";
 	import { formatBytes } from "@autumnsgrove/lattice/utils/format";
 

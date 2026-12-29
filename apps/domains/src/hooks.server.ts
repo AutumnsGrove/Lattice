@@ -6,7 +6,7 @@
 
 import type { Handle } from "@sveltejs/kit";
 import { sequence } from "@sveltejs/kit/hooks";
-import { getUserById, getSession, updateSessionTokens } from "$lib/server/db";
+import { getUserById, getSession, updateSessionTokens } from "#lib/server/db.js";
 import {
 	extractSessionCookie,
 	setSecurityHeaders,

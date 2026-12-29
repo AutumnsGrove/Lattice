@@ -12,9 +12,9 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { requireFireside } from "$lib/server/fireside/guard";
-import { appendMessage } from "$lib/server/fireside/session";
-import { openingLine } from "$lib/server/fireside/opening";
+import { requireFireside } from "#lib/server/fireside/guard.js";
+import { appendMessage } from "#lib/server/fireside/session.js";
+import { openingLine } from "#lib/server/fireside/opening.js";
 
 /**
  * How long an unpublished session lives. The spec's starting number: 90 days, then
