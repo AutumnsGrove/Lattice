@@ -179,8 +179,18 @@ jobs:
 
       - name: Build
         if: inputs.run-build
-        run: pnpm run build
         working-directory: ${{ inputs.worker-dir }}
+        env:
+          DEPLOY_ENV: ${{ inputs.deploy-env }}
+        # `deploy-env` selects a named environment in cloudflare.config.ts
+        # (aspen-beta); the adapter bakes the worker name into the build output,
+        # so the build runs with the same mode as the deploy.
+        run: |
+          if [ -n "$DEPLOY_ENV" ]; then
+            pnpm run build -- --mode "$DEPLOY_ENV"
+          else
+            pnpm run build
+          fi
 
       # A push that touches libs/engine/** triggers several workflows at once, so
       # two of them can reach this step with the same migration pending. `d1
@@ -202,11 +212,44 @@ jobs:
           # A worker can own more than one database — aspen keeps its pages in
           # grove-engine-db and its curios in grove-curios-db — so this takes a
           # list. Accepting one name keeps every existing caller working.
+          #
+          # adapter-cloudflare 10 apps carry cloudflare.config.ts instead of a
+          # wrangler.toml: `cf d1 migrations apply` wants the database ID and
+          # the migration directory, so they are mapped here by name.
+          cf_mode=""
+          if [ -f cloudflare.config.ts ]; then cf_mode=1; fi
+
+          apply_migrations() {
+            if [ -n "$cf_mode" ]; then
+              case "$1" in
+                grove-engine-db)
+                  id="a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
+                  if [ -d migrations ]; then
+                    dir="migrations"
+                  else
+                    dir="../../libs/engine/migrations"
+                  fi
+                  ;;
+                grove-curios-db)
+                  id="b03756ad-30d7-427a-9a1b-ec2f6478fcbd"
+                  dir="../../libs/engine/migrations/curios"
+                  ;;
+                *)
+                  echo "::error::no cf migration mapping for $1"
+                  return 1
+                  ;;
+              esac
+              pnpm exec cf d1 migrations apply "$id" --dir "$dir"
+            else
+              pnpm exec wrangler d1 migrations apply "$1" --remote
+            fi
+          }
+
           failed=""
           for db in $(echo "${{ inputs.migration-db }}" | tr ',' ' '); do
             applied=0
             for attempt in 1 2; do
-              if pnpm exec wrangler d1 migrations apply "$db" --remote; then
+              if apply_migrations "$db"; then
                 applied=1
                 break
               fi
@@ -238,15 +281,29 @@ jobs:
 
       - name: Deploy to Cloudflare Workers
         if: inputs.run-deploy
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            ${{ inputs.deploy-env != '' && format('deploy --env {0}', inputs.deploy-env)
-            || 'deploy' }}
-          workingDirectory: ${{ inputs.worker-dir }}
-          packageManager: pnpm
+        working-directory: ${{ inputs.worker-dir }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_ENV: ${{ inputs.deploy-env }}
+        run: |
+          # adapter-cloudflare 10 apps describe their Worker in
+          # cloudflare.config.ts and deploy from the Build Output the build step
+          # wrote under .cloudflare/output. Services still deploy a Wrangler
+          # config from their wrangler.toml.
+          if [ -f cloudflare.config.ts ]; then
+            if [ -n "$DEPLOY_ENV" ]; then
+              pnpm exec cf deploy --prebuilt --mode "$DEPLOY_ENV"
+            else
+              pnpm exec cf deploy --prebuilt
+            fi
+          else
+            if [ -n "$DEPLOY_ENV" ]; then
+              pnpm exec wrangler deploy --env "$DEPLOY_ENV"
+            else
+              pnpm exec wrangler deploy
+            fi
+          fi
 
       # Rolling failure issue: open/comment on fail, close on recovery
       # Runs only on push-to-main. Maintains one GitHub Issue per service

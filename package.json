@@ -52,6 +52,7 @@
 		"@faker-js/faker": "^10.3.0",
 		"@playwright/test": "^1.65.1",
 		"@types/sql.js": "^1.4.11",
+		"cf": "^1.4.0",
 		"eslint": "^9.0.0",
 		"eslint-plugin-oxlint": "^1.48.0",
 		"eslint-plugin-svelte": "^2.46.0",

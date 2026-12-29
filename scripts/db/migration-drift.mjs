@@ -76,25 +76,35 @@ function sqlite(file, sql) {
 	return out.trim() ? JSON.parse(out) : [];
 }
 
+/** D1 database IDs by name — `cf d1 query` only accepts the UUID. */
+const D1_IDS = {
+	"grove-engine-db": "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68",
+	"grove-curios-db": "b03756ad-30d7-427a-9a1b-ec2f6478fcbd",
+};
+
 function remoteQuery(sql) {
+	const id = D1_IDS[db];
+	if (!id) {
+		console.error(`Unknown database "${db}" — add its id to D1_IDS.`);
+		process.exit(2);
+	}
 	let out;
 	try {
-		out = execFileSync(
-			"wrangler",
-			["d1", "execute", db, "--remote", "--json", "--command", sql],
-			// wrangler prints progress to stderr; only stdout is JSON.
-			{ encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-		);
+		out = execFileSync("cf", ["d1", "query", id, "--sql", sql], {
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "pipe"],
+		});
 	} catch (error) {
 		const detail = String(error.stdout ?? error.stderr ?? "")
 			.trim()
 			.split("\n")
 			.pop();
 		console.error(`\nCould not query ${db}: ${detail}`);
-		console.error("\nThis reads a real database. Check `wrangler whoami` and the --db name.");
+		console.error("\nThis reads a real database. Check `cf whoami` and the db name.");
 		process.exit(2);
 	}
-	return JSON.parse(out)[0].results;
+	const parsed = JSON.parse(out);
+	return Array.isArray(parsed) ? (parsed[0]?.results ?? parsed) : (parsed.results ?? []);
 }
 
 /** Normalise DDL so cosmetic differences (quotes, whitespace, trailing commas) don't count as drift. */

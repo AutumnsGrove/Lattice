@@ -113,7 +113,7 @@ jobs:
       # and whose wrangler.toml is a Pages config, not a worker config).
       # Validating those with dry-run would fail on config shape alone.
       - name: Validate Worker (wrangler dry-run)
-        if: matrix.kind == 'worker' && matrix.run-deploy
+        if: matrix.kind == 'worker' && matrix.run-deploy && !matrix.cf-config
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -121,6 +121,20 @@ jobs:
           command: deploy --dry-run
           workingDirectory: ${{ matrix.path }}
           packageManager: pnpm
+
+      # adapter-cloudflare 10 apps build a Build Output under .cloudflare/output
+      # for `cf deploy --prebuilt`; there is no wrangler.toml to dry-run.
+      - name: Validate Worker (adapter-cloudflare build output)
+        if: matrix.kind == 'worker' && matrix.run-deploy && matrix.cf-config
+        run: |
+          OUT="${{ matrix.path }}/.cloudflare/output/v1/workers"
+          COUNT=$(ls -d "$OUT"/*/bundle/index.js 2>/dev/null | wc -l | tr -d ' ')
+          if [ "$COUNT" -lt 1 ]; then
+            echo "✗ No Build Output bundle under $OUT"
+            ls -la "${{ matrix.path }}/.cloudflare" 2>/dev/null || true
+            exit 1
+          fi
+          echo "✓ $COUNT worker bundle(s) ready under $OUT"
 
       # ── Pages: SvelteKit adapter-cloudflare output sanity check ────────
       - name: Validate Pages Worker Output

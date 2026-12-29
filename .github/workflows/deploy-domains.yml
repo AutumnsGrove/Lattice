@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   deploy:
-    uses: ./.github/workflows/_deploy-pages.yml
+    uses: ./.github/workflows/_deploy-worker.yml
     with:
-      app-dir: apps/domains
-      project-name: forage
+      worker-dir: apps/domains
       needs-engine: true
+      run-build: true
     secrets: inherit

@@ -22,13 +22,13 @@ permissions:
 
 jobs:
   deploy:
-    uses: ./.github/workflows/_deploy-pages.yml
+    uses: ./.github/workflows/_deploy-worker.yml
     with:
-      app-dir: apps/amber
-      project-name: amber
+      worker-dir: apps/amber
       # Amber doesn't import from @autumnsgrove/foliage, so
       # needs-foliage was a no-op that slowed every deploy by a minute.
       # Engine still needs building because Amber consumes lattice +
       # prism icons.
       needs-engine: true
+      run-build: true
     secrets: inherit

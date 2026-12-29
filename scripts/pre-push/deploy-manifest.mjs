@@ -196,13 +196,27 @@ export function findWranglerConfigs(repoRoot = REPO_ROOT) {
 			} catch {
 				continue;
 			}
+			// Services deploy from a wrangler.toml; adapter-cloudflare 10 apps
+			// describe the same Worker in cloudflare.config.ts.
 			const wranglerPath = join(subAbs, "wrangler.toml");
-			if (!existsSync(wranglerPath)) continue;
-			const content = readFileSync(wranglerPath, "utf8");
-			const nameMatch = content.match(/^name\s*=\s*["']([^"']+)["']/m);
+			const cfPath = join(subAbs, "cloudflare.config.ts");
+			const configPath = existsSync(wranglerPath)
+				? wranglerPath
+				: existsSync(cfPath)
+					? cfPath
+					: null;
+			if (!configPath) continue;
+			const content = readFileSync(configPath, "utf8");
+			const nameMatch =
+				configPath === wranglerPath
+					? content.match(/^name\s*=\s*["']([^"']+)["']/m)
+					: content.match(/name:\s*["']([^"']+)["']/);
 			configs.push({
 				dir: `${topDir}/${sub}`,
-				path: `${topDir}/${sub}/wrangler.toml`,
+				path:
+					configPath === wranglerPath
+						? `${topDir}/${sub}/wrangler.toml`
+						: `${topDir}/${sub}/cloudflare.config.ts`,
 				name: nameMatch ? nameMatch[1] : null,
 			});
 		}
@@ -218,7 +232,7 @@ export function detectDrift(shims, wranglers, repoRoot = REPO_ROOT) {
 
 	const missingWrangler = shims
 		.filter((s) => s.path && !wranglerDirs.has(s.path))
-		.map((s) => ({ shim: s.file, expected: `${s.path}/wrangler.toml` }));
+		.map((s) => ({ shim: s.file, expected: `${s.path}/wrangler.toml or cloudflare.config.ts` }));
 
 	const orphanedWrangler = wranglers
 		.filter((w) => !shimPaths.has(w.dir))
@@ -305,6 +319,8 @@ export function buildMatrix(shims) {
 			// Default run-deploy is true (matches _deploy-worker.yml default).
 			// Only engine currently sets this to false — library-only target.
 			"run-deploy": s.with["run-deploy"] !== false,
+			// adapter-cloudflare 10 apps have no wrangler.toml to dry-run.
+			"cf-config": existsSync(join(REPO_ROOT, s.path, "cloudflare.config.ts")),
 			"typecheck-command": s.with["typecheck-command"] || "",
 			"project-name": s.with["project-name"] || "",
 			// Destructive flags — validator MUST skip these in dry-run
@@ -338,12 +354,12 @@ function main() {
 		const drift = detectDrift(shims, wranglers);
 		let hasIssues = false;
 		if (drift.missingWrangler.length > 0) {
-			console.error("❌ Shims pointing to a path with no wrangler.toml:");
+			console.error("❌ Shims pointing to a path with no wrangler.toml or cloudflare.config.ts:");
 			for (const m of drift.missingWrangler) console.error(`   ${m.shim} → expects ${m.expected}`);
 			hasIssues = true;
 		}
 		if (drift.orphanedWrangler.length > 0) {
-			console.error("❌ wrangler.toml with no matching deploy-*.yml shim:");
+			console.error("❌ deploy config with no matching deploy-*.yml shim:");
 			for (const o of drift.orphanedWrangler) {
 				console.error(`   ${o.wrangler} (${o.name || "unnamed"})`);
 			}
@@ -358,7 +374,7 @@ function main() {
 		}
 		if (!hasIssues)
 			console.log(
-				`✓ No drift — ${shims.length} shims matched against ${wranglers.length} wrangler.toml files`,
+				`✓ No drift — ${shims.length} shims matched against ${wranglers.length} deploy config files`,
 			);
 		process.exit(hasIssues ? 1 : 0);
 	}
