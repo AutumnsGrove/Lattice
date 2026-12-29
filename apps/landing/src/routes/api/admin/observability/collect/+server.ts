@@ -8,9 +8,10 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db)
 		return json(
 			{ error: "GROVE-OBS-503", error_description: "Database unavailable" },
@@ -22,7 +23,7 @@ export const POST: RequestHandler = async ({ platform, locals }) => {
 			{ status: 403 },
 		);
 
-	const vistaCollector = platform?.env?.VISTA_COLLECTOR;
+	const vistaCollector = cloudflareEnv.VISTA_COLLECTOR;
 	if (!vistaCollector) {
 		return json(
 			{
@@ -34,7 +35,7 @@ export const POST: RequestHandler = async ({ platform, locals }) => {
 		);
 	}
 
-	const token = platform?.env?.CF_OBSERVABILITY_TOKEN;
+	const token = cloudflareEnv.CF_OBSERVABILITY_TOKEN;
 	if (!token) {
 		return json(
 			{

@@ -17,6 +17,7 @@ import { canUploadImages } from "@autumnsgrove/lattice/server/upload-gate";
 import { scanImage } from "@autumnsgrove/lattice/server/petal";
 import type { PetalEnv } from "@autumnsgrove/lattice/server/petal/types";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Maximum avatar file size (5MB — smaller than general 10MB) */
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
@@ -36,8 +37,8 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Upload gate: check if this tenant can upload images (fail-closed)
-	const flagsEnv = platform?.env?.CACHE_KV
-		? { DB: platform.env.DB!, FLAGS_KV: platform.env.CACHE_KV }
+	const flagsEnv = cloudflareEnv.CACHE_KV
+		? { DB: cloudflareEnv.DB!, FLAGS_KV: cloudflareEnv.CACHE_KV }
 		: null;
 
 	if (!flagsEnv) {
@@ -50,7 +51,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Validate required bindings
-	const envValidation = validateEnv(platform?.env, ["DB", "IMAGES", "CACHE_KV"]);
+	const envValidation = validateEnv(cloudflareEnv, ["DB", "IMAGES", "CACHE_KV"]);
 	if (!envValidation.valid) {
 		console.error(`[Avatar Upload] ${envValidation.message}`);
 		throwGroveError(503, API_ERRORS.UPLOAD_SERVICE_UNAVAILABLE, "API");
@@ -60,7 +61,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const images = platform!.env!.IMAGES;
 
 	// Rate limit: 5 uploads per hour per user
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -109,14 +110,14 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// ========================================================================
 		// Content Moderation via Petal (4-layer pipeline)
 		// ========================================================================
-		const hasPetalProvider = platform?.env?.AI || platform?.env?.OPENROUTER_API_KEY;
+		const hasPetalProvider = cloudflareEnv.AI || cloudflareEnv.OPENROUTER_API_KEY;
 
 		if (hasPetalProvider) {
 			const petalEnv: PetalEnv = {
 				AI: platform!.env!.AI,
 				DB: db,
 				CACHE_KV: platform!.env!.CACHE_KV,
-				OPENROUTER_API_KEY: platform?.env?.OPENROUTER_API_KEY as string | undefined,
+				OPENROUTER_API_KEY: cloudflareEnv.OPENROUTER_API_KEY as string | undefined,
 			};
 
 			const petalResult = await scanImage(
@@ -192,7 +193,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// ========================================================================
 		// Store URL in site_settings (cache-busted)
 		// ========================================================================
-		const cdnBaseUrl = (platform?.env?.CDN_BASE_URL as string) || "https://cdn.grove.place";
+		const cdnBaseUrl = (cloudflareEnv.CDN_BASE_URL as string) || "https://cdn.grove.place";
 		const cacheBuster = Date.now();
 		const avatarUrl = `${cdnBaseUrl}/${key}?v=${cacheBuster}`;
 
@@ -206,7 +207,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			.run();
 
 		// Sync avatar to Heartwood user record so it follows the user cross-domain
-		const authBinding = platform?.env?.AUTH;
+		const authBinding = cloudflareEnv.AUTH;
 		if (authBinding) {
 			try {
 				await authBinding.fetch("https://login.grove.place/user/avatar", {
@@ -246,7 +247,7 @@ export const DELETE: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(403, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	const envValidation = validateEnv(platform?.env, ["DB", "IMAGES"]);
+	const envValidation = validateEnv(cloudflareEnv, ["DB", "IMAGES"]);
 	if (!envValidation.valid) {
 		console.error(`[Avatar Delete] ${envValidation.message}`);
 		throwGroveError(503, API_ERRORS.UPLOAD_SERVICE_UNAVAILABLE, "API");
@@ -283,7 +284,7 @@ export const DELETE: RequestHandler = async ({ request, platform, locals }) => {
 			.run();
 
 		// Clear avatar in Heartwood user record
-		const authBinding = platform?.env?.AUTH;
+		const authBinding = cloudflareEnv.AUTH;
 		if (authBinding) {
 			try {
 				await authBinding.fetch("https://login.grove.place/user/avatar", {

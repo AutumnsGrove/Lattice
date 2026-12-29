@@ -27,6 +27,7 @@ function rethrowHttpError(err: unknown): void {
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { createSecretsManager } from "@autumnsgrove/lattice/server/secrets";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * GET /api/tenants/[tenantId]/secrets
@@ -47,18 +48,18 @@ export async function GET({
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
-	if (!platform?.env?.GROVE_KEK) {
+	if (!cloudflareEnv.GROVE_KEK) {
 		throwGroveError(500, API_ERRORS.KEK_NOT_CONFIGURED, "API");
 	}
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, params.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, params.tenantId, locals.user);
 
-		const secrets = await createSecretsManager(platform.env);
+		const secrets = await createSecretsManager(cloudflareEnv);
 		const list = await secrets.listSecrets(tenantId);
 
 		return json({
@@ -98,16 +99,16 @@ export async function PUT({
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
-	if (!platform?.env?.GROVE_KEK) {
+	if (!cloudflareEnv.GROVE_KEK) {
 		throwGroveError(500, API_ERRORS.KEK_NOT_CONFIGURED, "API");
 	}
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, params.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, params.tenantId, locals.user);
 
 		const body = (await request.json()) as { keyName?: string; value?: string };
 
@@ -129,7 +130,7 @@ export async function PUT({
 			throwGroveError(400, API_ERRORS.VALIDATION_FAILED, "API");
 		}
 
-		const secrets = await createSecretsManager(platform.env);
+		const secrets = await createSecretsManager(cloudflareEnv);
 		await secrets.setSecret(tenantId, body.keyName, body.value);
 
 		return json({
@@ -169,16 +170,16 @@ export async function DELETE({
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
-	if (!platform?.env?.GROVE_KEK) {
+	if (!cloudflareEnv.GROVE_KEK) {
 		throwGroveError(500, API_ERRORS.KEK_NOT_CONFIGURED, "API");
 	}
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, params.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, params.tenantId, locals.user);
 
 		const body = (await request.json()) as { keyName?: string };
 
@@ -186,7 +187,7 @@ export async function DELETE({
 			throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 		}
 
-		const secrets = await createSecretsManager(platform.env);
+		const secrets = await createSecretsManager(cloudflareEnv);
 		const deleted = await secrets.deleteSecret(tenantId, body.keyName);
 
 		if (!deleted) {

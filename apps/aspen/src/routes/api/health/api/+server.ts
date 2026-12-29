@@ -1,5 +1,6 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * GET /api/health/api - Durable Objects health check
@@ -20,7 +21,7 @@ export const GET: RequestHandler = async ({ platform }) => {
 	}[] = [];
 
 	// Check TenantDO reachability via service binding
-	const doCheck = await checkDurableObjects(platform?.env?.TENANTS);
+	const doCheck = await checkDurableObjects(cloudflareEnv.TENANTS);
 	checks.push(doCheck);
 
 	const failedChecks = checks.filter((c) => c.status === "fail");

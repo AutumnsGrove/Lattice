@@ -14,6 +14,7 @@ import {
   sendTraceNotification,
 } from "@autumnsgrove/lattice/services";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 interface TraceInput {
   sourcePath: string;
@@ -46,12 +47,12 @@ async function hashIP(ip: string): Promise<string> {
 }
 
 export const POST: RequestHandler = async ({ request, platform }) => {
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not configured");
   }
 
-  const db = platform.env.DB;
-  const kv = platform.env.CACHE;
+  const db = cloudflareEnv.DB;
+  const kv = cloudflareEnv.CACHE;
 
   // Get client IP for rate limiting
   const clientIP = getClientIP(request);
@@ -126,13 +127,13 @@ export const POST: RequestHandler = async ({ request, platform }) => {
       .run();
 
     // Send email notification in background
-    const zephyrApiKey = platform.env.ZEPHYR_API_KEY;
-    const zephyrUrl = platform.env.ZEPHYR_URL;
+    const zephyrApiKey = cloudflareEnv.ZEPHYR_API_KEY;
+    const zephyrUrl = cloudflareEnv.ZEPHYR_URL;
     // The Wayfinder's own address is first in the one list.
     const adminEmail = wayfinderEmails()[0];
 
-    if (zephyrApiKey && adminEmail && platform.context) {
-      platform.context.waitUntil(
+    if (zephyrApiKey && adminEmail ) {
+      waitUntil(
           sendTraceNotification(zephyrUrl, zephyrApiKey, adminEmail, {
             id,
             sourcePath: input.sourcePath,

@@ -16,6 +16,7 @@ import {
 	type GuestbookStyle,
 	type GuestbookWallBacking,
 } from "@autumnsgrove/curios/guestbook";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ConfigRow {
 	enabled: number;
@@ -43,7 +44,7 @@ interface EntryRow {
 }
 
 export const load: PageServerLoad = async ({ platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db) {

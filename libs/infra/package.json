@@ -1,7 +1,7 @@
 {
 	"name": "@autumnsgrove/infra",
 	"version": "0.1.2",
-	"description": "Infrastructure abstraction layer for Grove — the roots run deep, the tree stands anywhere",
+	"description": "Infrastructure abstraction layer for Grove \u2014 the roots run deep, the tree stands anywhere",
 	"author": "AutumnsGrove",
 	"license": "AGPL-3.0-only",
 	"repository": {
@@ -35,6 +35,10 @@
 		},
 		"./vite": {
 			"default": "./src/vite/grove-vite-config.js"
+		},
+		"./testing/cloudflare-workers": {
+			"types": "./src/testing/cloudflare-workers.ts",
+			"default": "./src/testing/cloudflare-workers.ts"
 		}
 	},
 	"files": [

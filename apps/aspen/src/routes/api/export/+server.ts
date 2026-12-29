@@ -8,6 +8,7 @@ import {
 } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getEndpointLimitByKey } from "@autumnsgrove/lattice/platform/threshold/config";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Data Export API
@@ -86,7 +87,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -101,7 +102,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	const requestedTenantId = locals.tenantId;
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, requestedTenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, requestedTenantId, locals.user);
 
 		// Check export size BEFORE rate limit (don't consume quota for oversized exports)
 		// Tenants with >5000 items should contact support for bulk exports
@@ -113,7 +114,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// Parallelize count queries — each has individual error handling
 		const [postCount, mediaCount, pageCount] = await Promise.all([
 			needsPosts
-				? platform.env.DB.prepare("SELECT COUNT(*) as count FROM posts WHERE tenant_id = ?")
+				? cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM posts WHERE tenant_id = ?")
 						.bind(tenantId)
 						.first<{ count: number }>()
 						.catch((err) => {
@@ -122,7 +123,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 						})
 				: Promise.resolve(null),
 			needsMedia
-				? platform.env.DB.prepare(
+				? cloudflareEnv.DB.prepare(
 						"SELECT COUNT(*) as count FROM gallery_images WHERE tenant_id = ?",
 					)
 						.bind(tenantId)
@@ -133,7 +134,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 						})
 				: Promise.resolve(null),
 			needsPages
-				? platform.env.DB.prepare("SELECT COUNT(*) as count FROM pages WHERE tenant_id = ?")
+				? cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM pages WHERE tenant_id = ?")
 						.bind(tenantId)
 						.first<{ count: number }>()
 						.catch((err) => {
@@ -155,7 +156,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// Check rate limit after size validation (so oversized exports don't consume quota)
 		// Uses Threshold SDK from @autumnsgrove/lattice/threshold
-		const threshold = createThreshold(platform?.env, {
+		const threshold = createThreshold(cloudflareEnv, {
 			identifier: locals.user?.id,
 		});
 		let rateLimitResult = {
@@ -220,7 +221,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// Export posts
 		if (exportType === "full" || exportType === "posts") {
-			const posts = await platform.env.DB.prepare(
+			const posts = await cloudflareEnv.DB.prepare(
 				`SELECT id, slug, title, description, markdown_content, tags, status,
                 featured_image, published_at, created_at, updated_at
          FROM posts WHERE tenant_id = ?
@@ -245,7 +246,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// Export pages
 		if (exportType === "full" || exportType === "pages") {
-			const pages = await platform.env.DB.prepare(
+			const pages = await cloudflareEnv.DB.prepare(
 				`SELECT id, slug, title, description, markdown_content, type, created_at, updated_at
          FROM pages WHERE tenant_id = ?
          ORDER BY nav_order ASC`,
@@ -266,7 +267,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// Export media (metadata only - actual files available via URLs)
 		if (exportType === "full" || exportType === "media") {
-			const media = await platform.env.DB.prepare(
+			const media = await cloudflareEnv.DB.prepare(
 				`SELECT id, r2_key, parsed_slug, custom_title, alt_text, file_size, cdn_url, created_at
          FROM gallery_images WHERE tenant_id = ?
          ORDER BY created_at DESC`,
@@ -286,7 +287,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// Audit log: data export
 		try {
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`INSERT INTO audit_log (id, tenant_id, category, action, details, user_email, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			)

@@ -28,6 +28,7 @@ declare global {
 
     interface Platform {
       env?: {
+        [key: string]: unknown;
         /** GroveAuth Service Binding (Heartwood) */
         AUTH: Fetcher;
         /** GroveAuth API base URL */
@@ -36,6 +37,14 @@ declare global {
       context?: {
         waitUntil(promise: Promise<unknown>): void;
       };
+    }
+  }
+
+  // `cloudflare:workers` exports `env: Cloudflare.Env`; adapter-cloudflare 10
+  // no longer populates event.platform, so server code reads that instead.
+  namespace Cloudflare {
+    interface Env extends NonNullable<App.Platform["env"]> {
+      PULSE_COLLECTOR: Fetcher;
     }
   }
 }

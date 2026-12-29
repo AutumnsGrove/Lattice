@@ -35,6 +35,7 @@ import { createLumenModelSlot } from "@autumnsgrove/lyra-lumen/lumen";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** The columns this route reads from `timeline_curio_config`. */
 interface ConfigRow {
@@ -52,8 +53,8 @@ interface ConfigRow {
 }
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.DB;
-	const curioDb = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.DB;
+	const curioDb = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "timeline-generate");
 	const user = locals.user;
 
@@ -90,7 +91,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit generation
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -131,7 +132,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	// Get tokens using SecretsManager
 	const env = {
 		DB: db,
-		GROVE_KEK: platform?.env?.GROVE_KEK,
+		GROVE_KEK: cloudflareEnv.GROVE_KEK,
 	};
 
 	const githubResult = await getTimelineToken(env, tenantId, TIMELINE_SECRET_KEYS.GITHUB_TOKEN);
@@ -153,7 +154,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	if (!githubToken) {
 		console.error(
-			`[Timeline Generate] GitHub token not found. Source attempted: ${githubResult.source}. GROVE_KEK present: ${!!platform?.env?.GROVE_KEK}`,
+			`[Timeline Generate] GitHub token not found. Source attempted: ${githubResult.source}. GROVE_KEK present: ${!!cloudflareEnv.GROVE_KEK}`,
 		);
 		return json(
 			{
@@ -162,7 +163,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				message: "GitHub token could not be retrieved. Check that it's saved in Timeline settings.",
 				debug: {
 					secretSource: githubResult.source,
-					kekConfigured: !!platform?.env?.GROVE_KEK,
+					kekConfigured: !!cloudflareEnv.GROVE_KEK,
 				},
 			},
 			{ status: 400 },
@@ -171,7 +172,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	if (!openrouterKey) {
 		console.error(
-			`[Timeline Generate] No AI key found. GROVE_KEK present: ${!!platform?.env?.GROVE_KEK}`,
+			`[Timeline Generate] No AI key found. GROVE_KEK present: ${!!cloudflareEnv.GROVE_KEK}`,
 		);
 		return json(
 			{
@@ -180,7 +181,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				message: MISSING_AI_KEY_MESSAGE,
 				debug: {
 					secretSource: openrouter?.source ?? "none",
-					kekConfigured: !!platform?.env?.GROVE_KEK,
+					kekConfigured: !!cloudflareEnv.GROVE_KEK,
 				},
 			},
 			{ status: 400 },
@@ -191,8 +192,8 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	// `/inference` contract — which this deployment reaches through a service
 	// binding. A missing binding or key is a deployment fault, said plainly rather
 	// than surfacing as a model error three turns in.
-	const lumen = platform?.env?.LUMEN;
-	const lumenKey = platform?.env?.LUMEN_API_KEY;
+	const lumen = cloudflareEnv.LUMEN;
+	const lumenKey = cloudflareEnv.LUMEN_API_KEY;
 	if (!lumen || !lumenKey) {
 		throwGroveError(500, API_ERRORS.AI_SERVICE_NOT_CONFIGURED, "API");
 	}

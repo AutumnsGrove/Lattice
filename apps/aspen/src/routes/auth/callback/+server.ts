@@ -36,6 +36,7 @@ import {
 	buildErrorParams,
 } from "@autumnsgrove/lattice/auth/errors";
 import { sanitizeReturnTo } from "@autumnsgrove/lattice/utils/grove-url";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // Handler
@@ -43,7 +44,7 @@ import { sanitizeReturnTo } from "@autumnsgrove/lattice/utils/grove-url";
 
 export const GET: RequestHandler = async ({ url, cookies, platform, request }) => {
 	// Rate limiting
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 	if (threshold) {
 		const clientIp = getClientIP(request);
 		const limitConfig = getEndpointLimitByKey("auth/callback");

@@ -14,6 +14,7 @@ import {
 	MAX_GALLERY_TAGS_PER_TENANT,
 } from "@autumnsgrove/curios/gallery";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface TagRow {
 	id: string;
@@ -26,7 +27,7 @@ interface TagRow {
 
 // GET - List all tags
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db) {
@@ -62,7 +63,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 
 // POST - Create a new tag
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	if (!db) {
@@ -129,7 +130,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 // DELETE - Delete a tag
 export const DELETE: RequestHandler = async ({ url, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	if (!db) {
@@ -171,7 +172,7 @@ export const DELETE: RequestHandler = async ({ url, platform, locals }) => {
 
 // PATCH - Update a tag
 export const PATCH: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-tags");
 
 	if (!db) {

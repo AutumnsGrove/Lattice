@@ -12,6 +12,7 @@
  */
 
 import type { FeatureFlagsEnv, GreenhouseTenant, GreenhouseTenantRow } from "./types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // CONSTANTS
@@ -37,7 +38,7 @@ const GREENHOUSE_CACHE_PREFIX = "greenhouse:";
  *
  * @example
  * ```typescript
- * const inGreenhouse = await isInGreenhouse(locals.tenant.id, platform.env);
+ * const inGreenhouse = await isInGreenhouse(locals.tenant.id, cloudflareEnv);
  * if (inGreenhouse) {
  *   // Show experimental features
  * }

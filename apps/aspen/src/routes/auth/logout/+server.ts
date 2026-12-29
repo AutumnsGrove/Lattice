@@ -13,6 +13,7 @@
 import { redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { AUTH_HUB_URL } from "@autumnsgrove/lattice/platform/config/auth";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // GET → 302 to home: graceful fallback for bookmarks, stale links, etc.
 // Does NOT perform logout — that requires POST to prevent CSRF.
@@ -33,9 +34,9 @@ export const POST: RequestHandler = async ({ url, cookies, platform }) => {
 
 	// Revoke SessionDO session via service binding (if available)
 	const groveSession = cookies.get("grove_session");
-	if (groveSession && platform?.env?.AUTH) {
+	if (groveSession && cloudflareEnv.AUTH) {
 		try {
-			await platform.env.AUTH.fetch(`${AUTH_HUB_URL}/session/revoke`, {
+			await cloudflareEnv.AUTH.fetch(`${AUTH_HUB_URL}/session/revoke`, {
 				method: "POST",
 				headers: { Cookie: `grove_session=${groveSession}` },
 			});

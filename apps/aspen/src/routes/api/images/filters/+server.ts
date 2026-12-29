@@ -2,6 +2,7 @@ import { json, error } from "@sveltejs/kit";
 import { parseImageFilename } from "@autumnsgrove/curios/gallery";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface R2ListResult {
 	objects: Array<{ key: string }>;
@@ -35,7 +36,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		throwGroveError(403, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	if (!platform?.env?.IMAGES) {
+	if (!cloudflareEnv.IMAGES) {
 		throwGroveError(500, API_ERRORS.R2_NOT_CONFIGURED, "API");
 	}
 
@@ -66,7 +67,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 				break;
 			}
 
-			const listResult: R2ListResult = await platform.env.IMAGES.list({
+			const listResult: R2ListResult = await cloudflareEnv.IMAGES.list({
 				prefix: tenantPrefix,
 				cursor: cursor,
 				limit: 500,
@@ -101,8 +102,8 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 	// SECURITY: Filter by tenant_id to prevent cross-tenant tag leakage (S2-F1)
 	let tags: TagRecord[] = [];
 	try {
-		if (platform?.env?.DB) {
-			const tagResults = await platform.env.DB.prepare(
+		if (cloudflareEnv.DB) {
+			const tagResults = await cloudflareEnv.DB.prepare(
 				"SELECT slug, name, color FROM gallery_tags WHERE tenant_id = ? ORDER BY name ASC",
 			)
 				.bind(locals.tenantId)
@@ -121,8 +122,8 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 	// SECURITY: Filter by tenant_id to prevent cross-tenant collection leakage (S2-F1)
 	let collections: CollectionRecord[] = [];
 	try {
-		if (platform?.env?.DB) {
-			const collectionResults = await platform.env.DB.prepare(
+		if (cloudflareEnv.DB) {
+			const collectionResults = await cloudflareEnv.DB.prepare(
 				"SELECT slug, name, description FROM gallery_collections WHERE tenant_id = ? ORDER BY display_order ASC, name ASC",
 			)
 				.bind(locals.tenantId)

@@ -10,6 +10,7 @@ import type { FeatureFlagSummary } from "@autumnsgrove/lattice/platform/feature-
 import { parseFormData } from "@autumnsgrove/lattice/server";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // ── Schemas ──────────────────────────────────────────────────────────
 
@@ -30,7 +31,7 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 		throw redirect(302, "/arbor");
 	}
 
-	const env = platform?.env;
+	const env = cloudflareEnv;
 	if (!env?.DB || !env?.CACHE_KV) {
 		return {
 			enrolledCount: 0,
@@ -60,7 +61,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -87,7 +88,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -114,7 +115,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}

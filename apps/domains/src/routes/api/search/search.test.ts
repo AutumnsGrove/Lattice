@@ -1,3 +1,4 @@
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 // Mock @sveltejs/kit
@@ -83,7 +84,7 @@ function makeEvent(
 				is_admin: true,
 			},
 		},
-		platform: { env: { ...defaultEnv, ...options.env } },
+		platform: { env: resetCloudflareEnv({ ...defaultEnv, ...options.env }) },
 	} as any;
 }
 

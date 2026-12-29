@@ -5,6 +5,7 @@ import matter from "@11ty/gray-matter";
 import type { PageServerLoad } from "./$types.js";
 import { isBetaDeployment } from "#lib/server/beta.js";
 import { readAiKeySource } from "#lib/server/ai-key.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PostRecord {
 	slug: string;
@@ -38,23 +39,23 @@ export const load: PageServerLoad = async ({ params, platform, locals, url }) =>
 	}
 
 	// Try D1 first using TenantDb for proper tenant scoping
-	if (platform?.env?.DB) {
+	if (cloudflareEnv.DB) {
 		try {
-			const tenantDb = getTenantDb(platform.env.DB, {
+			const tenantDb = getTenantDb(cloudflareEnv.DB, {
 				tenantId: locals.tenantId,
 			});
 
 			const post = await tenantDb.queryOne<PostRecord>("posts", "slug = ?", [slug]);
 
 			if (post) {
-				const curios = await loadCurioStatus(platform.env.DB, locals.tenantId);
+				const curios = await loadCurioStatus(cloudflareEnv.DB, locals.tenantId);
 				return {
 					source: "d1",
 					// The fire is available on an existing post for the same reason it is
 					// on a new one: the writer may be stuck on the words they already have.
 					// Presence, never the key.
 					firesideEnabled: isBetaDeployment(locals, url),
-					firesideHasKey: (await readAiKeySource(platform.env, locals.tenantId)) !== undefined,
+					firesideHasKey: (await readAiKeySource(cloudflareEnv, locals.tenantId)) !== undefined,
 					post: {
 						...post,
 						tags: post.tags ? JSON.parse(post.tags as string) : [],

@@ -12,7 +12,7 @@
  * import { createDb } from "@autumnsgrove/lattice/db";
  *
  * const amber = createAmberClient({
- *   db: createDb(platform.env.DB),
+ *   db: createDb(cloudflareEnv.DB),
  *   storage: groveStorage,
  * });
  *
@@ -41,6 +41,7 @@
 
 import type { AmberClientConfig } from "./types.js";
 import { AmberClient } from "./client.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // ─── Factory Function ─────────────────────────────────────────────
 

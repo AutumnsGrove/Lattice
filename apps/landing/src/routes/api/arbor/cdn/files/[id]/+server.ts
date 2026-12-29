@@ -5,6 +5,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { storage, StorageError } from "@autumnsgrove/lattice/services";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const DELETE: RequestHandler = async ({ params, locals, platform }) => {
   if (!locals.user) {
@@ -17,7 +18,7 @@ export const DELETE: RequestHandler = async ({ params, locals, platform }) => {
     throw error(500, "Platform not available");
   }
 
-  const { DB, CDN_BUCKET } = platform.env;
+  const { DB, CDN_BUCKET } = cloudflareEnv;
 
   try {
     await storage.deleteFile(CDN_BUCKET, DB, params.id);
@@ -47,7 +48,7 @@ export const PATCH: RequestHandler = async ({
     throw error(500, "Platform not available");
   }
 
-  const { DB, CDN_URL } = platform.env;
+  const { DB, CDN_URL } = cloudflareEnv;
   const body = (await request.json()) as { alt_text?: unknown };
   const { alt_text } = body;
 

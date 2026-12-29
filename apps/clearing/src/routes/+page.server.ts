@@ -8,10 +8,11 @@ import type { StatusPageData } from "#lib/types/status.js";
 import { getStatusPageData } from "#lib/server/status.js";
 import { getBackupStatus, getMockBackupStatus, type BackupStatus } from "#lib/server/backups.js";
 import { loadChannelMessages } from "@autumnsgrove/lattice/services";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ platform }) => {
 	// In development without D1, return mock data
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		console.warn("[status] D1 database binding not available, using mock data");
 		return {
 			...getMockData(),
@@ -24,16 +25,16 @@ export const load: PageServerLoad = async ({ platform }) => {
 	try {
 		// Load status data and messages in parallel
 		const [data, messages] = await Promise.all([
-			getStatusPageData(platform.env.DB),
-			loadChannelMessages(platform.env.DB, "clearing").catch(() => []),
+			getStatusPageData(cloudflareEnv.DB),
+			loadChannelMessages(cloudflareEnv.DB, "clearing").catch(() => []),
 		]);
 
 		// Fetch backup status (separate try/catch so status page still works if backups fail)
 		// Uses 6-hour cache to avoid D1 reads on every page load
 		let backupStatus: BackupStatus;
 		try {
-			if (platform.env.BACKUPS_DB) {
-				backupStatus = await getBackupStatus(platform.env.BACKUPS_DB, platform.caches);
+			if (cloudflareEnv.BACKUPS_DB) {
+				backupStatus = await getBackupStatus(cloudflareEnv.BACKUPS_DB, caches as unknown as Parameters<typeof getBackupStatus>[1]);
 			} else {
 				backupStatus = getMockBackupStatus();
 			}

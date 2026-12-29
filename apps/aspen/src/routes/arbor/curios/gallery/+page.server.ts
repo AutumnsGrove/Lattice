@@ -12,6 +12,7 @@ import {
 import { z } from "zod";
 import { parseFormData, zCheckbox } from "@autumnsgrove/lattice/server/utils/form-data";
 import { requireTenantOwner } from "#lib/server/tenant-access.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // ─── Zod schema for gallery config form (Rootwork Phase 3) ──────────
 const GalleryConfigSchema = z.object({
@@ -60,7 +61,7 @@ interface StatsRow {
 }
 
 export const load: PageServerLoad = async ({ platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db || !tenantId) {
@@ -194,7 +195,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const db = platform?.env?.CURIO_DB;
+		const db = cloudflareEnv.CURIO_DB;
 		const tenantId = locals.tenantId;
 
 		if (!db || !tenantId) {

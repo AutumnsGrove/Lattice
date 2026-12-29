@@ -1,5 +1,6 @@
 import type { PageServerLoad } from "./$types";
 import { listSearchJobs, getSearchJob, now } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface WorkerJob {
   job_id: string;
@@ -23,13 +24,13 @@ interface WorkerListResponse {
 }
 
 export const load: PageServerLoad = async ({ platform }) => {
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     return { jobs: [], total: 0, syncResult: null };
   }
 
   // Auto-sync from worker on page load
   let syncResult: { synced: number; updated: number } | null = null;
-  const workerUrl = platform.env.DOMAIN_WORKER_URL;
+  const workerUrl = cloudflareEnv.DOMAIN_WORKER_URL;
 
   if (workerUrl) {
     try {
@@ -46,13 +47,13 @@ export const load: PageServerLoad = async ({ platform }) => {
 
         for (const workerJob of data.jobs) {
           const localJob = await getSearchJob(
-            platform.env.DB,
+            cloudflareEnv.DB,
             workerJob.job_id,
           );
 
           if (!localJob) {
             // Insert missing job
-            await platform.env.DB.prepare(
+            await cloudflareEnv.DB.prepare(
               `INSERT INTO domain_search_jobs
 							 (id, client_id, client_email, business_name, tld_preferences, vibe, status, batch_num, domains_checked, good_results, input_tokens, output_tokens, created_at, updated_at)
 							 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -87,7 +88,7 @@ export const load: PageServerLoad = async ({ platform }) => {
             if (needsUpdate) {
               if (isComplete && !localJob.completed_at) {
                 // Set completed_at and calculate duration
-                await platform.env.DB.prepare(
+                await cloudflareEnv.DB.prepare(
                   `UPDATE domain_search_jobs
                    SET status = ?, batch_num = ?, domains_checked = ?, good_results = ?, input_tokens = ?, output_tokens = ?,
                        completed_at = ?, duration_seconds = CAST((julianday(?) - julianday(created_at)) * 86400 AS INTEGER), updated_at = ?
@@ -107,7 +108,7 @@ export const load: PageServerLoad = async ({ platform }) => {
                   )
                   .run();
               } else {
-                await platform.env.DB.prepare(
+                await cloudflareEnv.DB.prepare(
                   `UPDATE domain_search_jobs
                    SET status = ?, batch_num = ?, domains_checked = ?, good_results = ?, input_tokens = ?, output_tokens = ?, updated_at = ?
                    WHERE id = ?`,
@@ -139,7 +140,7 @@ export const load: PageServerLoad = async ({ platform }) => {
     }
   }
 
-  const { jobs, total } = await listSearchJobs(platform.env.DB, { limit: 50 });
+  const { jobs, total } = await listSearchJobs(cloudflareEnv.DB, { limit: 50 });
 
   return { jobs, total, syncResult };
 };

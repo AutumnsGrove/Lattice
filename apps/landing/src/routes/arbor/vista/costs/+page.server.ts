@@ -7,11 +7,12 @@ import {
 	getCostMetrics,
 	PRICING_LAST_VERIFIED,
 } from "@autumnsgrove/lattice/monitoring/observability";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ parent, platform }) => {
 	await parent();
 
-	const db = platform?.env?.OBS_DB;
+	const db = cloudflareEnv.OBS_DB;
 
 	if (!db) {
 		return { costs: [], pricingLastVerified: PRICING_LAST_VERIFIED, dbAvailable: false };

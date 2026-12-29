@@ -7,6 +7,7 @@ import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factor
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PageInput {
 	title?: string;
@@ -27,7 +28,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -36,7 +37,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit content creation to prevent spam
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -52,7 +53,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	try {
 		// Verify the authenticated user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user, {
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user, {
 			isInternalService: locals.isInternalService,
 		});
 
@@ -106,7 +107,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		}
 
 		// Use TenantDb for automatic tenant isolation
-		const tenantDb = getTenantDb(platform.env.DB, {
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId,
 		});
 

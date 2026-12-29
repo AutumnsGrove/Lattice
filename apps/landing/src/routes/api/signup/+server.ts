@@ -1,6 +1,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { sanitizeRef } from "#lib/server/ref-tracking.js";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 /**
  * Start the onboarding sequence via the OnboardingAgent service binding.
@@ -19,7 +20,7 @@ function startOnboardingAgent(
 }
 
 export const POST: RequestHandler = async ({ request, platform }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		return json({ error: "Service temporarily unavailable" }, { status: 503 });
 	}
 
@@ -50,7 +51,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 
 	try {
 		// Check if already signed up
-		const existing = await platform.env.DB.prepare(
+		const existing = await cloudflareEnv.DB.prepare(
 			"SELECT id, unsubscribed_at FROM email_signups WHERE email = ?",
 		)
 			.bind(normalizedEmail)
@@ -59,16 +60,16 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		if (existing) {
 			if (existing.unsubscribed_at) {
 				// Re-subscribe
-				await platform.env.DB.prepare(
+				await cloudflareEnv.DB.prepare(
 					'UPDATE email_signups SET unsubscribed_at = NULL, created_at = datetime("now") WHERE id = ?',
 				)
 					.bind(existing.id)
 					.run();
 
 				// Start onboarding sequence via agent (idempotent — safe to call again)
-				if (platform.env.ONBOARDING) {
-					platform.context.waitUntil(
-						startOnboardingAgent(platform.env.ONBOARDING, normalizedEmail, "wanderer"),
+				if (cloudflareEnv.ONBOARDING) {
+					waitUntil(
+						startOnboardingAgent(cloudflareEnv.ONBOARDING, normalizedEmail, "wanderer"),
 					);
 				}
 
@@ -80,16 +81,16 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		// Insert new signup with welcome_email_sent flag. `source` records where the
 		// signup came from: the card's ref when we have one, otherwise the page
 		// that has always been the default.
-		await platform.env.DB.prepare(
+		await cloudflareEnv.DB.prepare(
 			"INSERT INTO email_signups (email, welcome_email_sent, source) VALUES (?, 1, ?)",
 		)
 			.bind(normalizedEmail, ref ?? "landing")
 			.run();
 
 		// Start onboarding sequence via agent
-		if (platform.env.ONBOARDING) {
-			platform.context.waitUntil(
-				startOnboardingAgent(platform.env.ONBOARDING, normalizedEmail, "wanderer"),
+		if (cloudflareEnv.ONBOARDING) {
+			waitUntil(
+				startOnboardingAgent(cloudflareEnv.ONBOARDING, normalizedEmail, "wanderer"),
 			);
 		}
 

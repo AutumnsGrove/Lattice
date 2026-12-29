@@ -9,7 +9,7 @@
  * ```ts
  * import { createDb, scopedDb } from '@autumnsgrove/lattice/db';
  *
- * const db = createDb(platform.env.DB);
+ * const db = createDb(cloudflareEnv.DB);
  * const tenant = scopedDb(db, locals.tenantId);
  *
  * const post = await tenant.posts.findBySlug('hello-world');
@@ -21,6 +21,7 @@
 import { eq, and, or, desc, asc, isNull } from "drizzle-orm";
 import { posts, pages, media, blazeDefinitions } from "./schema/engine.js";
 import type { EngineDb } from "./client.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Creates a tenant-scoped query context for Drizzle.

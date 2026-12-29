@@ -3,6 +3,7 @@ import type { RequestHandler } from "./$types";
 import { parseImageFilename } from "@autumnsgrove/curios/gallery";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Tag associated with an image */
 interface ImageTag {
@@ -49,17 +50,17 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	}
 
 	// Check for R2 binding
-	if (!platform?.env?.IMAGES) {
+	if (!cloudflareEnv.IMAGES) {
 		throwGroveError(500, API_ERRORS.R2_NOT_CONFIGURED, "API");
 	}
 
 	// Check for database
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 		const requestedPrefix = url.searchParams.get("prefix") || "";
 		const cursor = url.searchParams.get("cursor") || undefined;
 		const limit = parseInt(url.searchParams.get("limit") || "50", 10);
@@ -76,7 +77,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 		const prefix = tenantPrefix + requestedPrefix;
 
 		// List objects from R2
-		const listResult = await platform.env.IMAGES.list({
+		const listResult = await cloudflareEnv.IMAGES.list({
 			prefix: prefix,
 			cursor: cursor,
 			limit: Math.min(limit, 100), // Cap at 100
@@ -84,7 +85,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 
 		// Build CDN URL - uses environment variable for flexibility
 		// Defaults to production CDN if not configured (matches upload endpoint)
-		const cdnBaseUrl = (platform?.env?.CDN_BASE_URL as string) || "https://cdn.grove.place";
+		const cdnBaseUrl = (cloudflareEnv.CDN_BASE_URL as string) || "https://cdn.grove.place";
 
 		// Transform and parse filenames
 		let images: ImageWithMetadata[] = listResult.objects.map((obj) => {
@@ -112,7 +113,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 		// Join with D1 metadata if available
 		// NOTE: Isolated in its own try/catch - if D1 fails, we still return R2 images
 		// See AGENT.md for the isolated query pattern rationale.
-		if (platform?.env?.DB && images.length > 0) {
+		if (cloudflareEnv.DB && images.length > 0) {
 			try {
 				const r2Keys = images.map((img) => img.key);
 
@@ -136,7 +137,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
           `;
 
 					// SECURITY: Include tenant_id in bind params for defense-in-depth (S2-F3)
-					const metadata = await platform.env.DB.prepare(metadataQuery)
+					const metadata = await cloudflareEnv.DB.prepare(metadataQuery)
 						.bind(...r2Keys, tenantId)
 						.all();
 

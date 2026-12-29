@@ -21,6 +21,7 @@ import {
 	createPulseErrorHook,
 } from "@autumnsgrove/lattice/pulse";
 import { configureWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 interface SessionRow {
 	id: string;
@@ -36,7 +37,7 @@ interface UserRow {
 
 const landingHandle: Handle = async ({ event, resolve }) => {
 	// Seed the one Wayfinder list from this deployment's bindings.
-	configureWayfinder(event.platform?.env as { WAYFINDER_EMAILS?: string } | undefined);
+	configureWayfinder(cloudflareEnv as { WAYFINDER_EMAILS?: string } | undefined);
 
 	// Initialize user as null
 	event.locals.user = null;
@@ -49,7 +50,7 @@ const landingHandle: Handle = async ({ event, resolve }) => {
 	}
 
 	// Skip DB access for prerendered routes
-	// (adapter-cloudflare throws when accessing platform.env during prerendering)
+	// (adapter-cloudflare throws when accessing cloudflareEnv during prerendering)
 	const routeId = event.route.id;
 	const isPrerenderedRoute =
 		routeId === "/knowledge" ||
@@ -60,8 +61,8 @@ const landingHandle: Handle = async ({ event, resolve }) => {
 	}
 
 	// Create a D1 session for consistent reads within this request
-	if (event.platform?.env?.DB) {
-		event.locals.dbSession = event.platform.env.DB.withSession();
+	if (cloudflareEnv.DB) {
+		event.locals.dbSession = cloudflareEnv.DB.withSession();
 	}
 
 	const cookieHeader = event.request.headers.get("cookie");
@@ -72,15 +73,15 @@ const landingHandle: Handle = async ({ event, resolve }) => {
 	// Try grove_session cookie first, also check Better Auth session cookies (OAuth flow)
 	const sessionCookie = extractSessionCookie(cookieHeader);
 
-	if (sessionCookie && event.platform?.env?.AUTH) {
+	if (sessionCookie && cloudflareEnv.AUTH) {
 		try {
 			// Pass full cookie header so GroveAuth can find whichever session cookie exists
 			const response = await validateGroveSession(
-				event.platform.env.AUTH,
+				cloudflareEnv.AUTH,
 				event.request,
 				sessionCookie,
 				cookieHeader || "",
-				event.platform?.context?.waitUntil?.bind(event.platform.context),
+				waitUntil,
 			);
 
 			if (response?.ok) {

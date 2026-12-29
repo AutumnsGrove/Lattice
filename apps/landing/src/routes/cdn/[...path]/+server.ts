@@ -3,6 +3,7 @@
 import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { storage } from "@autumnsgrove/lattice/services";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Validate and return the appropriate CORS origin.
@@ -28,7 +29,7 @@ export const GET: RequestHandler = async ({ params, platform, request }) => {
     throw error(500, "Platform not available");
   }
 
-  const { CDN_BUCKET } = platform.env;
+  const { CDN_BUCKET } = cloudflareEnv;
   const key = params.path;
 
   if (!key) {

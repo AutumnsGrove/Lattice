@@ -16,14 +16,15 @@ import { redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
 import { resolveOnboarding, upsertOnboarding } from "../callback/auth-callback-service";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ url, cookies, platform }) => {
-	const demoSecret = platform?.env?.DEMO_MODE_SECRET;
+	const demoSecret = cloudflareEnv.DEMO_MODE_SECRET;
 	if (!demoSecret || url.searchParams.get("demo") !== demoSecret) {
 		return new Response("Not found", { status: 404 });
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	if (!rawDb) {
 		return new Response("Database not available", { status: 503 });
 	}

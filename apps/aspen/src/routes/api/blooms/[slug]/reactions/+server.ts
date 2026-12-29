@@ -1,15 +1,15 @@
 import { json, error, type RequestHandler } from "@sveltejs/kit";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Helper to get PostMetaDO stub for a post
  */
 function getPostMetaStub(
-	platform: App.Platform,
 	tenantId: string,
 	slug: string,
 ): DurableObjectStub {
-	const postMeta = platform.env.POST_META;
+	const postMeta = cloudflareEnv.POST_META;
 	if (!postMeta) {
 		throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 	}
@@ -25,7 +25,7 @@ function getPostMetaStub(
  * Returns likes and bookmarks count.
  */
 export const GET: RequestHandler = async ({ params, platform, locals }) => {
-	if (!platform?.env?.POST_META) {
+	if (!cloudflareEnv.POST_META) {
 		throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 	}
 
@@ -39,7 +39,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	}
 
 	try {
-		const stub = getPostMetaStub(platform, locals.tenantId, slug);
+		const stub = getPostMetaStub(locals.tenantId, slug);
 
 		// Initialize DO if needed (first access)
 		await stub.fetch("https://post.internal/meta/init", {
@@ -70,7 +70,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
  * Body: { type: "like" | "bookmark" }
  */
 export const POST: RequestHandler = async ({ params, request, platform, locals }) => {
-	if (!platform?.env?.POST_META) {
+	if (!cloudflareEnv.POST_META) {
 		throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 	}
 
@@ -90,7 +90,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 			throwGroveError(400, API_ERRORS.VALIDATION_FAILED, "API");
 		}
 
-		const stub = getPostMetaStub(platform, locals.tenantId, slug);
+		const stub = getPostMetaStub(locals.tenantId, slug);
 
 		// Initialize DO if needed
 		await stub.fetch("https://post.internal/meta/init", {
@@ -130,7 +130,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
  * Body: { type: "like" | "bookmark" }
  */
 export const DELETE: RequestHandler = async ({ params, request, platform, locals }) => {
-	if (!platform?.env?.POST_META) {
+	if (!cloudflareEnv.POST_META) {
 		throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 	}
 
@@ -150,7 +150,7 @@ export const DELETE: RequestHandler = async ({ params, request, platform, locals
 			throwGroveError(400, API_ERRORS.VALIDATION_FAILED, "API");
 		}
 
-		const stub = getPostMetaStub(platform, locals.tenantId, slug);
+		const stub = getPostMetaStub(locals.tenantId, slug);
 
 		// Remove reaction
 		const response = await stub.fetch("https://post.internal/reactions", {

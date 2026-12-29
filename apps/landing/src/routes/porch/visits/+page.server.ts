@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Visit {
 	id: string;
@@ -20,9 +21,9 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 
 	let visits: Visit[] = [];
 
-	if (platform?.env?.DB) {
+	if (cloudflareEnv.DB) {
 		try {
-			const result = await platform.env.DB.prepare(
+			const result = await cloudflareEnv.DB.prepare(
 				`SELECT id, visit_number, category, subject, status, created_at, updated_at
 				 FROM porch_visits
 				 WHERE user_id = ?

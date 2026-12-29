@@ -61,6 +61,7 @@ import {
 	buildScribeDraftPrompt,
 	parseScribeDraftResponse,
 } from "./prompts/scribe-draft.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // LUMEN CLIENT
@@ -688,9 +689,9 @@ function extractUserContent(messages: LumenMessage[]): string {
  * // In a SvelteKit endpoint
  * export async function POST({ request, platform, locals }) {
  *   const lumen = createLumenClient({
- *     openrouterApiKey: platform.env.OPENROUTER_API_KEY,
- *     ai: platform.env.AI,
- *     db: platform.env.DB,
+ *     openrouterApiKey: cloudflareEnv.OPENROUTER_API_KEY,
+ *     ai: cloudflareEnv.AI,
+ *     db: cloudflareEnv.DB,
  *   });
  *
  *   const response = await lumen.run({

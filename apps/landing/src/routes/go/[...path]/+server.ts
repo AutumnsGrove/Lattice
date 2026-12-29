@@ -14,6 +14,7 @@
  */
 import { redirect, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({
   locals,
@@ -29,13 +30,13 @@ export const GET: RequestHandler = async ({
   }
 
   // 2. Ensure DB is available
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(503, "Service temporarily unavailable");
   }
 
   try {
     // 3. Look up user's tenant by email (case-insensitive)
-    const tenant = await platform.env.DB.prepare(
+    const tenant = await cloudflareEnv.DB.prepare(
       "SELECT subdomain FROM tenants WHERE LOWER(email) = LOWER(?) LIMIT 1",
     )
       .bind(locals.user.email)

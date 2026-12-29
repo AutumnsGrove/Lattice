@@ -13,6 +13,7 @@ import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface BackfillRow {
 	id: string;
@@ -27,7 +28,7 @@ interface BackfillRow {
  * its only caller is the Arbor image panel, which processes each one client-side.
  */
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-backfill");
 
 	if (!db || !tenantId) {
@@ -35,7 +36,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	}
 
 	const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "50"), 200);
-	const cdnBaseUrl = (platform?.env?.CDN_BASE_URL as string) || "https://cdn.grove.place";
+	const cdnBaseUrl = (cloudflareEnv.CDN_BASE_URL as string) || "https://cdn.grove.place";
 
 	const result = await db
 		.prepare(
@@ -83,8 +84,8 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
  *   - height (string → int) — original image height
  */
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
-	const images = platform?.env?.IMAGES as R2Bucket | undefined;
+	const db = cloudflareEnv.CURIO_DB;
+	const images = cloudflareEnv.IMAGES as R2Bucket | undefined;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-backfill");
 
 	if (!db || !tenantId) {
@@ -116,7 +117,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API");
 	}
 
-	const cdnBaseUrl = (platform?.env?.CDN_BASE_URL as string) || "https://cdn.grove.place";
+	const cdnBaseUrl = (cloudflareEnv.CDN_BASE_URL as string) || "https://cdn.grove.place";
 	let thumbnailR2Key: string | null = null;
 
 	// Upload thumbnail to R2

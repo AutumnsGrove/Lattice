@@ -35,7 +35,12 @@ export default defineConfig({
 				// `$lib` is a SvelteKit alias, normally supplied by the SvelteKit Vite
 				// plugin. The unit project does not load that plugin (it only needs to
 				// compile TS), so the alias is spelled out here instead.
-				resolve: { alias: { $lib: path.resolve(root, "src/lib") } },
+				resolve: {
+					alias: {
+						$lib: path.resolve(root, "src/lib"),
+						"cloudflare:workers": path.resolve(root, "../../libs/infra/src/testing/cloudflare-workers.ts"),
+					},
+				},
 				test: {
 					name: "unit",
 					environment: "node",

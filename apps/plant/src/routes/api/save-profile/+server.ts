@@ -11,6 +11,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
 import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const USERNAME_REGEX = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
@@ -74,7 +75,7 @@ export const POST: RequestHandler = async ({ request, cookies, platform, url }) 
 		);
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		logPlantError(PLANT_ERRORS.DB_UNAVAILABLE, { path: "/api/save-profile" });
 		return json({ error: "Service temporarily unavailable" }, { status: 503 });

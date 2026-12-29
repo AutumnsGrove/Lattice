@@ -6,6 +6,7 @@ import {
 } from "@autumnsgrove/lattice/server/services/subscriptions";
 import { requireTenantOwner } from "#lib/server/tenant-access.js";
 import type { Actions, PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Deliberately loose: one @, something either side, a dot in the domain. */
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,7 +31,7 @@ interface SubscriberRow {
 }
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, ARBOR_ERRORS.DB_NOT_AVAILABLE, "Arbor");
 	}
 
@@ -41,9 +42,9 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 
 	try {
 		// SECURITY: scoped by target_tenant_id — an author sees their own readers.
-		const replyTo = await getReplyToAddress(platform.env.DB, tenantId);
+		const replyTo = await getReplyToAddress(cloudflareEnv.DB, tenantId);
 
-		const { results } = await platform.env.DB.prepare(
+		const { results } = await cloudflareEnv.DB.prepare(
 			`SELECT email, created_at, timezone, preferred_hour
 			 FROM subscriptions
 			 WHERE target_tenant_id = ?
@@ -81,7 +82,7 @@ export const actions: Actions = {
 			return fail(access.status, { replyToError: access.error.userMessage });
 		}
 
-		if (!platform?.env?.DB) return fail(503, { replyToError: "Database unavailable" });
+		if (!cloudflareEnv.DB) return fail(503, { replyToError: "Database unavailable" });
 
 		const tenantId = locals.tenantId;
 		if (!tenantId) return fail(400, { replyToError: "No grove in context" });
@@ -96,7 +97,7 @@ export const actions: Actions = {
 			});
 		}
 
-		await setReplyToAddress(platform.env.DB, tenantId, raw || null);
+		await setReplyToAddress(cloudflareEnv.DB, tenantId, raw || null);
 
 		return {
 			replyToSaved: raw

@@ -8,6 +8,7 @@
 import { redirect, fail, error } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Incident {
 	id: string;
@@ -41,11 +42,11 @@ export const load: PageServerLoad = async ({ parent, platform, params }) => {
 		throw redirect(302, "/arbor");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throw error(500, "Database not available");
 	}
 
-	const DB = platform.env.DB;
+	const DB = cloudflareEnv.DB;
 	const { id } = params;
 
 	const incident = await DB.prepare("SELECT * FROM status_incidents WHERE id = ?")
@@ -88,8 +89,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		const formData = await request.formData();
 		const status = formData.get("status")?.toString();
@@ -127,8 +128,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		try {
 			const now = new Date().toISOString();

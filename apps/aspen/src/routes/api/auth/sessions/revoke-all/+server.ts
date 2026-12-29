@@ -9,6 +9,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import { AUTH_HUB_URL } from "@autumnsgrove/lattice/platform/config/auth";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ request, cookies, platform }) => {
 	const groveSession = cookies.get("grove_session");
@@ -23,7 +24,7 @@ export const POST: RequestHandler = async ({ request, cookies, platform }) => {
 		);
 	}
 
-	if (!platform?.env?.AUTH) {
+	if (!cloudflareEnv.AUTH) {
 		logGroveError("API", API_ERRORS.SERVICE_UNAVAILABLE);
 		return json(
 			{
@@ -43,7 +44,7 @@ export const POST: RequestHandler = async ({ request, cookies, platform }) => {
 	}
 
 	try {
-		const response = await platform.env.AUTH.fetch(`${AUTH_HUB_URL}/session/revoke-all`, {
+		const response = await cloudflareEnv.AUTH.fetch(`${AUTH_HUB_URL}/session/revoke-all`, {
 			method: "POST",
 			headers: {
 				Cookie: `grove_session=${groveSession}`,

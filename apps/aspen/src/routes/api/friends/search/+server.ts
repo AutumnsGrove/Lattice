@@ -14,9 +14,10 @@ import { getUserHomeGrove } from "@autumnsgrove/lattice/server/services/users";
 import { searchTenants } from "@autumnsgrove/lattice/server/services/friends";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
@@ -31,7 +32,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	const excludeTenantId = homeGrove?.tenantId ?? "";
 
 	// Rate limit: 30 searches per minute
-	const threshold = createThreshold(platform?.env, { identifier: locals.user.id });
+	const threshold = createThreshold(cloudflareEnv, { identifier: locals.user.id });
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: `friends/search:${locals.user.id}`,

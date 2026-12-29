@@ -31,6 +31,7 @@ export default defineConfig({
 		conditions: ["browser"],
 		alias: {
 			$lib: "/src/lib",
+			"cloudflare:workers": resolve(__dirname, "../infra/src/testing/cloudflare-workers.ts"),
 			"$lib/*": "/src/lib/*",
 			// SvelteKit virtual modules need stubs for vitest
 			"$app/state": resolve(__dirname, "tests/mocks/app-state.ts"),

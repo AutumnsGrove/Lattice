@@ -17,6 +17,7 @@ import { createTenant, getTenantForOnboarding, SignupBlockedError } from "#lib/s
 import { shouldSkipCheckout } from "#lib/server/onboarding-helper.js";
 import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Valid billing cycles for database storage
 const VALID_BILLING_CYCLES = ["monthly", "yearly"] as const;
@@ -93,7 +94,7 @@ export const POST: RequestHandler = async ({ request, cookies, platform, url }) 
 		return json({ error: "Session expired. Please sign in again." }, { status: 401 });
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	if (!rawDb) {
 		logPlantError(PLANT_ERRORS.DB_UNAVAILABLE, { path: "/api/select-plan" });
 		return json({ error: "Service temporarily unavailable" }, { status: 503 });

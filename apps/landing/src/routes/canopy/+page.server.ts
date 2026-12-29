@@ -5,6 +5,7 @@ import {
   type CanopyWanderer,
   type CanopyDirectoryResult,
 } from "@autumnsgrove/lattice/server";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export interface CanopyData extends CanopyDirectoryResult {
   seed: string;
@@ -16,7 +17,7 @@ export interface CanopyData extends CanopyDirectoryResult {
 export const load: PageServerLoad = async ({
   platform,
 }): Promise<{ canopy: CanopyData }> => {
-  const db = platform?.env?.DB;
+  const db = cloudflareEnv.DB;
 
   if (!db) {
     console.error("[Canopy] Database not available");

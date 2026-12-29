@@ -1,6 +1,7 @@
 import { ARBOR_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { loadCurioStatus } from "@autumnsgrove/curios/status";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PageRecord {
 	slug: string;
@@ -32,9 +33,9 @@ export const load: PageServerLoad = async ({ params, platform, locals }) => {
 	}
 
 	// Try D1 first
-	if (platform?.env?.DB) {
-		const db = platform.env.DB;
-		const curioDb = platform.env.CURIO_DB;
+	if (cloudflareEnv.DB) {
+		const db = cloudflareEnv.DB;
+		const curioDb = cloudflareEnv.CURIO_DB;
 
 		try {
 			// Run page query and curio status in parallel

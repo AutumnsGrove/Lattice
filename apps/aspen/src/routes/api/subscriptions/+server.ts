@@ -14,15 +14,16 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { getUserSubscriptions } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
-	const subscriptions = await getUserSubscriptions(platform.env.DB, locals.user.id);
+	const subscriptions = await getUserSubscriptions(cloudflareEnv.DB, locals.user.id);
 
 	return json({
 		items: subscriptions.map((subscription) => ({

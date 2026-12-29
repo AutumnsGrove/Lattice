@@ -14,6 +14,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createMockRequestEvent } from "../helpers/index.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Mock rate limiting
 vi.mock("#lib/server/rate-limits/middleware.js", () => ({
@@ -461,7 +462,7 @@ describe("Auth Callback Endpoint", () => {
 				},
 			});
 
-			expect(event.platform.env.DB).toBeDefined();
+			expect(cloudflareEnv.DB).toBeDefined();
 		});
 
 		it("should use groveauth_id as unique key", async () => {
@@ -551,7 +552,7 @@ describe("Auth Callback Endpoint", () => {
 			});
 
 			// Auth should still succeed even if DB insert fails
-			expect(event.platform.env.DB).toBeDefined();
+			expect(cloudflareEnv.DB).toBeDefined();
 		});
 
 		it("should update existing user on re-login", async () => {
@@ -991,7 +992,7 @@ describe("Auth Callback Endpoint", () => {
 				},
 			});
 
-			expect(event.platform.env.CACHE_KV).toBeDefined();
+			expect(cloudflareEnv.CACHE_KV).toBeDefined();
 		});
 
 		it("should return 429 when rate limited", async () => {

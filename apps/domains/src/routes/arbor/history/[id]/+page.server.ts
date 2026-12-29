@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { getSearchJob, getJobResults } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface WorkerResult {
   domain: string;
@@ -28,24 +29,24 @@ interface WorkerResultsResponse {
 }
 
 export const load: PageServerLoad = async ({ params, platform }) => {
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
-  const job = await getSearchJob(platform.env.DB, params.id);
+  const job = await getSearchJob(cloudflareEnv.DB, params.id);
 
   if (!job) {
     throw error(404, "Job not found");
   }
 
   // Try local results first
-  let results = await getJobResults(platform.env.DB, params.id);
+  let results = await getJobResults(cloudflareEnv.DB, params.id);
 
   // If no local results, fetch from worker
-  if (results.length === 0 && platform.env.DOMAIN_WORKER_URL) {
+  if (results.length === 0 && cloudflareEnv.DOMAIN_WORKER_URL) {
     try {
       const response = await fetch(
-        `${platform.env.DOMAIN_WORKER_URL}/api/results?job_id=${params.id}`,
+        `${cloudflareEnv.DOMAIN_WORKER_URL}/api/results?job_id=${params.id}`,
       );
       if (response.ok) {
         const data = (await response.json()) as WorkerResultsResponse;

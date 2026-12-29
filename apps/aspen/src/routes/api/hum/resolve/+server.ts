@@ -34,6 +34,7 @@ import type {
 	HumProvider,
 	HumContentType,
 } from "@autumnsgrove/lattice/ui/components/content/hum/types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Cache TTL: 7 days (music metadata rarely changes) */
 const HUM_CACHE_TTL = 7 * 24 * 60 * 60;
@@ -362,7 +363,7 @@ export const GET: RequestHandler = async ({ url: requestUrl, platform, request }
 	}
 
 	const provider = detectProvider(rawUrl);
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 
 	// Rate limiting (per-IP)
 	if (threshold) {
@@ -377,7 +378,7 @@ export const GET: RequestHandler = async ({ url: requestUrl, platform, request }
 	}
 
 	// Try KV cache first
-	const kv = platform?.env?.CACHE_KV;
+	const kv = cloudflareEnv.CACHE_KV;
 	if (kv) {
 		try {
 			const cacheKey = await buildCacheKey(rawUrl);

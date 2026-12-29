@@ -10,6 +10,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { syncTenantGallery } from "@autumnsgrove/lattice/server/services/gallery-sync";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ConfigRow {
 	enabled: number;
@@ -18,7 +19,7 @@ interface ConfigRow {
 }
 
 export const POST: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	const tenantId = await assertTenantOwner(platform, locals, "gallery-sync");
 
 	if (!db) {
@@ -39,7 +40,7 @@ export const POST: RequestHandler = async ({ platform, locals }) => {
 
 	// Use the IMAGES R2 binding directly from wrangler.toml
 	// config.r2_bucket stores the bucket name ("grove-media") but we need the env binding
-	const r2Bucket = platform?.env?.IMAGES as R2Bucket | undefined;
+	const r2Bucket = cloudflareEnv.IMAGES as R2Bucket | undefined;
 
 	if (!r2Bucket) {
 		throwGroveError(500, API_ERRORS.R2_NOT_CONFIGURED, "API");

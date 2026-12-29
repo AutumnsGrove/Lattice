@@ -4,6 +4,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { storage } from "@autumnsgrove/lattice/services";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ url, locals, platform }) => {
   if (!locals.user) {
@@ -16,7 +17,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
     throw error(500, "Platform not available");
   }
 
-  const { DB, CDN_URL } = platform.env;
+  const { DB, CDN_URL } = cloudflareEnv;
   const limit = parseInt(url.searchParams.get("limit") || "50", 10);
   const offset = parseInt(url.searchParams.get("offset") || "0", 10);
 

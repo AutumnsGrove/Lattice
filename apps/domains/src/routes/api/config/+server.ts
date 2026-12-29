@@ -4,6 +4,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { updateConfig } from '#lib/server/db.js';
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ConfigBody {
 	driver_model?: string;
@@ -21,7 +22,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 		throw error(401, 'Unauthorized');
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throw error(500, 'Database not available');
 	}
 
@@ -54,7 +55,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 	}
 
 	try {
-		await updateConfig(platform.env.DB, body);
+		await updateConfig(cloudflareEnv.DB, body);
 
 		return json({ success: true });
 	} catch (err) {

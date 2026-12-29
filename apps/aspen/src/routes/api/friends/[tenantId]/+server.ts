@@ -10,9 +10,10 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
 import { removeFriend } from "@autumnsgrove/lattice/server/services/friends";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");

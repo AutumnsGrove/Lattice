@@ -19,6 +19,7 @@ import {
 	type LinkOwner,
 } from "@autumnsgrove/lattice/services/short-links";
 import { CreateLinkSchema, DisableLinkSchema } from "./schemas";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const OWNER: LinkOwner = { type: "wayfinder" };
 
@@ -28,11 +29,11 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 	if (!isWayfinder) {
 		throw error(403, "Access denied. This page is for the Wayfinder only.");
 	}
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throw error(500, LINK_ERRORS.DB_NOT_AVAILABLE.userMessage);
 	}
 
-	return { links: await listLinks(platform.env.DB, OWNER) };
+	return { links: await listLinks(cloudflareEnv.DB, OWNER) };
 };
 
 export const actions: Actions = {
@@ -40,7 +41,7 @@ export const actions: Actions = {
 		const user = locals.user;
 		if (!user) return fail(403, { error: LINK_ERRORS.UNAUTHORIZED.userMessage });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
-		if (!platform?.env?.DB) return fail(500, { error: LINK_ERRORS.DB_NOT_AVAILABLE.userMessage });
+		if (!cloudflareEnv.DB) return fail(500, { error: LINK_ERRORS.DB_NOT_AVAILABLE.userMessage });
 
 		// Echo what was typed on failure so a refused slug doesn't cost anyone their URL.
 		const formData = await request.formData();
@@ -55,7 +56,7 @@ export const actions: Actions = {
 			return fail(400, { error: firstError || "Invalid form data", values });
 		}
 
-		const created = await createCustomLink(platform.env.DB, OWNER, {
+		const created = await createCustomLink(cloudflareEnv.DB, OWNER, {
 			targetUrl: result.data.target_url,
 			slug: result.data.slug || null,
 		});
@@ -71,12 +72,12 @@ export const actions: Actions = {
 		const user = locals.user;
 		if (!user) return fail(403, { error: LINK_ERRORS.UNAUTHORIZED.userMessage });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
-		if (!platform?.env?.DB) return fail(500, { error: LINK_ERRORS.DB_NOT_AVAILABLE.userMessage });
+		if (!cloudflareEnv.DB) return fail(500, { error: LINK_ERRORS.DB_NOT_AVAILABLE.userMessage });
 
 		const result = parseFormData(await request.formData(), DisableLinkSchema);
 		if (!result.success) return fail(400, { error: "Please choose a link to retire" });
 
-		const disabled = await disableLink(platform.env.DB, OWNER, result.data.slug);
+		const disabled = await disableLink(cloudflareEnv.DB, OWNER, result.data.slug);
 		if (!disabled.ok) return fail(404, { error: disabled.error.userMessage });
 
 		return { success: true, message: "That short link has been retired." };

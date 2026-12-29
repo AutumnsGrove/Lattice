@@ -9,6 +9,7 @@
 import type { RequestHandler } from "./$types";
 import type { ComponentStatus } from "#lib/types/status.js";
 import { timingSafeEqual } from "@autumnsgrove/lattice/utils";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface SentinelReport {
 	runId: string;
@@ -32,7 +33,7 @@ interface SentinelReport {
 export const POST: RequestHandler = async ({ request, platform }) => {
 	// Verify API key
 	const authHeader = request.headers.get("Authorization");
-	const apiKey = platform?.env?.SENTINEL_API_KEY;
+	const apiKey = cloudflareEnv.SENTINEL_API_KEY;
 
 	if (!apiKey) {
 		console.warn("[api/sentinel] SENTINEL_API_KEY not configured");
@@ -43,13 +44,13 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		return Response.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		return Response.json({ error: "Database not available" }, { status: 503 });
 	}
 
 	try {
 		const report = (await request.json()) as SentinelReport;
-		const db = platform.env.DB;
+		const db = cloudflareEnv.DB;
 		const now = new Date().toISOString();
 
 		// Determine component status based on error rate

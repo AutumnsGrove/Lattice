@@ -1,8 +1,9 @@
 import { readAiKeySource } from "#lib/server/ai-key.js";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
-	const env = platform?.env;
+	const env = cloudflareEnv;
 
 	// Most settings hub data comes from parent layouts:
 	//   Root layout → data.siteSettings (grove_title, font_family, accent_color, etc.)

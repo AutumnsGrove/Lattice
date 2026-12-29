@@ -2,6 +2,7 @@ import { json, error } from "@sveltejs/kit";
 import { getTenantDb } from "@autumnsgrove/lattice/server/services/database";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface StatsResult {
 	postCount: number;
@@ -38,7 +39,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -46,7 +47,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		throwGroveError(401, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	const db = platform.env.DB;
+	const db = cloudflareEnv.DB;
 	const tenantId = locals.tenantId;
 
 	// PERFORMANCE: Run all stats queries in parallel (~400ms savings)

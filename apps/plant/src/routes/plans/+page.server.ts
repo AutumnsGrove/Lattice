@@ -3,6 +3,7 @@ import type { PageServerLoad, Actions } from "./$types";
 import { transformAllTiers, type PricingTier } from "@autumnsgrove/lattice/platform/pricing";
 import { type TierKey, isValidTier } from "@autumnsgrove/lattice/platform/config";
 import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Valid billing cycles for database storage (maps from graft's "annual" to "yearly")
 const VALID_BILLING_CYCLES = ["monthly", "yearly"] as const;
@@ -59,7 +60,7 @@ export const load: PageServerLoad = async ({ parent, platform, cookies, url }) =
 	}
 
 	// Check for comped/beta invite — skip plan selection entirely
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (db && user?.email) {
 		try {
 			const compedInvite = await db
@@ -151,7 +152,7 @@ export const actions: Actions = {
 			redirect(302, "/");
 		}
 
-		const db = platform?.env?.DB;
+		const db = cloudflareEnv.DB;
 		if (!db) {
 			return fail(500, { error: "Service temporarily unavailable" });
 		}

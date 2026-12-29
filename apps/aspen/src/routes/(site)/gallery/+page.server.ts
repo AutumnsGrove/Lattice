@@ -15,6 +15,7 @@ import { SITE_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { canUploadImages } from "@autumnsgrove/lattice/server/upload-gate";
 import { buildUploadAccessRequestUrl } from "@autumnsgrove/lattice/platform/config/porch";
 import { type GalleryTagRecord } from "@autumnsgrove/curios/gallery";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ImageRow {
 	id: string;
@@ -59,8 +60,8 @@ const GALLERY_DEFAULTS = {
 };
 
 export const load: PageServerLoad = async ({ platform, locals }) => {
-	const db = platform?.env?.DB;
-	const kv = platform?.env?.CACHE_KV;
+	const db = cloudflareEnv.DB;
+	const kv = cloudflareEnv.CACHE_KV;
 	const tenantId = locals.tenantId;
 
 	if (!db) {
@@ -107,7 +108,7 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 		};
 	}
 
-	const cdnBaseUrl = (platform?.env?.CDN_BASE_URL as string) || "https://cdn.grove.place";
+	const cdnBaseUrl = (cloudflareEnv.CDN_BASE_URL as string) || "https://cdn.grove.place";
 
 	// Optionally load display settings from gallery_curio_config (if customized)
 	let title = "Gallery";

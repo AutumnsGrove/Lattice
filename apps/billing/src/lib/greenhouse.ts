@@ -10,6 +10,7 @@
  */
 
 import type { Cookies } from "@sveltejs/kit";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Check if greenhouse mode is active for this request. */
 export function isGreenhouseMode(cookies: Cookies, platform?: App.Platform): boolean {
@@ -18,7 +19,7 @@ export function isGreenhouseMode(cookies: Cookies, platform?: App.Platform): boo
 
 	// Only allow in dev or when explicitly enabled in environment
 	if (import.meta.env.DEV) return true;
-	if (platform?.env && platform.env.GREENHOUSE_ENABLED === "true") return true;
+	if (cloudflareEnv && cloudflareEnv.GREENHOUSE_ENABLED === "true") return true;
 
 	return false;
 }

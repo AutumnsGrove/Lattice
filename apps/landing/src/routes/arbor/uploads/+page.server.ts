@@ -5,6 +5,7 @@ import {
 	setUploadSuspension,
 } from "@autumnsgrove/lattice/platform/feature-flags";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Tenant {
 	id: string;
@@ -19,7 +20,7 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 		throw redirect(302, "/arbor");
 	}
 
-	const env = platform?.env;
+	const env = cloudflareEnv;
 	if (!env?.DB || !env?.CACHE_KV) {
 		return {
 			tenants: [],
@@ -62,7 +63,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -91,7 +92,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}

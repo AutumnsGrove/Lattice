@@ -9,6 +9,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import { AUTH_HUB_URL } from "@autumnsgrove/lattice/platform/config/auth";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const DELETE: RequestHandler = async ({ params, cookies, platform }) => {
 	const { sessionId } = params;
@@ -46,7 +47,7 @@ export const DELETE: RequestHandler = async ({ params, cookies, platform }) => {
 		);
 	}
 
-	if (!platform?.env?.AUTH) {
+	if (!cloudflareEnv.AUTH) {
 		logGroveError("API", API_ERRORS.SERVICE_UNAVAILABLE);
 		return json(
 			{
@@ -58,7 +59,7 @@ export const DELETE: RequestHandler = async ({ params, cookies, platform }) => {
 	}
 
 	try {
-		const response = await platform.env.AUTH.fetch(`${AUTH_HUB_URL}/session/${sessionId}`, {
+		const response = await cloudflareEnv.AUTH.fetch(`${AUTH_HUB_URL}/session/${sessionId}`, {
 			method: "DELETE",
 			headers: { Cookie: `grove_session=${groveSession}` },
 		});

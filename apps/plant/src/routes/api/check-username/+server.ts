@@ -19,6 +19,7 @@ import {
 	VALID_BLOCKLIST_REASONS,
 } from "@autumnsgrove/lattice/platform/config/domain-blocklist";
 import { containsOffensiveContent } from "@autumnsgrove/lattice/platform/config/offensive-blocklist";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Time window (in seconds) for in-progress registration checks */
 const IN_PROGRESS_WINDOW_SECONDS = 3600; // 1 hour
@@ -141,7 +142,7 @@ function generateSuggestions(base: string, reason: BlocklistReason | null): stri
 export const GET: RequestHandler = async ({ url, platform, getClientAddress }) => {
 	// Rate limiting check
 	const clientIp = getClientAddress();
-	const kv = platform?.env?.KV as KVNamespace | undefined;
+	const kv = cloudflareEnv.KV as KVNamespace | undefined;
 	const rateLimit = await checkRateLimit(kv, clientIp);
 	const rateLimitHeaders = getRateLimitHeaders(rateLimit);
 
@@ -219,7 +220,7 @@ export const GET: RequestHandler = async ({ url, platform, getClientAddress }) =
 		});
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		return respond({
 			available: false,

@@ -9,6 +9,7 @@ import { json } from "@sveltejs/kit";
 import type { ThresholdResult } from "../types.js";
 import type { Threshold } from "../threshold.js";
 import { createThreshold } from "../factory.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Convenience: create a DO-backed threshold for the current user.
@@ -16,7 +17,7 @@ import { createThreshold } from "../factory.js";
  *
  * @example
  * ```typescript
- * const threshold = createThresholdForUser(platform?.env, locals.user?.id);
+ * const threshold = createThresholdForUser(cloudflareEnv, locals.user?.id);
  * if (threshold) {
  *   const denied = await thresholdCheck(threshold, { ... });
  *   if (denied) return denied;

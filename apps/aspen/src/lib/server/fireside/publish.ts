@@ -29,8 +29,9 @@ import {
 	type FiresideSessionRow,
 } from "./session";
 import { transcriptTextForModeration } from "./transcript";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
-/** Only the bindings this decision needs, so a caller can pass `platform.env`. */
+/** Only the bindings this decision needs, so a caller can pass `cloudflareEnv`. */
 export interface PublishEnvironment {
 	CACHE_KV?: KVNamespace;
 	AI?: Ai;

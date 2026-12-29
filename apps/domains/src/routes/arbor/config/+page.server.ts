@@ -1,12 +1,13 @@
 import type { PageServerLoad } from './$types';
 import { getActiveConfig } from '#lib/server/db.js';
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ platform }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		return { config: null };
 	}
 
-	const config = await getActiveConfig(platform.env.DB);
+	const config = await getActiveConfig(cloudflareEnv.DB);
 
 	return { config };
 };

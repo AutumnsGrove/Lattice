@@ -1,6 +1,7 @@
 import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev";
 
@@ -36,12 +37,12 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 		total: number;
 	} | null = null;
 
-	if (platform?.env?.DB) {
+	if (cloudflareEnv.DB) {
 		try {
 			const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
 			// Get broadcasts
-			const result = await platform.env.DB.prepare(
+			const result = await cloudflareEnv.DB.prepare(
 				`SELECT id, content, platforms, status, created_at, tenant
          FROM zephyr_broadcasts
          ORDER BY created_at DESC
@@ -57,7 +58,7 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 			broadcasts = result.results || [];
 
 			// Get stats by status (last 7 days)
-			const statsResult = await platform.env.DB.prepare(
+			const statsResult = await cloudflareEnv.DB.prepare(
 				`SELECT status, COUNT(*) as count
          FROM zephyr_broadcasts
          WHERE created_at >= ?
@@ -67,7 +68,7 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 				.all<{ status: string; count: number }>();
 
 			// Get recent broadcasts for platform breakdown
-			const recentResult = await platform.env.DB.prepare(
+			const recentResult = await cloudflareEnv.DB.prepare(
 				`SELECT platforms
          FROM zephyr_broadcasts
          WHERE created_at >= ?`,
@@ -101,9 +102,9 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 
 	// Fetch platform health via the Zephyr API
 	try {
-		const apiKey = platform?.env?.ZEPHYR_API_KEY || "";
+		const apiKey = cloudflareEnv.ZEPHYR_API_KEY || "";
 		if (apiKey) {
-			const fetchFn = platform?.env?.ZEPHYR?.fetch ?? fetch;
+			const fetchFn = cloudflareEnv.ZEPHYR?.fetch ?? fetch;
 			const res = await fetchFn(`${ZEPHYR_URL}/broadcast/platforms`, {
 				headers: { "X-API-Key": apiKey },
 			});
@@ -148,13 +149,13 @@ export const actions: Actions = {
 		}
 
 		// Call Zephyr broadcast API
-		const apiKey = platform?.env?.ZEPHYR_API_KEY || "";
+		const apiKey = cloudflareEnv.ZEPHYR_API_KEY || "";
 		if (!apiKey) {
 			return fail(500, { error: "Zephyr API key not configured" });
 		}
 
 		try {
-			const fetchFn = platform?.env?.ZEPHYR?.fetch ?? fetch;
+			const fetchFn = cloudflareEnv.ZEPHYR?.fetch ?? fetch;
 			const res = await fetchFn(`${ZEPHYR_URL}/broadcast`, {
 				method: "POST",
 				headers: {

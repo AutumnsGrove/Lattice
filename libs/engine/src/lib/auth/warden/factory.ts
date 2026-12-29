@@ -1,7 +1,7 @@
 /**
  * Warden Client Factory
  *
- * Creates WardenClient instances from SvelteKit platform.env context.
+ * Creates WardenClient instances from SvelteKit cloudflareEnv context.
  * Auto-detects service binding vs HTTPS, following the Zephyr pattern.
  *
  * @example
@@ -10,7 +10,7 @@
  *
  * // In a SvelteKit server route:
  * export const POST: RequestHandler = async ({ platform }) => {
- *   const warden = createWardenClient(platform.env);
+ *   const warden = createWardenClient(cloudflareEnv);
  *   const repos = await warden.request({
  *     service: 'github',
  *     action: 'list_repos',
@@ -21,6 +21,7 @@
  */
 
 import { WardenClient } from "./client";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const DEFAULT_WARDEN_URL = "https://warden.grove.place";
 

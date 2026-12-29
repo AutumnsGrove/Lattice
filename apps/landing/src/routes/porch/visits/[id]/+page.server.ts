@@ -6,6 +6,7 @@ import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config";
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 import { Resend } from "resend";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const VisitorReplySchema = z.object({
 	content: z.string().trim().min(1, "Please enter a reply.").max(5000, "Please enter a reply."),
@@ -34,7 +35,7 @@ interface Message {
 }
 
 export const load: PageServerLoad = async ({ params, locals, platform }) => {
-	if (!locals.user || !platform?.env?.DB) {
+	if (!locals.user || !cloudflareEnv.DB) {
 		return {
 			user: locals.user || null,
 			visit: null,
@@ -47,7 +48,7 @@ export const load: PageServerLoad = async ({ params, locals, platform }) => {
 
 	try {
 		// Load visit (only if owned by user)
-		visit = await platform.env.DB.prepare(
+		visit = await cloudflareEnv.DB.prepare(
 			`SELECT id, visit_number, user_id, guest_email, guest_name, category, subject, status, created_at, updated_at
 			 FROM porch_visits
 			 WHERE id = ? AND user_id = ?`,
@@ -57,7 +58,7 @@ export const load: PageServerLoad = async ({ params, locals, platform }) => {
 
 		if (visit) {
 			// Load messages
-			const result = await platform.env.DB.prepare(
+			const result = await cloudflareEnv.DB.prepare(
 				`SELECT id, visit_id, sender_type, sender_name, content, created_at
 				 FROM porch_messages
 				 WHERE visit_id = ?
@@ -85,7 +86,7 @@ export const actions: Actions = {
 			return fail(401, { error: "Please sign in to reply." });
 		}
 
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, { error: "Database not available." });
 		}
 
@@ -97,7 +98,7 @@ export const actions: Actions = {
 		const { content } = result.data;
 
 		// Verify user owns this visit
-		const visit = await platform.env.DB.prepare(
+		const visit = await cloudflareEnv.DB.prepare(
 			`SELECT id, visit_number, subject, status, guest_email
 			 FROM porch_visits
 			 WHERE id = ? AND user_id = ?`,
@@ -120,7 +121,7 @@ export const actions: Actions = {
 
 		try {
 			// Insert message
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`INSERT INTO porch_messages (id, visit_id, sender_type, sender_name, content, created_at)
 				 VALUES (?, ?, ?, ?, ?, ?)`,
 			)
@@ -128,7 +129,7 @@ export const actions: Actions = {
 				.run();
 
 			// Update visit timestamp and status (reopen if pending)
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`UPDATE porch_visits SET updated_at = ?, status = 'open' WHERE id = ?`,
 			)
 				.bind(now, visit.id)
@@ -139,9 +140,9 @@ export const actions: Actions = {
 		}
 
 		// Notify Autumn
-		if (platform.env.RESEND_API_KEY) {
+		if (cloudflareEnv.RESEND_API_KEY) {
 			try {
-				const resend = new Resend(platform.env.RESEND_API_KEY);
+				const resend = new Resend(cloudflareEnv.RESEND_API_KEY);
 
 				const emailSubject = `Re: [Porch ${visit.visit_number}] ${visit.subject}`;
 

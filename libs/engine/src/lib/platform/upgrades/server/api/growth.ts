@@ -12,6 +12,7 @@ import { getVerifiedTenantId } from "#lib/auth/session.js";
 import { createThreshold } from "#lib/platform/threshold/factory.js";
 import { thresholdCheck } from "#lib/platform/threshold/adapters/sveltekit.js";
 import { isCompedAccount } from "#lib/server/billing.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const GROWTH_RATE_LIMIT = { limit: 100, windowSeconds: 3600 }; // 100 per hour
 
@@ -22,7 +23,7 @@ export const GET: RequestHandler = async ({ platform, locals }): Promise<Respons
 	}
 
 	// Environment check
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -32,10 +33,10 @@ export const GET: RequestHandler = async ({ platform, locals }): Promise<Respons
 		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	const verifiedTenantId = await getVerifiedTenantId(platform.env.DB, tenantId, locals.user);
+	const verifiedTenantId = await getVerifiedTenantId(cloudflareEnv.DB, tenantId, locals.user);
 
 	// Rate limiting
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: `growth:${verifiedTenantId}`,
@@ -50,7 +51,7 @@ export const GET: RequestHandler = async ({ platform, locals }): Promise<Respons
 
 	try {
 		// Get billing record with all details
-		const billing = (await platform.env.DB.prepare(
+		const billing = (await cloudflareEnv.DB.prepare(
 			`SELECT
 				plan,
 				status,
@@ -81,7 +82,7 @@ export const GET: RequestHandler = async ({ platform, locals }): Promise<Respons
 		const flourishState = determineFlourishState(billing.status);
 
 		// Check comped status
-		const { isComped: isCompedBool } = await isCompedAccount(platform.env.DB, verifiedTenantId);
+		const { isComped: isCompedBool } = await isCompedAccount(cloudflareEnv.DB, verifiedTenantId);
 
 		const response: GrowthStatus = {
 			currentStage: billing.plan as GrowthStatus["currentStage"],

@@ -4,6 +4,7 @@ import { generateId } from "@autumnsgrove/lattice/services";
 import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config";
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 import { Resend } from "resend";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Email Webhook Handler for feedback@grove.place
@@ -47,7 +48,7 @@ function parseFromField(from: string): { name: string | null; email: string } {
 }
 
 export const POST: RequestHandler = async ({ request, platform }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		console.error("Database not available");
 		return json({ error: "Database not available" }, { status: 500 });
 	}
@@ -81,7 +82,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 
 	// Insert feedback into D1
 	try {
-		await platform.env.DB.prepare(
+		await cloudflareEnv.DB.prepare(
 			`INSERT INTO feedback (id, source, name, email, subject, message, sentiment, ip_address, user_agent, status, created_at, updated_at)
 			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		)
@@ -106,9 +107,9 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	}
 
 	// Forward to autumn@grove.place via Resend
-	if (platform.env.RESEND_API_KEY) {
+	if (cloudflareEnv.RESEND_API_KEY) {
 		try {
-			const resend = new Resend(platform.env.RESEND_API_KEY);
+			const resend = new Resend(cloudflareEnv.RESEND_API_KEY);
 
 			const emailSubject = payload.subject
 				? `Grove Feedback (Email): ${payload.subject}`

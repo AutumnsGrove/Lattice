@@ -9,6 +9,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { getStats, getFlaggedContent, getRecentEvents } from "@autumnsgrove/thorn";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface LumenUsageRow {
 	task: string;
@@ -40,11 +41,11 @@ interface PetalFlag {
 }
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		return json({ error: "Database not configured" }, { status: 500 });
 	}
 
-	const db = platform.env.DB;
+	const db = cloudflareEnv.DB;
 	const userIsWayfinder = locals.user ? isWayfinder(locals.user.email) : false;
 
 	try {

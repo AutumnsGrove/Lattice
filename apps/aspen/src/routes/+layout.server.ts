@@ -11,6 +11,7 @@ import type { DemoIdentitiesData } from "@autumnsgrove/lattice/ui/components/chr
 import { resolveSeasonPreference } from "@autumnsgrove/lattice/ui/season-meta";
 import { isBetaDeployment } from "#lib/server/beta.js";
 import { ownsSuspendedSubdomain } from "#lib/server/suspension.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Default accent color — grove green 600. Matches @autumnsgrove/lattice/config/presets */
 const DEFAULT_ACCENT_COLOR = "#16a34a";
@@ -52,12 +53,12 @@ export const load: LayoutServerLoad = async ({ locals, platform, url, cookies })
 	let preferredSeason: string | null = null;
 
 	// Only fetch from database at runtime (not during prerendering)
-	// The Cloudflare adapter throws when accessing platform.env during prerendering
-	// Must check `building` BEFORE accessing platform.env to avoid the getter throwing
+	// The Cloudflare adapter throws when accessing cloudflareEnv during prerendering
+	// Must check `building` BEFORE accessing cloudflareEnv to avoid the getter throwing
 	if (!building) {
 		try {
 			// Check if platform and env exist (won't exist if bindings aren't configured)
-			const db = platform?.env?.DB;
+			const db = cloudflareEnv.DB;
 			if (db) {
 				// If we have a tenant context, load tenant-specific settings
 				if (tenantId) {
@@ -65,7 +66,7 @@ export const load: LayoutServerLoad = async ({ locals, platform, url, cookies })
 					// Settings, nav pages, curio configs, greenhouse check, and home grove lookup run concurrently
 					// Sequential await reduced to just the lantern feature flag evaluation (see below)
 					// Each query has its own error handling to prevent cascading failures
-					const kv = platform?.env?.CACHE_KV;
+					const kv = cloudflareEnv.CACHE_KV;
 					const flagsEnv = kv ? { DB: db, FLAGS_KV: kv } : null;
 
 					const [
@@ -97,7 +98,7 @@ export const load: LayoutServerLoad = async ({ locals, platform, url, cookies })
 							}),
 
 						// Timeline curio config query (table lives in CURIO_DB since Phase 3)
-						(platform?.env?.CURIO_DB ?? db)
+						(cloudflareEnv.CURIO_DB ?? db)
 							.prepare(
 								`SELECT enabled FROM timeline_curio_config WHERE tenant_id = ? AND enabled = 1`,
 							)
@@ -201,7 +202,7 @@ export const load: LayoutServerLoad = async ({ locals, platform, url, cookies })
 	// page), so it's fetched outside the tenant-scoped block above.
 	let demoIdentities: DemoIdentitiesData | null = null;
 	if (!building && locals.isDemoMode) {
-		const db = platform?.env?.DB;
+		const db = cloudflareEnv.DB;
 		if (db) {
 			try {
 				const options = await listDemoIdentities(db);
@@ -233,7 +234,7 @@ export const load: LayoutServerLoad = async ({ locals, platform, url, cookies })
 	// else — no theme, no name, no address (#1720).
 	const suspensionIsOwner =
 		context.type === "suspended"
-			? await ownsSuspendedSubdomain(platform?.env?.DB, context.subdomain, locals.user?.email)
+			? await ownsSuspendedSubdomain(cloudflareEnv.DB, context.subdomain, locals.user?.email)
 			: false;
 
 	return {

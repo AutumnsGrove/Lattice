@@ -9,6 +9,7 @@
 import { redirect, error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { getAllTenantsStorageUsed } from "@autumnsgrove/lattice/server/services/gallery-storage";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Tenant {
 	id: string;
@@ -51,7 +52,7 @@ async function loadSignInMethods(
 	platform: App.Platform | undefined,
 	request: Request,
 ): Promise<Record<string, string[]> | null> {
-	const auth = platform?.env?.AUTH;
+	const auth = cloudflareEnv.AUTH;
 	if (!auth) return null;
 
 	const cookie = request.headers.get("cookie");
@@ -82,11 +83,11 @@ export const load: PageServerLoad = async ({ parent, platform, request }) => {
 		throw redirect(302, "/arbor");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throw error(500, "Database not available");
 	}
 
-	const DB = platform.env.DB;
+	const DB = cloudflareEnv.DB;
 
 	const [tenantsResult, statsResult, storageResult] = await Promise.all([
 		DB.prepare(

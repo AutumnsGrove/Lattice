@@ -4,6 +4,7 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import { getIncidentBySlug } from '#lib/server/status.js';
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Validates slug format: lowercase alphanumeric with hyphens, max 100 chars
@@ -22,13 +23,13 @@ export const load: PageServerLoad = async ({ params, platform }) => {
 	}
 
 	// In development without D1, return mock data
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		console.warn('[status] D1 database binding not available, using mock incident data');
 		return getMockIncident(slug);
 	}
 
 	try {
-		const incident = await getIncidentBySlug(platform.env.DB, slug);
+		const incident = await getIncidentBySlug(cloudflareEnv.DB, slug);
 
 		if (!incident) {
 			throw error(404, 'Incident not found');

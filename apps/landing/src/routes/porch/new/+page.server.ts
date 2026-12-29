@@ -11,6 +11,7 @@ import {
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 import { Resend } from "resend";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Generate next visit number in format: PORCH-2026-00001
@@ -77,13 +78,13 @@ const PorchSubmitSchema = z.object({
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	return {
 		user: locals.user || null,
-		turnstileKey: platform?.env?.TURNSTILE_SITE_KEY || "",
+		turnstileKey: cloudflareEnv.TURNSTILE_SITE_KEY || "",
 	};
 };
 
 export const actions: Actions = {
 	submit: async ({ request, platform, locals, getClientAddress }) => {
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, { error: "Database not available" });
 		}
 
@@ -113,7 +114,7 @@ export const actions: Actions = {
 
 			const turnstileResult = await verifyTurnstileToken({
 				token: turnstileToken,
-				secretKey: platform.env.TURNSTILE_SECRET_KEY || "",
+				secretKey: cloudflareEnv.TURNSTILE_SECRET_KEY || "",
 				remoteip: getClientAddress(),
 			});
 
@@ -130,8 +131,8 @@ export const actions: Actions = {
 			const rateLimitKey = `porch:ip:${ip}`;
 
 			try {
-				if (platform.env.CACHE) {
-					const existing = await platform.env.CACHE.get(rateLimitKey);
+				if (cloudflareEnv.CACHE) {
+					const existing = await cloudflareEnv.CACHE.get(rateLimitKey);
 					const count = existing ? parseInt(existing, 10) : 0;
 
 					if (count >= 5) {
@@ -141,7 +142,7 @@ export const actions: Actions = {
 						});
 					}
 
-					await platform.env.CACHE.put(rateLimitKey, (count + 1).toString(), {
+					await cloudflareEnv.CACHE.put(rateLimitKey, (count + 1).toString(), {
 						expirationTtl: 60 * 60 * 24,
 					});
 				}
@@ -153,13 +154,13 @@ export const actions: Actions = {
 		// Generate IDs and visit number
 		const visitId = generateId();
 		const messageId = generateId();
-		const visitNumber = await generateVisitNumber(platform.env.DB, platform.env.CACHE);
+		const visitNumber = await generateVisitNumber(cloudflareEnv.DB, cloudflareEnv.CACHE);
 		const now = Math.floor(Date.now() / 1000);
 
 		// Insert visit and first message
 		try {
 			// Create the visit
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`INSERT INTO porch_visits (id, visit_number, user_id, guest_email, guest_name, category, subject, status, priority, created_at, updated_at)
 				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			)
@@ -179,7 +180,7 @@ export const actions: Actions = {
 				.run();
 
 			// Create the first message
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`INSERT INTO porch_messages (id, visit_id, sender_type, sender_name, content, created_at)
 				 VALUES (?, ?, ?, ?, ?, ?)`,
 			)
@@ -193,9 +194,9 @@ export const actions: Actions = {
 		}
 
 		// Send notification email to Autumn
-		if (platform.env.RESEND_API_KEY) {
+		if (cloudflareEnv.RESEND_API_KEY) {
 			try {
-				const resend = new Resend(platform.env.RESEND_API_KEY);
+				const resend = new Resend(cloudflareEnv.RESEND_API_KEY);
 
 				const categoryLabel = porchCategoryLabel(category);
 
@@ -253,9 +254,9 @@ ${locals.user ? `<strong>User:</strong> ${escapeHtml(locals.user.id)}<br>` : "<e
 		}
 
 		// Send confirmation email to visitor
-		if (platform.env.RESEND_API_KEY && email) {
+		if (cloudflareEnv.RESEND_API_KEY && email) {
 			try {
-				const resend = new Resend(platform.env.RESEND_API_KEY);
+				const resend = new Resend(cloudflareEnv.RESEND_API_KEY);
 
 				const confirmSubject = `Your Porch visit: ${visitNumber}`;
 

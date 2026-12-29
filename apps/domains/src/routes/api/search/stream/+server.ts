@@ -5,6 +5,7 @@
 
 import { error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ url, locals, platform }) => {
   // Check authentication
@@ -17,7 +18,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
     throw error(400, "job_id is required");
   }
 
-  const workerUrl = platform?.env?.DOMAIN_WORKER_URL;
+  const workerUrl = cloudflareEnv.DOMAIN_WORKER_URL;
   if (!workerUrl) {
     throw error(500, "DOMAIN_WORKER_URL not configured");
   }

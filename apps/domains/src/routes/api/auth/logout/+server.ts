@@ -12,6 +12,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { deleteSession } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({
   url,
@@ -31,9 +32,9 @@ export const POST: RequestHandler = async ({
 
   // Delete local D1 session
   const sessionId = cookies.get("session");
-  if (sessionId && platform?.env?.DB) {
+  if (sessionId && cloudflareEnv.DB) {
     try {
-      await deleteSession(platform.env.DB, sessionId);
+      await deleteSession(cloudflareEnv.DB, sessionId);
     } catch (err) {
       console.error("[Logout] Failed to delete D1 session:", err);
     }
@@ -41,9 +42,9 @@ export const POST: RequestHandler = async ({
 
   // Revoke SessionDO session via service binding (if available)
   const groveSession = cookies.get("grove_session");
-  if (groveSession && platform?.env?.AUTH) {
+  if (groveSession && cloudflareEnv.AUTH) {
     try {
-      await platform.env.AUTH.fetch(
+      await cloudflareEnv.AUTH.fetch(
         "https://login.grove.place/session/revoke",
         {
           method: "POST",

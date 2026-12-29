@@ -8,13 +8,14 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { updateFlagStatus } from "@autumnsgrove/thorn";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ request, locals, platform }) => {
 	if (!locals.user || !isWayfinder(locals.user.email)) {
 		return json({ error: "Forbidden" }, { status: 403 });
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		return json({ error: "Database not configured" }, { status: 500 });
 	}
 
@@ -37,7 +38,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 
 	try {
 		const success = await updateFlagStatus(
-			platform.env.DB,
+			cloudflareEnv.DB,
 			flagId,
 			action,
 			locals.user.email,

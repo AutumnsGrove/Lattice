@@ -9,7 +9,7 @@
  * ```typescript
  * import { createWardenClient } from '@autumnsgrove/lattice/auth/warden';
  *
- * const warden = createWardenClient(platform.env);
+ * const warden = createWardenClient(cloudflareEnv);
  * const result = await warden.request({
  *   service: 'github',
  *   action: 'list_repos',
@@ -33,6 +33,7 @@ import { WardenExa } from "./services/exa";
 import { WardenResend } from "./services/resend";
 import { WardenStripe } from "./services/stripe";
 import { WardenOpenRouter } from "./services/openrouter";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export class WardenClient {
 	private baseUrl: string;

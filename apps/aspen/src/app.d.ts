@@ -4,6 +4,11 @@
 // for information about these interfaces
 
 declare global {
+	// `cloudflare:workers` exports `env: Cloudflare.Env`; adapter-cloudflare 10
+	// no longer populates event.platform, so server code reads that instead.
+	namespace Cloudflare {
+		interface Env extends NonNullable<App.Platform["env"]> {}
+	}
 	/** Git branch at build time — see vite.config.ts. Local dev only; do not use for anything security-sensitive. */
 	const __GIT_BRANCH__: string;
 
@@ -66,6 +71,7 @@ declare global {
 
 		interface Platform {
 			env: {
+				[key: string]: unknown;
 				/** Main D1 database (grove-engine-db) for tenants, users, content */
 				DB: D1Database;
 

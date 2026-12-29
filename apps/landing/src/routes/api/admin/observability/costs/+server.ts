@@ -13,9 +13,10 @@ import {
 	PRICING_LAST_VERIFIED,
 } from "@autumnsgrove/lattice/monitoring/observability";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.OBS_DB;
+	const db = cloudflareEnv.OBS_DB;
 	if (!db)
 		return json(
 			{ error: "GROVE-OBS-503", error_description: "Database unavailable" },

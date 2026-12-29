@@ -1,5 +1,6 @@
 import { ARBOR_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Statuses that mean a job is in flight; mirrors the worker's active set. */
 const ACTIVE_PHASES = ["pending", "querying", "assembling", "uploading", "notifying"];
@@ -10,14 +11,14 @@ export const load: PageServerLoad = async ({ locals, platform, parent }) => {
 	if (!locals.tenantId) {
 		throwGroveError(400, ARBOR_ERRORS.TENANT_CONTEXT_REQUIRED, "Arbor");
 	}
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, ARBOR_ERRORS.DB_NOT_AVAILABLE, "Arbor");
 	}
 
 	// Fetch past exports, content counts, and storage size in parallel
 	// Each query has its own error handler — one failing doesn't crash the page
 	const [exportsResult, postCount, pageCount, mediaCount, storageResult] = await Promise.all([
-		platform.env.DB.prepare(
+		cloudflareEnv.DB.prepare(
 			`SELECT id, status, progress, items_done, items_kind, include_images, delivery_method,
 			        file_size_bytes, item_counts, error_message, created_at, updated_at,
 			        completed_at, expires_at
@@ -45,28 +46,28 @@ export const load: PageServerLoad = async ({ locals, platform, parent }) => {
 				console.error("[Export] Failed to load past exports:", e);
 				return { results: [] as never[] };
 			}),
-		platform.env.DB.prepare("SELECT COUNT(*) as count FROM posts WHERE tenant_id = ?")
+		cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM posts WHERE tenant_id = ?")
 			.bind(locals.tenantId)
 			.first<{ count: number }>()
 			.catch((e) => {
 				console.error("[Export] Failed to load post count:", e);
 				return null;
 			}),
-		platform.env.DB.prepare("SELECT COUNT(*) as count FROM pages WHERE tenant_id = ?")
+		cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM pages WHERE tenant_id = ?")
 			.bind(locals.tenantId)
 			.first<{ count: number }>()
 			.catch((e) => {
 				console.error("[Export] Failed to load page count:", e);
 				return null;
 			}),
-		platform.env.DB.prepare("SELECT COUNT(*) as count FROM gallery_images WHERE tenant_id = ?")
+		cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM gallery_images WHERE tenant_id = ?")
 			.bind(locals.tenantId)
 			.first<{ count: number }>()
 			.catch((e) => {
 				console.error("[Export] Failed to load media count:", e);
 				return null;
 			}),
-		platform.env.DB.prepare(
+		cloudflareEnv.DB.prepare(
 			"SELECT COALESCE(SUM(COALESCE(file_size, 0)), 0) as total_bytes FROM gallery_images WHERE tenant_id = ?",
 		)
 			.bind(locals.tenantId)

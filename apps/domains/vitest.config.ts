@@ -7,6 +7,7 @@ export default defineConfig({
 		globals: true,
 		alias: {
 			$lib: resolve(__dirname, "./src/lib"),
+			"cloudflare:workers": resolve(__dirname, "../../libs/infra/src/testing/cloudflare-workers.ts"),
 			// Resolve engine subpath exports to source (no dist/ in worktrees)
 			"@autumnsgrove/lattice/services": resolve(
 				__dirname,

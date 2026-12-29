@@ -21,6 +21,7 @@ import {
 	type GuestbookInlineMode,
 	type GuestbookSigningStyle,
 } from "@autumnsgrove/curios/guestbook";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ConfigRow {
 	enabled: number;
@@ -51,7 +52,7 @@ interface ConfigRow {
  * owner alone should see. The write in this file is guarded.
  */
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db) {
@@ -127,7 +128,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "guestbook-config");
 
 	if (!db) {

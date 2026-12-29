@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { GET } from "./+server";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // Mock @sveltejs/kit
 vi.mock("@sveltejs/kit", () => ({
@@ -27,6 +28,7 @@ vi.mock("#lib/server/db.js", () => ({
 }));
 
 import * as dbModule from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Helper to create mock event
 function makeEvent(
@@ -59,7 +61,7 @@ function makeEvent(
 			}),
 			delete: vi.fn(),
 		},
-		platform: { env: { ...defaultEnv, ...options.env } },
+		platform: { env: resetCloudflareEnv({ ...defaultEnv, ...options.env }) },
 	} as any;
 }
 
@@ -188,12 +190,12 @@ describe("GET /auth/callback", () => {
 
 			// Verify user creation
 			expect(dbModule.getOrCreateUser).toHaveBeenCalledWith(
-				event.platform.env.DB,
+				cloudflareEnv.DB,
 				"user@example.com",
 			);
 
 			// Verify session creation
-			expect(dbModule.createSession).toHaveBeenCalledWith(event.platform.env.DB, "user-1");
+			expect(dbModule.createSession).toHaveBeenCalledWith(cloudflareEnv.DB, "user-1");
 
 			// Verify cookie was set
 			expect(event.cookies.set).toHaveBeenCalledWith(

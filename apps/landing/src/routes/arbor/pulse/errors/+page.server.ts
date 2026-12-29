@@ -1,4 +1,5 @@
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PulseError {
 	event: string;
@@ -14,7 +15,7 @@ interface PulseError {
 export const load: PageServerLoad = async ({ parent, platform, url }) => {
 	await parent();
 
-	const db = platform?.env?.OBS_DB;
+	const db = cloudflareEnv.OBS_DB;
 	if (!db) {
 		return { errors: [], dbAvailable: false, total: 0 };
 	}

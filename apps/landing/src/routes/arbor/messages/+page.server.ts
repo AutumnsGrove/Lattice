@@ -9,6 +9,7 @@ import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
 import { GROVE_MESSAGE_CHANNELS } from "@autumnsgrove/lattice/services";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface DbMessage {
 	id: string;
@@ -36,8 +37,8 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 
 	let messages: DbMessage[] = [];
 
-	if (platform?.env?.DB) {
-		const DB = platform.env.DB;
+	if (cloudflareEnv.DB) {
+		const DB = cloudflareEnv.DB;
 		try {
 			const result = await DB.prepare(
 				`SELECT * FROM grove_messages
@@ -69,8 +70,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		const form = await request.formData();
 		const title = form.get("title")?.toString()?.trim();
@@ -125,8 +126,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		const form = await request.formData();
 		const id = form.get("id")?.toString();
@@ -163,8 +164,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		const form = await request.formData();
 		const id = form.get("id")?.toString();
@@ -190,8 +191,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		const form = await request.formData();
 		const id = form.get("id")?.toString();

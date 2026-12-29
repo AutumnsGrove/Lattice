@@ -9,6 +9,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { verifyCode, isEmailVerified } from "#lib/server/email-verification.js";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ request, cookies, platform }) => {
 	const onboardingId = cookies.get("onboarding_id");
@@ -17,7 +18,7 @@ export const POST: RequestHandler = async ({ request, cookies, platform }) => {
 		return json({ success: false, error: "Not authenticated" }, { status: 401 });
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	const db = rawDb ? new CloudflareDatabase(rawDb) : null;
 	if (!db) {
 		return json({ success: false, error: "Service unavailable" }, { status: 503 });
@@ -76,7 +77,7 @@ export const GET: RequestHandler = async ({ cookies, platform }) => {
 		return json({ verified: false, error: "Not authenticated" }, { status: 401 });
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	const db = rawDb ? new CloudflareDatabase(rawDb) : null;
 	if (!db) {
 		return json({ verified: false, error: "Service unavailable" }, { status: 503 });

@@ -9,7 +9,7 @@
  * import { Threshold, ThresholdKVStore } from "@autumnsgrove/lattice/platform/threshold";
  *
  * const threshold = new Threshold({
- *   store: new ThresholdKVStore(platform.env.CACHE),
+ *   store: new ThresholdKVStore(cloudflareEnv.CACHE),
  * });
  *
  * // Simple check
@@ -36,6 +36,7 @@ import {
 	getBanRemaining,
 	clearAbuseState,
 } from "./abuse.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // ============================================================================
 // Types

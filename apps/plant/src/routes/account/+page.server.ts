@@ -9,6 +9,7 @@
 import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
 import { isValidTotpCode, getRequiredEnv, TOTP_CODE_LENGTH } from "@autumnsgrove/lattice/auth";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Default auth URL for development. In production, set AUTH_BASE_URL env var. */
 const DEFAULT_AUTH_URL = "https://heartwood.grove.place";
@@ -44,7 +45,7 @@ export const load: PageServerLoad = async ({ parent, cookies, platform }) => {
 		redirect(302, "/");
 	}
 
-	const env = platform?.env as Record<string, string> | undefined;
+	const env = cloudflareEnv as Record<string, string> | undefined;
 	const authBaseUrl = getRequiredEnv(env, "AUTH_BASE_URL", DEFAULT_AUTH_URL);
 
 	// Fetch account data in parallel
@@ -85,7 +86,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env as Record<string, string> | undefined;
+		const env = cloudflareEnv as Record<string, string> | undefined;
 		const authBaseUrl = getRequiredEnv(env, "AUTH_BASE_URL", DEFAULT_AUTH_URL);
 
 		try {
@@ -134,7 +135,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env as Record<string, string> | undefined;
+		const env = cloudflareEnv as Record<string, string> | undefined;
 		const authBaseUrl = getRequiredEnv(env, "AUTH_BASE_URL", DEFAULT_AUTH_URL);
 
 		try {
@@ -183,7 +184,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env as Record<string, string> | undefined;
+		const env = cloudflareEnv as Record<string, string> | undefined;
 		const authBaseUrl = getRequiredEnv(env, "AUTH_BASE_URL", DEFAULT_AUTH_URL);
 
 		try {
@@ -218,7 +219,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env as Record<string, string> | undefined;
+		const env = cloudflareEnv as Record<string, string> | undefined;
 		const authBaseUrl = getRequiredEnv(env, "AUTH_BASE_URL", DEFAULT_AUTH_URL);
 
 		try {

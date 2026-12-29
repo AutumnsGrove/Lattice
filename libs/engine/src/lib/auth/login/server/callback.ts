@@ -15,6 +15,7 @@ import type { CallbackHandlerConfig } from "../types.js";
 import { AUTH_COOKIE_NAMES } from "../config.js";
 import { AUTH_ERRORS, getAuthError, logAuthError, buildErrorParams } from "../../errors.js";
 import { sanitizeReturnTo } from "../../../utils/grove-url.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // RATE LIMITING
@@ -103,7 +104,7 @@ export function createCallbackHandler(config: CallbackHandlerConfig = {}): Reque
 
 	return async ({ url, cookies, platform, request }): Promise<Response | never> => {
 		// Cast env to allow dynamic key access
-		const env = platform?.env as Record<string, unknown> | undefined;
+		const env = cloudflareEnv as Record<string, unknown> | undefined;
 
 		// Rate limiting
 		const kv = env?.[rateLimitKvKey] as KVNamespace | undefined;

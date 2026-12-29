@@ -14,6 +14,7 @@ import {
 	getRateLimitStatus,
 } from "#lib/server/email-verification.js";
 import { CloudflareDatabase, CloudflareKV } from "@autumnsgrove/infra/cloudflare";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ cookies, platform }) => {
 	const onboardingId = cookies.get("onboarding_id");
@@ -24,11 +25,11 @@ export const load: PageServerLoad = async ({ cookies, platform }) => {
 		redirect(302, "/");
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	const db = rawDb ? new CloudflareDatabase(rawDb) : null;
-	const rawKv = platform?.env?.KV;
+	const rawKv = cloudflareEnv.KV;
 	const kv = rawKv ? new CloudflareKV(rawKv) : null;
-	const env = platform?.env as Record<string, string> | undefined;
+	const env = cloudflareEnv as Record<string, string> | undefined;
 
 	if (!db) {
 		throwGroveError(503, PLANT_ERRORS.DB_UNAVAILABLE, "Plant", {

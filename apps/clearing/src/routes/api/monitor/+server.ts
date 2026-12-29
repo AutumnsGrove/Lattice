@@ -11,9 +11,10 @@ import type { RequestHandler } from "./$types";
 import { COMPONENTS } from "#lib/server/monitor/config.js";
 import { checkAllComponents } from "#lib/server/monitor/health-checks.js";
 import { processAllResults } from "#lib/server/monitor/incident-manager.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ platform }) => {
-	const env = platform?.env;
+	const env = cloudflareEnv;
 	if (!env?.DB || !env?.MONITOR_KV) {
 		return json({ success: false, error: "Missing required bindings" }, { status: 503 });
 	}

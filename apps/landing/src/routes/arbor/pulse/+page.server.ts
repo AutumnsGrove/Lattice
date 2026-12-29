@@ -1,4 +1,5 @@
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Traffic source classification — applied at query time via SQL CASE.
@@ -60,7 +61,7 @@ interface PulseOverview {
 export const load: PageServerLoad = async ({ parent, platform }) => {
 	await parent();
 
-	const db = platform?.env?.OBS_DB;
+	const db = cloudflareEnv.OBS_DB;
 	if (!db) {
 		return { overview: null, dbAvailable: false };
 	}

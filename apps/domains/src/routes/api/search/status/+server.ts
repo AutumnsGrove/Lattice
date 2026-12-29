@@ -11,6 +11,7 @@ import {
   updateSearchJobStatus,
   type SearchStatus,
 } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface WorkerStatusResponse {
   job_id: string;
@@ -29,7 +30,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
     throw error(401, "Unauthorized");
   }
 
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
@@ -38,14 +39,14 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
     throw error(400, "job_id is required");
   }
 
-  const workerUrl = platform.env.DOMAIN_WORKER_URL;
+  const workerUrl = cloudflareEnv.DOMAIN_WORKER_URL;
   if (!workerUrl) {
     throw error(500, "DOMAIN_WORKER_URL not configured");
   }
 
   try {
     // Get local job data for context (business name, etc.)
-    const localJob = await getSearchJob(platform.env.DB, jobId);
+    const localJob = await getSearchJob(cloudflareEnv.DB, jobId);
 
     // Poll the worker for real-time status
     const workerResponse = await fetch(
@@ -69,7 +70,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
 
     // Sync worker status back to local D1
     if (localJob) {
-      await updateSearchJobStatus(platform.env.DB, jobId, {
+      await updateSearchJobStatus(cloudflareEnv.DB, jobId, {
         status: workerStatus.status,
         batch_num: workerStatus.batch_num,
         domains_checked: workerStatus.domains_checked,

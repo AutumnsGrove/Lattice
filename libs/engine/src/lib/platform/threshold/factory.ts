@@ -4,16 +4,16 @@
  * Creates a Threshold instance with the best available storage backend.
  * Priority chain: DO (preferred) → KV (fallback) → null (disabled).
  *
- * Backwards-compatible: `createThreshold(platform?.env)` without options
+ * Backwards-compatible: `createThreshold(cloudflareEnv)` without options
  * still works via KV. Pass `{ identifier }` to opt into DO-backed storage.
  *
  * @example
  * ```typescript
  * // KV fallback (existing pattern, unchanged)
- * const threshold = createThreshold(platform?.env);
+ * const threshold = createThreshold(cloudflareEnv);
  *
  * // DO-first (new pattern, per-user isolation)
- * const threshold = createThreshold(platform?.env, {
+ * const threshold = createThreshold(cloudflareEnv, {
  *   identifier: locals.user?.id,
  * });
  * ```
@@ -22,6 +22,7 @@
 import { Threshold } from "./threshold.js";
 import { ThresholdKVStore } from "./stores/kv.js";
 import { ThresholdDOStore } from "./stores/do.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Create a Threshold instance from a platform env object.

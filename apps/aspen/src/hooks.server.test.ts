@@ -62,6 +62,7 @@ vi.mock("@autumnsgrove/lattice/server/services/users", () => ({
 
 // Import after mocks
 import { handle } from "./hooks.server";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // FAKE ENVIRONMENT
@@ -389,7 +390,7 @@ describe("the gate is otherwise unchanged", () => {
 
 	it("does not challenge at all when Turnstile is not configured", async () => {
 		const world = createWorld({ tenants: { autumn: true } });
-		(world.platform.env as Record<string, unknown>).TURNSTILE_SECRET_KEY = undefined;
+		(cloudflareEnv as Record<string, unknown>).TURNSTILE_SECRET_KEY = undefined;
 
 		const { resolve } = await run(world, { host: "autumn.grove.place" });
 

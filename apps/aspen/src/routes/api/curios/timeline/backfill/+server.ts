@@ -60,6 +60,7 @@ import {
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ConfigRow {
 	github_username: string;
@@ -88,8 +89,8 @@ const BACKFILL_MAX_PAGES = 30;
 const EMPTY_REPOSITORY = 409;
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.DB; // Core DB for SecretsManager (tenant_secrets, tenants)
-	const curioDb = platform?.env?.CURIO_DB; // Curio DB for timeline_* tables
+	const db = cloudflareEnv.DB; // Core DB for SecretsManager (tenant_secrets, tenants)
+	const curioDb = cloudflareEnv.CURIO_DB; // Curio DB for timeline_* tables
 	const tenantId = await assertTenantOwner(platform, locals, "timeline-backfill");
 	const user = locals.user;
 
@@ -102,7 +103,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit backfill (bulk GitHub API operation)
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -150,7 +151,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	// Get token using SecretsManager
 	const env = {
 		DB: db,
-		GROVE_KEK: platform?.env?.GROVE_KEK,
+		GROVE_KEK: cloudflareEnv.GROVE_KEK,
 	};
 
 	const githubResult = await getTimelineToken(env, tenantId, TIMELINE_SECRET_KEYS.GITHUB_TOKEN);

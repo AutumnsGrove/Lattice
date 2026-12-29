@@ -26,6 +26,7 @@ import {
 	parseCssColor,
 } from "@autumnsgrove/lattice/platform/config/presets";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const prerender = false;
 
@@ -44,7 +45,7 @@ export const PUT: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Use the correct D1 database binding (multi-tenant architecture)
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}

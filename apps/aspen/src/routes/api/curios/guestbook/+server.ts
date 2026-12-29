@@ -22,6 +22,7 @@ import {
 	type GuestbookDisplayEntry,
 	type GuestbookSigningStyle,
 } from "@autumnsgrove/curios/guestbook";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ConfigRow {
 	enabled: number;
@@ -48,7 +49,7 @@ interface EntryRow {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db) {
@@ -134,7 +135,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db) {

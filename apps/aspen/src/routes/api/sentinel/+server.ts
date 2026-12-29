@@ -20,13 +20,14 @@ import {
 	type TargetSystem,
 } from "@autumnsgrove/lattice/monitoring/sentinel";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 /**
  * GET /api/sentinel
  * List sentinel runs for the current tenant
  */
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -39,7 +40,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	}
 
 	const tenantId = locals.tenantId ?? "default";
-	const db = platform.env.DB;
+	const db = cloudflareEnv.DB;
 
 	// Parse query parameters
 	const status = url.searchParams.get("status") as
@@ -86,7 +87,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
  * - scheduledAt?: string (ISO date)
  */
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	if (!platform?.env?.DB || !platform?.env?.CACHE_KV || !platform?.env?.IMAGES) {
+	if (!cloudflareEnv.DB || !cloudflareEnv.CACHE_KV || !cloudflareEnv.IMAGES) {
 		throwGroveError(500, API_ERRORS.SERVICE_UNAVAILABLE, "API");
 	}
 
@@ -99,9 +100,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	const tenantId = locals.tenantId ?? "default";
-	const db = platform.env.DB;
-	const kv = platform.env.CACHE_KV;
-	const r2 = platform.env.IMAGES as unknown as R2Bucket;
+	const db = cloudflareEnv.DB;
+	const kv = cloudflareEnv.CACHE_KV;
+	const r2 = cloudflareEnv.IMAGES as unknown as R2Bucket;
 
 	let body: {
 		name: string;
@@ -252,22 +253,15 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				kv,
 				r2,
 				tenantId,
-				ctx: platform.context,
+				ctx: { waitUntil },
 			});
 
-			// Run in background using waitUntil
-			if (platform.context) {
-				platform.context.waitUntil(
-					runner.execute(run).catch((err) => {
-						console.error("[Sentinel API] Execution error:", err);
-					}),
-				);
-			} else {
-				// If no context, just start it (will run to completion in request)
+			// Run in background
+			waitUntil(
 				runner.execute(run).catch((err) => {
 					console.error("[Sentinel API] Execution error:", err);
-				});
-			}
+				}),
+			);
 
 			return json({
 				success: true,

@@ -9,6 +9,7 @@ import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
 import { slugify } from "@autumnsgrove/lattice/utils";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Component {
 	id: string;
@@ -25,9 +26,9 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 
 	let components: Component[] = [];
 
-	if (platform?.env?.DB) {
+	if (cloudflareEnv.DB) {
 		try {
-			const result = await platform.env.DB.prepare(
+			const result = await cloudflareEnv.DB.prepare(
 				"SELECT id, name, slug, current_status FROM status_components ORDER BY display_order",
 			).all<Component>();
 			components = result.results || [];
@@ -45,8 +46,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		const formData = await request.formData();
 		const title = formData.get("title")?.toString().trim();

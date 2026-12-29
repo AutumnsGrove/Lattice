@@ -1,5 +1,6 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface EmailSignup {
   id: number;
@@ -14,11 +15,11 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
   // Auth is handled by parent /arbor layout
   const parentData = await parent();
 
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
-  const { DB } = platform.env;
+  const { DB } = cloudflareEnv;
 
   // Get all email signups (excluding unsubscribed)
   const activeSubscribers = await DB.prepare(

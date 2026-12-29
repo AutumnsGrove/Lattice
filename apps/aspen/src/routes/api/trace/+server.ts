@@ -21,6 +21,7 @@ import { sendTraceNotification } from "@autumnsgrove/lattice/server/services/tra
 import { wayfinderEmails } from "@autumnsgrove/lattice/platform/config/wayfinder";
 import { API_ERRORS, logGroveError } from "@autumnsgrove/lattice/errors";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 interface TraceInput {
 	sourcePath: string;
@@ -46,7 +47,7 @@ const MAX_COMMENT_LENGTH = 500;
  * - { error: string } on failure
  */
 export const POST: RequestHandler = async ({ request, platform }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		return json(
 			{
 				error: API_ERRORS.DB_NOT_CONFIGURED.userMessage,
@@ -56,14 +57,14 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		);
 	}
 
-	const db = platform.env.DB;
-	const kv = platform.env.CACHE_KV;
+	const db = cloudflareEnv.DB;
+	const kv = cloudflareEnv.CACHE_KV;
 
 	// Get client IP for rate limiting and privacy-preserving storage
 	const clientIP = getClientIP(request);
 
 	// Rate limit by IP hash (prevents spam while preserving privacy)
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 	if (threshold) {
 		const ipHash = await hashIP(clientIP);
 		const denied = await thresholdCheck(threshold, {
@@ -147,13 +148,13 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			.run();
 
 		// Send email notification in background (non-blocking)
-		const zephyrApiKey = platform.env.ZEPHYR_API_KEY;
-		const zephyrUrl = platform.env.ZEPHYR_URL;
+		const zephyrApiKey = cloudflareEnv.ZEPHYR_API_KEY;
+		const zephyrUrl = cloudflareEnv.ZEPHYR_URL;
 		// The Wayfinder's own address is first in the one list.
 		const adminEmail = wayfinderEmails()[0];
 
-		if (zephyrApiKey && adminEmail && platform.context) {
-			platform.context.waitUntil(
+		if (zephyrApiKey && adminEmail ) {
+			waitUntil(
 				sendTraceNotification(zephyrUrl, zephyrApiKey, adminEmail, {
 					id,
 					sourcePath: input.sourcePath,

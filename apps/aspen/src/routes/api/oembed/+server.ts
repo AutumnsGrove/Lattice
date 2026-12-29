@@ -14,6 +14,7 @@ import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factor
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * GET /api/oembed?url=... - Fetch embed data for a URL
@@ -44,7 +45,7 @@ export const GET: RequestHandler = async ({ url, platform, request }) => {
 	}
 
 	// ── Rate Limiting ──────────────────────────────────────────────────
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 	if (threshold) {
 		const clientIp = getClientIP(request);
 		const denied = await thresholdCheck(threshold, {
@@ -165,7 +166,7 @@ export const GET: RequestHandler = async ({ url, platform, request }) => {
 
 	// Not a trusted provider (or provider fetch failed) — fetch OG metadata
 	const ogResult = await fetchOGMetadata(targetUrl, {
-		kv: platform?.env?.CACHE_KV,
+		kv: cloudflareEnv.CACHE_KV,
 		timeout: 5000,
 		cacheTtl: 3600,
 	});

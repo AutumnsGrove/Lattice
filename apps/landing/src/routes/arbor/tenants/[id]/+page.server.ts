@@ -23,6 +23,7 @@ import {
 } from "@autumnsgrove/lattice/platform/feature-flags";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
 import { getTenantStorageUsed } from "@autumnsgrove/lattice/server/services/gallery-storage";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Tenant {
 	id: string;
@@ -46,11 +47,11 @@ export const load: PageServerLoad = async ({ parent, platform, params }) => {
 		throw redirect(302, "/arbor");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throw error(500, "Database not available");
 	}
 
-	const DB = platform.env.DB;
+	const DB = cloudflareEnv.DB;
 	const { id } = params;
 
 	const tenant = await DB.prepare("SELECT * FROM tenants WHERE id = ?").bind(id).first<Tenant>();
@@ -60,7 +61,7 @@ export const load: PageServerLoad = async ({ parent, platform, params }) => {
 	}
 
 	// Build flags env if KV is available
-	const flagsEnv = platform.env.CACHE_KV ? { DB, FLAGS_KV: platform.env.CACHE_KV } : null;
+	const flagsEnv = cloudflareEnv.CACHE_KV ? { DB, FLAGS_KV: cloudflareEnv.CACHE_KV } : null;
 
 	// Load content stats + admin data in parallel
 	const [postResult, pageResult, mediaResult, storageResult, greenhouse] = await Promise.all([
@@ -110,7 +111,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -139,7 +140,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -161,7 +162,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -189,7 +190,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -218,7 +219,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -246,7 +247,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}
@@ -279,7 +280,7 @@ export const actions: Actions = {
 			return fail(403, { error: "Unauthorized" });
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, { error: "Database not available" });
 		}

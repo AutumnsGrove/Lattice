@@ -15,6 +15,7 @@ import {
 	maybeCreateSecretsManager,
 } from "@autumnsgrove/curios/timeline/secrets.server";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Warden's canonical key names — dual-write ensures Warden can find these directly */
 const WARDEN_CANONICAL_KEYS: Record<string, string> = {
@@ -23,8 +24,8 @@ const WARDEN_CANONICAL_KEYS: Record<string, string> = {
 };
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.DB; // Core DB for SecretsManager (tenant_secrets, tenants)
-	const curioDb = platform?.env?.CURIO_DB; // Curio DB for timeline_curio_config
+	const db = cloudflareEnv.DB; // Core DB for SecretsManager (tenant_secrets, tenants)
+	const curioDb = cloudflareEnv.CURIO_DB; // Curio DB for timeline_curio_config
 	const tenantId = await assertTenantOwner(platform, locals, "timeline-save-token");
 
 	if (!db || !curioDb) {
@@ -48,7 +49,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	const env = {
 		DB: db,
-		GROVE_KEK: platform?.env?.GROVE_KEK,
+		GROVE_KEK: cloudflareEnv.GROVE_KEK,
 	};
 
 	const keyName =

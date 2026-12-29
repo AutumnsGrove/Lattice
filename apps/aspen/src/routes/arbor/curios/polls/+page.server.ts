@@ -25,6 +25,7 @@ import {
 	MAX_DESCRIPTION_LENGTH,
 	type PollOption,
 } from "@autumnsgrove/curios/polls";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PollRow {
 	id: string;
@@ -48,7 +49,7 @@ interface VoteCountRow {
 }
 
 export const load: PageServerLoad = async ({ platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db || !tenantId) {
@@ -135,7 +136,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const db = platform?.env?.CURIO_DB;
+		const db = cloudflareEnv.CURIO_DB;
 		const tenantId = locals.tenantId;
 
 		if (!db || !tenantId) {
@@ -238,7 +239,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const db = platform?.env?.CURIO_DB;
+		const db = cloudflareEnv.CURIO_DB;
 		const tenantId = locals.tenantId;
 
 		if (!db || !tenantId) {
@@ -295,7 +296,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const db = platform?.env?.CURIO_DB;
+		const db = cloudflareEnv.CURIO_DB;
 		const tenantId = locals.tenantId;
 
 		if (!db || !tenantId) {
@@ -382,7 +383,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const db = platform?.env?.CURIO_DB;
+		const db = cloudflareEnv.CURIO_DB;
 		const tenantId = locals.tenantId;
 
 		if (!db || !tenantId) {

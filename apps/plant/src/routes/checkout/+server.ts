@@ -2,6 +2,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { buildCheckoutUrl } from "@autumnsgrove/lattice/platform/config";
 import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface CompedInvite {
 	id: string;
@@ -24,11 +25,11 @@ export const POST: RequestHandler = async ({ cookies, platform, url }) => {
 		);
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	// Use configured base URL or fall back to production URL
 	// This ensures redirects go to the correct domain (plant.grove.place, not pages.dev)
-	const baseUrl = platform?.env?.PUBLIC_APP_URL || "https://plant.grove.place";
+	const baseUrl = cloudflareEnv.PUBLIC_APP_URL || "https://plant.grove.place";
 
 	if (!db) {
 		console.error("[Checkout] Database not available");

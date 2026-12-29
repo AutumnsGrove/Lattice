@@ -13,6 +13,7 @@ import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { requireFireside } from "#lib/server/fireside/guard.js";
 import { listMessages, loadOwnedSession } from "#lib/server/fireside/session.js";
 import { invalidatePostCaches } from "../../blooms/[slug]/bloom-service";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async (event) => {
 	const { db, tenantId, userId } = await requireFireside(event);
@@ -96,7 +97,7 @@ export const DELETE: RequestHandler = async (event) => {
 		.run();
 
 	if (post) {
-		await invalidatePostCaches(event.platform?.env?.CACHE_KV, tenantId, post.slug);
+		await invalidatePostCaches(cloudflareEnv.CACHE_KV, tenantId, post.slug);
 	}
 
 	return json({ deleted: true });

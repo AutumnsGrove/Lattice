@@ -9,6 +9,7 @@ import {
   fetchCanopyDirectory,
   type CanopyWanderer,
 } from "@autumnsgrove/lattice/server";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * GET /api/canopy
@@ -19,7 +20,7 @@ import {
  * - q: Search query (matches display_name and banner) (optional)
  */
 export const GET: RequestHandler = async ({ url, platform }) => {
-  const db = platform?.env?.DB;
+  const db = cloudflareEnv.DB;
 
   if (!db) {
     return json(

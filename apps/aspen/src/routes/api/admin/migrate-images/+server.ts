@@ -20,6 +20,7 @@ import { error, json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { isSupportedImage } from "@autumnsgrove/curios/gallery";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const TENANT_ID = "autumn-primary";
 
@@ -103,8 +104,8 @@ export const POST: RequestHandler = async ({ url, platform, locals }) => {
 		throwGroveError(403, API_ERRORS.ADMIN_ACCESS_REQUIRED, "API");
 	}
 
-	const sourceBucket = platform?.env?.IMAGES_SOURCE;
-	const destBucket = platform?.env?.IMAGES;
+	const sourceBucket = cloudflareEnv.IMAGES_SOURCE;
+	const destBucket = cloudflareEnv.IMAGES;
 
 	if (!sourceBucket) {
 		throwGroveError(503, API_ERRORS.R2_NOT_CONFIGURED, "API");

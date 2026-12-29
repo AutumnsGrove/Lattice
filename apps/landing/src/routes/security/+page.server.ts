@@ -6,6 +6,7 @@ import { GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config";
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 import { Resend } from "resend";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const VALID_SEVERITY = ["critical", "high", "medium", "low", "informational"] as const;
 
@@ -25,7 +26,7 @@ const SecurityReportSchema = z.object({
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	return {
 		user: locals.user || null,
-		turnstileKey: platform?.env?.TURNSTILE_SITE_KEY || "",
+		turnstileKey: cloudflareEnv.TURNSTILE_SITE_KEY || "",
 	};
 };
 
@@ -58,7 +59,7 @@ export const actions: Actions = {
 
 			const turnstileResult = await verifyTurnstileToken({
 				token: turnstileToken,
-				secretKey: platform?.env?.TURNSTILE_SECRET_KEY || "",
+				secretKey: cloudflareEnv.TURNSTILE_SECRET_KEY || "",
 				remoteip: getClientAddress(),
 			});
 
@@ -74,8 +75,8 @@ export const actions: Actions = {
 		const rateLimitKey = `security:ip:${ip}`;
 
 		try {
-			if (platform?.env?.CACHE) {
-				const existing = await platform.env.CACHE.get(rateLimitKey);
+			if (cloudflareEnv.CACHE) {
+				const existing = await cloudflareEnv.CACHE.get(rateLimitKey);
 				const count = existing ? parseInt(existing, 10) : 0;
 
 				if (count >= 3) {
@@ -85,7 +86,7 @@ export const actions: Actions = {
 					});
 				}
 
-				await platform.env.CACHE.put(rateLimitKey, (count + 1).toString(), {
+				await cloudflareEnv.CACHE.put(rateLimitKey, (count + 1).toString(), {
 					expirationTtl: 60 * 60 * 24,
 				});
 			}
@@ -97,9 +98,9 @@ export const actions: Actions = {
 		const reportId = `SEC-${new Date().getFullYear()}-${generateId().slice(0, 8).toUpperCase()}`;
 
 		// Send notification email to Autumn/security team
-		if (platform?.env?.RESEND_API_KEY) {
+		if (cloudflareEnv.RESEND_API_KEY) {
 			try {
-				const resend = new Resend(platform.env.RESEND_API_KEY);
+				const resend = new Resend(cloudflareEnv.RESEND_API_KEY);
 
 				const severityLabels: Record<string, string> = {
 					critical: "CRITICAL",
@@ -163,9 +164,9 @@ Submitted via <a href="https://grove.place/security" style="color: #166534;">gro
 		}
 
 		// Send confirmation email to reporter
-		if (platform?.env?.RESEND_API_KEY && email) {
+		if (cloudflareEnv.RESEND_API_KEY && email) {
 			try {
-				const resend = new Resend(platform.env.RESEND_API_KEY);
+				const resend = new Resend(cloudflareEnv.RESEND_API_KEY);
 
 				const confirmSubject = `Security report received: ${reportId}`;
 

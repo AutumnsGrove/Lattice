@@ -8,6 +8,7 @@ import type { RequestHandler } from './$types';
 import { getRecentIncidentsWithUpdates } from '#lib/server/status.js';
 import { getIncidentStatusLabel } from '#lib/types/status.js';
 import type { IncidentStatus } from '#lib/types/status.js';
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ platform }) => {
 	const baseUrl = 'https://status.grove.place';
@@ -15,10 +16,10 @@ export const GET: RequestHandler = async ({ platform }) => {
 	// Generate RSS items from incidents
 	let items = '';
 
-	if (platform?.env?.DB) {
+	if (cloudflareEnv.DB) {
 		try {
 			// Use optimized query that fetches incidents with updates in fewer queries
-			const incidents = await getRecentIncidentsWithUpdates(platform.env.DB, 30);
+			const incidents = await getRecentIncidentsWithUpdates(cloudflareEnv.DB, 30);
 
 			for (const incident of incidents) {
 				// Create an item for each update

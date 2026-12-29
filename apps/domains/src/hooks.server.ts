@@ -18,6 +18,7 @@ import {
 	createPulseErrorHook,
 } from "@autumnsgrove/lattice/pulse";
 import { configureWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 /**
  * Environment variables required for core functionality.
@@ -71,12 +72,12 @@ function isTokenExpiringSoon(expiresAt: string | null): boolean {
 
 const domainsHandle: Handle = async ({ event, resolve }) => {
 	// Seed the one Wayfinder list from this deployment's bindings.
-	configureWayfinder(event.platform?.env as { WAYFINDER_EMAILS?: string } | undefined);
+	configureWayfinder(cloudflareEnv as { WAYFINDER_EMAILS?: string } | undefined);
 
 	// Validate environment on first request
-	if (event.platform?.env) {
+	if (cloudflareEnv) {
 		try {
-			validateEnvironment(event.platform.env as Record<string, unknown>);
+			validateEnvironment(cloudflareEnv as Record<string, unknown>);
 		} catch (error) {
 			console.error("[Env Validation Error]", error);
 		}
@@ -86,8 +87,8 @@ const domainsHandle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
 
 	// Create a D1 session for consistent reads within this request
-	if (event.platform?.env?.DB) {
-		event.locals.dbSession = event.platform.env.DB.withSession();
+	if (cloudflareEnv.DB) {
+		event.locals.dbSession = cloudflareEnv.DB.withSession();
 	}
 
 	const cookieHeader = event.request.headers.get("cookie");
@@ -98,15 +99,15 @@ const domainsHandle: Handle = async ({ event, resolve }) => {
 	// Try grove_session cookie first, also check Better Auth session cookies (OAuth flow)
 	const sessionCookie = extractSessionCookie(cookieHeader);
 
-	if (sessionCookie && event.platform?.env?.AUTH) {
+	if (sessionCookie && cloudflareEnv.AUTH) {
 		try {
 			// Pass full cookie header so GroveAuth can find whichever session cookie exists
 			const response = await validateGroveSession(
-				event.platform.env.AUTH,
+				cloudflareEnv.AUTH,
 				event.request,
 				sessionCookie,
 				cookieHeader || "",
-				event.platform?.context?.waitUntil?.bind(event.platform.context),
+				waitUntil,
 			);
 
 			if (response?.ok) {
@@ -168,13 +169,13 @@ const domainsHandle: Handle = async ({ event, resolve }) => {
 			session.access_token &&
 			session.refresh_token &&
 			isTokenExpiringSoon(session.token_expires_at) &&
-			event.platform?.env
+			cloudflareEnv
 		) {
 			// Token is expiring soon, try to refresh it
 			try {
-				const authBaseUrl = event.platform.env.GROVEAUTH_URL || "https://login.grove.place";
-				const clientId = event.platform.env.GROVEAUTH_CLIENT_ID;
-				const clientSecret = event.platform.env.GROVEAUTH_CLIENT_SECRET;
+				const authBaseUrl = cloudflareEnv.GROVEAUTH_URL || "https://login.grove.place";
+				const clientId = cloudflareEnv.GROVEAUTH_CLIENT_ID;
+				const clientSecret = cloudflareEnv.GROVEAUTH_CLIENT_SECRET;
 
 				if (clientId && clientSecret) {
 					const response = await fetch(`${authBaseUrl}/token/refresh`, {

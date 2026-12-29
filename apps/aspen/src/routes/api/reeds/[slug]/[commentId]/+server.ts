@@ -15,6 +15,7 @@ import {
 	isWithinEditWindow,
 } from "@autumnsgrove/lattice/server/services/reeds";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const MAX_CONTENT_LENGTH = 10_000;
 
@@ -27,7 +28,7 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -38,7 +39,7 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 	const { commentId } = params;
 
 	try {
-		const tenantDb = getTenantDb(platform.env.DB, {
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 
@@ -95,7 +96,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -106,7 +107,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	const { commentId } = params;
 
 	try {
-		const tenantDb = getTenantDb(platform.env.DB, {
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 
@@ -123,7 +124,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 
 		if (!isCommentAuthor) {
 			try {
-				await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+				await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 				isBlogOwner = true;
 			} catch {
 				isBlogOwner = false;

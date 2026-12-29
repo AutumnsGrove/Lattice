@@ -8,6 +8,7 @@ import { validateEnv } from "@autumnsgrove/lattice/server/env-validation";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { createLumenClient } from "@autumnsgrove/lattice/ai/lumen";
 import { LumenError } from "@autumnsgrove/lattice/ai/lumen/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface AnalysisResult {
 	filename: string;
@@ -31,7 +32,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Validate required environment variables (fail-fast with actionable errors)
-	const envValidation = validateEnv(platform?.env, ["DB", "OPENROUTER_API_KEY", "CACHE_KV"]);
+	const envValidation = validateEnv(cloudflareEnv, ["DB", "OPENROUTER_API_KEY", "CACHE_KV"]);
 	if (!envValidation.valid) {
 		console.error(`[AI Analyze] ${envValidation.message}`);
 		throwGroveError(503, API_ERRORS.AI_SERVICE_NOT_CONFIGURED, "API");
@@ -57,7 +58,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit expensive AI operations (fail-closed - already validated above)
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -99,7 +100,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// Call Lumen AI gateway with image task
 		const lumen = createLumenClient({
 			openrouterApiKey,
-			ai: platform?.env?.AI,
+			ai: cloudflareEnv.AI,
 			db,
 		});
 

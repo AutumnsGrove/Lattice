@@ -2,6 +2,11 @@
 // for information about these interfaces
 
 declare global {
+	// `cloudflare:workers` exports `env: Cloudflare.Env`; adapter-cloudflare 10
+	// no longer populates event.platform, so server code reads that instead.
+	namespace Cloudflare {
+		interface Env extends NonNullable<App.Platform["env"]> {}
+	}
 	namespace App {
 		interface Error {
 			message: string;
@@ -19,6 +24,7 @@ declare global {
 		}
 		interface Platform {
 			env: {
+				[key: string]: unknown;
 				DB: D1Database;
 				R2_BUCKET: R2Bucket;
 			};

@@ -17,6 +17,7 @@ import { PROVIDERS, MODELS } from "../config.js";
 import { ProviderError, ProviderTimeoutError } from "../errors.js";
 import type { LumenMessage, LumenProviderName, LumenModerationCategory } from "../types.js";
 import type { LumenInferenceOptions, LumenProvider, LumenProviderResponse } from "./types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // TYPES
@@ -396,7 +397,7 @@ export class CloudflareAIProvider implements LumenProvider {
 /**
  * Create a Cloudflare AI provider instance
  *
- * @param ai - The Ai binding from platform.env.AI
+ * @param ai - The Ai binding from cloudflareEnv.AI
  */
 export function createCloudflareAIProvider(ai: Ai): CloudflareAIProvider {
 	return new CloudflareAIProvider(ai);

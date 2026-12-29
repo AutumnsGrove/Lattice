@@ -15,6 +15,7 @@ import { createThreshold } from "#lib/platform/threshold/factory.js";
 import { thresholdCheck } from "#lib/platform/threshold/adapters/sveltekit.js";
 import { buildCheckoutUrl } from "#lib/platform/config/billing.js";
 import { logBillingAudit, isCompedAccount } from "#lib/server/billing.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const CULTIVATE_RATE_LIMIT = { limit: 20, windowSeconds: 3600 }; // 20 per hour
 
@@ -39,7 +40,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }): Promi
 	}
 
 	// Environment check
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -49,10 +50,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }): Promi
 		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	const verifiedTenantId = await getVerifiedTenantId(platform.env.DB, tenantId, locals.user);
+	const verifiedTenantId = await getVerifiedTenantId(cloudflareEnv.DB, tenantId, locals.user);
 
 	// Rate limiting
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: `cultivate:${verifiedTenantId}`,
@@ -87,7 +88,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }): Promi
 	}
 
 	// Check if already at or above target stage
-	const billing = (await platform.env.DB.prepare(
+	const billing = (await cloudflareEnv.DB.prepare(
 		`SELECT plan FROM platform_billing WHERE tenant_id = ?`,
 	)
 		.bind(verifiedTenantId)
@@ -107,7 +108,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }): Promi
 	}
 
 	// Check for comped status (defense in depth — billing hub also checks)
-	const { isComped: isCompedBool } = await isCompedAccount(platform.env.DB, verifiedTenantId);
+	const { isComped: isCompedBool } = await isCompedAccount(cloudflareEnv.DB, verifiedTenantId);
 	if (isCompedBool) {
 		// Comped accounts cannot upgrade through cultivation
 		const params = new URLSearchParams();
@@ -117,7 +118,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }): Promi
 	}
 
 	// Build BillingHub checkout URL — all Stripe logic lives in billing-api
-	const config = createUpgradeConfig(platform.env as unknown as Record<string, string | undefined>);
+	const config = createUpgradeConfig(cloudflareEnv as unknown as Record<string, string | undefined>);
 
 	const redirectUrl = returnTo?.startsWith("/")
 		? `${config.appUrl}${returnTo}`
@@ -131,7 +132,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }): Promi
 	});
 
 	// Audit log the cultivation attempt
-	await logBillingAudit(platform.env.DB, {
+	await logBillingAudit(cloudflareEnv.DB, {
 		tenantId: verifiedTenantId,
 		action: "cultivation_started",
 		details: {

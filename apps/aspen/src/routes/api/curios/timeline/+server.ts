@@ -9,6 +9,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface TimelineSummaryRow {
 	id: string;
@@ -25,7 +26,7 @@ interface TimelineSummaryRow {
 }
 
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db) {

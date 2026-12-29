@@ -1,12 +1,13 @@
 import { json, error, type RequestHandler } from "@sveltejs/kit";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Helper to get TenantDO stub for the current tenant
  */
-async function getTenantStub(platform: App.Platform, tenantId: string): Promise<DurableObjectStub> {
-	const tenant = await platform.env.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
+async function getTenantStub(tenantId: string): Promise<DurableObjectStub> {
+	const tenant = await cloudflareEnv.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
 		.bind(tenantId)
 		.first<{ subdomain: string }>();
 
@@ -14,7 +15,7 @@ async function getTenantStub(platform: App.Platform, tenantId: string): Promise<
 		throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API");
 	}
 
-	const tenants = platform.env.TENANTS;
+	const tenants = cloudflareEnv.TENANTS;
 	if (!tenants) {
 		throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 	}
@@ -35,7 +36,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -52,9 +53,9 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 
 	try {
 		// Verify user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
-		const stub = await getTenantStub(platform, tenantId);
+		const stub = await getTenantStub(tenantId);
 		const response = await stub.fetch(`https://tenant.internal/drafts/${encodeURIComponent(slug)}`);
 
 		if (!response.ok) {
@@ -92,7 +93,7 @@ async function handleDraftUpsert({
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -109,7 +110,7 @@ async function handleDraftUpsert({
 
 	try {
 		// Verify user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		const data = (await request.json()) as {
 			content: string;
@@ -135,7 +136,7 @@ async function handleDraftUpsert({
 			title: data.metadata?.title || "Untitled",
 		};
 
-		const stub = await getTenantStub(platform, tenantId);
+		const stub = await getTenantStub(tenantId);
 		const response = await stub.fetch(
 			`https://tenant.internal/drafts/${encodeURIComponent(slug)}`,
 			{
@@ -195,7 +196,7 @@ export const DELETE: RequestHandler = async ({ params, request, platform, locals
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -212,9 +213,9 @@ export const DELETE: RequestHandler = async ({ params, request, platform, locals
 
 	try {
 		// Verify user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
-		const stub = await getTenantStub(platform, tenantId);
+		const stub = await getTenantStub(tenantId);
 		const response = await stub.fetch(
 			`https://tenant.internal/drafts/${encodeURIComponent(slug)}`,
 			{ method: "DELETE" },

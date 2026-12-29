@@ -10,6 +10,7 @@ import { getTenantDb } from "@autumnsgrove/lattice/server/services/database";
 import { getPendingCount } from "@autumnsgrove/lattice/server/services/reeds";
 import { buildUploadAccessRequestUrl } from "@autumnsgrove/lattice/platform/config/porch";
 import type { LayoutServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Demo mode secret key for local development and screenshots
 // Production MUST set DEMO_MODE_SECRET env var; demo mode is off without it
@@ -88,7 +89,7 @@ export const load: LayoutServerLoad = async ({ locals, url, platform, parent, co
 	// Check for demo mode (for screenshots and development)
 	const isDemoMode = isDemoRequest(
 		url,
-		platform?.env?.DEMO_MODE_SECRET,
+		cloudflareEnv.DEMO_MODE_SECRET,
 		cookies.get(DEMO_MODE_COOKIE_NAME),
 	);
 
@@ -116,8 +117,8 @@ export const load: LayoutServerLoad = async ({ locals, url, platform, parent, co
 	// Now: tenant, greenhouse+flags, and messages all run concurrently.
 	// Only getPendingCount depends on flags result, so it runs after.
 
-	const db = platform?.env?.DB;
-	const kv = platform?.env?.CACHE_KV;
+	const db = cloudflareEnv.DB;
+	const kv = cloudflareEnv.CACHE_KV;
 	const tenantId = locals.tenantId;
 
 	// Phase 1: Run all independent queries in parallel

@@ -10,13 +10,14 @@ import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types.js";
 import { SentinelRunner, getSentinelRun } from "@autumnsgrove/lattice/monitoring/sentinel";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 /**
  * GET /api/sentinel/[id]
  * Get details of a specific sentinel run
  */
 export const GET: RequestHandler = async ({ params, platform, locals }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -29,7 +30,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	}
 
 	const { id } = params;
-	const db = platform.env.DB;
+	const db = cloudflareEnv.DB;
 
 	try {
 		const run = await getSentinelRun(db, id);
@@ -69,7 +70,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
  * - action: 'start' | 'cancel'
  */
 export const POST: RequestHandler = async ({ params, request, platform, locals }) => {
-	if (!platform?.env?.DB || !platform?.env?.CACHE_KV || !platform?.env?.IMAGES) {
+	if (!cloudflareEnv.DB || !cloudflareEnv.CACHE_KV || !cloudflareEnv.IMAGES) {
 		throwGroveError(500, API_ERRORS.SERVICE_UNAVAILABLE, "API");
 	}
 
@@ -83,9 +84,9 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 
 	const { id } = params;
 	const tenantId = locals.tenantId ?? "default";
-	const db = platform.env.DB;
-	const kv = platform.env.CACHE_KV;
-	const r2 = platform.env.IMAGES as unknown as R2Bucket;
+	const db = cloudflareEnv.DB;
+	const kv = cloudflareEnv.CACHE_KV;
+	const r2 = cloudflareEnv.IMAGES as unknown as R2Bucket;
 
 	let body: { action: string };
 
@@ -132,21 +133,15 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 				kv,
 				r2,
 				tenantId,
-				ctx: platform.context,
+				ctx: { waitUntil },
 			});
 
 			// Run in background
-			if (platform.context) {
-				platform.context.waitUntil(
-					runner.execute(run).catch((err) => {
-						console.error("[Sentinel API] Execution error:", err);
-					}),
-				);
-			} else {
+			waitUntil(
 				runner.execute(run).catch((err) => {
 					console.error("[Sentinel API] Execution error:", err);
-				});
-			}
+				}),
+			);
 
 			return json({
 				success: true,
@@ -187,7 +182,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
  * Delete a test run and its associated data
  */
 export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -201,7 +196,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 
 	const { id } = params;
 	const tenantId = locals.tenantId ?? "default";
-	const db = platform.env.DB;
+	const db = cloudflareEnv.DB;
 
 	try {
 		const run = await getSentinelRun(db, id);

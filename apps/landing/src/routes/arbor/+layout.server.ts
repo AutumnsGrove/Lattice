@@ -2,6 +2,7 @@ import { redirect, error } from "@sveltejs/kit";
 import type { LayoutServerLoad } from "./$types";
 import { loadChannelMessages } from "@autumnsgrove/lattice/services";
 import { isWayfinder, WAYFINDER_PLATFORM_EMAIL } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Admin Layout Server
@@ -58,7 +59,7 @@ export const load: LayoutServerLoad = async ({ locals, url, platform, cookies })
 
 	const isDemoMode = isDemoRequest(
 		url,
-		platform?.env?.DEMO_MODE_SECRET,
+		cloudflareEnv.DEMO_MODE_SECRET,
 		cookies.get(DEMO_MODE_COOKIE_NAME),
 	);
 
@@ -89,8 +90,8 @@ export const load: LayoutServerLoad = async ({ locals, url, platform, cookies })
 	const wayfinderCheck = isWayfinder(user.email);
 
 	// Fetch arbor-channel messages for admin panel banner
-	const messages = platform?.env?.DB
-		? await loadChannelMessages(platform.env.DB, "arbor").catch((err) => {
+	const messages = cloudflareEnv.DB
+		? await loadChannelMessages(cloudflareEnv.DB, "arbor").catch((err) => {
 				console.error("[Arbor] Failed to load messages:", err);
 				return [];
 			})

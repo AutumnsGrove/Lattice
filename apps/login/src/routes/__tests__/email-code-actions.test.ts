@@ -11,6 +11,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("$app/env", () => ({ dev: false }));
 vi.mock("@autumnsgrove/lattice/errors", () => ({ logGroveError: vi.fn() }));
 
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { actions } from "../+page.server";
 import { EMAIL_CODE_MESSAGES } from "#lib/email-code.js";
 
@@ -23,10 +24,10 @@ function formRequest(fields: Record<string, string>) {
 }
 
 function makeEvent(fields: Record<string, string>, authFetch: ReturnType<typeof vi.fn>) {
+	resetCloudflareEnv({ AUTH: { fetch: authFetch } });
 	return {
 		request: formRequest(fields),
 		url: new URL("https://login.grove.place/"),
-		platform: { env: { AUTH: { fetch: authFetch } } },
 		getClientAddress: () => "203.0.113.7",
 		cookies: { set: vi.fn(), get: vi.fn(), delete: vi.fn() },
 	};

@@ -2,13 +2,14 @@ import { loadCurioStatus } from "@autumnsgrove/curios/status";
 import { isBetaDeployment } from "#lib/server/beta.js";
 import { readAiKeySource } from "#lib/server/ai-key.js";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ platform, locals, url }) => {
 	// Auth is handled by the parent /admin layout
 	let curios: Awaited<ReturnType<typeof loadCurioStatus>> = [];
 
-	if (platform?.env?.CURIO_DB) {
-		curios = await loadCurioStatus(platform.env.CURIO_DB, locals.tenantId);
+	if (cloudflareEnv.CURIO_DB) {
+		curios = await loadCurioStatus(cloudflareEnv.CURIO_DB, locals.tenantId);
 	}
 
 	return {
@@ -24,6 +25,6 @@ export const load: PageServerLoad = async ({ platform, locals, url }) => {
 		 * leak one. The door is shown either way — a hidden button is a feature nobody
 		 * asks about.
 		 */
-		firesideHasKey: (await readAiKeySource(platform?.env, locals.tenantId)) !== undefined,
+		firesideHasKey: (await readAiKeySource(cloudflareEnv, locals.tenantId)) !== undefined,
 	};
 };

@@ -16,6 +16,7 @@ import {
 	blockCommenter,
 } from "@autumnsgrove/lattice/server/services/reeds";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ModerateInput {
 	action?: string;
@@ -27,7 +28,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -39,9 +40,9 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 
 	try {
 		// Verify the user owns this blog
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
-		const tenantDb = getTenantDb(platform.env.DB, { tenantId });
+		const tenantDb = getTenantDb(cloudflareEnv.DB, { tenantId });
 
 		const comment = await getCommentById(tenantDb, commentId);
 		if (!comment) {
@@ -60,7 +61,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 
 		if (data.action === "block_user") {
 			// Block the commenter AND reject this comment
-			await blockCommenter(platform.env.DB, tenantId, comment.author_id, note);
+			await blockCommenter(cloudflareEnv.DB, tenantId, comment.author_id, note);
 			await moderateComment(tenantDb, commentId, "reject", locals.user.id, "User blocked");
 
 			return json({

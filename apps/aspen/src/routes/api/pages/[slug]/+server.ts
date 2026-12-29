@@ -4,6 +4,7 @@ import { renderMarkdown } from "@autumnsgrove/grove-markdown";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** System pages that cannot be deleted */
 const PROTECTED_SLUGS = ["home", "about"];
@@ -61,7 +62,7 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
 		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -73,7 +74,7 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
 
 	try {
 		// Verify the authenticated user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		const data = sanitizeObject(await request.json()) as PageInput;
 
@@ -101,7 +102,7 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
 		}
 
 		// Check if page exists and belongs to tenant (fetch show_in_nav to preserve when omitted)
-		const existing = await platform.env.DB.prepare(
+		const existing = await cloudflareEnv.DB.prepare(
 			"SELECT slug, show_in_nav FROM pages WHERE slug = ? AND tenant_id = ?",
 		)
 			.bind(slug, tenantId)
@@ -141,7 +142,7 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
 			tenantId,
 		];
 
-		await platform.env.DB.prepare(updateQuery)
+		await cloudflareEnv.DB.prepare(updateQuery)
 			.bind(...queryParams)
 			.run();
 
@@ -174,7 +175,7 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -186,12 +187,12 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 
 	try {
 		// Verify tenant ownership (all tenants require auth now)
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		const data = sanitizeObject(await request.json()) as PagePatchInput;
 
 		// Check if page exists and belongs to tenant
-		const existing = await platform.env.DB.prepare(
+		const existing = await cloudflareEnv.DB.prepare(
 			"SELECT slug FROM pages WHERE slug = ? AND tenant_id = ?",
 		)
 			.bind(slug, tenantId)
@@ -225,7 +226,7 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 		const updateQuery = `UPDATE pages SET ${updates.join(", ")} WHERE slug = ? AND tenant_id = ?`;
 		values.push(slug, tenantId);
 
-		await platform.env.DB.prepare(updateQuery)
+		await cloudflareEnv.DB.prepare(updateQuery)
 			.bind(...values)
 			.run();
 
@@ -256,7 +257,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 		throwGroveError(400, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -273,10 +274,10 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 
 	try {
 		// Verify the authenticated user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		// Check if page exists and belongs to tenant
-		const existing = await platform.env.DB.prepare(
+		const existing = await cloudflareEnv.DB.prepare(
 			"SELECT slug FROM pages WHERE slug = ? AND tenant_id = ?",
 		)
 			.bind(slug, tenantId)
@@ -287,7 +288,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 		}
 
 		// Delete the page
-		await platform.env.DB.prepare("DELETE FROM pages WHERE slug = ? AND tenant_id = ?")
+		await cloudflareEnv.DB.prepare("DELETE FROM pages WHERE slug = ? AND tenant_id = ?")
 			.bind(slug, tenantId)
 			.run();
 

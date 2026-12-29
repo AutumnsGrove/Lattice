@@ -15,6 +15,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { redirect } from "@sveltejs/kit";
 import { createMockRequestEvent } from "../helpers/index.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Mock rate limiting
 vi.mock("#lib/server/rate-limits/middleware.js", () => ({
@@ -117,7 +118,7 @@ describe("Auth Login Start Endpoint", () => {
 				},
 			});
 
-			const clientId = event.platform.env.GROVEAUTH_CLIENT_ID;
+			const clientId = cloudflareEnv.GROVEAUTH_CLIENT_ID;
 			expect(clientId).toBe("my-client-id");
 		});
 
@@ -134,7 +135,7 @@ describe("Auth Login Start Endpoint", () => {
 			});
 
 			// Verify platform environment is set correctly
-			expect(event.platform.env.GROVEAUTH_URL).toBe("https://auth.grove.place");
+			expect(cloudflareEnv.GROVEAUTH_URL).toBe("https://auth.grove.place");
 		});
 
 		it("should use correct redirect_uri", async () => {
@@ -308,7 +309,7 @@ describe("Auth Login Start Endpoint", () => {
 				},
 			});
 
-			expect(event.platform.env.GROVEAUTH_URL).toBe("https://custom-auth.example.com");
+			expect(cloudflareEnv.GROVEAUTH_URL).toBe("https://custom-auth.example.com");
 		});
 
 		it("should use default GROVEAUTH_URL if not set", async () => {
@@ -322,7 +323,7 @@ describe("Auth Login Start Endpoint", () => {
 				},
 			});
 
-			const authUrl = event.platform.env.GROVEAUTH_URL || "https://auth.grove.place";
+			const authUrl = cloudflareEnv.GROVEAUTH_URL || "https://auth.grove.place";
 			expect(authUrl).toBe("https://auth.grove.place");
 		});
 
@@ -338,7 +339,7 @@ describe("Auth Login Start Endpoint", () => {
 				},
 			});
 
-			expect(event.platform.env.GROVEAUTH_CLIENT_ID).toBe("custom-client-id");
+			expect(cloudflareEnv.GROVEAUTH_CLIENT_ID).toBe("custom-client-id");
 		});
 
 		it("should use default GROVEAUTH_CLIENT_ID if not set", async () => {
@@ -352,7 +353,7 @@ describe("Auth Login Start Endpoint", () => {
 				},
 			});
 
-			const clientId = event.platform.env.GROVEAUTH_CLIENT_ID || "groveengine";
+			const clientId = cloudflareEnv.GROVEAUTH_CLIENT_ID || "groveengine";
 			expect(clientId).toBe("groveengine");
 		});
 	});
@@ -378,7 +379,7 @@ describe("Auth Login Start Endpoint", () => {
 			});
 
 			// The endpoint calls checkRateLimit which is mocked
-			expect(event.platform.env.CACHE_KV).toBeDefined();
+			expect(cloudflareEnv.CACHE_KV).toBeDefined();
 		});
 
 		it("should return 429 when rate limit exceeded", async () => {

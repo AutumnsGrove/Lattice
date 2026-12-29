@@ -7,6 +7,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { getSearchJob, now } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface WorkerJob {
   job_id: string;
@@ -35,11 +36,11 @@ export const POST: RequestHandler = async ({ locals, platform }) => {
     throw error(401, "Unauthorized");
   }
 
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
-  const workerUrl = platform.env.DOMAIN_WORKER_URL;
+  const workerUrl = cloudflareEnv.DOMAIN_WORKER_URL;
   if (!workerUrl) {
     throw error(500, "DOMAIN_WORKER_URL not configured");
   }
@@ -77,12 +78,12 @@ export const POST: RequestHandler = async ({ locals, platform }) => {
 
     for (const workerJob of workerJobs) {
       // Check if we already have this job
-      const localJob = await getSearchJob(platform.env.DB, workerJob.job_id);
+      const localJob = await getSearchJob(cloudflareEnv.DB, workerJob.job_id);
 
       if (!localJob) {
         // Insert missing job
         const timestamp = now();
-        await platform.env.DB.prepare(
+        await cloudflareEnv.DB.prepare(
           `INSERT INTO domain_search_jobs
            (id, client_id, client_email, business_name, tld_preferences, vibe, status, batch_num, domains_checked, good_results, input_tokens, output_tokens, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -118,7 +119,7 @@ export const POST: RequestHandler = async ({ locals, platform }) => {
         if (needsUpdate) {
           if (isComplete && !localJob.completed_at) {
             // Set completed_at and calculate duration
-            await platform.env.DB.prepare(
+            await cloudflareEnv.DB.prepare(
               `UPDATE domain_search_jobs
                SET status = ?, batch_num = ?, domains_checked = ?, good_results = ?, input_tokens = ?, output_tokens = ?,
                    completed_at = ?, duration_seconds = CAST((julianday(?) - julianday(created_at)) * 86400 AS INTEGER), updated_at = ?
@@ -138,7 +139,7 @@ export const POST: RequestHandler = async ({ locals, platform }) => {
               )
               .run();
           } else {
-            await platform.env.DB.prepare(
+            await cloudflareEnv.DB.prepare(
               `UPDATE domain_search_jobs
                SET status = ?, batch_num = ?, domains_checked = ?, good_results = ?, input_tokens = ?, output_tokens = ?, updated_at = ?
                WHERE id = ?`,

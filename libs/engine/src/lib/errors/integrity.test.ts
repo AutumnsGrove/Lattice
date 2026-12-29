@@ -20,6 +20,7 @@ import { ARBOR_ERRORS } from "./arbor-errors";
 import { SITE_ERRORS } from "./site-errors";
 import { LINK_ERRORS } from "./link-errors";
 import { TENANT_ERRORS } from "./tenant-errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 // Plant errors can't be imported here (different package), but we test the pattern
 
 // =============================================================================
@@ -76,7 +77,7 @@ function validateCatalog(name: string, catalog: ErrorCatalog, expectedPrefix: st
 						"binding",
 						"SQL",
 						"query",
-						"platform.env",
+						"cloudflareEnv",
 						"OAuth",
 						"CSRF",
 						"token",

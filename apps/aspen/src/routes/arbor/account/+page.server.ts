@@ -3,6 +3,7 @@ import { ARBOR_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import type { PageServerLoad, Actions } from "./$types";
 import { type TierKey, getTier } from "@autumnsgrove/lattice/platform/config/tiers";
 import { getTenantStorageUsed } from "@autumnsgrove/lattice/server/services/gallery-storage";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Account & Subscription Management Page
@@ -47,7 +48,7 @@ export const load: PageServerLoad = async ({ locals, platform, parent, cookies }
 		throwGroveError(400, ARBOR_ERRORS.TENANT_CONTEXT_REQUIRED, "Arbor");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		// This is a critical infrastructure failure - fail hard.
 		// Query-level errors below use graceful degradation (billingError, usageError).
 		throwGroveError(500, ARBOR_ERRORS.DB_NOT_AVAILABLE, "Arbor");
@@ -62,7 +63,7 @@ export const load: PageServerLoad = async ({ locals, platform, parent, cookies }
 	// Await critical D1 queries
 	const [billingResult, tenantResult] = await Promise.all([
 		// Billing query
-		platform.env.DB.prepare(
+		cloudflareEnv.DB.prepare(
 			`SELECT id, tenant_id, plan, status, provider_customer_id, provider_subscription_id,
               current_period_start, current_period_end, cancel_at_period_end,
               payment_method_last4, payment_method_brand,
@@ -78,7 +79,7 @@ export const load: PageServerLoad = async ({ locals, platform, parent, cookies }
 			}),
 
 		// Tenant query (limits come from tier config, not DB)
-		platform.env.DB.prepare(
+		cloudflareEnv.DB.prepare(
 			`SELECT id, subdomain, display_name, email, plan, created_at
        FROM tenants WHERE id = ?`,
 		)
@@ -102,14 +103,14 @@ export const load: PageServerLoad = async ({ locals, platform, parent, cookies }
 	let storageUsedBytes = 0;
 	try {
 		const [postResult, pageResult, mediaResult, storageResult] = await Promise.all([
-			platform.env.DB.prepare("SELECT COUNT(*) as count FROM posts WHERE tenant_id = ?")
+			cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM posts WHERE tenant_id = ?")
 				.bind(locals.tenantId)
 				.first<{ count: number }>()
 				.catch((e) => {
 					console.error("[Account] Failed to load post count:", e);
 					return null;
 				}),
-			platform.env.DB.prepare("SELECT COUNT(*) as count FROM pages WHERE tenant_id = ?")
+			cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM pages WHERE tenant_id = ?")
 				.bind(locals.tenantId)
 				.first<{ count: number }>()
 				.catch((e) => {
@@ -117,14 +118,14 @@ export const load: PageServerLoad = async ({ locals, platform, parent, cookies }
 					return null;
 				}),
 			// gallery_images is the primary image store (media table is legacy/empty)
-			platform.env.DB.prepare("SELECT COUNT(*) as count FROM gallery_images WHERE tenant_id = ?")
+			cloudflareEnv.DB.prepare("SELECT COUNT(*) as count FROM gallery_images WHERE tenant_id = ?")
 				.bind(locals.tenantId)
 				.first<{ count: number }>()
 				.catch((e) => {
 					console.error("[Account] Failed to load media count:", e);
 					return null;
 				}),
-			getTenantStorageUsed(platform.env.DB, locals.tenantId),
+			getTenantStorageUsed(cloudflareEnv.DB, locals.tenantId),
 		]);
 		if (storageResult.ok) {
 			storageUsedBytes = storageResult.bytes;

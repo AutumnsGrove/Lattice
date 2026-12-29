@@ -1,6 +1,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { proxyRawToBillingApi } from "#lib/billing-proxy.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Stripe Webhook Endpoint — the public-facing URL configured in Stripe Dashboard.
@@ -96,7 +97,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		return json({ error: "Missing stripe-signature header", code: "BILLING-061" }, { status: 401 });
 	}
 
-	const secret = platform?.env?.STRIPE_WEBHOOK_SECRET;
+	const secret = cloudflareEnv.STRIPE_WEBHOOK_SECRET;
 	if (!secret) {
 		console.error("[webhook] STRIPE_WEBHOOK_SECRET not configured");
 		return json({ error: "Webhook configuration error", code: "BILLING-001" }, { status: 503 });

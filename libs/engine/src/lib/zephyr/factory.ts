@@ -1,7 +1,7 @@
 /**
  * Zephyr Client Factory
  *
- * Creates ZephyrClient instances from SvelteKit platform.env context.
+ * Creates ZephyrClient instances from SvelteKit cloudflareEnv context.
  * Use this in server routes where environment variables come from the platform.
  *
  * @example
@@ -9,13 +9,14 @@
  * import { createZephyrClient } from '@autumnsgrove/lattice/zephyr';
  *
  * export const POST: RequestHandler = async ({ platform }) => {
- *   const zephyr = createZephyrClient(platform.env);
+ *   const zephyr = createZephyrClient(cloudflareEnv);
  *   await zephyr.sendRaw({ ... });
  * };
  * ```
  */
 
 import { ZephyrClient } from "./client";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const DEFAULT_ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev";
 

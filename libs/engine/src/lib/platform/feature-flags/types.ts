@@ -8,6 +8,7 @@
  */
 
 import type { TierKey } from "../config/tiers.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // FLAG TYPES
@@ -266,7 +267,7 @@ export interface FlagAuditEntry {
 
 /**
  * Cloudflare environment bindings required for feature flags.
- * These should be available on platform.env in SvelteKit.
+ * These should be available on cloudflareEnv in SvelteKit.
  */
 export interface FeatureFlagsEnv {
 	DB: D1Database;

@@ -27,6 +27,7 @@ import {
 import { getEndpointLimitByKey } from "@autumnsgrove/lattice/platform/threshold/config";
 import { readWorkerJson } from "#lib/server/export-worker.js";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface StartExportRequest {
 	includeImages?: boolean;
@@ -38,7 +39,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -62,7 +63,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		}
 
 		// Get verified tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		// Check rate limit BEFORE checking for in-progress exports
 		// This prevents spamming the check itself
@@ -73,7 +74,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			resetAt: 0,
 		};
 
-		const threshold = createThreshold(platform?.env, {
+		const threshold = createThreshold(cloudflareEnv, {
 			identifier: locals.user?.id,
 		});
 		if (threshold) {
@@ -87,7 +88,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		}
 
 		// Get tenant info for the export worker
-		const tenant = await platform.env.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
+		const tenant = await cloudflareEnv.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
 			.bind(tenantId)
 			.first<{ subdomain: string }>();
 
@@ -95,7 +96,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 			throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API");
 		}
 
-		if (!platform.env.EXPORT) {
+		if (!cloudflareEnv.EXPORT) {
 			throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
 				detail: "Export service not available",
 			});
@@ -103,7 +104,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// The worker owns the row and the workflow. aspen's job is to have verified
 		// who is asking and which tenant they may export — never to write the record.
-		const startResponse = await platform.env.EXPORT.fetch("https://export/exports", {
+		const startResponse = await cloudflareEnv.EXPORT.fetch("https://export/exports", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -142,7 +143,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// Audit log
 		try {
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`INSERT INTO audit_log (id, tenant_id, category, action, details, user_email, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			)

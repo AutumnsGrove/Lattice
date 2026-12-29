@@ -4,6 +4,7 @@
 
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface BroadcastRow {
   id: string;
@@ -16,7 +17,7 @@ interface BroadcastRow {
 
 export const GET: RequestHandler = async ({ platform }) => {
   // Zephyr tables are in the main database
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     return json({
       error: "Database not configured",
       broadcasts: [],
@@ -24,7 +25,7 @@ export const GET: RequestHandler = async ({ platform }) => {
     });
   }
 
-  const db = platform.env.DB;
+  const db = cloudflareEnv.DB;
 
   try {
     const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;

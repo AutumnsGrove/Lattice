@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { assertLoaded, assertActionResult } from "../../../test-utils";
+import { env as cloudflareEnv } from "cloudflare:workers";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // ============================================================================
 // MOCKS
@@ -133,6 +135,12 @@ function createLoadEvent(options: {
 	tenants?: unknown; // DO namespace
 }) {
 	const db = options.db ?? createMockDB();
+	const envMock = {
+		DB: db,
+		CACHE_KV: options.cacheKv ?? {},
+		TENANTS: options.tenants ?? { idFromName: vi.fn(() => ({ fetch: vi.fn() })) },
+	};
+	resetCloudflareEnv(envMock);
 	return {
 		locals: {
 			user:
@@ -146,13 +154,7 @@ function createLoadEvent(options: {
 						},
 			tenantId: "tenantId" in options ? options.tenantId : TENANT_ID,
 		},
-		platform: {
-			env: {
-				DB: db,
-				CACHE_KV: options.cacheKv ?? {},
-				TENANTS: options.tenants ?? { idFromName: vi.fn(() => ({ fetch: vi.fn() })) },
-			},
-		},
+		platform: { env: envMock },
 		depends: vi.fn(),
 		parent: vi.fn(async () => ({})),
 	};
@@ -167,6 +169,16 @@ function createActionEvent(options: {
 	tenants?: unknown;
 }) {
 	const db = options.db ?? createMockDB();
+	const envMock = {
+		DB: db,
+		CACHE_KV: options.cacheKv ?? {},
+		TENANTS: options.tenants ?? {
+			idFromName: vi.fn(() => ({
+				fetch: vi.fn(async () => new Response(JSON.stringify([]), { status: 200 })),
+			})),
+		},
+	};
+	resetCloudflareEnv(envMock);
 	const fd = new FormData();
 	for (const [key, value] of Object.entries(options.formData)) {
 		fd.append(key, value);
@@ -187,17 +199,7 @@ function createActionEvent(options: {
 						},
 			tenantId: "tenantId" in options ? options.tenantId : TENANT_ID,
 		},
-		platform: {
-			env: {
-				DB: db,
-				CACHE_KV: options.cacheKv ?? {},
-				TENANTS: options.tenants ?? {
-					idFromName: vi.fn(() => ({
-						fetch: vi.fn(async () => new Response(JSON.stringify([]), { status: 200 })),
-					})),
-				},
-			},
-		},
+		platform: { env: envMock },
 	};
 }
 
@@ -219,8 +221,8 @@ describe("Arbor Settings Page", () => {
 			// Arrange
 			const { load } = await import("./profile/+page.server.js");
 			const event = createLoadEvent({ db: undefined });
-			event.platform.env.DB = undefined as unknown as ReturnType<typeof createMockDB>;
-			event.platform.env.CACHE_KV = undefined as unknown as Record<string, unknown>;
+			cloudflareEnv.DB = undefined as never;
+			cloudflareEnv.CACHE_KV = undefined as never;
 
 			// Act
 			const result = await load(event as any);
@@ -479,7 +481,7 @@ describe("Arbor Settings Page", () => {
 			// Arrange
 			const { actions } = await import("./profile/+page.server.js");
 			const event = createActionEvent({ formData: { newUsername: "newname" } });
-			event.platform.env.DB = undefined as unknown as ReturnType<typeof createMockDB>;
+			cloudflareEnv.DB = undefined as never;
 
 			// Act
 			const result = await actions.changeUsername(event as any);
@@ -674,7 +676,7 @@ describe("Arbor Settings Page", () => {
 			// Arrange
 			const { actions } = await import("./profile/+page.server.js");
 			const event = createActionEvent({ formData: { graftId: "graft-1", enabled: "true" } });
-			event.platform.env.CACHE_KV = undefined as unknown as Record<string, unknown>;
+			cloudflareEnv.CACHE_KV = undefined as never;
 
 			// Act
 			const result = await actions.toggleGraft(event as any);

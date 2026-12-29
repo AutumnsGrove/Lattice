@@ -1,3 +1,4 @@
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@autumnsgrove/lattice/services/short-links", () => ({
@@ -33,7 +34,7 @@ function event(opts: { user?: object | null; fields?: Record<string, string>; db
 	return {
 		request: formRequest(opts.fields ?? {}),
 		locals: { user: opts.user === undefined ? wayfinder : opts.user },
-		platform: { env: opts.db === false ? {} : { DB } },
+		platform: { env: resetCloudflareEnv(opts.db === false ? {} : { DB }) },
 	} as never;
 }
 
@@ -48,7 +49,7 @@ describe("load", () => {
 	const loadEvent = (isWayfinder: boolean, db = true) =>
 		({
 			parent: async () => ({ isWayfinder }),
-			platform: { env: db ? { DB } : {} },
+			platform: { env: resetCloudflareEnv(db ? { DB } : {}) },
 		}) as never;
 
 	it("lists the Wayfinder's own links", async () => {

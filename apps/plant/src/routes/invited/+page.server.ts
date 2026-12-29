@@ -9,6 +9,7 @@
 
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface InviteData {
 	email: string;
@@ -25,7 +26,7 @@ export const load: PageServerLoad = async ({ url, platform, parent }) => {
 		redirect(302, "/");
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		redirect(302, "/");
 	}

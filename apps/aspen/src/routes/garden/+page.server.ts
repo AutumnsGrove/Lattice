@@ -3,6 +3,7 @@ import * as cache from "@autumnsgrove/lattice/server/services/cache";
 import { postListCacheKey, readPostCacheGeneration } from "#lib/server/post-cache.js";
 import { emailsMatch } from "@autumnsgrove/lattice/utils/user";
 import type { PageServerLoad } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Disable prerendering - posts are fetched from D1 at runtime
 // This also ensures user auth state is available for the admin link
@@ -81,8 +82,8 @@ function mapPostRow(post: PostRow): PostMeta {
 export const load: PageServerLoad = async ({ locals, platform, setHeaders }) => {
 	let posts: PostMeta[] = [];
 	const tenantId = locals.tenantId;
-	const db = platform?.env?.DB;
-	const kv = platform?.env?.CACHE_KV;
+	const db = cloudflareEnv.DB;
+	const kv = cloudflareEnv.CACHE_KV;
 
 	// The key carries the tenant's current generation, so a purge in flight
 	// cannot be re-cached underneath it — see lib/server/post-cache.ts.
