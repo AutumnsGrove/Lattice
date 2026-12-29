@@ -67,10 +67,11 @@ CSP CHECKLIST:
 [ ] Tested in Report-Only mode before enforcement
 ```
 
-**SvelteKit CSP config (`svelte.config.js`):**
+**SvelteKit CSP config (`vite.config.ts` → `sveltekit({ ... })`):**
 
 ```javascript
-kit: {
+// vite.config.ts
+sveltekit({
   csp: {
     mode: 'auto', // Adds nonces automatically
     directives: {
@@ -83,9 +84,9 @@ kit: {
       'base-uri': ['self'],
       'frame-ancestors': ['none'],
       'form-action': ['self'],
-    }
-  }
-}
+    },
+  },
+});
 ```
 
 ---
@@ -175,10 +176,11 @@ CSRF CHECKLIST:
 [ ] Origin header validated on non-form API endpoints
 ```
 
-**Grove-specific CSRF (`svelte.config.js`):**
+**Grove-specific CSRF (`vite.config.ts` → `sveltekit({ ... })`):**
 
 ```javascript
-kit: {
+// vite.config.ts
+sveltekit({
   csrf: {
     checkOrigin: true,
     trustedOrigins: [
@@ -187,7 +189,7 @@ kit: {
       'http://localhost:5173',
     ],
   },
-}
+});
 ```
 
 ---

@@ -26,7 +26,7 @@ These assumptions are confirmed. Safe to build on.
 
 | # | Assumption | Type | Evidence | Established |
 |---|-----------|------|----------|-------------|
-| 1 | SvelteKit 2 framework | INFERRED | package.json, svelte.config.js | 2026-02-21 |
+| 1 | SvelteKit 2 framework | INFERRED | package.json, vite.config.ts | 2026-02-21 |
 | 2 | Cloudflare Workers runtime | INFERRED | wrangler.toml, adapter | 2026-02-21 |
 | 3 | D1 (SQLite) database | INFERRED | wrangler.toml D1 binding | 2026-02-21 |
 | 4 | pnpm package manager | INFERRED | pnpm-lock.yaml | 2026-02-21 |
@@ -93,7 +93,7 @@ Unresolved. Check with user before building on these.
 
 | # | Assumption | Type | Tier | Evidence |
 |---|-----------|------|------|----------|
-| 1 | Framework is SvelteKit 2 | INFERRED | ESTABLISHED | package.json, svelte.config.js |
+| 1 | Framework is SvelteKit 2 | INFERRED | ESTABLISHED | package.json, vite.config.ts |
 
 ### Contradictions Found
 

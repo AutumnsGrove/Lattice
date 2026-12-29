@@ -401,8 +401,8 @@ Bee: "This would create 50+ issues. Should I group these into epics first, or wo
 1. 🐝 **BUZZ** — "Collected 4 pollen grains: broken image, dark mode toggle, health endpoint, RSS feeds"
 
 2. 🐝 **INSPECT** —
-   - Explored pricing page: found `src/routes/pricing/+page.svelte`, image component uses `Image` from `$lib/components`
-   - Explored knowledge base: theme system exists in `$lib/stores/theme`, needs toggle component
+   - Explored pricing page: found `src/routes/pricing/+page.svelte`, image component uses `Image` from `#lib/components`
+   - Explored knowledge base: theme system exists in `#lib/stores/theme`, needs toggle component
    - Explored health endpoints: clearing service exists, needs blog-engine integration
    - Explored meadow: no RSS infrastructure yet
 

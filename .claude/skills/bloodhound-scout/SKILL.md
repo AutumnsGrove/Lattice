@@ -83,7 +83,7 @@ Follow connections systematically:
 
 ```typescript
 // Found: Component imports UserService
-import { getUserById } from '$lib/services/user';
+import { getUserById } from '#lib/services/user.js';
 
 // Track to: UserService implementation
 // File: src/lib/services/user.ts

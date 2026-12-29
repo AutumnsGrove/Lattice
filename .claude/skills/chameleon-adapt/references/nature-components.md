@@ -201,7 +201,7 @@ Birds add life to forest scenes and subtly indicate the current season.
 ## Season Detection
 
 ```svelte
-import { season } from '$lib/stores/season';
+import { season } from '#lib/stores/season.js';
 
 const isSpring = $derived($season === 'spring');
 const isAutumn = $derived($season === 'autumn');

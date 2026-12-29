@@ -43,7 +43,7 @@ Context  Assump-  by Tier  to User  Ground
 ```bash
 # Project identity
 rg "package.json"        # Dependencies, scripts, package manager
-# Read: package.json, tsconfig.json, svelte.config.js, wrangler.toml
+# Read: package.json, tsconfig.json, vite.config.ts, wrangler.toml
 
 # Agent context
 # Read: AGENT.md, CLAUDE.md, .claude/ directory contents

@@ -50,7 +50,7 @@ export const reducedMotion = readable(
 ```svelte
 <!-- Seasonal decorations: show static version for reduced motion -->
 <script>
-  import { reducedMotion } from '$lib/stores/accessibility';
+  import { reducedMotion } from '#lib/stores/accessibility.js';
 </script>
 
 {#if !$reducedMotion}

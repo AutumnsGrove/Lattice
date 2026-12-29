@@ -101,7 +101,7 @@ Map `sub` to `heartwoodId` in your local schema. Do not use `email` as a primary
 
 ```typescript
 // src/hooks.server.ts
-import { validateSession } from '$lib/auth/session';
+import { validateSession } from '#lib/auth/session.js';
 
 export const handle: Handle = async ({ event, resolve }) => {
   // Validate session on every request
