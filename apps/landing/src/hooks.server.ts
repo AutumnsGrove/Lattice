@@ -22,6 +22,7 @@ import {
 } from "@autumnsgrove/lattice/pulse";
 import { configureWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
 import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
+import { building } from "$app/env";
 
 interface SessionRow {
 	id: string;
@@ -36,9 +37,6 @@ interface UserRow {
 }
 
 const landingHandle: Handle = async ({ event, resolve }) => {
-	// Seed the one Wayfinder list from this deployment's bindings.
-	configureWayfinder(cloudflareEnv as { WAYFINDER_EMAILS?: string } | undefined);
-
 	// Initialize user as null
 	event.locals.user = null;
 
@@ -49,16 +47,13 @@ const landingHandle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	// Skip DB access for prerendered routes
-	// (adapter-cloudflare throws when accessing cloudflareEnv during prerendering)
-	const routeId = event.route.id;
-	const isPrerenderedRoute =
-		routeId === "/knowledge" ||
-		routeId?.startsWith("/knowledge/") ||
-		routeId?.startsWith("/api/kb/"); // Waystone excerpt API
-	if (isPrerenderedRoute) {
+	// adapter-cloudflare throws when cloudflareEnv is touched during prerender
+	if (building) {
 		return resolve(event);
 	}
+
+	// Seed the one Wayfinder list from this deployment's bindings.
+	configureWayfinder(cloudflareEnv as { WAYFINDER_EMAILS?: string } | undefined);
 
 	// Create a D1 session for consistent reads within this request
 	if (cloudflareEnv.DB) {
