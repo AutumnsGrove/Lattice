@@ -296,7 +296,7 @@
 			// If slug changed, navigate to the new URL
 			if (slug !== originalSlug) {
 				originalSlug = slug;
-				await goto(`/arbor/garden/edit/${slug}`, { replaceState: true });
+				await goto(`/arbor/garden/edit/${slug}`, { replace: true });
 			}
 		} catch (err) {
 			toast.error(
@@ -366,7 +366,7 @@
 			// If slug changed, navigate to the new URL
 			if (slug !== originalSlug) {
 				originalSlug = slug;
-				await goto(`/arbor/garden/edit/${slug}`, { replaceState: true });
+				await goto(`/arbor/garden/edit/${slug}`, { replace: true });
 			}
 		} catch (err) {
 			// Revert on failure

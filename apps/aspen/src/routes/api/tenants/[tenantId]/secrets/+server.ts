@@ -20,7 +20,9 @@ import { json, error } from "@sveltejs/kit";
 function rethrowHttpError(err: unknown): void {
 	const status = (err as { status?: number }).status;
 	if (typeof status !== "number" || status < 400 || status > 599) return;
-	throw error(status, (err as { body?: App.Error }).body);
+	const body = (err as { body?: App.Error }).body;
+	const { message, ...props } = body ?? { message: "Request failed" };
+	throw error(status, message, props);
 }
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { createSecretsManager } from "@autumnsgrove/lattice/server/secrets";

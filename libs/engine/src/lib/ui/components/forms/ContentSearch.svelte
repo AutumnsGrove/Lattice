@@ -206,7 +206,7 @@
 		}
 
 		const newUrl = params.toString() ? `?${params.toString()}` : page.url.pathname;
-		goto(newUrl, { replaceState: true, keepFocus: true });
+		goto(newUrl, { replace: true, reset: false });
 	}
 
 	function clearSearch() {

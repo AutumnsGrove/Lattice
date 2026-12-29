@@ -88,7 +88,7 @@
 		if (selectedTag) params.set("tag", selectedTag);
 
 		const newUrl = params.toString() ? `?${params.toString()}` : "/garden/search";
-		goto(newUrl, { replaceState: true, keepFocus: true });
+		goto(newUrl, { replace: true, reset: false });
 	}
 
 	function selectTag(tag: string) {
@@ -103,7 +103,7 @@
 	function clearFilters() {
 		searchQuery = "";
 		selectedTag = "";
-		goto("/garden/search", { replaceState: true });
+		goto("/garden/search", { replace: true });
 	}
 </script>
 

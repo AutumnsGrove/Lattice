@@ -23,12 +23,7 @@ export default createGroveViteConfig(
 	{
 		preprocess: vitePreprocess(),
 
-		adapter: adapter({
-			routes: {
-				include: ["/*"],
-				exclude: ["<all>"],
-			},
-		}),
+		adapter: adapter(),
 		csrf: {
 			trustedOrigins: [
 				"https://billing.grove.place",

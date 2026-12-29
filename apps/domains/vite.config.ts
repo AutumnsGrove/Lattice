@@ -16,11 +16,6 @@ export default createGroveViteConfig(
 	},
 	{
 		preprocess: vitePreprocess(),
-		adapter: adapter({
-			routes: {
-				include: ["/*"],
-				exclude: ["<all>"],
-			},
-		}),
+		adapter: adapter(),
 	},
 );

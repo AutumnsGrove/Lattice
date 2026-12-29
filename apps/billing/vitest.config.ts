@@ -11,17 +11,4 @@ export default defineConfig({
 			$lib: "/src/lib",
 		},
 	},
-	esbuild: {
-		// Use the test tsconfig to avoid the missing .svelte-kit/tsconfig.json
-		tsconfigRaw: {
-			compilerOptions: {
-				target: "ESNext",
-				module: "ESNext",
-				moduleResolution: "bundler",
-				strict: true,
-				skipLibCheck: true,
-				esModuleInterop: true,
-			},
-		},
-	},
 });

@@ -41,7 +41,7 @@
 		if (voteFilter) params.set("vote", voteFilter);
 		if (unreadOnly) params.set("unread", "true");
 		if (sourceFilter) params.set("source", sourceFilter);
-		goto(`?${params.toString()}`, { replaceState: true });
+		goto(`?${params.toString()}`, { replace: true });
 	}
 
 	// Clear filters
@@ -49,7 +49,7 @@
 		voteFilter = "";
 		unreadOnly = false;
 		sourceFilter = "";
-		goto("?", { replaceState: true });
+		goto("?", { replace: true });
 	}
 
 	// Pagination
