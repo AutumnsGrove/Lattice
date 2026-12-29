@@ -68,7 +68,7 @@ Check for known vulnerability patterns in the specific stack:
 ### SvelteKit
 
 - Layout bypass: Authorization checked in `+layout.server.ts` can be bypassed by parallel route loading — always enforce in `hooks.server.ts`
-- Server-only module leaks: `$lib/server` imports must never reach client bundles
+- Server-only module leaks: `#lib/server` imports must never reach client bundles
 - CSP nonce handling: SvelteKit's `mode: 'auto'` generates nonces per request — verify it is not disabled
 - Form action CSRF: SvelteKit's built-in CSRF check — verify `checkOrigin` is not set to `false`
 

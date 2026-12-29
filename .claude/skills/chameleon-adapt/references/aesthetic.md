@@ -29,7 +29,7 @@ By default, Grove Mode is OFF for new visitors. They see familiar terms: "Posts"
 
 ```svelte
 import {(GroveTerm, GroveSwap, GroveText, GroveSwapText, GroveIntro)} from '@autumnsgrove/lattice/ui';
-import groveTermManifest from '$lib/data/grove-term-manifest.json';
+import groveTermManifest from '#lib/data/grove-term-manifest.json';
 ```
 
 | Component       | Use Case                                 | Behavior                                                                  |
@@ -86,7 +86,7 @@ See `docs/grove-user-identity.md` for the full identity language documentation a
 For **dreamy**, **far-future**, **mystical** content. The tea shop that exists at the edge of tomorrow.
 
 ```typescript
-import { midnightBloom } from "$lib/components/nature/palette";
+import { midnightBloom } from "#lib/components/nature/palette.js";
 
 // Available colors:
 midnightBloom.deepPlum; // #581c87 - Night sky depth
@@ -199,7 +199,7 @@ Use the SEO component which handles OG meta tags:
 
 ```svelte
 <script>
-	import SEO from "$lib/components/SEO.svelte";
+	import SEO from "#lib/components/SEO.svelte";
 </script>
 
 <SEO

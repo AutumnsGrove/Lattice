@@ -113,7 +113,7 @@ Then use in components:
 
 ```svelte
 <script lang="ts">
-	import { featureIcons } from "$lib/utils/icons";
+	import { featureIcons } from "#lib/utils/icons.js";
 </script>
 
 {#each features as feature}

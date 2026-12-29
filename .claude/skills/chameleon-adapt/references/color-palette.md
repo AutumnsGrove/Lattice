@@ -215,7 +215,7 @@ winter.hillFront
 For **dreamy**, **far-future**, **mystical** content.
 
 ```typescript
-import { midnightBloom } from "$lib/components/nature/palette";
+import { midnightBloom } from "#lib/components/nature/palette.js";
 ```
 
 | Token                    | Value     | Use               |

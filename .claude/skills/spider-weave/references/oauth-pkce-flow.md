@@ -22,7 +22,7 @@ Use PKCE whenever performing OAuth from a public client (browser, mobile). It pr
 
 ```typescript
 // PKCE flow setup
-import { generatePKCE } from '$lib/auth/pkce';
+import { generatePKCE } from '#lib/auth/pkce.js';
 
 const { codeVerifier, codeChallenge } = await generatePKCE();
 

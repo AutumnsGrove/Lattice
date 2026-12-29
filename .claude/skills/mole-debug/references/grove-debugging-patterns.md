@@ -85,7 +85,6 @@ Common causes:
 ## Build / Deploy Issues
 
 ```bash
-rg "svelte.config"
 rg "vite.config"
 git diff --name-only
 git diff-summary
@@ -93,7 +92,7 @@ git diff-summary
 
 Common causes:
 
-- Import from server module in client code (`$lib/server/` in `.svelte`)
+- Import from server module in client code (`#lib/server/` in `.svelte`)
 - Missing dependency in `package.json` (works with hoisted `node_modules`, fails in production)
 - Environment variable missing in production (set in `.dev.vars` but not in Cloudflare Dashboard)
 

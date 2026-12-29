@@ -88,10 +88,10 @@ describe("password-reset service", () => {
 // src/routes/api/auth/reset-request/+server.test.ts
 import { describe, it, expect, vi } from "vitest";
 import { POST } from "./+server";
-import { createMockRequest, createMockLocals } from "$lib/test-utils";
+import { createMockRequest, createMockLocals } from "#lib/test-utils.js";
 
 // Mock only external boundary (email sending)
-vi.mock("$lib/services/email", () => ({
+vi.mock("#lib/services/email.js", () => ({
 	sendResetEmail: vi.fn().mockResolvedValue(undefined),
 }));
 

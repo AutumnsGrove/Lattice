@@ -19,7 +19,7 @@ Grove has a complete terminology system that automatically switches between Grov
 
 ```svelte
 import { GroveTerm, GroveText } from '@autumnsgrove/lattice/ui';
-import groveTermManifest from '$lib/data/grove-term-manifest.json';
+import groveTermManifest from '#lib/data/grove-term-manifest.json';
 ```
 
 ---
@@ -114,7 +114,7 @@ const isGroveMode = $derived(groveModeStore.current);
 | Oak          | Pro tier       | Subscription tier (always shown as-is)                   |
 | Evergreen    | Premium tier   | Subscription tier (always shown as-is)                   |
 
-> **Note:** The full vocabulary lives in `$lib/data/grove-term-manifest.json`. The table above covers the most common terms. When in doubt, check the manifest.
+> **Note:** The full vocabulary lives in `#lib/data/grove-term-manifest.json`. The table above covers the most common terms. When in doubt, check the manifest.
 
 ---
 

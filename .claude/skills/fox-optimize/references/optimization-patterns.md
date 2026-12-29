@@ -364,7 +364,7 @@ return json(data, {
 
 ```svelte
 <script>
-	import { memoize } from "$lib/utils/memoize";
+	import { memoize } from "#lib/utils/memoize.js";
 
 	// Expensive computation — only recalculates when data changes
 	const calculateStats = memoize((data) => {

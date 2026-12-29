@@ -73,7 +73,7 @@ This is the behavioral sibling of C0. Where C0 governs *values*, C0b governs *be
 | Icons | `@autumnsgrove/prism/icons` | Semantic groups (`stateIcons`, `navIcons`) | Import from `@lucide/svelte` directly |
 | Design tokens | `@autumnsgrove/prism` | CSS vars + Tailwind preset | Hardcode hex values or duplicate token defs |
 | Type-safe boundaries | `@autumnsgrove/lattice/server` | `parseFormData()`, `safeJsonParse()` | Cast with `as any` on external data |
-| Client-side fetch | `$lib/utils/api` | `apiRequest()` (auto-injects CSRF) | Use raw `fetch()` for internal API calls |
+| Client-side fetch | `#lib/utils/api.js` | `apiRequest()` (auto-injects CSRF) | Use raw `fetch()` for internal API calls |
 
 **Acceptable escape hatches (mark PASS with note):**
 
@@ -241,8 +241,8 @@ Application code should not use raw `fetch()` for external calls. The codebase p
 |---------|--------|-------------|
 | Raw `fetch()` to external APIs | FAIL | Use the appropriate SDK (Lumen, Zephyr, Warden) |
 | Raw `fetch()` for web scraping/content | WARN | Use `fetchUrl()` from `@autumnsgrove/lattice/shutter` (fallback chain: Jina → Tavily → basic) |
-| Raw `fetch()` to internal APIs without CSRF | FAIL | Use `apiRequest()` from `$lib/utils/api` (auto-injects CSRF) |
-| `apiRequest<T>()` from `$lib/utils/api` | PASS | Correct client-side pattern (CSRF, credentials, error handling) |
+| Raw `fetch()` to internal APIs without CSRF | FAIL | Use `apiRequest()` from `#lib/utils/api.js` (auto-injects CSRF) |
+| `apiRequest<T>()` from `#lib/utils/api.js` | PASS | Correct client-side pattern (CSRF, credentials, error handling) |
 | `fetchUrl()` from Shutter | PASS | Correct content fetching with fallback chain |
 | SDK client calls (Lumen, Zephyr, Warden) | PASS | SDKs handle their own fetch internally |
 
@@ -254,7 +254,7 @@ The codebase uses a three-layer CSRF defense. Check that state-mutating endpoint
 
 | Pattern | Status | Remediation |
 |---------|--------|-------------|
-| POST/PUT/DELETE handler without CSRF validation | FAIL | Use `validateCSRF()` + `validateCSRFToken()` from `$lib/utils/csrf` |
+| POST/PUT/DELETE handler without CSRF validation | FAIL | Use `validateCSRF()` + `validateCSRFToken()` from `#lib/utils/csrf.js` |
 | Timing-unsafe token comparison (`===` for CSRF tokens) | FAIL | Use constant-time comparison (built into `validateCSRFToken()`) |
 | Missing `Origin` header validation | WARN | Use `validateCSRF()` which checks Origin vs Host |
 | Client forms without CSRF token | FAIL | Use `apiRequest()` which auto-injects from cookie/meta tag |
@@ -270,20 +270,23 @@ Barrel cascades kill hydration. Check that Svelte files use direct imports.
 ### Dangerous Barrels (FAIL if imported from)
 
 ```
-$lib/ui                           — mega-barrel (~100 modules)
-$lib/ui/components/ui             — 47+ components
-$lib/ui/components/nature         — 40+ nature components
+@autumnsgrove/lattice/ui          — mega-barrel (~100 modules)
+@autumnsgrove/lattice/ui/components — 47+ components
+@autumnsgrove/lattice/ui/nature   — 40+ nature components
 @autumnsgrove/lattice             — top-level barrel (if importing UI)
+$lib/ui                           — engine-internal equivalent (engine source
+$lib/ui/components/ui              still uses $lib until it moves to #lib)
+$lib/ui/components/nature
 ```
 
 ### Correct Pattern
 
 ```typescript
 // FAIL: barrel import
-import { Button } from "$lib/ui";
+import { Button } from "@autumnsgrove/lattice/ui";
 
 // PASS: direct import
-import Button from "$lib/ui/components/ui/Button.svelte";
+import Button from "@autumnsgrove/lattice/ui/components/ui/Button.svelte";
 ```
 
 ### Severity by Context
@@ -740,6 +743,6 @@ Status markers: `✓ PASS` | `⚠ WARN` | `✗ FAIL`
 | Type-safe form data | Rootwork parseFormData | `@autumnsgrove/lattice/server` |
 | Type-safe JSON/KV reads | Rootwork safeJsonParse | `@autumnsgrove/lattice/server` |
 | Error type guards | Rootwork isRedirect/isHttpError | `@autumnsgrove/lattice/server` |
-| Client-side fetch | apiRequest | `$lib/utils/api` |
+| Client-side fetch | apiRequest | `#lib/utils/api.js` |
 | Content fetching | Shutter fetchUrl | `@autumnsgrove/lattice/shutter` |
-| CSRF validation | csrf utils | `$lib/utils/csrf` |
+| CSRF validation | csrf utils | `#lib/utils/csrf.js` |

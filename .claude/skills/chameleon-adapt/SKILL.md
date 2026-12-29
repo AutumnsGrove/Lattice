@@ -40,7 +40,7 @@ Pick a season from the emotional tone, and a decoration level (`minimal` / `mode
 Decoration level follows the page's purpose: story pages get full atmosphere, data-dense admin screens get clean glass and no forest. `references/aesthetic.md` has the full aesthetic, the Midnight Bloom palette, mobile considerations and OG image guidance.
 
 ```svelte
-import { season } from "$lib/stores/season";
+import { season } from "#lib/stores/season.js";
 const isAutumn = $derived($season === "autumn");
 // Summer is the default — no flag needed.
 ```
