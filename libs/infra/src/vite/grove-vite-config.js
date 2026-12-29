@@ -6,12 +6,20 @@ import { sveltekit } from "@sveltejs/kit/vite";
  * Includes: SvelteKit plugin, Lucide SSR noExternal.
  * Pass overrides to extend (arrays are concatenated, objects deep-merged).
  *
+ * SvelteKit options live here rather than in a `svelte.config.js`: since Kit
+ * 2.62 they can be passed to the `sveltekit()` plugin, and Kit 3 ignores the
+ * config file entirely. Kit options go flat in the second argument (adapter,
+ * csrf, csp, prerender, …) plus svelte-level ones like `preprocess`. Passing
+ * nothing leaves the package on its `svelte.config.js` (engine and foliage
+ * still keep one for svelte-package).
+ *
  * @param {import('vite').UserConfig} overrides
+ * @param {Parameters<typeof sveltekit>[0]} [sveltekitConfig] SvelteKit + svelte options for the plugin
  * @returns {import('vite').UserConfig}
  */
-export function createGroveViteConfig(overrides = {}) {
+export function createGroveViteConfig(overrides = {}, sveltekitConfig) {
 	const base = {
-		plugins: [sveltekit()],
+		plugins: [sveltekit(sveltekitConfig)],
 		ssr: {
 			noExternal: ["@lucide/svelte", /^@autumnsgrove\//],
 		},

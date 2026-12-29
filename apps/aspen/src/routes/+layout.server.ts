@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from "./$types";
 import type { AppContext } from "../app.d.ts";
-import { building } from "$app/environment";
+import { building } from "$app/env";
 import { TIERS, isValidTier } from "@autumnsgrove/lattice/platform/config/tiers";
 import { canUploadImages } from "@autumnsgrove/lattice/server/upload-gate";
 import { emailsMatch } from "@autumnsgrove/lattice/utils/user";

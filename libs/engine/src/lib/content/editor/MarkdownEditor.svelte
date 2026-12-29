@@ -12,7 +12,7 @@
 	import "$lib/styles/content.css";
 	import { toast } from "$lib/ui/components/ui/toast";
 	import PhotoPicker from "../../components/admin/PhotoPicker.svelte";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { useEditorTheme, useDraftManager, type StoredDraft } from "./composables";
 	import FormattingToolbar from "./FormattingToolbar.svelte";
 	import EditorCore from "./EditorCore.svelte";

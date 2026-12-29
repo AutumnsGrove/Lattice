@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack, mount, unmount } from "svelte";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import TableOfContents from "./TableOfContents.svelte";
 	import MobileTOC from "./MobileTOC.svelte";
 	import GutterItem from "./GutterItem.svelte";

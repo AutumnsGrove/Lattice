@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { page } from "$app/stores";
+	import { page } from "$app/state";
 	import Icon from "$lib/components/Icons.svelte";
 	import { Logo } from "@autumnsgrove/lattice/ui/components";
 	import { theme, currentUser, searchQuery, sidebarOpen } from "$lib/stores";
@@ -26,10 +26,10 @@
 	}
 
 	// Close sidebar on route change (mobile UX)
-	let previousPath = $state($page.url.pathname);
+	let previousPath = $state(page.url.pathname);
 	$effect(() => {
-		if ($page.url.pathname !== previousPath) {
-			previousPath = $page.url.pathname;
+		if (page.url.pathname !== previousPath) {
+			previousPath = page.url.pathname;
 			closeSidebar();
 		}
 	});
@@ -78,8 +78,8 @@
 				<a
 					href={item.href}
 					class="nav-item"
-					class:active={$page.url.pathname === item.href ||
-						(item.href !== "/" && $page.url.pathname.startsWith(item.href))}
+					class:active={page.url.pathname === item.href ||
+						(item.href !== "/" && page.url.pathname.startsWith(item.href))}
 				>
 					<Icon name={item.icon} size={18} />
 					<span class="nav-label">{item.label}</span>
@@ -90,7 +90,7 @@
 		<div class="sidebar-divider"></div>
 
 		<nav class="nav-secondary">
-			<a href="/settings" class="nav-item" class:active={$page.url.pathname === "/settings"}>
+			<a href="/settings" class="nav-item" class:active={page.url.pathname === "/settings"}>
 				<Icon name="settings" size={18} />
 				<span class="nav-label">Settings</span>
 			</a>

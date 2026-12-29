@@ -248,7 +248,7 @@ Drizzle and raw D1 coexist. Both patterns work in the same file. New code should
 
 ### Multi-Tenant CSRF
 
-SvelteKit's built-in CSRF fails behind `grove-router` proxy. Configure `csrf.trustedOrigins` in `svelte.config.js`:
+SvelteKit's built-in CSRF fails behind `grove-router` proxy. Configure `csrf.trustedOrigins` in the app's `vite.config.ts` (`sveltekit({ csrf: … })` options):
 
 ```javascript
 kit: {

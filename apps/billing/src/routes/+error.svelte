@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from "$app/stores";
+	import { page } from "$app/state";
 </script>
 
 <svelte:head>
@@ -11,12 +11,12 @@
 		<h1 class="text-xl font-serif text-foreground mb-2 tracking-tight">Something went sideways</h1>
 
 		<p class="text-foreground-muted mb-6">
-			{$page.error?.message || "We hit a snag with billing. Give it another moment and try again."}
+			{page.error?.message || "We hit a snag with billing. Give it another moment and try again."}
 		</p>
 
-		{#if $page.error?.code}
+		{#if page.error?.code}
 			<p class="text-xs text-foreground-subtle mb-6">
-				Reference: {$page.error.code}
+				Reference: {page.error.code}
 			</p>
 		{/if}
 

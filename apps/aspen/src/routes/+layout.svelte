@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import "../app.css";
-	import { page } from "$app/state";
-	import { navigating } from "$app/stores";
+	import { page, navigating } from "$app/state";
 	import { fade } from "svelte/transition";
 	import { goto } from "$app/navigation";
 	import Button from "@autumnsgrove/lattice/ui/components/ui/Button.svelte";
@@ -111,7 +110,7 @@
 	let { children, data }: { children: import("svelte").Snippet; data: LayoutData } = $props();
 
 	// Navigation loading state — shows a progress bar during all page transitions
-	let isNavigating = $derived(!!$navigating);
+	let isNavigating = $derived(!!navigating);
 
 	// Get context from layout data (set in hooks.server.ts)
 	const context = $derived(data.context);

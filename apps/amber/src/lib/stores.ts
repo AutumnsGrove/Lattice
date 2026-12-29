@@ -1,5 +1,5 @@
 import { writable } from "svelte/store";
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { getSession, type User } from "./auth";
 
 // Theme store (dark/light)

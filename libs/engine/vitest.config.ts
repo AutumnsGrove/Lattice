@@ -33,10 +33,9 @@ export default defineConfig({
 			$lib: "/src/lib",
 			"$lib/*": "/src/lib/*",
 			// SvelteKit virtual modules need stubs for vitest
-			"$app/stores": resolve(__dirname, "tests/mocks/app-stores.ts"),
 			"$app/state": resolve(__dirname, "tests/mocks/app-state.ts"),
 			"$app/navigation": resolve(__dirname, "tests/mocks/app-navigation.ts"),
-			"$app/environment": resolve(__dirname, "tests/mocks/app-environment.ts"),
+			"$app/env": resolve(__dirname, "tests/mocks/app-env.ts"),
 			// Workspace subpath exports can't resolve to dist/ in vitest — map to source
 			"@autumnsgrove/gossamer/svelte": resolve(__dirname, "../gossamer/src/svelte/index.ts"),
 			"@autumnsgrove/gossamer": resolve(__dirname, "../gossamer/src/index.ts"),

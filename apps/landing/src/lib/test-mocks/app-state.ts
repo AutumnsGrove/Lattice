@@ -1,11 +1,10 @@
 /**
- * Mock for $app/stores in vitest
+ * Mock for $app/state in vitest
  * Used when testing components that import from the engine package
  */
 
-import { writable, readable } from "svelte/store";
-
-export const page = readable({
+// Plain objects, not stores: $app/state exposes reactive state read directly
+export const page = {
   url: new URL("http://localhost:5173"),
   params: {},
   route: { id: "/" },
@@ -13,11 +12,11 @@ export const page = readable({
   error: null,
   data: {},
   form: null,
-});
+};
 
-export const navigating = readable(null);
+export const navigating = null;
 
 export const updated = {
-  subscribe: readable(false).subscribe,
+  current: false,
   check: async () => false,
 };

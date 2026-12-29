@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { deserialize } from "$app/forms";
 	import { invalidateAll } from "$app/navigation";
-	import { page } from "$app/stores";
+	import { page } from "$app/state";
 	import {
 		GlassChat,
 		GlassCard,
@@ -60,7 +60,7 @@
 			const formData = new FormData();
 			formData.set("content", message);
 
-			const response = await fetch($page.url.pathname + "?/reply", {
+			const response = await fetch(page.url.pathname + "?/reply", {
 				method: "POST",
 				body: formData,
 			});

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from "$app/forms";
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { invalidateAll } from "$app/navigation";
 	import { GlassCard } from "@autumnsgrove/lattice/ui";
 	import { stateIcons, actionIcons, authIcons } from "@autumnsgrove/prism/icons";

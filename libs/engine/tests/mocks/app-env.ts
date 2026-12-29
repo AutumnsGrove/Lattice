@@ -1,5 +1,5 @@
 /**
- * Mock for SvelteKit's $app/environment module
+ * Mock for SvelteKit's $app/env module
  * Used in vitest to test stores that depend on browser detection
  */
 

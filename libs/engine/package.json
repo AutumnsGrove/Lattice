@@ -41,7 +41,7 @@
 		"@cloudflare/workers-types": "^4.20260317.1",
 		"@lucide/svelte": "^1.33.0",
 		"@sveltejs/adapter-cloudflare": "^7.2.6",
-		"@sveltejs/kit": "^2.50.2",
+		"@sveltejs/kit": "^2.70.4",
 		"@sveltejs/package": "^2.5.7",
 		"@sveltejs/vite-plugin-svelte": "^6.2.4",
 		"@testing-library/jest-dom": "^6.9.1",
@@ -706,7 +706,7 @@
 	"name": "@autumnsgrove/lattice",
 	"peerDependencies": {
 		"@autumnsgrove/gossamer": "workspace:^",
-		"@sveltejs/kit": "^2.50.2",
+		"@sveltejs/kit": "^2.70.4",
 		"svelte": "^5.50.1",
 		"tailwindcss": "^4.3.5"
 	},

@@ -105,10 +105,9 @@ These alias SvelteKit virtual modules so they work in vitest:
 
 | Mock File            | Aliases            | What It Provides                      |
 | -------------------- | ------------------ | ------------------------------------- |
-| `app-stores.ts`      | `$app/stores`      | Mock page, navigating, updated stores |
-| `app-state.ts`       | `$app/state`       | Mock app state                        |
+| `app-state.ts`       | `$app/state`       | Mock page, navigating, updated state  |
 | `app-navigation.ts`  | `$app/navigation`  | Mock goto, invalidate, beforeNavigate |
-| `app-environment.ts` | `$app/environment` | Mock browser, dev, building flags     |
+| `app-env.ts`         | `$app/env`         | Mock browser, dev, building flags     |
 
 **Also available in:** `apps/landing/src/lib/test-mocks/` (landing-specific overrides)
 
@@ -154,10 +153,9 @@ export default defineConfig({
 		conditions: ["browser"], // Required for Svelte 5 mount()
 		alias: {
 			$lib: "/src/lib",
-			"$app/stores": resolve(__dirname, "tests/mocks/app-stores.ts"),
 			"$app/state": resolve(__dirname, "tests/mocks/app-state.ts"),
 			"$app/navigation": resolve(__dirname, "tests/mocks/app-navigation.ts"),
-			"$app/environment": resolve(__dirname, "tests/mocks/app-environment.ts"),
+			"$app/env": resolve(__dirname, "tests/mocks/app-env.ts"),
 		},
 	},
 });

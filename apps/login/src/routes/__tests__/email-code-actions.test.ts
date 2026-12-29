@@ -8,7 +8,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("$app/environment", () => ({ dev: false }));
+vi.mock("$app/env", () => ({ dev: false }));
 vi.mock("@autumnsgrove/lattice/errors", () => ({ logGroveError: vi.fn() }));
 
 import { actions } from "../+page.server";

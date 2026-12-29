@@ -72,7 +72,7 @@
 	 */
 
 	import type { Season } from '$lib/ui/types/season';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	// ─────────────────────────────────────────────────────────────────────────────
 	// TYPES

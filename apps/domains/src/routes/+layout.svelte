@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { Header, Footer } from '@autumnsgrove/lattice/ui/chrome';
 	import { navIcons } from '@autumnsgrove/prism/icons';

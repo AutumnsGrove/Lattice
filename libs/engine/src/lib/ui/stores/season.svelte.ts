@@ -13,7 +13,7 @@
  * - Header logo only cycles through 4 regular seasons
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import {
 	type Season,
 	type RegularSeason,

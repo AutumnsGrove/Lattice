@@ -5,7 +5,7 @@
   No API calls, no auth, pure client-side.
 -->
 <script lang="ts">
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import MarkdownIt from "markdown-it";
 	import { actionIcons, featureIcons } from "@autumnsgrove/prism/icons";
 	const Bold = actionIcons.bold;

@@ -7,7 +7,7 @@
 	 * button so they can get started with one click.
 	 */
 
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import { GlassCard } from "@autumnsgrove/lattice/ui";
 	import { phaseIcons, natureIcons, featureIcons } from "@autumnsgrove/prism/icons";
 	import { LOGIN_URL } from "@autumnsgrove/lattice/auth/login";

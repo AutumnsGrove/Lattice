@@ -26,7 +26,7 @@
 	 * ```
 	 */
 
-	import { browser } from "$app/environment";
+	import { browser } from "$app/env";
 	import type { ComponentProps } from "svelte";
 	import { buildLoginUrl } from "./config.js";
 	import GlassButton from "$lib/ui/components/ui/GlassButton.svelte";
