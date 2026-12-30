@@ -218,9 +218,12 @@ export interface ContentLoaderConfig {
 // must pass through rendering for processAnchorTags() to work.
 // Security is handled by sanitizeMarkdown() which strips dangerous elements.
 const md = new MarkdownIt({ html: true, linkify: true, breaks: false });
+// markdown-it 15 defaults fuzzyLink off; keep bare domains linking as before.
+md.linkify.set({ fuzzyLink: true });
 
-// Footnotes: [^1] inline references with [^1]: definitions at the end
-md.use(footnotePlugin);
+// Footnotes: [^1] inline references with [^1]: definitions at the end.
+// @types/markdown-it-footnote still describes the old markdown-it types.
+md.use(footnotePlugin as unknown as Parameters<typeof md.use>[0]);
 
 // Hum: Transform music URLs into preview card placeholders
 md.use(humPlugin);

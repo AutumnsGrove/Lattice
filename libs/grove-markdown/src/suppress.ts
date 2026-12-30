@@ -21,9 +21,9 @@
  * agree.
  */
 
-import type MarkdownIt from "markdown-it";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type { MarkdownIt } from "markdown-it";
+import type { StateCore } from "markdown-it";
+import type { Token } from "markdown-it";
 
 /** Literal marker text. */
 export const SUPPRESS_MARKER = "::suppress::";

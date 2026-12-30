@@ -22,8 +22,8 @@
  * ```
  */
 
-import type MarkdownIt from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type { MarkdownIt } from "markdown-it";
+import type { Token } from "markdown-it";
 import { buildGroveUrl } from "./utils/grove-url.js";
 
 /**
