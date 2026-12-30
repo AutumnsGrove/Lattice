@@ -98,8 +98,7 @@
 
 	<!-- Thumb -->
 	<div
-		class="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md transition-transform duration-100"
-		class:scale-125={dragging}
+		class={["pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md transition-transform duration-100", { "scale-125": dragging }]}
 		style:left="{progress * 100}%"
 		style:top="50%"
 		style:background-color={seasonAccent}

@@ -54,7 +54,7 @@
 		);
 
 		observer.observe(node);
-		return { destroy: () => observer.disconnect() };
+		return () => observer.disconnect();
 	}
 
 	function openLightbox(image: (typeof data.images)[0], index: number) {
@@ -160,7 +160,7 @@
 			<p>No images in the gallery yet.</p>
 		</GlassCard>
 	{:else}
-		<div class="mood-board" class:uniform={data.config.gridStyle === "uniform"}>
+		<div class={["mood-board", { uniform: data.config.gridStyle === "uniform" }]}>
 			{#each visibleImages as image, index}
 				<button
 					class="mood-item {getItemClass(index)}"
@@ -206,7 +206,7 @@
 
 		<!-- Infinite scroll sentinel -->
 		{#if loadedCount < AUTO_LOAD_LIMIT && loadedCount < data.images.length}
-			<div use:observeSentinel class="load-sentinel">
+			<div {@attach observeSentinel} class="load-sentinel">
 				<div class="loading-spinner"></div>
 				<span>Loading more...</span>
 			</div>

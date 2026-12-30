@@ -331,7 +331,7 @@
 		<GlassCard as="section">
 			<div class="space-y-3 text-sm font-sans">
 				{#each faqItems as item (item.id)}
-					{@const isExpanded = expandedFaq.has(item.id)}
+					{const isExpanded = $derived(expandedFaq.has(item.id))}
 					<div class="border-b border-subtle last:border-0 pb-3 last:pb-0">
 						<button
 							type="button"

@@ -143,7 +143,7 @@
 	</ArborPanel>
 
 	<!-- Footer with sidebar margin offset -->
-	<div class="arbor-footer-wrapper" class:collapsed={sidebarCollapsed}>
+	<div class={["arbor-footer-wrapper", { collapsed: sidebarCollapsed }]}>
 		<Footer />
 	</div>
 

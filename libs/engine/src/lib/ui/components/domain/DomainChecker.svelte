@@ -105,7 +105,7 @@
 	}
 </script>
 
-<div class="domain-checker" class:domain-checker--modal={variant === "modal"}>
+<div class={["domain-checker", { "domain-checker--modal": variant === "modal" }]}>
 	<!-- Header -->
 	<div class="domain-checker__header">
 		<navIcons.globe class="w-5 h-5 domain-checker__icon" />
@@ -123,10 +123,7 @@
 			bind:value={domainInput}
 			oninput={onDomainInput}
 			placeholder="yourdomain.com"
-			class="domain-checker__input"
-			class:domain-checker__input--available={domainStatus === "available"}
-			class:domain-checker__input--taken={domainStatus === "registered"}
-			class:domain-checker__input--error={domainStatus === "unknown" || domainStatus === "error"}
+			class={["domain-checker__input", { "domain-checker__input--available": domainStatus === "available", "domain-checker__input--taken": domainStatus === "registered", "domain-checker__input--error": domainStatus === "unknown" || domainStatus === "error" }]}
 		/>
 		<div class="domain-checker__status-icon">
 			{#if domainStatus === "checking"}

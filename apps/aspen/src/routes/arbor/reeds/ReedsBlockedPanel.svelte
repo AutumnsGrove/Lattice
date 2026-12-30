@@ -21,7 +21,7 @@
 		{#if localBlocked.length > 0}
 			<div class="comment-list">
 				{#each localBlocked as blocked (blocked.blocked_user_id)}
-					<div class="comment-card" class:moderating={unblocking === blocked.blocked_user_id}>
+					<div class={["comment-card", { moderating: unblocking === blocked.blocked_user_id }]}>
 						<div class="comment-meta">
 							<authIcons.userX class="reply-icon" />
 							<span class="comment-author">

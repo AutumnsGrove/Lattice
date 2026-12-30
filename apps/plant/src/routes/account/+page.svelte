@@ -137,7 +137,7 @@
 				</div>
 
 				<div class="flex gap-2">
-					<form method="POST" action="?/generateBackupCodes" use:enhance class="contents">
+					<form method="POST" action="?/generateBackupCodes" {@attach enhance()} class="contents">
 						<button type="submit" class="btn-secondary flex items-center gap-2 text-sm">
 							<actionIcons.refresh class="w-4 h-4" />
 							New Backup Codes
@@ -157,7 +157,7 @@
 						<p class="text-sm text-foreground mb-3">
 							Enter your 2FA code to disable two-factor authentication:
 						</p>
-						<form method="POST" action="?/disableTwoFactor" use:enhance class="flex gap-2">
+						<form method="POST" action="?/disableTwoFactor" {@attach enhance()} class="flex gap-2">
 							<input
 								type="text"
 								name="code"
@@ -191,7 +191,7 @@
 				<p class="text-sm text-foreground-muted mb-4">
 					Protect your account with an authenticator app like Google Authenticator or 1Password.
 				</p>
-				<form method="POST" action="?/enableTwoFactor" use:enhance>
+				<form method="POST" action="?/enableTwoFactor" {@attach enhance()}>
 					<button type="submit" class="btn-primary flex items-center gap-2">
 						<authIcons.shield class="w-4 h-4" />
 						Enable Two-Factor Auth
@@ -222,7 +222,7 @@
 						</div>
 					{/if}
 
-					<form method="POST" action="?/verifyTwoFactor" use:enhance class="space-y-3">
+					<form method="POST" action="?/verifyTwoFactor" {@attach enhance()} class="space-y-3">
 						<label for="verify-code" class="block text-sm font-medium text-foreground">
 							Enter the 6-digit code from your app:
 						</label>
@@ -332,11 +332,11 @@
 			{#if data.linkedAccounts && data.linkedAccounts.length > 0}
 				<div class="space-y-2">
 					{#each data.linkedAccounts as account}
-						{@const info = providerInfo[account.provider] || {
+						{const info = $derived(providerInfo[account.provider] || {
 							name: account.provider,
 							color: "#5d4037",
 							icon: "?",
-						}}
+						})}
 						<div
 							class="flex items-center justify-between p-3 rounded-lg bg-white/50 dark:bg-bark-800/30 border border-border/40"
 						>
@@ -369,9 +369,9 @@
 				<p class="text-sm text-foreground-muted mb-3">Link another account:</p>
 				<div class="flex gap-2 flex-wrap">
 					{#each Object.entries(providerInfo) as [provider, info]}
-						{@const isLinked = data.linkedAccounts?.some(
+						{const isLinked = $derived(data.linkedAccounts?.some(
 							(a: { provider: string }) => a.provider === provider,
-						)}
+						))}
 						{#if !isLinked}
 							<button
 								type="button"

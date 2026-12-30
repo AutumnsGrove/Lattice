@@ -66,13 +66,13 @@
 
 				<form
 					method="POST"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						submitting = true;
 						return async ({ update }) => {
 							await update();
 							submitting = false;
 						};
-					}}
+					})}
 				>
 					<div class="space-y-6">
 						<!-- Email input -->

@@ -445,7 +445,7 @@
 						: undefined}
 				>
 					{#if selectionMode}
-						<div class="selection-checkbox" class:checked={selectedImages.has(image.key)}>
+						<div class={["selection-checkbox", { checked: selectedImages.has(image.key) }]}>
 							{#if selectedImages.has(image.key)}
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
 									<path d="M20 6L9 17l-5-5" />

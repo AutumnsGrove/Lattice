@@ -119,11 +119,9 @@
 		{:else}
 			<div class="sessions-list">
 				{#each sessions as session (session.id)}
-					{@const DeviceIcon = getDeviceIcon(session.deviceName)}
+					{const DeviceIcon = $derived(getDeviceIcon(session.deviceName))}
 					<div
-						class="session-card"
-						class:current={session.isCurrent}
-						class:revoking={revokingSessionId === session.id}
+						class={["session-card", { current: session.isCurrent, revoking: revokingSessionId === session.id }]}
 					>
 						<div class="session-icon" aria-hidden="true">
 							<DeviceIcon size={24} />

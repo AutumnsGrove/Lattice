@@ -338,7 +338,7 @@
             <div class="text-sm p-3 {colors.patterns.cardBg} {colors.patterns.cardBgDark} rounded-lg">
               <a href="/knowledge/patterns/{pattern.slug}" class="flex items-start gap-2 {colors.patterns.text} {colors.patterns.textDark} {colors.patterns.textHover} {colors.patterns.textHoverDark} font-medium transition-colors group">
                 {#if pattern.icon && toolIcons[pattern.icon as keyof typeof toolIcons]}
-                  {@const Icon = toolIcons[pattern.icon as keyof typeof toolIcons]}
+                  {const Icon = $derived(toolIcons[pattern.icon as keyof typeof toolIcons])}
                   <div class="shrink-0 w-5 h-5 mt-0.5">
                     <Icon class="w-5 h-5" />
                   </div>

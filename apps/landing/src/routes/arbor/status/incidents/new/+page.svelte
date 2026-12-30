@@ -33,7 +33,7 @@
 <GlassCard class="p-6">
 	<form
 		method="POST"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			return async ({ result, update }) => {
 				if (result.type === 'failure') {
 					form = result.data as { error?: string };
@@ -41,7 +41,7 @@
 					await update();
 				}
 			};
-		}}
+		})}
 		class="space-y-6"
 	>
 		<!-- Title -->

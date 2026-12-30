@@ -67,15 +67,13 @@
 <div class="theme-selector" role="radiogroup" aria-label="Theme selection">
 	<div class="theme-grid">
 		{#each themes as theme (theme.id)}
-			{@const isSelected = theme.id === selectedThemeId}
-			{@const isLocked = !canAccessTheme(theme)}
-			{@const isAccessible = canAccessTheme(theme)}
+			{const isSelected = $derived(theme.id === selectedThemeId)}
+			{const isLocked = $derived(!canAccessTheme(theme))}
+			{const isAccessible = $derived(canAccessTheme(theme))}
 
 			<button
 				type="button"
-				class="theme-card"
-				class:selected={isSelected}
-				class:locked={isLocked}
+				class={["theme-card", { selected: isSelected, locked: isLocked }]}
 				onclick={() => handleThemeSelect(theme)}
 				onkeydown={(e) => handleKeydown(e, theme)}
 				disabled={isLocked}

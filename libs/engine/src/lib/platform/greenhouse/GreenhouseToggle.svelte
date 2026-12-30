@@ -44,9 +44,7 @@
 	role="switch"
 	aria-checked={enabled}
 	aria-label={enabled ? "Disable greenhouse access" : "Enable greenhouse access"}
-	class="greenhouse-toggle {className}"
-	class:enabled
-	class:disabled
+	class={[`greenhouse-toggle ${className}`, { enabled, disabled }]}
 	onclick={handleClick}
 	onkeydown={handleKeydown}
 	{disabled}

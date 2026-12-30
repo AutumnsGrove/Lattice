@@ -191,7 +191,7 @@
 	bind:this={enrollFormRef}
 	method="POST"
 	action="?/enroll"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -202,7 +202,7 @@
 	bind:this={unenrollFormRef}
 	method="POST"
 	action="?/unenroll"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -212,7 +212,7 @@
 	bind:this={toggleGreenhouseFormRef}
 	method="POST"
 	action="?/toggleGreenhouse"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -223,7 +223,7 @@
 	bind:this={updateNotesFormRef}
 	method="POST"
 	action="?/updateNotes"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -234,7 +234,7 @@
 	bind:this={toggleUploadFormRef}
 	method="POST"
 	action="?/toggleUploadSuspension"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -245,7 +245,7 @@
 	bind:this={toggleGraftFormRef}
 	method="POST"
 	action="?/toggleGraft"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -257,7 +257,7 @@
 	bind:this={resetGraftsFormRef}
 	method="POST"
 	action="?/resetGrafts"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >

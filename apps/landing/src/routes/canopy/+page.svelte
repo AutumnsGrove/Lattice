@@ -123,17 +123,15 @@
         {#if data.canopy.categories.length > 0}
           <div class="flex flex-wrap gap-2 mb-4">
             <button
-              class="category-pill"
-              class:active={selectedCategory === null}
+              class={["category-pill", { active: selectedCategory === null }]}
               onclick={() => selectCategory(null)}
             >
               All
             </button>
             {#each data.canopy.categories as categoryItem (categoryItem.name)}
-              {@const categoryName = categoryItem.name as CanopyCategory}
+              {const categoryName = $derived(categoryItem.name as CanopyCategory)}
               <button
-                class="category-pill"
-                class:active={selectedCategory === categoryName}
+                class={["category-pill", { active: selectedCategory === categoryName }]}
                 onclick={() => selectCategory(categoryName)}
               >
                 {CANOPY_CATEGORY_LABELS[categoryName]}

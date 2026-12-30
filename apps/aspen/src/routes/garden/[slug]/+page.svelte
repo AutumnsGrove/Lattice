@@ -92,7 +92,7 @@
 	})}<\/script>`}
 </svelte:head>
 
-<div class="post-wrapper" class:has-custom-font={postFont} style:--post-font={postFont}>
+<div class={["post-wrapper", { "has-custom-font": postFont }]} style:--post-font={postFont}>
 	<ContentWithGutter
 		content={data.post.content}
 		gutterContent={data.post.gutterContent || []}
@@ -157,8 +157,8 @@
 							})}
 						</time>
 						{#if data.post.created_at}
-							{@const created = new Date(data.post.created_at)}
-							{@const published = new Date(data.post.date)}
+							{const created = $derived(new Date(data.post.created_at))}
+							{const published = $derived(new Date(data.post.date))}
 							{#if Math.abs(published.getTime() - created.getTime()) > 86400000}
 								<span class="meta-separator" aria-hidden="true"></span>
 								<span class="started-date">

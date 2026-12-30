@@ -400,7 +400,7 @@
 				method="POST"
 				action="?/changeUsername"
 				class="hidden"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					changingUsername = true;
 					showUsernameConfirmDialog = false;
 					return async ({ result, update }) => {
@@ -418,7 +418,7 @@
 						}
 						await update();
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="newUsername" value={newUsername} />
 			</form>
@@ -457,7 +457,7 @@
 		<form
 			method="POST"
 			action="?/changeDisplayName"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				savingDisplayName = true;
 				return async ({ result, update }) => {
 					savingDisplayName = false;
@@ -469,7 +469,7 @@
 					}
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			<div class="canopy-field">
 				<label for="display-name" class="field-label">Name</label>
@@ -595,7 +595,7 @@
 			action="?/toggleGraft"
 			bind:this={toggleGraftForm}
 			class="hidden"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				return async ({ result, update }) => {
 					if (result.type === "success") {
 						toast.success(String(result.data?.message || "Feature updated"));
@@ -606,7 +606,7 @@
 					loadingGraftId = undefined;
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			<input type="hidden" name="graftId" bind:value={toggleGraftId} />
 			<input type="hidden" name="enabled" bind:value={toggleGraftEnabled} />
@@ -617,7 +617,7 @@
 			action="?/resetGrafts"
 			bind:this={resetGraftsForm}
 			class="hidden"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				return async ({ result, update }) => {
 					if (result.type === "success") {
 						toast.success(String(result.data?.message || "Preferences reset"));
@@ -628,7 +628,7 @@
 					resettingGrafts = false;
 					await update({ reset: false });
 				};
-			}}
+			})}
 		></form>
 
 		<div class="mb-6">

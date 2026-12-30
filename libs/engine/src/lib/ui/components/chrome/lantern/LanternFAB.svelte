@@ -16,8 +16,7 @@
 
 <button
 	type="button"
-	class="lantern-fab z-grove-fab"
-	class:open={lanternStore.open}
+	class={["lantern-fab z-grove-fab", { open: lanternStore.open }]}
 	onclick={() => lanternStore.toggle()}
 	aria-expanded={lanternStore.open}
 	aria-label={label}

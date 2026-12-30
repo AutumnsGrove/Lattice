@@ -218,15 +218,13 @@
 	<!-- Tabs -->
 	<div class="tab-bar">
 		<button
-			class="tab"
-			class:active={activeTab === "settings"}
+			class={["tab", { active: activeTab === "settings" }]}
 			onclick={() => switchTab("settings")}
 		>
 			Settings
 		</button>
 		<button
-			class="tab"
-			class:active={activeTab === "moderation"}
+			class={["tab", { active: activeTab === "moderation" }]}
 			onclick={() => switchTab("moderation")}
 		>
 			Moderation

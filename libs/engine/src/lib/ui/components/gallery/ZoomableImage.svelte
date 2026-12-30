@@ -156,9 +156,7 @@
 	<img
 		{src}
 		{alt}
-		class="zoomable-image {className}"
-		class:zoomed={zoomLevel > 0}
-		class:dragging={isDragging}
+		class={[`zoomable-image ${className}`, { zoomed: zoomLevel > 0, dragging: isDragging }]}
 		style="transform: translate({panX}px, {panY}px) scale({scaleValue})"
 		loading="lazy"
 		decoding="async"

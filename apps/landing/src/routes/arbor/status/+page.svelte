@@ -183,8 +183,8 @@
 		<div class="overflow-hidden rounded-xl border border-border">
 			<div class="divide-y divide-border">
 				{#each data.components as component}
-					{@const config = statusConfig[component.current_status] || statusConfig.operational}
-					{@const StatusIcon = config.icon}
+					{const config = $derived(statusConfig[component.current_status] || statusConfig.operational)}
+					{const StatusIcon = $derived(config.icon)}
 					<div
 						class="flex items-center justify-between px-6 py-4 bg-surface"
 					>
@@ -201,7 +201,7 @@
 								{/if}
 							</div>
 						</div>
-						<form method="POST" action="?/updateComponentStatus" use:enhance class="flex items-center gap-2">
+						<form method="POST" action="?/updateComponentStatus" {@attach enhance()} class="flex items-center gap-2">
 							<input type="hidden" name="slug" value={component.slug} />
 							<select
 								name="status"

@@ -155,8 +155,7 @@
 	<!-- Textarea -->
 	<div class="editor-container">
 		<textarea
-			class="css-textarea"
-			class:has-errors={!validation.valid}
+			class={["css-textarea", { "has-errors": !validation.valid }]}
 			bind:value={localValue}
 			oninput={handleInput}
 			placeholder={`/* Example CSS */\n.my-custom-class {\n  color: var(--color-accent);\n  font-family: var(--font-body);\n  padding: 1rem;\n}\n\n/* Target specific elements */\narticle {\n  max-width: 42rem;\n  margin: 0 auto;\n}`}
@@ -172,16 +171,14 @@
 	<div class="size-info" id="css-size-info">
 		<div class="size-details">
 			<span class="size-label">Size:</span>
-			<span class="size-value" class:warning={sizePercent > 80} class:error={sizePercent >= 100}>
+			<span class={["size-value", { warning: sizePercent > 80, error: sizePercent >= 100 }]}>
 				{sizeKB} KB / {maxSizeKB} KB
 			</span>
 			<span class="char-count">({charCount} chars, {lineCount} lines)</span>
 		</div>
 		<div class="size-bar">
 			<div
-				class="size-fill"
-				class:warning={sizePercent > 80}
-				class:error={sizePercent >= 100}
+				class={["size-fill", { warning: sizePercent > 80, error: sizePercent >= 100 }]}
 				style="width: {sizePercent}%"
 			></div>
 		</div>

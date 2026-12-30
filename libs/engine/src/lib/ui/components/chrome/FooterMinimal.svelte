@@ -60,7 +60,7 @@
 					class="inline-flex items-center gap-1.5 text-foreground-muted hover:text-foreground transition-colors"
 				>
 					{#if link.icon}
-						{@const Icon = link.icon}
+						{const Icon = $derived(link.icon)}
 						<Icon class="w-4 h-4" />
 					{/if}
 					{link.label}

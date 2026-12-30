@@ -19,7 +19,7 @@
 	/>
 </svelte:head>
 
-<div class="app" class:dark>
+<div class={["app", { dark }]}>
 	<header>
 		<h1>🌿 Foliage Theme Preview</h1>
 		<nav>

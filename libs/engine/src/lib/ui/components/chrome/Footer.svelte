@@ -93,7 +93,7 @@
 									class="inline-flex items-center gap-1.5 text-foreground-subtle hover:text-accent-muted transition-colors"
 								>
 									{#if link.icon}
-										{@const Icon = link.icon}
+										{const Icon = $derived(link.icon)}
 										<Icon class="w-4 h-4" />
 									{/if}
 									{labelFor(link)}
@@ -125,7 +125,7 @@
 									class="inline-flex items-center gap-1.5 text-foreground-subtle hover:text-accent-muted transition-colors"
 								>
 									{#if link.icon}
-										{@const Icon = link.icon}
+										{const Icon = $derived(link.icon)}
 										<Icon class="w-4 h-4" />
 									{/if}
 									{labelFor(link)}
@@ -170,8 +170,7 @@
 					<!-- Grove Mode Toggle -->
 					<button
 						type="button"
-						class="grove-mode-toggle flex items-center gap-1.5 text-xs font-sans transition-colors py-2 px-1 -my-2 -mx-1"
-						class:grove-mode-active={groveModeStore.current}
+						class={["grove-mode-toggle flex items-center gap-1.5 text-xs font-sans transition-colors py-2 px-1 -my-2 -mx-1", { "grove-mode-active": groveModeStore.current }]}
 						onclick={() => groveModeStore.toggle()}
 						aria-label={groveModeStore.current
 							? "Disable Grove Mode (show standard terms)"

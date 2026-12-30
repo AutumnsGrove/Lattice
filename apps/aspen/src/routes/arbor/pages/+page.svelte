@@ -145,7 +145,7 @@
 			<p class="m-0 text-foreground-muted">
 				{data.pages.length} pages
 				<span class="mx-2">·</span>
-				<span class:text-warning={atLimit}>
+				<span class={{ "text-warning": atLimit }}>
 					{slotsUsed}/{navLimit} slots used
 				</span>
 			</p>
@@ -217,8 +217,8 @@
 			</thead>
 			<tbody>
 				{#each data.pages as page (page.slug)}
-					{@const isInNav = page.show_in_nav === 1}
-					{@const canToggle = isInNav || !atLimit}
+					{const isInNav = $derived(page.show_in_nav === 1)}
+					{const canToggle = $derived(isInNav || !atLimit)}
 					<tr>
 						<td
 							class="p-4 text-left border-b border-border transition-[border-color] max-md:px-2 max-md:py-3"
@@ -247,10 +247,7 @@
 								checked={isInNav}
 								disabled={togglingNav[page.slug] || !canToggle}
 								onchange={() => toggleNav(page.slug, isInNav)}
-								class="w-4 h-4 accent-[var(--color-primary)] disabled:opacity-50"
-								class:cursor-pointer={canToggle && !togglingNav[page.slug]}
-								class:cursor-not-allowed={!canToggle}
-								class:cursor-wait={togglingNav[page.slug]}
+								class={["w-4 h-4 accent-[var(--color-primary)] disabled:opacity-50", { "cursor-pointer": canToggle && !togglingNav[page.slug], "cursor-not-allowed": !canToggle, "cursor-wait": togglingNav[page.slug] }]}
 								title={!canToggle
 									? `Limit reached (${navLimit})`
 									: isInNav
@@ -325,7 +322,7 @@
 			</p>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
 				{#each data.curios as curio (curio.slug)}
-					{@const CurioIcon = curioIcons[curio.slug] || phaseIcons.sparkles}
+					{const CurioIcon = $derived(curioIcons[curio.slug] || phaseIcons.sparkles)}
 					<a
 						href={curio.configUrl}
 						class="flex items-center gap-3 p-3 rounded-lg border transition-all {curio.enabled

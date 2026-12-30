@@ -169,10 +169,7 @@
 
 <div
 	bind:this={container}
-	class="gossamer-image {className}"
-	class:loading={isLoading}
-	class:error={hasError}
-	class:hoverable={showOriginalOnHover}
+	class={[`gossamer-image ${className}`, { loading: isLoading, error: hasError, hoverable: showOriginalOnHover }]}
 	style:width={imageWidth ? `${imageWidth}px` : undefined}
 	style:height={imageHeight ? `${imageHeight}px` : undefined}
 	role="img"
@@ -191,8 +188,7 @@
 	{:else}
 		<canvas
 			bind:this={canvas}
-			class="gossamer-canvas"
-			class:hidden={showOriginalOnHover && isHovered}
+			class={["gossamer-canvas", { hidden: showOriginalOnHover && isHovered }]}
 			style:transition-duration="{transitionDuration}ms"
 			aria-hidden="true"
 		></canvas>
@@ -201,8 +197,7 @@
 			<img
 				{src}
 				{alt}
-				class="gossamer-original"
-				class:visible={isHovered}
+				class={["gossamer-original", { visible: isHovered }]}
 				style:transition-duration="{transitionDuration}ms"
 				width={imageWidth}
 				height={imageHeight}

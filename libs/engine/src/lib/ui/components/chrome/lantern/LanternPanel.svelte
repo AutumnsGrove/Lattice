@@ -71,9 +71,7 @@
 
 <div
 	bind:this={panelRef}
-	class="lantern-panel z-grove-overlay bg-surface/90 backdrop-blur-xl border border-default shadow-lg"
-	class:has-following={friendsStore.loaded}
-	class:has-demo-identities={!!data.demoIdentities}
+	class={["lantern-panel z-grove-overlay bg-surface/90 backdrop-blur-xl border border-default shadow-lg", { "has-following": friendsStore.loaded, "has-demo-identities": !!data.demoIdentities }]}
 	role="dialog"
 	aria-modal="true"
 	tabindex="-1"
@@ -155,7 +153,7 @@
 						aria-label="{lanternStore.activeTab} links"
 					>
 						{#each activeItems as item (item.href)}
-							{@const Icon = item.icon}
+							{const Icon = $derived(item.icon)}
 							<div class="nav-row flex items-center gap-1">
 								<a
 									href={item.href}
@@ -198,8 +196,7 @@
 							{#each data.demoIdentities.options as identity (identity.tenantId)}
 								<button
 									type="button"
-									class="identity-btn flex flex-col items-start gap-0.5 py-2 px-2.5 rounded-lg border-none bg-transparent text-left cursor-pointer transition-colors hover:bg-surface-hover disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
-									class:active={identity.tenantId === data.demoIdentities.current}
+									class={["identity-btn flex flex-col items-start gap-0.5 py-2 px-2.5 rounded-lg border-none bg-transparent text-left cursor-pointer transition-colors hover:bg-surface-hover disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]", { active: identity.tenantId === data.demoIdentities.current }]}
 									disabled={switchingIdentity}
 									onclick={() => switchIdentity(identity.tenantId)}
 									aria-pressed={identity.tenantId === data.demoIdentities.current}

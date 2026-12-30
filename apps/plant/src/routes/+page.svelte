@@ -415,10 +415,10 @@
 
 		<div class="flex justify-center gap-6 stagger-children">
 			{#each planPreviews as plan (plan.key)}
-				{@const PlanIcon = tierIcons[plan.icon]}
-				{@const isAvailable = plan.status === "available"}
-				{@const isComingSoon = plan.status === "coming_soon"}
-				{@const isFuturePlan = plan.status === "future"}
+				{const PlanIcon = $derived(tierIcons[plan.icon])}
+				{const isAvailable = $derived(plan.status === "available")}
+				{const isComingSoon = $derived(plan.status === "coming_soon")}
+				{const isFuturePlan = $derived(plan.status === "future")}
 
 				<div class="relative group">
 					<!-- Status badge -->

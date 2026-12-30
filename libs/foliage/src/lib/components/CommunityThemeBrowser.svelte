@@ -255,13 +255,12 @@
 				</h2>
 				<div class="theme-grid">
 					{#each featuredThemes as theme (theme.id)}
-						{@const isSelected = theme.id === selectedThemeId}
-						{@const colors = getThemeColors(theme)}
-						{@const rating = getAverageRating(theme)}
+						{const isSelected = $derived(theme.id === selectedThemeId)}
+						{const colors = $derived(getThemeColors(theme))}
+						{const rating = $derived(getAverageRating(theme))}
 
 						<div
-							class="theme-card featured"
-							class:selected={isSelected}
+							class={["theme-card featured", { selected: isSelected }]}
 							onclick={() => handleThemeSelect(theme)}
 							onkeydown={(e) => handleKeydown(e, theme)}
 							role="button"
@@ -379,13 +378,12 @@
 			{:else}
 				<div class="theme-grid">
 					{#each filteredThemes() as theme (theme.id)}
-						{@const isSelected = theme.id === selectedThemeId}
-						{@const colors = getThemeColors(theme)}
-						{@const rating = getAverageRating(theme)}
+						{const isSelected = $derived(theme.id === selectedThemeId)}
+						{const colors = $derived(getThemeColors(theme))}
+						{const rating = $derived(getAverageRating(theme))}
 
 						<div
-							class="theme-card"
-							class:selected={isSelected}
+							class={["theme-card", { selected: isSelected }]}
 							onclick={() => handleThemeSelect(theme)}
 							onkeydown={(e) => handleKeydown(e, theme)}
 							role="button"

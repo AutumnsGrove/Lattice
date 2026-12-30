@@ -103,7 +103,7 @@
 		<form
 			method="POST"
 			action="?/post"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				posting = true;
 				return async ({ update }) => {
 					await update();
@@ -112,7 +112,7 @@
 						content = '';
 					}
 				};
-			}}
+			})}
 		>
 			<div class="space-y-4">
 				<!-- Textarea -->

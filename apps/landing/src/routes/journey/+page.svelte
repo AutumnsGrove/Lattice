@@ -345,8 +345,8 @@
 							<!-- Stacked language bar chart -->
 							<div class="space-y-2 md:space-y-3">
 								{#each data.snapshots as snapshot, i}
-									{@const barWidth = (snapshot.totalCodeLines / maxCodeLines) * 100}
-									{@const breakdown = getSnapshotBreakdown(snapshot)}
+									{const barWidth = $derived((snapshot.totalCodeLines / maxCodeLines) * 100)}
+									{const breakdown = $derived(getSnapshotBreakdown(snapshot))}
 									<div class="flex items-center gap-2 md:gap-4">
 										<div class="w-[4.5rem] md:w-32 text-right flex flex-col shrink-0">
 											<span class="text-[9px] md:text-xs font-sans text-foreground-faint"
@@ -431,7 +431,7 @@
 							</h3>
 							<div class="space-y-1.5 md:space-y-2">
 								{#each data.snapshots as snapshot, i}
-									{@const barWidth = (snapshot.docLines / maxDocLines) * 100}
+									{const barWidth = $derived((snapshot.docLines / maxDocLines) * 100)}
 									<div class="flex items-center gap-2 md:gap-3">
 										<div class="w-12 md:w-16 text-right shrink-0">
 											<span class="text-[10px] md:text-xs font-mono text-foreground-faint"
@@ -460,7 +460,7 @@
 
 				<!-- Documentation Insights (Word Frequency) -->
 				{#if data.wordFrequencies && data.latest && data.wordFrequencies[data.latest.label]}
-					{@const words = data.wordFrequencies[data.latest.label]}
+					{const words = $derived(data.wordFrequencies[data.latest.label])}
 					<section id="doc-insights" class="mb-16 scroll-mt-24">
 						<h2
 							class="text-sm font-sans text-foreground-faint uppercase tracking-wide mb-6 text-center"
@@ -539,8 +539,8 @@
 
 							<div class="space-y-8">
 								{#each milestones as snapshot, i}
-									{@const isLeft = i % 2 === 0}
-									{@const summary = getSummary(snapshot.label)}
+									{const isLeft = $derived(i % 2 === 0)}
+									{const summary = $derived(getSummary(snapshot.label))}
 									<div
 										class="relative flex items-start {isLeft
 											? 'md:flex-row'
@@ -751,7 +751,7 @@
 					<h3 class="toc-title">Jump to Section</h3>
 					<ul class="toc-list">
 						{#each sections as section}
-							<li class="toc-item" class:active={activeSection === section.id}>
+							<li class={["toc-item", { active: activeSection === section.id }]}>
 								<button type="button" class="toc-link" onclick={() => scrollToSection(section.id)}>
 									{section.text}
 								</button>

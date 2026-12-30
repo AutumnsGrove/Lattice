@@ -30,8 +30,7 @@
 		<div class="theme-label">Theme</div>
 		<div class="theme-options">
 			<button
-				class="theme-option"
-				class:active={themeStore.theme === 'light'}
+				class={["theme-option", { active: themeStore.theme === 'light' }]}
 				onclick={() => themeStore.setTheme('light')}
 			>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -41,8 +40,7 @@
 				Light
 			</button>
 			<button
-				class="theme-option"
-				class:active={themeStore.theme === 'dark'}
+				class={["theme-option", { active: themeStore.theme === 'dark' }]}
 				onclick={() => themeStore.setTheme('dark')}
 			>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -51,8 +49,7 @@
 				Dark
 			</button>
 			<button
-				class="theme-option"
-				class:active={themeStore.theme === 'system'}
+				class={["theme-option", { active: themeStore.theme === 'system' }]}
 				onclick={() => themeStore.setTheme('system')}
 			>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

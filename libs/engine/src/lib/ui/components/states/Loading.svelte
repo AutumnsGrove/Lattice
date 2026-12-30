@@ -13,7 +13,7 @@
 	};
 </script>
 
-<div class="loading" class:loading-sm={size === 'sm'} class:loading-lg={size === 'lg'}>
+<div class={["loading", { "loading-sm": size === 'sm', "loading-lg": size === 'lg' }]}>
 	<div
 		class="spinner"
 		style="width: {sizes[size].spinner}; height: {sizes[size].spinner}; border-width: {sizes[size].border};"

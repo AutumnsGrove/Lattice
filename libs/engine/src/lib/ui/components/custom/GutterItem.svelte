@@ -51,7 +51,7 @@
 			{@html sanitizeHTML(item.content ?? "")}
 		</div>
 	{:else if item.type === "photo" || item.type === "image"}
-		{@const imageSrc = item.src || item.url || item.file}
+		{const imageSrc = $derived(item.src || item.url || item.file)}
 		<figure class="gutter-photo">
 			<button
 				class="image-button"

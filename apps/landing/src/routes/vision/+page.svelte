@@ -340,7 +340,7 @@
 		aria-label="Section navigation"
 	>
 		{#each tocHeaders as header}
-			{@const SectionIcon = header.icon}
+			{const SectionIcon = $derived(header.icon)}
 			<div class="relative group">
 				<a
 					href="#{header.id}"

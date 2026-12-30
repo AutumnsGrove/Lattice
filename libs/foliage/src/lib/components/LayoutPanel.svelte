@@ -213,8 +213,7 @@
 			{#each layoutTypes as layoutType}
 				<button
 					type="button"
-					class="layout-type-card"
-					class:selected={localLayout.type === layoutType.type}
+					class={["layout-type-card", { selected: localLayout.type === layoutType.type }]}
 					onclick={() => handleLayoutTypeChange(layoutType.type)}
 					onkeydown={(e) => handleLayoutTypeKeydown(e, layoutType.type)}
 					role="radio"
@@ -284,13 +283,12 @@
 				: "Max width setting only applies to Centered and No Sidebar layouts"}
 		</p>
 
-		<div class="max-width-controls" class:disabled={!isMaxWidthRelevant}>
+		<div class={["max-width-controls", { disabled: !isMaxWidthRelevant }]}>
 			<div class="presets-row">
 				{#each maxWidthPresets as preset}
 					<button
 						type="button"
-						class="preset-button"
-						class:active={maxWidthInput === preset}
+						class={["preset-button", { active: maxWidthInput === preset }]}
 						onclick={() => applyMaxWidthPreset(preset)}
 						disabled={!isMaxWidthRelevant}
 						aria-label="Set max width to {preset}"
@@ -305,8 +303,7 @@
 				<input
 					id="max-width-input"
 					type="text"
-					class="width-input"
-					class:invalid={!isValidMaxWidth}
+					class={["width-input", { invalid: !isValidMaxWidth }]}
 					value={maxWidthInput}
 					oninput={(e) => handleMaxWidthInput((e.target as HTMLInputElement).value)}
 					placeholder="1200px"
@@ -345,8 +342,7 @@
 			{#each spacingModes as mode}
 				<button
 					type="button"
-					class="spacing-mode-card"
-					class:selected={localLayout.spacing === mode.value}
+					class={["spacing-mode-card", { selected: localLayout.spacing === mode.value }]}
 					onclick={() => handleSpacingChange(mode.value)}
 					onkeydown={(e) => handleSpacingKeydown(e, mode.value)}
 					role="radio"

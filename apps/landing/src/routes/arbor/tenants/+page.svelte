@@ -141,11 +141,11 @@
 		<div class="text-sm text-foreground-muted font-sans">Storage</div>
 	</GlassCard>
 	<GlassCard class="p-4 text-center">
-		{@const paid = data.stats.seedling + data.stats.sapling + data.stats.oak + data.stats.evergreen}
-		{@const pct = data.stats.total > 0 ? Math.round((paid / data.stats.total) * 100) : 0}
+		{const paid = $derived(data.stats.seedling + data.stats.sapling + data.stats.oak + data.stats.evergreen)}
+		{const pct = $derived(data.stats.total > 0 ? Math.round((paid / data.stats.total) * 100) : 0)}
 		<div class="flex justify-center gap-1 mb-1">
 			{#each ["wanderer", "seedling", "sapling", "oak", "evergreen"] as plan}
-				{@const count = data.stats[plan as keyof typeof data.stats]}
+				{const count = $derived(data.stats[plan as keyof typeof data.stats])}
 				{#if typeof count === "number" && count > 0}
 					<span
 						class="text-xs font-sans px-1.5 py-0.5 rounded {planConfig[plan]?.bg} {planConfig[plan]
@@ -242,7 +242,7 @@
 				</thead>
 				<tbody class="divide-y divide-border dark:divide-border/50 bg-white dark:bg-cream-100/30">
 					{#each filteredTenants as tenant (tenant.id)}
-						{@const plan = planConfig[tenant.plan] || planConfig.seedling}
+						{const plan = $derived(planConfig[tenant.plan] || planConfig.seedling)}
 						<tr class="group">
 							<td class="px-6 py-4">
 								<a

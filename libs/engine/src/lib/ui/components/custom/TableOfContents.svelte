@@ -94,12 +94,10 @@
 		<h3 class="toc-title">{title}</h3>
 		<ul class="toc-list">
 			{#each headers as header (header.id)}
-				{@const IconComponent = header.icon && isValidIcon(header.icon) ? header.icon : null}
+				{const IconComponent = $derived(header.icon && isValidIcon(header.icon) ? header.icon : null)}
 				<li
-					class="toc-item level-{header.level ?? 2}"
+					class={[`toc-item level-${header.level ?? 2}`, { active: activeId === header.id, "has-icon": !!IconComponent }]}
 					style:--toc-depth={header.depth ?? 0}
-					class:active={activeId === header.id}
-					class:has-icon={!!IconComponent}
 				>
 					<button type="button" onclick={() => scrollToHeader(header.id)} class="toc-link">
 						{#if IconComponent}

@@ -174,7 +174,7 @@
 				<div class="glass-card p-6">
 					<div class="space-y-6">
 						{#each incident.updates as update, i}
-							{@const UpdateIcon = statusIcons[update.status as IncidentStatus] || metricIcons.clock}
+							{const UpdateIcon = $derived(statusIcons[update.status as IncidentStatus] || metricIcons.clock)}
 							<div class="flex gap-4">
 								<!-- Timeline indicator -->
 								<div class="flex flex-col items-center">

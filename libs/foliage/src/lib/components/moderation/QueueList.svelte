@@ -131,10 +131,10 @@
 	<!-- Mobile: Card layout -->
 	<div class="mobile-view">
 		{#each themes as theme, index (theme.id)}
-			{@const rating = getAverageRating(theme)}
-			{@const isCurrent = index === currentThemeIndex}
+			{const rating = $derived(getAverageRating(theme))}
+			{const isCurrent = $derived(index === currentThemeIndex)}
 
-			<div class="theme-card" class:current={isCurrent} data-theme-index={index}>
+			<div class={["theme-card", { current: isCurrent }]} data-theme-index={index}>
 				<div class="card-header">
 					<input
 						type="checkbox"
@@ -301,8 +301,8 @@
 
 				<!-- WCAG results (mobile) -->
 				{#if wcagResults.has(theme.id)}
-					{@const result = wcagResults.get(theme.id)}
-					<div class="wcag-panel mobile" class:valid={result?.valid} class:invalid={!result?.valid}>
+					{const result = $derived(wcagResults.get(theme.id))}
+					<div class={["wcag-panel mobile", { valid: result?.valid, invalid: !result?.valid }]}>
 						<h4>WCAG Validation</h4>
 
 						{#if result?.valid}

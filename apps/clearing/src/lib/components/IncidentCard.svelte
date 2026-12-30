@@ -143,7 +143,7 @@
 
 			<div class="space-y-4">
 				{#each updates as update}
-					{@const UpdateIcon = statusIcons[update.status as IncidentStatus] || metricIcons.clock}
+					{const UpdateIcon = $derived(statusIcons[update.status as IncidentStatus] || metricIcons.clock)}
 					<div class="flex gap-3">
 						<div class="flex flex-col items-center">
 							<div

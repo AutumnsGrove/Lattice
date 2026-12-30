@@ -58,7 +58,7 @@
 					>{result.domain}</span
 				>
 				{#if result.pricing_category || evalData?.pricing_category}
-					{@const category = result.pricing_category || evalData?.pricing_category}
+					{const category = $derived(result.pricing_category || evalData?.pricing_category)}
 					<span
 						class="shrink-0 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-sans rounded-full
 						{category === 'bundled'

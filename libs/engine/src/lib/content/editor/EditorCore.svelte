@@ -56,16 +56,14 @@
 
 <!-- Editor Area -->
 <div
-	class="editor-area"
-	class:split={editorMode === "split"}
-	class:preview-only={editorMode === "preview"}
+	class={["editor-area", { split: editorMode === "split", "preview-only": editorMode === "preview" }]}
 >
 	<!-- Editor Panel (hidden via CSS in preview mode to preserve scroll position & cursor) -->
-	<div class="editor-panel" class:editor-panel-hidden={editorMode === "preview"}>
+	<div class={["editor-panel", { "editor-panel-hidden": editorMode === "preview" }]}>
 		<div class="editor-wrapper">
 			<div class="line-numbers" aria-hidden="true" bind:this={lineNumbersRef}>
 				{#each lineNumbers as num}
-					<span class:current={num === cursorLine}>{num}</span>
+					<span class={{ current: num === cursorLine }}>{num}</span>
 				{/each}
 			</div>
 			<textarea
@@ -88,7 +86,7 @@
 
 	<!-- Preview Panel (shown in split and preview modes) -->
 	{#if editorMode === "split" || editorMode === "preview"}
-		<div class="preview-panel" class:full-width={editorMode === "preview"}>
+		<div class={["preview-panel", { "full-width": editorMode === "preview" }]}>
 			<div class="preview-header">
 				<span class="preview-label"
 					>:: {editorMode === "preview" ? "preview (read-only)" : "live preview"}</span

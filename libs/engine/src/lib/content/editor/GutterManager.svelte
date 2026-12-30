@@ -368,7 +368,7 @@
 	{:else}
 		<div class="vines-list" role="list" aria-label="Vine items">
 			{#each gutterItems as item, index (index)}
-				{@const anchor = getProcessedAnchor(item.anchor)}
+				{const anchor = $derived(getProcessedAnchor(item.anchor))}
 				<div class="vine-item" role="listitem">
 					<div class="item-header">
 						<span class="item-type" aria-hidden="true">
@@ -492,10 +492,7 @@
 					{#each processedAnchors as anchor}
 						<button
 							type="button"
-							class="anchor-option"
-							class:selected={itemAnchor === anchor.raw}
-							class:heading={anchor.isHeading}
-							class:anchor-tag={anchor.isAnchorTag}
+							class={["anchor-option", { selected: itemAnchor === anchor.raw, heading: anchor.isHeading, "anchor-tag": anchor.isAnchorTag }]}
 							role="option"
 							aria-selected={itemAnchor === anchor.raw}
 							aria-label="Select {anchor.type}: {anchor.displayText}"
