@@ -27,7 +27,7 @@ const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
  *
  * Flow: auth → CSRF → rate limit → validate → Petal scan → cleanup old → R2 store → site_settings upsert
  */
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
@@ -57,8 +57,8 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(503, API_ERRORS.UPLOAD_SERVICE_UNAVAILABLE, "API");
 	}
 
-	const db = platform!.env!.DB;
-	const images = platform!.env!.IMAGES;
+	const db = cloudflareEnv.DB;
+	const images = cloudflareEnv.IMAGES;
 
 	// Rate limit: 5 uploads per hour per user
 	const threshold = createThreshold(cloudflareEnv, {
@@ -114,9 +114,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		if (hasPetalProvider) {
 			const petalEnv: PetalEnv = {
-				AI: platform!.env!.AI,
+				AI: cloudflareEnv.AI,
 				DB: db,
-				CACHE_KV: platform!.env!.CACHE_KV,
+				CACHE_KV: cloudflareEnv.CACHE_KV,
 				OPENROUTER_API_KEY: cloudflareEnv.OPENROUTER_API_KEY as string | undefined,
 			};
 
@@ -238,7 +238,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
  *
  * Deletes R2 objects and clears the site_settings row, falling back to OAuth avatar.
  */
-export const DELETE: RequestHandler = async ({ request, platform, locals }) => {
+export const DELETE: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
@@ -253,8 +253,8 @@ export const DELETE: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(503, API_ERRORS.UPLOAD_SERVICE_UNAVAILABLE, "API");
 	}
 
-	const db = platform!.env!.DB;
-	const images = platform!.env!.IMAGES;
+	const db = cloudflareEnv.DB;
+	const images = cloudflareEnv.IMAGES;
 
 	try {
 		const tenantId = await getVerifiedTenantId(db, locals.tenantId, locals.user);

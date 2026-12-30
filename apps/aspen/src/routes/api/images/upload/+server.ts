@@ -29,7 +29,7 @@ import {
 } from "./upload-pipeline";
 import { env as cloudflareEnv } from "cloudflare:workers";
 
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
@@ -59,9 +59,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(503, API_ERRORS.UPLOAD_SERVICE_UNAVAILABLE, "API");
 	}
 
-	const db = platform!.env!.DB;
-	const images = platform!.env!.IMAGES;
-	const kv = platform!.env!.CACHE_KV;
+	const db = cloudflareEnv.DB;
+	const images = cloudflareEnv.IMAGES;
+	const kv = cloudflareEnv.CACHE_KV;
 	const threshold = createThreshold(cloudflareEnv, { identifier: locals.user?.id });
 
 	// Two-layer rate limiting: burst + hourly.
@@ -213,10 +213,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				meta.hash ?? null,
 				meta.context || "general",
 				{
-					AI: platform!.env!.AI,
+					AI: cloudflareEnv.AI,
 					DB: db,
 					CACHE_KV: kv,
-					OPENROUTER_API_KEY: platform!.env!.OPENROUTER_API_KEY as string | undefined,
+					OPENROUTER_API_KEY: cloudflareEnv.OPENROUTER_API_KEY as string | undefined,
 				},
 			);
 

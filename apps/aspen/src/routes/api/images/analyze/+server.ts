@@ -20,7 +20,7 @@ interface AnalysisResult {
  * AI Image Analysis Endpoint
  * Uses Claude's vision API to generate smart filenames, descriptions, and alt text
  */
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	// Authentication check
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
@@ -39,8 +39,8 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Safe to access after validation (non-null assertion is safe here)
-	const db = platform!.env!.DB;
-	const openrouterApiKey = platform!.env!.OPENROUTER_API_KEY as string;
+	const db = cloudflareEnv.DB;
+	const openrouterApiKey = cloudflareEnv.OPENROUTER_API_KEY as string;
 
 	// Verify tenant ownership
 	try {

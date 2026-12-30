@@ -51,7 +51,7 @@ function isLocalBetaBranch(url: URL): boolean {
 	return url.hostname === "localhost" && __GIT_BRANCH__ === "beta";
 }
 
-export const load: LayoutServerLoad = async ({ locals, url, platform, cookies }) => {
+export const load: LayoutServerLoad = async ({ locals, url, cookies }) => {
 	// Allow access to login page (its +page.server.ts handles the redirect to login hub)
 	if (url.pathname === "/arbor/login") {
 		return { user: locals.user, isWayfinder: false, messages: [] };
@@ -66,7 +66,7 @@ export const load: LayoutServerLoad = async ({ locals, url, platform, cookies })
 	if (isDemoMode) {
 		// Keep the ?demo= proof alive across navigation the same way Aspen
 		// does, so clicking around /arbor doesn't drop back out to login.
-		cookies.set(DEMO_MODE_COOKIE_NAME, platform!.env!.DEMO_MODE_SECRET!, {
+		cookies.set(DEMO_MODE_COOKIE_NAME, cloudflareEnv.DEMO_MODE_SECRET!, {
 			path: "/",
 			httpOnly: true,
 			sameSite: "lax",

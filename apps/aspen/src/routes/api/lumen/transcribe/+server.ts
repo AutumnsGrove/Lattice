@@ -36,7 +36,7 @@ const ALLOWED_AUDIO_TYPES = [
 	"audio/mp3",
 ];
 
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	// Authentication check
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
@@ -68,9 +68,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(503, API_ERRORS.AI_SERVICE_NOT_CONFIGURED, "API");
 	}
 
-	const db = platform!.env!.DB;
-	const ai = platform!.env!.AI;
-	const openrouterApiKey = platform!.env!.OPENROUTER_API_KEY as string;
+	const db = cloudflareEnv.DB;
+	const ai = cloudflareEnv.AI;
+	const openrouterApiKey = cloudflareEnv.OPENROUTER_API_KEY as string;
 
 	// Verify tenant ownership and get subscription in parallel
 	// (Independent D1 queries should use Promise.all per AGENT.md)
