@@ -15,7 +15,7 @@
     "@atproto/api": "^0.13.35",
     "@autumnsgrove/lattice": "workspace:*",
     "hono": "^4.11.9",
-    "resend": "^4.8.0"
+    "resend": "^6.51.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
