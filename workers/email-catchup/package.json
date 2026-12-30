@@ -15,7 +15,7 @@
 	"dependencies": {
 		"@autumnsgrove/infra": "workspace:*",
 		"@autumnsgrove/lattice": "workspace:*",
-		"resend": "^4.8.0"
+		"resend": "^6.51.2"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
