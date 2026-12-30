@@ -16,6 +16,8 @@ export default tseslint.config(
 			"**/_deprecated/**",
 			"**/_archived/**",
 			"**/archived/**",
+			// Parked in the junk drawer — not actively maintained
+			"**/_junkdrawer/**",
 			// Generated / vendored files
 			"**/node_modules/**",
 			"**/.venv/**",

@@ -185,7 +185,7 @@
 					{/if}
 
 					{#if item.icon}
-						{@const IconComponent = item.icon}
+						{const IconComponent = $derived(item.icon)}
 						<IconComponent
 							class={cn("shrink-0 text-foreground-muted", compact ? "w-3 h-3" : "w-4 h-4")}
 						/>

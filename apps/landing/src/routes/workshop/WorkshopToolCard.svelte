@@ -43,7 +43,7 @@
 	{#if tool.subComponents && tool.subComponents.length > 0}
 		<div class="flex flex-wrap gap-1.5 mb-3" role="list" aria-label="Components">
 			{#each tool.subComponents as sub}
-				{@const SubIcon = getToolIcon(sub.icon)}
+				{const SubIcon = $derived(getToolIcon(sub.icon))}
 				<svelte:element
 					this={sub.href ? "a" : "span"}
 					href={sub.href}

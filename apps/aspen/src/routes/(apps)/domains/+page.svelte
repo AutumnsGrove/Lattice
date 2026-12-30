@@ -111,7 +111,7 @@
 			<div class="terminal-line coming-soon-line">
 				<span class="prompt">$</span>
 				<span class="command blink">[ Coming in Full Bloom ]</span>
-				<span class="cursor" class:visible={cursorVisible}>▋</span>
+				<span class={["cursor", { visible: cursorVisible }]}>▋</span>
 			</div>
 		</div>
 	</GlassCard>

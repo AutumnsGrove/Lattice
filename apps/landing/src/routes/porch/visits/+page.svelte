@@ -85,7 +85,7 @@
 			<!-- Visits list -->
 			<div class="space-y-4">
 				{#each data.visits as visit}
-					{@const config = statusConfig[visit.status as keyof typeof statusConfig] || statusConfig.open}
+					{const config = $derived(statusConfig[visit.status as keyof typeof statusConfig] || statusConfig.open)}
 					<a href="/porch/visits/{visit.id}" class="block">
 						<GlassCard class="hover:border-grove-300 dark:hover:border-grove-700 transition-colors">
 							<div class="flex items-start gap-4">

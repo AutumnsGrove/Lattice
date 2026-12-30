@@ -60,7 +60,7 @@
 		aria-label={buttonLabel}
 		class="share-pill"
 	>
-		{@const Icon = icon}
+		{const Icon = $derived(icon)}
 		<Icon size={16} aria-hidden="true" />
 		<span class="share-text">{displayText}</span>
 	</GlassButton>

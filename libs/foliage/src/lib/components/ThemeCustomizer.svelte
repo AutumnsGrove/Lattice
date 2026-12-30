@@ -148,8 +148,7 @@
 			<button
 				type="button"
 				role="tab"
-				class="tab-button"
-				class:active={activeTab === tab.id}
+				class={["tab-button", { active: activeTab === tab.id }]}
 				onclick={() => (activeTab = tab.id)}
 				onkeydown={(e) => handleTabKeydown(e, tab.id)}
 				aria-selected={activeTab === tab.id}
@@ -169,8 +168,7 @@
 			role="tabpanel"
 			id="colors-panel"
 			aria-labelledby="colors-tab"
-			class="tab-panel"
-			class:active={activeTab === "colors"}
+			class={["tab-panel", { active: activeTab === "colors" }]}
 			hidden={activeTab !== "colors"}
 		>
 			<ColorPanel colors={localColors} onChange={handleColorsChange} />
@@ -181,8 +179,7 @@
 			role="tabpanel"
 			id="typography-panel"
 			aria-labelledby="typography-tab"
-			class="tab-panel"
-			class:active={activeTab === "typography"}
+			class={["tab-panel", { active: activeTab === "typography" }]}
 			hidden={activeTab !== "typography"}
 		>
 			<TypographyPanel fonts={localFonts} onChange={handleFontsChange} />
@@ -193,8 +190,7 @@
 			role="tabpanel"
 			id="layout-panel"
 			aria-labelledby="layout-tab"
-			class="tab-panel"
-			class:active={activeTab === "layout"}
+			class={["tab-panel", { active: activeTab === "layout" }]}
 			hidden={activeTab !== "layout"}
 		>
 			<LayoutPanel layout={localLayout} onChange={handleLayoutChange} />
@@ -205,8 +201,7 @@
 			role="tabpanel"
 			id="css-panel"
 			aria-labelledby="css-tab"
-			class="tab-panel"
-			class:active={activeTab === "css"}
+			class={["tab-panel", { active: activeTab === "css" }]}
 			hidden={activeTab !== "css"}
 		>
 			<CustomCSSEditor

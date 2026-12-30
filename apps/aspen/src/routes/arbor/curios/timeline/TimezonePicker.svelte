@@ -206,8 +206,7 @@
 					<li
 						id="timezone-option-{i}"
 						data-index={i}
-						class="zone-option"
-						class:active={i === activeIndex}
+						class={["zone-option", { active: i === activeIndex }]}
 						role="option"
 						aria-selected={zone === value}
 					>

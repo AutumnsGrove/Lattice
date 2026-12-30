@@ -85,8 +85,7 @@
 	<span class="grove-curio-error">Guestbook unavailable</span>
 {:else if data}
 	<div
-		class="guestbook"
-		class:guestbook-styled={inlineMode === "styled"}
+		class={["guestbook", { "guestbook-styled": inlineMode === "styled" }]}
 		role="region"
 		aria-label="Recent guestbook entries"
 	>
@@ -94,8 +93,8 @@
 			<!-- Styled mini-collage -->
 			<div class="guestbook-collage">
 				{#each data.entries as entry (entry.id)}
-					{@const style = entryStyle(entry)}
-					{@const color = entryColor(entry)}
+					{const style = $derived(entryStyle(entry))}
+					{const color = $derived(entryColor(entry))}
 					<div
 						class="mini-entry mini-{style}"
 						style:--entry-color={color}

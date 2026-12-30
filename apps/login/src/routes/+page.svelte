@@ -136,7 +136,7 @@
 
 			{#if codeStep}
 				<!-- Email code, step 2 — enter the code we emailed -->
-				<form method="POST" action="?/verifyCode" use:enhance={enhanceEmail} class="space-y-4">
+				<form method="POST" action="?/verifyCode" {@attach enhance(enhanceEmail)} class="space-y-4">
 					<input type="hidden" name="redirect" value={redirectTo} />
 					<input type="hidden" name="email" value={codeStep.email} />
 					<div>
@@ -167,7 +167,7 @@
 
 				<!-- Resend / change email -->
 				<div class="mt-4 flex items-center justify-between text-sm">
-					<form method="POST" action="?/sendCode" use:enhance={enhanceEmail}>
+					<form method="POST" action="?/sendCode" {@attach enhance(enhanceEmail)}>
 						<input type="hidden" name="redirect" value={redirectTo} />
 						<input type="hidden" name="email" value={codeStep.email} />
 						<button
@@ -188,13 +188,13 @@
 				<form
 					method="POST"
 					action="?/google"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						googleSubmitting = true;
 						return async ({ update }) => {
 							googleSubmitting = false;
 							await update();
 						};
-					}}
+					})}
 				>
 					<input type="hidden" name="redirect" value={redirectTo} />
 					<button type="submit" disabled={anyLoading} class="btn-auth">
@@ -233,7 +233,7 @@
 				</div>
 
 				<!-- Email code, step 1 — passwordless; signs in or signs up -->
-				<form method="POST" action="?/sendCode" use:enhance={enhanceEmail} class="space-y-4">
+				<form method="POST" action="?/sendCode" {@attach enhance(enhanceEmail)} class="space-y-4">
 					<input type="hidden" name="redirect" value={redirectTo} />
 					<div>
 						<label for="email" class="block text-sm text-foreground-muted mb-2">Email</label>

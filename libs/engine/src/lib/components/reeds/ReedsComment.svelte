@@ -52,11 +52,7 @@
 </script>
 
 <article
-	class="reeds-comment"
-	class:deleted={isDeleted}
-	class:depth-0={comment.depth === 0}
-	class:depth-1={comment.depth === 1}
-	class:depth-2={comment.depth >= 2}
+	class={["reeds-comment", { deleted: isDeleted, "depth-0": comment.depth === 0, "depth-1": comment.depth === 1, "depth-2": comment.depth >= 2 }]}
 	id="comment-{comment.id}"
 >
 	<header class="comment-header">

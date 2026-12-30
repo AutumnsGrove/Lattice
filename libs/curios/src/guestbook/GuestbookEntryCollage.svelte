@@ -46,9 +46,9 @@
 <div class="collage-wrapper guestbook-{style} wall-{wallBacking}">
 	<div class="entries-collage">
 		{#each entries as entry (entry.id)}
-			{@const entryStyle = resolveEntryStyle(entry)}
-			{@const color = resolveEntryColor(entry)}
-			{@const rotation = getEntryRotation(entry.id)}
+			{const entryStyle = $derived(resolveEntryStyle(entry))}
+			{const color = $derived(resolveEntryColor(entry))}
+			{const rotation = $derived(getEntryRotation(entry.id))}
 
 			{#if entryStyle === "line"}
 				<!-- Quick Line: inline, no card -->
@@ -87,7 +87,7 @@
 					{/if}
 					<div class="entry-meta">
 						{#if allowEmoji && entry.emoji}
-							<span class="entry-emoji" class:doodle-emoji={entryStyle === "doodle"}
+							<span class={["entry-emoji", { "doodle-emoji": entryStyle === "doodle" }]}
 								>{entry.emoji}</span
 							>
 						{/if}

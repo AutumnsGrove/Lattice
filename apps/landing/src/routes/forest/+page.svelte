@@ -793,7 +793,7 @@
 
 			<!-- Trees (rendered separately for proper z-ordering) -->
 			{#each forestTrees as tree (tree.id)}
-				{@const tierColors = generateTierColors(tree.color)}
+				{const tierColors = $derived(generateTierColors(tree.color))}
 				<div
 					class="absolute transition-all duration-300 hover:scale-110 pointer-events-auto"
 					style="

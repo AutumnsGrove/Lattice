@@ -154,9 +154,9 @@
 
 					<div class="space-y-4">
 						{#each data.scheduledMaintenance as maintenance}
-							{@const affectedComponents = data.components.filter((c) =>
+							{const affectedComponents = $derived(data.components.filter((c) =>
 								maintenance.components.includes(c.id),
-							)}
+							))}
 							<ScheduledMaintenanceCard {maintenance} components={affectedComponents} />
 						{/each}
 					</div>

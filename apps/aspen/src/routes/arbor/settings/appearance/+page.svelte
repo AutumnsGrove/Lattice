@@ -192,7 +192,7 @@
 		{:else}
 			<div class="font-selector" role="radiogroup" aria-label="Font family">
 				{#each FONT_PRESETS as font (font.id)}
-					<label class="font-option" class:selected={currentFont === font.id}>
+					<label class={["font-option", { selected: currentFont === font.id }]}>
 						<input type="radio" name="font" value={font.id} bind:group={currentFont} />
 						<div class="font-info">
 							<span class="font-name" style="font-family: {font.family};">{font.name}</span>
@@ -275,8 +275,7 @@
 					{#each COLOR_PRESETS as color (color.hex)}
 						<button
 							type="button"
-							class="preset-btn"
-							class:active={currentAccentColor === color.hex}
+							class={["preset-btn", { active: currentAccentColor === color.hex }]}
 							style="background: {color.hex};"
 							title={color.name}
 							aria-label={color.name}
@@ -313,8 +312,7 @@
 		<div class="vine-mode-toggle" role="radiogroup" aria-label="Vine color mode">
 			<button
 				type="button"
-				class="vine-mode-btn"
-				class:active={vineColorMode === "accent"}
+				class={["vine-mode-btn", { active: vineColorMode === "accent" }]}
 				role="radio"
 				aria-checked={vineColorMode === "accent"}
 				onclick={() => (vineColorMode = "accent")}
@@ -323,8 +321,7 @@
 			</button>
 			<button
 				type="button"
-				class="vine-mode-btn"
-				class:active={vineColorMode === "custom"}
+				class={["vine-mode-btn", { active: vineColorMode === "custom" }]}
 				role="radio"
 				aria-checked={vineColorMode === "custom"}
 				onclick={() => (vineColorMode = "custom")}
@@ -357,8 +354,7 @@
 						{#each VINE_COLOR_PRESETS as color (color.hex)}
 							<button
 								type="button"
-								class="preset-btn"
-								class:active={currentVineColor === color.hex}
+								class={["preset-btn", { active: currentVineColor === color.hex }]}
 								style="background: {color.hex};"
 								title={color.name}
 								aria-label={color.name}
@@ -395,11 +391,10 @@
 
 		<div class="season-picker" role="radiogroup" aria-label="Preferred season">
 			{#each ALL_SEASONS as season (season)}
-				{@const favicons = getSeasonFavicons(season)}
+				{const favicons = $derived(getSeasonFavicons(season))}
 				<button
 					type="button"
-					class="season-option"
-					class:selected={preferredSeason === season}
+					class={["season-option", { selected: preferredSeason === season }]}
 					style="--season-color: {SEASON_THEME_COLORS[season]};"
 					onclick={() => (preferredSeason = season)}
 					role="radio"

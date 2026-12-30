@@ -28,8 +28,8 @@
 		{#if inboxItems.length > 0}
 			<div class="comment-list">
 				{#each inboxItems as item (item.id)}
-					{@const post = getPostInfo(item.post_id)}
-					<div class="comment-card" class:moderating={moderating === item.id}>
+					{const post = $derived(getPostInfo(item.post_id))}
+					<div class={["comment-card", { moderating: moderating === item.id }]}>
 						<div class="comment-meta">
 							{#if item.kind === "pending"}
 								<span class="inbox-badge inbox-pending">Pending</span>

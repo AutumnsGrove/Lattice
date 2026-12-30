@@ -101,7 +101,7 @@
 					</th>
 					<!-- Platform column headers -->
 					{#each columns as col}
-						{@const isHighlighted = col.name === highlightedCol}
+						{const isHighlighted = $derived(col.name === highlightedCol)}
 						<th
 							scope="col"
 							class={cn(
@@ -136,8 +136,8 @@
 						</th>
 						<!-- Values -->
 						{#each columns as col}
-							{@const value = row.values[col.name]}
-							{@const isHighlighted = col.name === highlightedCol}
+							{const value = $derived(row.values[col.name])}
+							{const isHighlighted = $derived(col.name === highlightedCol)}
 							<td
 								class={cn(
 									"px-4 py-3.5 text-center",
@@ -204,8 +204,8 @@
 
 			<!-- Feature rows -->
 			{#each rows as row, i}
-				{@const groveValue = row.values[highlightedCol ?? '']}
-				{@const competitorValue = row.values[competitor.name]}
+				{const groveValue = $derived(row.values[highlightedCol ?? ''])}
+				{const competitorValue = $derived(row.values[competitor.name])}
 				<div class={cn(
 					"px-4 py-3",
 					i < rows.length - 1 && "border-b border-white/15 dark:border-bark-700/15"

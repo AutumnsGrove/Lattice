@@ -244,8 +244,7 @@
 				<div class="hex-input-wrapper">
 					<input
 						type="text"
-						class="hex-input"
-						class:invalid={!validationState.background}
+						class={["hex-input", { invalid: !validationState.background }]}
 						value={hexInputs.background}
 						oninput={(e) => handleHexInput("background", (e.target as HTMLInputElement).value)}
 						placeholder="#fefdfb"
@@ -285,8 +284,7 @@
 				<div class="hex-input-wrapper">
 					<input
 						type="text"
-						class="hex-input"
-						class:invalid={!validationState.surface}
+						class={["hex-input", { invalid: !validationState.surface }]}
 						value={hexInputs.surface}
 						oninput={(e) => handleHexInput("surface", (e.target as HTMLInputElement).value)}
 						placeholder="#ffffff"
@@ -331,8 +329,7 @@
 				<div class="hex-input-wrapper">
 					<input
 						type="text"
-						class="hex-input"
-						class:invalid={!validationState.foreground}
+						class={["hex-input", { invalid: !validationState.foreground }]}
 						value={hexInputs.foreground}
 						oninput={(e) => handleHexInput("foreground", (e.target as HTMLInputElement).value)}
 						placeholder="#111111"
@@ -352,7 +349,7 @@
 			</div>
 			<div class="contrast-info" aria-live="polite">
 				<span class="contrast-label">Contrast on background:</span>
-				<span class="contrast-value" class:pass={fgBgMeetsAA} class:fail={!fgBgMeetsAA}>
+				<span class={["contrast-value", { pass: fgBgMeetsAA, fail: !fgBgMeetsAA }]}>
 					{fgBgContrast.toFixed(2)}:1
 				</span>
 				{#if fgBgMeetsAA}
@@ -384,8 +381,7 @@
 				<div class="hex-input-wrapper">
 					<input
 						type="text"
-						class="hex-input"
-						class:invalid={!validationState.foregroundMuted}
+						class={["hex-input", { invalid: !validationState.foregroundMuted }]}
 						value={hexInputs.foregroundMuted}
 						oninput={(e) => handleHexInput("foregroundMuted", (e.target as HTMLInputElement).value)}
 						placeholder="#666666"
@@ -405,7 +401,7 @@
 			</div>
 			<div class="contrast-info" aria-live="polite">
 				<span class="contrast-label">Contrast on background:</span>
-				<span class="contrast-value" class:pass={mutedBgMeetsAA} class:fail={!mutedBgMeetsAA}>
+				<span class={["contrast-value", { pass: mutedBgMeetsAA, fail: !mutedBgMeetsAA }]}>
 					{mutedBgContrast.toFixed(2)}:1
 				</span>
 				{#if mutedBgMeetsAA}
@@ -441,8 +437,7 @@
 				<div class="hex-input-wrapper">
 					<input
 						type="text"
-						class="hex-input"
-						class:invalid={!validationState.accent}
+						class={["hex-input", { invalid: !validationState.accent }]}
 						value={hexInputs.accent}
 						oninput={(e) => handleHexInput("accent", (e.target as HTMLInputElement).value)}
 						placeholder="#16a34a"
@@ -482,8 +477,7 @@
 				<div class="hex-input-wrapper">
 					<input
 						type="text"
-						class="hex-input"
-						class:invalid={!validationState.border}
+						class={["hex-input", { invalid: !validationState.border }]}
 						value={hexInputs.border}
 						oninput={(e) => handleHexInput("border", (e.target as HTMLInputElement).value)}
 						placeholder="#e5e5e5"

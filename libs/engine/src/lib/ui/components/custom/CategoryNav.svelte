@@ -166,9 +166,9 @@
 	aria-label={ariaLabel}
 >
 	{#each sections as section}
-		{@const SectionIcon = isValidIcon(section.icon) ? section.icon : null}
-		{@const sectionItems = items[section.id] ?? []}
-		{@const itemCount = getItemCount(section)}
+		{const SectionIcon = $derived(isValidIcon(section.icon) ? section.icon : null)}
+		{const sectionItems = $derived(items[section.id] ?? [])}
+		{const itemCount = $derived(getItemCount(section))}
 
 		<div class="relative group">
 			<!-- Section icon button -->
@@ -209,7 +209,7 @@
 					class="absolute right-full mr-3 top-1/2 -translate-y-1/2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 motion-reduce:transition-none flex items-center gap-2 flex-wrap justify-end max-w-xs"
 				>
 					{#each sectionItems.slice(0, maxHoverItems) as item}
-						{@const ItemIcon = isValidIcon(item.icon) ? item.icon : null}
+						{const ItemIcon = $derived(isValidIcon(item.icon) ? item.icon : null)}
 						<a
 							href={getItemHref ? getItemHref(item, section) : `#${item.id}`}
 							class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-cream-100 shadow-md {colors.border} {colors.chipText} {colors.chipHover} focus-visible:outline-hidden focus-visible:ring-2 {colors.focusRing} transition-colors motion-reduce:transition-none whitespace-nowrap"
@@ -281,8 +281,8 @@
 			<!-- Section list -->
 			<div class="py-2">
 				{#each sections as section}
-					{@const SectionIcon = isValidIcon(section.icon) ? section.icon : null}
-					{@const itemCount = getItemCount(section)}
+					{const SectionIcon = $derived(isValidIcon(section.icon) ? section.icon : null)}
+					{const itemCount = $derived(getItemCount(section))}
 
 					<a
 						href={getSectionHref(section)}

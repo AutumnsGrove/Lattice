@@ -74,8 +74,7 @@
 				</div>
 				<div class="theme-toggle">
 					<button
-						class="theme-btn"
-						class:active={$theme === "light"}
+						class={["theme-btn", { active: $theme === "light" }]}
 						onclick={() => {
 							if ($theme !== "light") toggleTheme();
 						}}
@@ -83,8 +82,7 @@
 						Light
 					</button>
 					<button
-						class="theme-btn"
-						class:active={$theme === "dark"}
+						class={["theme-btn", { active: $theme === "dark" }]}
 						onclick={() => {
 							if ($theme !== "dark") toggleTheme();
 						}}

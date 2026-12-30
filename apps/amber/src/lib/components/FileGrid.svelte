@@ -49,8 +49,7 @@
 		<div class="files-container">
 			{#each files as file (file.id)}
 				<div
-					class="file-card"
-					class:selected={selectedIds.has(file.id)}
+					class={["file-card", { selected: selectedIds.has(file.id) }]}
 					role="button"
 					tabindex="0"
 					onclick={() => onSelect?.(file)}

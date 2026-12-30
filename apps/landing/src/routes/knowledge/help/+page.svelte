@@ -83,8 +83,8 @@
 	<section class="flex-1 py-12 px-6">
 		<div class="max-w-5xl mx-auto space-y-16">
 			{#each sections as section}
-				{@const sectionArticles = articlesBySection[section.id] ?? []}
-				{@const SectionIcon = getToolIcon(section.icon)}
+				{const sectionArticles = $derived(articlesBySection[section.id] ?? [])}
+				{const SectionIcon = $derived(getToolIcon(section.icon))}
 
 				{#if sectionArticles.length > 0}
 					<div id={getSectionId(section.name)}>

@@ -125,7 +125,7 @@
 	{:else}
 		<div class="space-y-3">
 			{#each filteredVisits as visit}
-				{@const config = statusConfig[visit.status as keyof typeof statusConfig] || statusConfig.open}
+				{const config = $derived(statusConfig[visit.status as keyof typeof statusConfig] || statusConfig.open)}
 				<a href="/arbor/porch/{visit.id}" class="block">
 					<GlassCard class="hover:border-grove-300 transition-colors {config.borderColor}">
 						<div class="flex items-start gap-4">

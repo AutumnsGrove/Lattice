@@ -221,7 +221,7 @@
 								<p class="text-xs font-medium text-muted-foreground mb-2">See also</p>
 								<div class="flex flex-wrap gap-2">
 									{#each displayEntry.seeAlso as relatedSlug}
-										{@const related = manifest[relatedSlug] || manifest[`your-${relatedSlug}`]}
+										{const related = $derived(manifest[relatedSlug] || manifest[`your-${relatedSlug}`])}
 										{#if related}
 											<button
 												type="button"

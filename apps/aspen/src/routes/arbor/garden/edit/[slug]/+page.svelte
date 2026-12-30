@@ -551,7 +551,7 @@
 					<div
 						class="more-menu-dropdown"
 						role="menu"
-						use:clickOutside={() => (showMoreMenu = false)}
+						{@attach clickOutside(() => (showMoreMenu = false))}
 					>
 						{#if status === "published"}
 							<button
@@ -644,9 +644,7 @@
 						<label for="description">
 							Description
 							<span
-								class="char-count"
-								class:warning={description.length > 160}
-								class:good={description.length >= 120 && description.length <= 160}
+								class={["char-count", { warning: description.length > 160, good: description.length >= 120 && description.length <= 160 }]}
 							>
 								{description.length}/160
 							</span>
@@ -656,8 +654,7 @@
 							bind:value={description}
 							placeholder="A brief summary of your bloom (120-160 chars for SEO)..."
 							rows="3"
-							class="form-input form-textarea"
-							class:char-warning={description.length > 160}
+							class={["form-input form-textarea", { "char-warning": description.length > 160 }]}
 						></textarea>
 						{#if description.length > 160}
 							<span class="form-warning">Description exceeds recommended SEO length</span>
@@ -756,8 +753,7 @@
 							{#each availableBlazes as blazeDef}
 								<button
 									type="button"
-									class="blaze-option"
-									class:selected={selectedBlaze === blazeDef.slug}
+									class={["blaze-option", { selected: selectedBlaze === blazeDef.slug }]}
 									aria-label="{blazeDef.label} blaze{selectedBlaze === blazeDef.slug
 										? ' (selected)'
 										: ''}"
@@ -823,10 +819,7 @@
 		<main class="editor-main">
 			<div class="editor-with-gutter">
 				<div
-					class="editor-section"
-					class:fireside-open={firesideOpen}
-					class:fireside-above={firesideOpen && !!content.trim()}
-					class:fireside-closed={!firesideOpen}
+					class={["editor-section", { "fireside-open": firesideOpen, "fireside-above": firesideOpen && !!content.trim(), "fireside-closed": !firesideOpen }]}
 				>
 					{#if !firesideOpen && data.firesideEnabled}
 						<button

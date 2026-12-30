@@ -84,7 +84,7 @@
 					{#if i > 0}<div class="toolbar-divider-line"></div>{/if}
 					<div class="toolbar-group formatting-group">
 						{#each group as btn}
-							{@const Icon = btn.icon}
+							{const Icon = $derived(btn.icon)}
 							<button
 								type="button"
 								class="toolbar-icon-btn fmt-btn"
@@ -110,8 +110,7 @@
 			<div class="toolbar-group mode-group">
 				<button
 					type="button"
-					class="toolbar-icon-btn mode-btn"
-					class:active={editorMode === "write"}
+					class={["toolbar-icon-btn mode-btn", { active: editorMode === "write" }]}
 					onclick={() => onSetEditorMode("write")}
 					title="Source Mode (⌘1)"
 					aria-label="Source mode - editor only"
@@ -120,8 +119,7 @@
 				</button>
 				<button
 					type="button"
-					class="toolbar-icon-btn mode-btn"
-					class:active={editorMode === "split"}
+					class={["toolbar-icon-btn mode-btn", { active: editorMode === "split" }]}
 					onclick={() => onSetEditorMode("split")}
 					title="Split Mode (⌘2)"
 					aria-label="Split mode - editor and preview"
@@ -130,8 +128,7 @@
 				</button>
 				<button
 					type="button"
-					class="toolbar-icon-btn mode-btn"
-					class:active={editorMode === "preview"}
+					class={["toolbar-icon-btn mode-btn", { active: editorMode === "preview" }]}
 					onclick={() => onSetEditorMode("preview")}
 					title="Preview Mode (⌘3)"
 					aria-label="Preview mode - preview only"
@@ -154,8 +151,7 @@
 				</button>
 				<button
 					type="button"
-					class="toolbar-icon-btn zen-btn"
-					class:active={isZenMode}
+					class={["toolbar-icon-btn zen-btn", { active: isZenMode }]}
 					onclick={onToggleZenMode}
 					title={isZenMode ? "Exit Zen Mode (Esc)" : "Zen Mode (⌘⇧↵)"}
 					aria-label={isZenMode ? "Exit zen mode" : "Enter zen mode for focused writing"}

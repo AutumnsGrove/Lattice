@@ -67,7 +67,7 @@
 			</div>
 		</div>
 		{#if !isResolved}
-			<form method="POST" action="?/resolve" use:enhance>
+			<form method="POST" action="?/resolve" {@attach enhance()}>
 				<button
 					type="submit"
 					class="px-4 py-2 bg-success text-success-foreground rounded-lg text-sm font-sans hover:bg-success/90 transition-colors flex items-center gap-2"
@@ -114,7 +114,7 @@
 		<form
 			method="POST"
 			action="?/addUpdate"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				return async ({ result, update }) => {
 					if (result.type === 'failure') {
 						form = result.data as { error?: string };
@@ -123,7 +123,7 @@
 						await update();
 					}
 				};
-			}}
+			})}
 			class="space-y-3"
 		>
 			<label for="update-status" class="sr-only">Update status</label>

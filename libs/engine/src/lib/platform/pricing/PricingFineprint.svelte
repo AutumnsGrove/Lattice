@@ -116,8 +116,8 @@
 
 	<div class="space-y-4 text-sm font-sans text-foreground-muted">
 		{#each displaySections as sectionKey}
-			{@const section = SECTIONS[sectionKey]}
-			{@const isExpanded = expandedSections.has(sectionKey)}
+			{const section = $derived(SECTIONS[sectionKey])}
+			{const isExpanded = $derived(expandedSections.has(sectionKey))}
 
 			<div class="border-b border-subtle last:border-0 pb-4 last:pb-0">
 				<button

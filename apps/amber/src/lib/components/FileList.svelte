@@ -63,7 +63,7 @@
 			</thead>
 			<tbody>
 				{#each files as file (file.id)}
-					<tr class:selected={selectedIds.has(file.id)}>
+					<tr class={{ selected: selectedIds.has(file.id) }}>
 						<td>
 							<input
 								type="checkbox"

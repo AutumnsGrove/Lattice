@@ -70,13 +70,13 @@
 	<form
 		method="POST"
 		action="?/save"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			onSubmitStart();
 			return async ({ update }) => {
 				onSubmitEnd();
 				await update();
 			};
-		}}
+		})}
 	>
 		<!-- Enable Toggle -->
 		<div class="form-section">
@@ -102,7 +102,7 @@
 			<h3>Display Style</h3>
 			<div class="style-grid">
 				{#each styleOptions as option}
-					<label class="style-option" class:selected={style === option.value}>
+					<label class={["style-option", { selected: style === option.value }]}>
 						<input type="radio" name="style" value={option.value} checked={style === option.value} onchange={() => onStyleChange(option.value as GuestbookStyle)} />
 						<span class="style-name">{option.label}</span>
 						<span class="style-desc">{option.description}</span>
@@ -117,7 +117,7 @@
 			<p class="section-hint">The texture behind your guestbook entries</p>
 			<div class="style-grid">
 				{#each wallBackingOptions as option}
-					<label class="style-option" class:selected={wallBacking === option.value}>
+					<label class={["style-option", { selected: wallBacking === option.value }]}>
 						<input type="radio" name="wallBacking" value={option.value} checked={wallBacking === option.value} onchange={() => onWallBackingChange(option.value as GuestbookWallBacking)} />
 						<span class="style-name">{option.label}</span>
 						<span class="style-desc">{option.description}</span>
@@ -134,8 +134,7 @@
 				{#each signingStyleOptions as option}
 					<button
 						type="button"
-						class="signing-chip"
-						class:active={allowedStyles.includes(option.value)}
+						class={["signing-chip", { active: allowedStyles.includes(option.value) }]}
 						onclick={() => onToggleSigningStyle(option.value)}
 						aria-pressed={allowedStyles.includes(option.value)}
 					>

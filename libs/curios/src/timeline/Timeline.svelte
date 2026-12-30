@@ -179,9 +179,9 @@
 		<!-- Timeline Cards -->
 		<div class="timeline-cards">
 			{#each summaries as summary (summary.id)}
-				{@const isRestDay = summary.commit_count === 0}
-				{@const isExpanded = expandedCards.has(summary.id)}
-				{@const gutterItems = summary.gutter_content || []}
+				{const isRestDay = $derived(summary.commit_count === 0)}
+				{const isExpanded = $derived(expandedCards.has(summary.id))}
+				{const gutterItems = $derived(summary.gutter_content || [])}
 
 				<GlassCard
 					variant={isRestDay ? "muted" : "default"}

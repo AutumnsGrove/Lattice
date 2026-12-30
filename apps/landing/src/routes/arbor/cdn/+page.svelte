@@ -432,8 +432,8 @@
 	{:else}
 		<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
 			{#each files as file (file.id)}
-				{@const iconType = getFileIconType(file.content_type)}
-				{@const FileTypeIcon = fileTypeIcons[iconType] || FileIcon}
+				{const iconType = $derived(getFileIconType(file.content_type))}
+				{const FileTypeIcon = $derived(fileTypeIcons[iconType] || FileIcon)}
 				<GlassCard class="overflow-hidden hover:border-border dark:hover:border-border transition-colors group">
 					<!-- Preview -->
 					<div class="aspect-square bg-surface-subtle dark:bg-surface-subtle flex items-center justify-center relative">

@@ -145,16 +145,14 @@
 		</div>
 		<div class="toolbar-right">
 			<button
-				class="view-btn"
-				class:active={viewMode === "grid"}
+				class={["view-btn", { active: viewMode === "grid" }]}
 				onclick={() => (viewMode = "grid")}
 				title="Grid view"
 			>
 				<Icon name="grid" size={18} />
 			</button>
 			<button
-				class="view-btn"
-				class:active={viewMode === "list"}
+				class={["view-btn", { active: viewMode === "list" }]}
 				onclick={() => (viewMode = "list")}
 				title="List view"
 			>

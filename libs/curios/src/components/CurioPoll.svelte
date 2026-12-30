@@ -203,20 +203,17 @@
 		<!-- Options -->
 		<div class="poll-options" role={canVote() ? "group" : "list"} aria-label="Poll options">
 			{#each poll.options as option (option.id)}
-				{@const selected = selectedOptions.has(option.id)}
-				{@const pct = getPercentage(option.id)}
-				{@const votes = getVoteCount(option.id)}
-				{@const winner = isWinner(option.id)}
-				{@const barColor = getBarColor(option)}
+				{const selected = $derived(selectedOptions.has(option.id))}
+				{const pct = $derived(getPercentage(option.id))}
+				{const votes = $derived(getVoteCount(option.id))}
+				{const winner = $derived(isWinner(option.id))}
+				{const barColor = $derived(getBarColor(option))}
 
 				{#if canVote()}
 					<!-- Voting state: clickable glass chips -->
 					<button
 						type="button"
-						class="poll-chip"
-						class:poll-chip-selected={selected}
-						class:poll-chip-radio={poll.pollType === "single"}
-						class:poll-chip-toggle={poll.pollType === "multiple"}
+						class={["poll-chip", { "poll-chip-selected": selected, "poll-chip-radio": poll.pollType === "single", "poll-chip-toggle": poll.pollType === "multiple" }]}
 						onclick={() => toggleOption(option.id)}
 						aria-pressed={selected}
 						style:--option-color={barColor}
@@ -240,9 +237,9 @@
 						<!-- Selection indicator -->
 						<span class="poll-chip-indicator" aria-hidden="true">
 							{#if poll.pollType === "single"}
-								<span class="poll-radio-dot" class:poll-radio-dot-active={selected}></span>
+								<span class={["poll-radio-dot", { "poll-radio-dot-active": selected }]}></span>
 							{:else}
-								<span class="poll-check-box" class:poll-check-box-active={selected}>
+								<span class={["poll-check-box", { "poll-check-box-active": selected }]}>
 									{#if selected}✓{/if}
 								</span>
 							{/if}
@@ -251,8 +248,7 @@
 				{:else}
 					<!-- Results state: bar display -->
 					<div
-						class="poll-result"
-						class:poll-result-winner={winner}
+						class={["poll-result", { "poll-result-winner": winner }]}
 						style:--option-color={barColor}
 					>
 						<div

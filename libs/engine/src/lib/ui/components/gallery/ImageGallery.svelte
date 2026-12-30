@@ -204,8 +204,7 @@
 				<img
 					src={currentImage.url}
 					alt={currentImage.alt || `Image ${currentIndex + 1}`}
-					class="gallery-image"
-					class:hidden={imageError}
+					class={["gallery-image", { hidden: imageError }]}
 					onload={handleImageLoad}
 					onerror={handleImageError}
 					loading="lazy"
@@ -248,8 +247,7 @@
 						<div class="progress-dots">
 							{#each images as _, index (index)}
 								<button
-									class="progress-dot"
-									class:active={index === currentIndex}
+									class={["progress-dot", { active: index === currentIndex }]}
 									onclick={() => goToIndex(index)}
 									aria-label={`Go to image ${index + 1}`}
 								></button>
@@ -344,8 +342,7 @@
 				<div class="lightbox-thumbnails">
 					{#each images as image, index (index)}
 						<button
-							class="thumbnail-button"
-							class:active={index === currentIndex}
+							class={["thumbnail-button", { active: index === currentIndex }]}
 							onclick={() => goToIndex(index)}
 							aria-label={`View image ${index + 1}`}
 						>

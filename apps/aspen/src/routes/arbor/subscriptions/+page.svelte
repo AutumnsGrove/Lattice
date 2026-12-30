@@ -76,13 +76,13 @@
 							</a>
 							<span class="sub-grove-url">{sub.groveSubdomain}.grove.place</span>
 						</div>
-						<form method="POST" action="?/unsubscribe" use:enhance>
+						<form method="POST" action="?/unsubscribe" {@attach enhance()}>
 							<input type="hidden" name="tenantId" value={sub.targetTenantId} />
 							<Button type="submit" variant="outline" size="sm">Unsubscribe</Button>
 						</form>
 					</div>
 
-					<form method="POST" action="?/updatePreferences" use:enhance class="sub-prefs">
+					<form method="POST" action="?/updatePreferences" {@attach enhance()} class="sub-prefs">
 						<input type="hidden" name="tenantId" value={sub.targetTenantId} />
 
 						<div class="pref-row">

@@ -69,8 +69,7 @@
 		<h2 class="text-xl font-serif text-foreground mb-2">Visit not found</h2>
 	</GlassCard>
 {:else}
-	{@const config =
-		statusConfig[data.visit.status as keyof typeof statusConfig] || statusConfig.open}
+	{const config = $derived(statusConfig[data.visit.status as keyof typeof statusConfig] || statusConfig.open)}
 
 	<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 		<!-- Main Column -->
@@ -154,7 +153,7 @@
 				<form
 					method="POST"
 					action="?/reply"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						submitting = true;
 						return async ({ update }) => {
 							await update();
@@ -163,7 +162,7 @@
 								reply = "";
 							}
 						};
-					}}
+					})}
 				>
 					<label for="reply" class="block text-sm font-sans font-medium text-foreground mb-2">
 						Reply as Autumn
@@ -283,13 +282,13 @@
 				<form
 					method="POST"
 					action="?/saveNotes"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						savingNotes = true;
 						return async ({ update }) => {
 							await update();
 							savingNotes = false;
 						};
-					}}
+					})}
 				>
 					<textarea
 						name="notes"

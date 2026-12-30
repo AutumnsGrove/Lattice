@@ -89,7 +89,7 @@
 		const focused = document.activeElement as HTMLElement | null;
 		document.body.appendChild(node);
 		if (focused && node.contains(focused)) focused.focus();
-		return { destroy: () => node.remove() };
+		return () => node.remove();
 	}
 </script>
 
@@ -166,7 +166,7 @@
 </div>
 
 {#if lightboxIndex !== null}
-	<div use:portal>
+	<div {@attach portal}>
 		<Lightbox
 			isOpen
 			src={lightboxImage?.url ?? ""}

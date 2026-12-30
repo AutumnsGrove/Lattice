@@ -181,15 +181,15 @@
 	<!-- Plans grid - using GrowthCard components -->
 	<div class="space-y-4" role="radiogroup" aria-label="Select a plan">
 		{#each plans as tier (tier.key)}
-			{@const isAvailable = tier.status === "available"}
-			{@const isComingSoon = tier.status === "coming_soon"}
-			{@const isFuture = tier.status === "future"}
-			{@const isSelected = selectedPlan === tier.key}
-			{@const displayName = groveModeStore.current ? tier.name : tier.standardName || tier.name}
-			{@const displayFeatures = groveModeStore.current
+			{const isAvailable = $derived(tier.status === "available")}
+			{const isComingSoon = $derived(tier.status === "coming_soon")}
+			{const isFuture = $derived(tier.status === "future")}
+			{const isSelected = $derived(selectedPlan === tier.key)}
+			{const displayName = $derived(groveModeStore.current ? tier.name : tier.standardName || tier.name)}
+			{const displayFeatures = $derived(groveModeStore.current
 				? tier.featureStrings
-				: tier.standardFeatureStrings || tier.featureStrings}
-			{@const monthlyPrice = getMonthlyEquivalentPrice(tier, billingPeriod)}
+				: tier.standardFeatureStrings || tier.featureStrings)}
+			{const monthlyPrice = $derived(getMonthlyEquivalentPrice(tier, billingPeriod))}
 
 			<div class="relative">
 				<!-- Status badge positioned above card for unavailable tiers -->
@@ -253,11 +253,10 @@
 		{/if}
 
 		{#if selectedPlan}
-			{@const selectedTier = plans.find((p) => p.key === selectedPlan)}
-			{@const selectedSavings =
-				billingPeriod === "annual" && selectedTier?.key !== "wanderer" && selectedTier
+			{const selectedTier = $derived(plans.find((p) => p.key === selectedPlan))}
+			{const selectedSavings = $derived(billingPeriod === "annual" && selectedTier?.key !== "wanderer" && selectedTier
 					? getYearlySavingsAmount(selectedTier)
-					: 0}
+					: 0)}
 			<div
 				class="p-4 rounded-lg bg-surface-subtle/50 dark:bg-surface-subtle/30 border border-border/50"
 			>
@@ -295,7 +294,7 @@
 				<stateIcons.loader class="w-5 h-5 animate-spin" />
 				Processing...
 			{:else if selectedPlan}
-				{@const selectedTier = plans.find((p) => p.key === selectedPlan)}
+				{const selectedTier = $derived(plans.find((p) => p.key === selectedPlan))}
 				{#if selectedTier?.key === "wanderer"}
 					Start writing for free
 				{:else}

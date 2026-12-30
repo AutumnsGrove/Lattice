@@ -169,7 +169,7 @@
 		{:else if customBlazes.length > 0}
 			<div class="custom-blazes-list">
 				{#each customBlazes as blaze (blaze.slug)}
-					<div class="custom-blaze-item" class:deleting={deletingBlazeSlug === blaze.slug}>
+					<div class={["custom-blaze-item", { deleting: deletingBlazeSlug === blaze.slug }]}>
 						<Blaze definition={blaze} />
 						<span class="custom-blaze-slug">{blaze.slug}</span>
 						<Button
@@ -227,11 +227,10 @@
 					<span class="form-label">Icon</span>
 					<div class="blaze-icon-grid" role="radiogroup" aria-label="Choose a blaze icon">
 						{#each VALID_BLAZE_ICONS.slice(0, 32) as iconName}
-							{@const IconComp = resolveLucideIcon(iconName)}
+							{const IconComp = $derived(resolveLucideIcon(iconName))}
 							<button
 								type="button"
-								class="blaze-icon-btn"
-								class:active={newBlazeIcon === iconName}
+								class={["blaze-icon-btn", { active: newBlazeIcon === iconName }]}
 								onclick={() => (newBlazeIcon = iconName)}
 								aria-label={iconName}
 								title={iconName}
@@ -252,8 +251,7 @@
 							{#each VALID_BLAZE_COLORS as colorKey}
 								<button
 									type="button"
-									class="blaze-color-swatch"
-									class:active={newBlazeColor === colorKey}
+									class={["blaze-color-swatch", { active: newBlazeColor === colorKey }]}
 									style:background={BLAZE_COLOR_HEX[colorKey] ?? "#888"}
 									onclick={() => (newBlazeColor = colorKey)}
 									aria-label={colorKey}

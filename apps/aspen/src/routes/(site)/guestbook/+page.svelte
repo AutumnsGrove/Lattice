@@ -231,8 +231,7 @@
 								{#each data.emoji as emoji}
 									<button
 										type="button"
-										class="emoji-option"
-										class:selected={selectedEmoji === emoji}
+										class={["emoji-option", { selected: selectedEmoji === emoji }]}
 										onclick={() => selectEmoji(emoji)}
 										role="option"
 										aria-selected={selectedEmoji === emoji}
@@ -257,7 +256,7 @@
 					onkeydown={handleKeydown}
 					required
 				></textarea>
-				<div class="char-counter" class:over={isOverLimit}>
+				<div class={["char-counter", { over: isOverLimit }]}>
 					{charCount}/{charLimit}
 				</div>
 			</div>
@@ -277,8 +276,7 @@
 							{#each availableStyles as styleOpt}
 								<button
 									type="button"
-									class="style-chip"
-									class:active={selectedStyle === styleOpt.value}
+									class={["style-chip", { active: selectedStyle === styleOpt.value }]}
 									onclick={() =>
 										(selectedStyle = selectedStyle === styleOpt.value ? null : styleOpt.value)}
 									role="radio"
@@ -300,8 +298,7 @@
 							{#each availableColors as color}
 								<button
 									type="button"
-									class="color-swatch"
-									class:active={selectedColor === color}
+									class={["color-swatch", { active: selectedColor === color }]}
 									style="--swatch-color: {color}"
 									onclick={() => (selectedColor = selectedColor === color ? null : color)}
 									role="radio"

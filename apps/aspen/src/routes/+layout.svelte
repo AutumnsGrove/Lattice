@@ -402,8 +402,7 @@
 					{/if}
 					<button
 						type="button"
-						class="grove-mode-btn"
-						class:active={groveModeStore.current}
+						class={["grove-mode-btn", { active: groveModeStore.current }]}
 						onclick={() => groveModeStore.toggle()}
 						aria-label={groveModeStore.current ? "Disable Grove Mode" : "Enable Grove Mode"}
 						aria-pressed={groveModeStore.current}

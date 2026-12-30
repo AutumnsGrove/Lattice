@@ -44,9 +44,7 @@
 
 {#if canUpload}
 	<div
-		class="upload-zone"
-		class:dragging={isDragging}
-		class:has-file={selectedFile !== null}
+		class={["upload-zone", { dragging: isDragging, "has-file": selectedFile !== null }]}
 		ondragenter={onDragEnter}
 		ondragleave={onDragLeave}
 		ondragover={onDragOver}
@@ -90,7 +88,7 @@
 				</div>
 				<p class="upload-text">Validating font file...</p>
 			{:else if selectedFile}
-				<div class="upload-icon" class:success={isValid} class:error={hasErrors}>
+				<div class={["upload-icon", { success: isValid, error: hasErrors }]}>
 					{#if isValid}
 						<svg
 							xmlns="http://www.w3.org/2000/svg"

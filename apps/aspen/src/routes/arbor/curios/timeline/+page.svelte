@@ -185,7 +185,7 @@
 	<form
 		method="POST"
 		action="?/save"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSubmitting = true;
 			successMessage = "";
 			errorMessage = "";
@@ -216,7 +216,7 @@
 				}
 				await update({ reset: false }); // Don't reset form, preserve our state
 			};
-		}}
+		})}
 	>
 		<!-- Enable/Disable Toggle -->
 		<GlassCard class="config-section">

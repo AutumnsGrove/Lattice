@@ -30,8 +30,7 @@
 </script>
 
 <div
-	class="friend-card flex items-center gap-2 py-2 px-2.5 rounded-lg transition-colors hover:bg-surface-hover group"
-	class:visiting
+	class={["friend-card flex items-center gap-2 py-2 px-2.5 rounded-lg transition-colors hover:bg-surface-hover group", { visiting }]}
 >
 	<a
 		href={buildGroveHref(friend.subdomain)}

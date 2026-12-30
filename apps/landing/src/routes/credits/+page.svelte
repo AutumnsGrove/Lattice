@@ -85,7 +85,7 @@
 		aria-label="Page navigation"
 	>
 		{#each tocItems as item}
-			{@const Icon = item.icon}
+			{const Icon = $derived(item.icon)}
 			<a
 				href="#{item.id}"
 				class="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-card shadow-md border border-border hover:bg-surface-hover transition-all duration-200 group"
@@ -140,7 +140,7 @@
 				</div>
 				<div class="py-2">
 					{#each tocItems as item}
-						{@const Icon = item.icon}
+						{const Icon = $derived(item.icon)}
 						<a
 							href="#{item.id}"
 							onclick={() => (isTocOpen = false)}

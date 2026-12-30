@@ -95,8 +95,7 @@
 
 		<!-- Top Arrow -->
 		<g
-			class="arrow arrow-top"
-			class:in-position={inPosition}
+			class={["arrow arrow-top", { "in-position": inPosition }]}
 			clip-path="url(#clip-top)"
 		>
 			<path fill={foliageColor} d="M0 173.468h126.068l-89.622-85.44 49.591-50.985 85.439 87.829V0h74.086v124.872L331 37.243l49.552 50.785-89.58 85.24H417v70.502H290.252l90.183 87.629L331 381.192 208.519 258.11 86.037 381.192l-49.591-49.591 90.218-87.631H0v-70.502z"/>
@@ -104,8 +103,7 @@
 
 		<!-- Right Arrow -->
 		<g
-			class="arrow arrow-right"
-			class:in-position={inPosition}
+			class={["arrow arrow-right", { "in-position": inPosition }]}
 			clip-path="url(#clip-right)"
 		>
 			<path fill={foliageColor} d="M0 173.468h126.068l-89.622-85.44 49.591-50.985 85.439 87.829V0h74.086v124.872L331 37.243l49.552 50.785-89.58 85.24H417v70.502H290.252l90.183 87.629L331 381.192 208.519 258.11 86.037 381.192l-49.591-49.591 90.218-87.631H0v-70.502z"/>
@@ -113,8 +111,7 @@
 
 		<!-- Bottom Arrow -->
 		<g
-			class="arrow arrow-bottom"
-			class:in-position={inPosition}
+			class={["arrow arrow-bottom", { "in-position": inPosition }]}
 			clip-path="url(#clip-bottom)"
 		>
 			<path fill={foliageColor} d="M0 173.468h126.068l-89.622-85.44 49.591-50.985 85.439 87.829V0h74.086v124.872L331 37.243l49.552 50.785-89.58 85.24H417v70.502H290.252l90.183 87.629L331 381.192 208.519 258.11 86.037 381.192l-49.591-49.591 90.218-87.631H0v-70.502z"/>
@@ -122,8 +119,7 @@
 
 		<!-- Left Arrow -->
 		<g
-			class="arrow arrow-left"
-			class:in-position={inPosition}
+			class={["arrow arrow-left", { "in-position": inPosition }]}
 			clip-path="url(#clip-left)"
 		>
 			<path fill={foliageColor} d="M0 173.468h126.068l-89.622-85.44 49.591-50.985 85.439 87.829V0h74.086v124.872L331 37.243l49.552 50.785-89.58 85.24H417v70.502H290.252l90.183 87.629L331 381.192 208.519 258.11 86.037 381.192l-49.591-49.591 90.218-87.631H0v-70.502z"/>

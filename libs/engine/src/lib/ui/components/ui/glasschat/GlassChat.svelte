@@ -152,7 +152,7 @@
 		{/each}
 
 		{#if isLoading}
-			{@const config = loadingRoleConfig()}
+			{const config = $derived(loadingRoleConfig())}
 			<ChatTypingIndicator
 				label={config.label}
 				labelClass={config.labelClass}

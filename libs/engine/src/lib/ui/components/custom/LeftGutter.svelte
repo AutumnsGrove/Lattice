@@ -229,8 +229,8 @@
 
 		<!-- Show items positioned by anchor -->
 		{#each getUniqueAnchors() as anchor (anchor)}
-			{@const anchorKey = getAnchorKey(anchor)}
-			{@const anchorItems = getItemsForAnchor(anchor)}
+			{const anchorKey = $derived(getAnchorKey(anchor))}
+			{const anchorItems = $derived(getItemsForAnchor(anchor))}
 			{#if anchorItems.length > 0}
 				<div
 					class="anchor-group"

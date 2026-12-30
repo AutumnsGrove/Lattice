@@ -145,8 +145,7 @@
 				<ol class="fireside-turns">
 					{#each shown.entries as entry, index (index)}
 						<li
-							class="fireside-turn"
-							class:from-writer={entry.kind === "turn" && entry.role === "user"}
+							class={["fireside-turn", { "from-writer": entry.kind === "turn" && entry.role === "user" }]}
 						>
 							{#if entry.kind === "draft"}
 								<p class="fireside-who">Wisp proposed a draft</p>

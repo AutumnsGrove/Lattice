@@ -271,7 +271,7 @@
 						<div
 							class="more-menu-dropdown"
 							role="menu"
-							use:clickOutside={() => (showMoreMenu = false)}
+							{@attach clickOutside(() => (showMoreMenu = false))}
 						>
 							<button
 								class="menu-item danger"
@@ -325,9 +325,7 @@
 						<label for="description">
 							Description
 							<span
-								class="char-count"
-								class:warning={description.length > 160}
-								class:good={description.length >= 120 && description.length <= 160}
+								class={["char-count", { warning: description.length > 160, good: description.length >= 120 && description.length <= 160 }]}
 							>
 								{description.length}/160
 							</span>
@@ -337,8 +335,7 @@
 							bind:value={description}
 							placeholder="A brief description of this page (120-160 chars for SEO)..."
 							rows="3"
-							class="form-input form-textarea"
-							class:char-warning={description.length > 160}
+							class={["form-input form-textarea", { "char-warning": description.length > 160 }]}
 						></textarea>
 						{#if description.length > 160}
 							<span class="form-warning">Description exceeds recommended SEO length</span>

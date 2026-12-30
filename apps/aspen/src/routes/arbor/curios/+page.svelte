@@ -100,7 +100,7 @@
 			>
 				<div class="curio-header">
 					<div class="curio-icon">
-						<svelte:component this={curio.icon} />
+						<curio.icon />
 					</div>
 					<div class="curio-title-row">
 						<h2>{curio.name}</h2>

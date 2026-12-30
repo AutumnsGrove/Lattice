@@ -121,13 +121,13 @@
 	<form
 		method="POST"
 		action="?/save"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSubmitting = true;
 			return async ({ update }) => {
 				await update();
 				isSubmitting = false;
 			};
-		}}
+		})}
 	>
 		<!-- Enable/Disable Toggle -->
 		<GlassCard class="config-section">

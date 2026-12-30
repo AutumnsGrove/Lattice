@@ -82,7 +82,7 @@
 </script>
 
 <!-- Desktop table row -->
-<tr class="theme-row desktop-row" class:current={isCurrent} data-theme-index={index}>
+<tr class={["theme-row desktop-row", { current: isCurrent }]} data-theme-index={index}>
 	<td class="checkbox-col">
 		<input
 			type="checkbox"
@@ -318,7 +318,7 @@
 {#if wcagResult}
 	<tr class="wcag-row">
 		<td colspan="8">
-			<div class="wcag-panel" class:valid={wcagResult.valid} class:invalid={!wcagResult.valid}>
+			<div class={["wcag-panel", { valid: wcagResult.valid, invalid: !wcagResult.valid }]}>
 				<h3>WCAG Validation Results</h3>
 
 				{#if wcagResult.valid}

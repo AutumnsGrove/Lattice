@@ -58,8 +58,8 @@
 	<!-- Floating TOC Icon Navigation with Tools -->
 	<nav class="fixed top-1/2 right-6 -translate-y-1/2 z-grove-fab hidden lg:flex flex-col gap-3">
 		{#each tocItems as item, itemIndex}
-			{@const categoryTools = categories[itemIndex]?.tools ?? []}
-			{@const ItemIcon = getToolIcon(item.icon)}
+			{const categoryTools = $derived(categories[itemIndex]?.tools ?? [])}
+			{const ItemIcon = $derived(getToolIcon(item.icon))}
 			<div class="relative group">
 				<a
 					href="#{item.id}"
@@ -76,7 +76,7 @@
 						class="absolute right-full mr-3 top-1/2 -translate-y-1/2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 flex items-center gap-2 flex-wrap justify-end max-w-xs"
 					>
 						{#each categoryTools as tool}
-							{@const ToolIconComponent = getToolIcon(tool.icon)}
+							{const ToolIconComponent = $derived(getToolIcon(tool.icon))}
 							<a
 								href="#{getToolId(tool.name)}"
 								class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface shadow-md border border-border text-warning hover:bg-warning-bg transition-colors whitespace-nowrap"
@@ -137,8 +137,8 @@
 				</div>
 				<div class="py-2">
 					{#each tocItems as item, itemIndex}
-						{@const categoryTools = categories[itemIndex]?.tools ?? []}
-						{@const ItemIcon = getToolIcon(item.icon)}
+						{const categoryTools = $derived(categories[itemIndex]?.tools ?? [])}
+						{const ItemIcon = $derived(getToolIcon(item.icon))}
 						<div class="mb-2">
 							<a
 								href="#{item.id}"
@@ -153,7 +153,7 @@
 							{#if categoryTools.length > 0}
 								<div class="ml-8 mt-1 space-y-1">
 									{#each categoryTools as tool}
-										{@const ToolIconComponent = getToolIcon(tool.icon)}
+										{const ToolIconComponent = $derived(getToolIcon(tool.icon))}
 										<a
 											href="#{getToolId(tool.name)}"
 											onclick={() => (isMobileTocOpen = false)}

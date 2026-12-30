@@ -125,7 +125,7 @@
 			<form
 				method="POST"
 				action="?/submit"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					submitting = true;
 					return async ({ update }) => {
 						await update();
@@ -134,7 +134,7 @@
 							resetForm();
 						}
 					};
-				}}
+				})}
 			>
 				<!-- Name (Optional) -->
 				<div class="mb-5">

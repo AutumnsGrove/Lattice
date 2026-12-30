@@ -96,13 +96,13 @@
 			</GlassCard>
 
 			{#each stats.byStatus as stat (stat.status)}
-				{@const info = statusInfo[stat.status] || {
+				{const info = $derived(statusInfo[stat.status] || {
 					label: stat.status,
 					icon: metricIcons.activity,
 					color: "text-foreground-muted",
 					bgColor: "bg-muted",
-				}}
-				{@const Icon = info.icon}
+				})}
+				{const Icon = $derived(info.icon)}
 				<GlassCard variant="frosted" class="p-4">
 					<div class="flex items-center gap-3">
 						<div class="p-2 rounded-lg {info.bgColor}">
@@ -129,10 +129,10 @@
 		>
 			<div class="flex flex-wrap gap-3">
 				{#each Object.entries(stats.byPlatform) as [platform, count] (platform)}
-					{@const info = platformInfo[platform] || {
+					{const info = $derived(platformInfo[platform] || {
 						color: "text-foreground-muted",
 						bgColor: "bg-muted",
-					}}
+					})}
 					<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full {info.bgColor}">
 						<span class="font-medium {info.color} capitalize">{platform}</span>
 						<span class="text-foreground-subtle">{count}</span>
@@ -158,14 +158,14 @@
 		{:else}
 			<div class="space-y-3">
 				{#each broadcasts.slice(0, 20) as broadcast (broadcast.id)}
-					{@const platforms = parsePlatforms(broadcast.platforms)}
-					{@const status = statusInfo[broadcast.status] || {
+					{const platforms = $derived(parsePlatforms(broadcast.platforms))}
+					{const status = $derived(statusInfo[broadcast.status] || {
 						label: broadcast.status,
 						icon: metricIcons.activity,
 						color: "text-foreground-muted",
 						bgColor: "bg-muted",
-					}}
-					{@const StatusIcon = status.icon}
+					})}
+					{const StatusIcon = $derived(status.icon)}
 					<div class="p-4 rounded-lg bg-surface/50 border border-grove-100 dark:border-grove-800">
 						<p class="text-foreground text-sm whitespace-pre-wrap break-words mb-3">
 							{broadcast.content}
@@ -173,10 +173,10 @@
 						<div class="flex items-center justify-between flex-wrap gap-2">
 							<div class="flex items-center gap-2">
 								{#each platforms as platform (platform)}
-									{@const pInfo = platformInfo[platform] || {
+									{const pInfo = $derived(platformInfo[platform] || {
 										color: "text-foreground-muted",
 										bgColor: "bg-muted",
-									}}
+									})}
 									<span
 										class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs {pInfo.bgColor}"
 									>
