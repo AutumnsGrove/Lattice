@@ -9,44 +9,36 @@
  * import { getLoomDO } from '@autumnsgrove/loom/sveltekit';
  *
  * // In a +page.server.ts load function:
- * const contentDO = getLoomDO(platform, "POST_CONTENT", `content:${tenantId}:${slug}`);
+ * const contentDO = getLoomDO("POST_CONTENT", `content:${tenantId}:${slug}`);
  * const response = await contentDO.fetch(new Request("https://do/content"));
  * ```
  */
 
+import { env as cloudflareEnv } from "cloudflare:workers";
 import { getLoomStub, loomFetch, loomFetchJson } from "../factory.js";
 import { LOOM_ERRORS, logLoomError } from "../errors.js";
 
-/** Minimal SvelteKit platform shape — avoids depending on App.Platform global */
-interface LoomPlatform {
-	env?: Record<string, unknown>;
-}
-
 /**
- * Get a DO stub from SvelteKit's platform.env.
+ * Get a DO stub from the Worker's `cloudflare:workers` env.
  *
- * @param platform - The SvelteKit platform object (from event.platform)
- * @param bindingName - The DO binding name in wrangler.toml (e.g. "POST_CONTENT")
+ * adapter-cloudflare 10 no longer populates `event.platform`, so the bindings
+ * come from the runtime env module instead of a platform argument.
+ *
+ * @param bindingName - The DO binding name in cloudflare.config.ts (e.g. "POST_CONTENT")
  * @param name - The DO instance name (used with idFromName)
  */
 export function getLoomDO<T extends Rpc.DurableObjectBranded>(
-	platform: LoomPlatform | undefined,
 	bindingName: string,
 	name: string,
 ): DurableObjectStub<T> {
-	if (!platform?.env) {
-		logLoomError(LOOM_ERRORS.INIT_FAILED, { bindingName, name });
-		throw new Error(`[Loom] platform.env not available — are you in a server-side context?`);
-	}
-
-	const namespace = (platform.env as Record<string, unknown>)[bindingName] as
+	const namespace = (cloudflareEnv as unknown as Record<string, unknown>)[bindingName] as
 		| DurableObjectNamespace<T>
 		| undefined;
 
 	if (!namespace) {
 		logLoomError(LOOM_ERRORS.INIT_FAILED, { bindingName, name });
 		throw new Error(
-			`[Loom] DO binding "${bindingName}" not found in platform.env. Check wrangler.toml.`,
+			`[Loom] DO binding "${bindingName}" not found in env. Check cloudflare.config.ts.`,
 		);
 	}
 
@@ -54,18 +46,17 @@ export function getLoomDO<T extends Rpc.DurableObjectBranded>(
 }
 
 /**
- * Fetch JSON from a DO via SvelteKit platform.
+ * Fetch JSON from a DO via the Worker env.
  * Combines getLoomDO + loomFetchJson in one call.
  */
 export async function fetchLoomJson<T>(
-	platform: LoomPlatform | undefined,
 	bindingName: string,
 	name: string,
 	path: string,
 	method = "GET",
 	body?: unknown,
 ): Promise<T> {
-	const stub = getLoomDO(platform, bindingName, name);
+	const stub = getLoomDO(bindingName, name);
 	return loomFetchJson<T>(stub, path, method, body);
 }
 
