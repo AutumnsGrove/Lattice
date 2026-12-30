@@ -18,8 +18,10 @@ export default tseslint.config(
 			"**/archived/**",
 			// Generated / vendored files
 			"**/node_modules/**",
+			"**/.venv/**",
 			// Cloudflare build artifacts
 			"**/.wrangler/**",
+			"**/.cloudflare/**",
 			// Test coverage output
 			"**/coverage/**",
 			// eslint-plugin-svelte doesn't support <svelte:boundary> yet (parser crash)
@@ -52,6 +54,10 @@ export default tseslint.config(
 			// CJS require() is used in some Cloudflare Worker scripts and build tools.
 			// Address gradually — warn rather than error until cleaned up.
 			"@typescript-eslint/no-require-imports": "warn",
+
+			// New in eslint 10's recommended set — not adopted yet; its own follow-up sweep.
+			"no-useless-assignment": "off",
+			"preserve-caught-error": "off",
 		},
 	},
 
@@ -79,20 +85,25 @@ export default tseslint.config(
 	// reactive statements, runes, unused props, a11y, and more.
 	...svelte.configs["flat/recommended"],
 	{
-		files: ["**/*.svelte"],
+		rules: {
+			// New in eslint-plugin-svelte 3's recommended set — not adopted yet;
+			// each needs a codebase sweep, so keep them off until then.
+			"svelte/no-navigation-without-resolve": "off",
+			"svelte/require-each-key": "off",
+			"svelte/no-unused-svelte-ignore": "off",
+			"svelte/prefer-svelte-reactivity": "off",
+			"svelte/no-useless-children-snippet": "off",
+			"svelte/prefer-writable-derived": "off",
+		},
+	},
+	{
+		files: ["**/*.svelte", "**/*.svelte.ts"],
 		languageOptions: {
 			parserOptions: {
-				// Wire up typescript-eslint inside <script lang="ts"> blocks
+				// Wire up typescript-eslint inside <script lang="ts"> blocks and
+				// .svelte.ts rune modules, which eslint-plugin-svelte 3 parses too.
 				parser: tseslint.parser,
 			},
-		},
-		rules: {
-			// Svelte 5.63 emits the migration deprecations (class:, use:,
-			// {@const}, <svelte:component>) as compiler warnings. valid-compile
-			// reports compiler warnings as lint errors by default; the deprecation
-			// sweep is its own follow-up slice, and svelte-check still surfaces
-			// every one of them. Keep failing lint on real compile errors only.
-			"svelte/valid-compile": ["error", { ignoreWarnings: true }],
 		},
 	},
 );
