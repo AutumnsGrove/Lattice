@@ -27,8 +27,8 @@
 		{#if localModerated.length > 0}
 			<div class="comment-list">
 				{#each localModerated as comment (comment.id)}
-					{@const post = getPostInfo(comment.post_id)}
-					<div class="comment-card" class:moderating={moderating === comment.id}>
+					{const post = $derived(getPostInfo(comment.post_id))}
+					<div class={["comment-card", { moderating: moderating === comment.id }]}>
 						<div class="comment-meta">
 							<span class="status-label status-{comment.status}">{comment.status}</span>
 							<span class="comment-author">{comment.author_name}</span>

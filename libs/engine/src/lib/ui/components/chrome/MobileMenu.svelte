@@ -267,8 +267,8 @@
 	<nav class="p-2 overflow-y-auto flex-1">
 		<!-- Main Navigation Items -->
 		{#each items as item}
-			{@const Icon = item.icon}
-			{@const active = isActivePath(item.href, currentPath)}
+			{const Icon = $derived(item.icon)}
+			{const active = $derived(isActivePath(item.href, currentPath))}
 			<a
 				href={item.href}
 				target={item.external ? "_blank" : undefined}
@@ -303,8 +303,8 @@
 					Resources
 				</h3>
 				{#each resources as link}
-					{@const Icon = link.icon}
-					{@const active = isActivePath(link.href, currentPath)}
+					{const Icon = $derived(link.icon)}
+					{const active = $derived(isActivePath(link.href, currentPath))}
 					<a
 						href={link.href}
 						target={link.external ? "_blank" : undefined}
@@ -341,8 +341,8 @@
 					Connect
 				</h3>
 				{#each connect as link}
-					{@const Icon = link.icon}
-					{@const active = isActivePath(link.href, currentPath)}
+					{const Icon = $derived(link.icon)}
+					{const active = $derived(isActivePath(link.href, currentPath))}
 					<a
 						href={link.href}
 						target={link.external ? "_blank" : undefined}

@@ -239,7 +239,7 @@
 	<div class="uploader-header">
 		<h3 class="uploader-title">Custom Fonts</h3>
 		<div class="font-count">
-			<span class="count-value" class:at-limit={!canUpload}>{fontCount}</span>
+			<span class={["count-value", { "at-limit": !canUpload }]}>{fontCount}</span>
 			<span class="count-separator">/</span>
 			<span class="count-max">{maxFonts}</span>
 		</div>

@@ -120,7 +120,7 @@
 	bind:this={cultivateFormRef}
 	method="POST"
 	action="?/cultivate"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -131,7 +131,7 @@
 	bind:this={pruneFormRef}
 	method="POST"
 	action="?/prune"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >
@@ -142,7 +142,7 @@
 	bind:this={maturityFormRef}
 	method="POST"
 	action="?/setMaturity"
-	use:enhance={enhanceCallback}
+	{@attach enhance(enhanceCallback)}
 	class="hidden"
 	aria-hidden="true"
 >

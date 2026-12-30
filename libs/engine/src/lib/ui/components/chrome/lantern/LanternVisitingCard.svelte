@@ -87,8 +87,7 @@
 		{/if}
 		<button
 			type="button"
-			class="visiting-subscribe"
-			class:subscribed={isSub}
+			class={["visiting-subscribe", { subscribed: isSub }]}
 			disabled={isSubLoading}
 			onclick={toggleSubscription}
 			aria-label={isSub

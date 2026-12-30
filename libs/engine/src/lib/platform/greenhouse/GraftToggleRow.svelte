@@ -33,10 +33,10 @@
 	const statusLabel = $derived(graft.enabled ? "Enabled" : "Disabled");
 </script>
 
-<div class="graft-row {className}" class:has-override={graft.hasOverride}>
+<div class={[`graft-row ${className}`, { "has-override": graft.hasOverride }]}>
 	<!-- Icon and content -->
 	<div class="graft-content">
-		<div class="graft-icon" class:enabled={graft.enabled}>
+		<div class={["graft-icon", { enabled: graft.enabled }]}>
 			{#if graft.enabled}
 				<natureIcons.sprout class="w-[18px] h-[18px]" />
 			{:else}

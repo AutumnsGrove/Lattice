@@ -32,8 +32,8 @@
 	<GlassCard variant="frosted" class="p-5">
 		<div class="space-y-4">
 			{#each data.funnel as step, i}
-				{@const maxCount = data.funnel[0]?.count ?? 1}
-				{@const barWidth = maxCount > 0 ? (step.count / maxCount) * 100 : 0}
+				{const maxCount = $derived(data.funnel[0]?.count ?? 1)}
+				{const barWidth = $derived(maxCount > 0 ? (step.count / maxCount) * 100 : 0)}
 				<div>
 					<div class="flex items-center justify-between text-sm mb-1">
 						<span class="text-foreground font-medium">

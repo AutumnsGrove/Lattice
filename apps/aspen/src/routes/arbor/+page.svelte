@@ -248,7 +248,7 @@
 </div>
 
 {#if showTutorial}
-	<div class="tutorial-overlay" class:collapsed={sidebarCollapsed}>
+	<div class={["tutorial-overlay", { collapsed: sidebarCollapsed }]}>
 		<div class="tutorial-overlay-inner">
 			<GroveTour
 				username={data.tenant?.subdomain}

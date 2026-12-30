@@ -627,11 +627,7 @@
 {#if open}
 	<div
 		bind:this={rootEl}
-		class="fireside"
-		class:solo={mode === "solo"}
-		class:above={mode === "above"}
-		class:collapsed={mode === "above" && !bodyOpen}
-		class:dragging
+		class={["fireside", { solo: mode === "solo", above: mode === "above", collapsed: mode === "above" && !bodyOpen, dragging }]}
 		style:height={mode === "above" && bodyOpen && heightPx ? `${heightPx}px` : null}
 		role="region"
 		aria-label="Fireside"
@@ -721,7 +717,7 @@
 						{/if}
 
 						{#each messages as message (message.id)}
-							{@const receipt = receipts[message.id]}
+							{const receipt = $derived(receipts[message.id])}
 							{#if message.role === "wisp"}
 								<div class="fs-wisp-block">
 									<div class="fs-turn fs-wisp"><p>{message.content}</p></div>
@@ -752,7 +748,7 @@
 										{#if receipt.open && receipt.steps.length > 0}
 											<ul class="fs-receipt-list">
 												{#each receipt.steps as step}
-													<li class:bad={step.ok === false}>
+													<li class={{ bad: step.ok === false }}>
 														{friendlyPast(step.name)}{#if step.summary}: {step.summary}{/if}
 													</li>
 												{/each}
@@ -774,7 +770,7 @@
 								{:else}
 									<ul class="fs-activity-list">
 										{#each activity as step, index (index)}
-											<li class:done={step.phase === "end"} class:bad={step.ok === false}>
+											<li class={{ done: step.phase === "end", bad: step.ok === false }}>
 												<span class="fs-activity-mark" aria-hidden="true"
 													>{step.phase === "start" ? "●" : step.ok === false ? "!" : "✓"}</span
 												>

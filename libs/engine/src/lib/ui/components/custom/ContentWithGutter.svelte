@@ -416,9 +416,7 @@
 </script>
 
 <div
-	class="content-layout"
-	class:has-gutters={hasRightGutter}
-	class:has-right-gutter={hasRightGutter}
+	class={["content-layout", { "has-gutters": hasRightGutter, "has-right-gutter": hasRightGutter }]}
 >
 	<!-- Main Content -->
 	<article class="content-article">
@@ -439,8 +437,8 @@
 		<!-- Inline gutter containers for each anchor (will be moved into position via DOM insertion) -->
 		{#if hasLeftGutter}
 			{#each uniqueAnchors as anchor (anchor)}
-				{@const anchorKey = getKey(anchor)}
-				{@const anchorItems = getItems(anchor)}
+				{const anchorKey = $derived(getKey(anchor))}
+				{const anchorItems = $derived(getItems(anchor))}
 				{#if anchorItems.length > 0}
 					<div
 						class="mobile-gutter-content mobile-gutter-inline"

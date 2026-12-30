@@ -73,11 +73,8 @@
 	<ArborOverlay />
 
 	<aside
-		class="arbor-sidebar arbor-glass-sidebar"
+		class={["arbor-sidebar arbor-glass-sidebar", { open: sidebarOpen, collapsed: sidebarCollapsed, hovered: sidebarHovered }]}
 		aria-label="{brandTitle} navigation"
-		class:open={sidebarOpen}
-		class:collapsed={sidebarCollapsed}
-		class:hovered={sidebarHovered}
 		onmouseenter={handleMouseEnter}
 		onmouseleave={handleMouseLeave}
 	>
@@ -100,7 +97,7 @@
 		/>
 	</aside>
 
-	<main id="arbor-main" class="arbor-content" class:expanded={sidebarCollapsed}>
+	<main id="arbor-main" class={["arbor-content", { expanded: sidebarCollapsed }]}>
 		{#if messages?.length}
 			<div class="arbor-messages">
 				<GroveMessages {messages} dismissible={true} />

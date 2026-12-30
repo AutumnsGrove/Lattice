@@ -286,7 +286,7 @@
 
 				<div class="grid grid-cols-2 gap-3">
 					{#each interests as interest}
-						{@const Icon = interest.icon}
+						{const Icon = $derived(interest.icon)}
 						<button
 							type="button"
 							onclick={() => toggleInterest(interest.id)}

@@ -105,8 +105,8 @@
 	<section class="flex-1 py-12 px-6">
 		<div class="max-w-5xl mx-auto space-y-16">
 			{#each wings as wing}
-				{@const wingExhibits = exhibitsByWing[wing.id] ?? []}
-				{@const WingIcon = getToolIcon(wing.icon)}
+				{const wingExhibits = $derived(exhibitsByWing[wing.id] ?? [])}
+				{const WingIcon = $derived(getToolIcon(wing.icon))}
 
 				{#if wingExhibits.length > 0}
 					<div id={getWingId(wing.name)}>
@@ -126,7 +126,7 @@
 						<!-- Exhibits Grid -->
 						<div class="grid gap-4 md:grid-cols-2">
 							{#each wingExhibits as exhibit}
-								{@const ExhibitIcon = getToolIcon(exhibit.icon)}
+								{const ExhibitIcon = $derived(getToolIcon(exhibit.icon))}
 								<article
 									class="p-5 rounded-xl bg-surface dark:bg-surface shadow-xs border border-border hover:shadow-md hover:border-border dark:hover:border-border focus-within:shadow-md focus-within:border-border dark:focus-within:border-border transition-all motion-reduce:transition-none"
 								>

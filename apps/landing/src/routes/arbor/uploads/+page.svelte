@@ -36,12 +36,12 @@
 	bind:this={unsuspendFormRef}
 	method="POST"
 	action="?/unsuspend"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		return async ({ update }) => {
 			await update();
 			await invalidateAll();
 		};
-	}}
+	})}
 	class="hidden"
 >
 	<input type="hidden" name="tenantId" value={unsuspendTenantId} />
@@ -51,12 +51,12 @@
 	bind:this={suspendFormRef}
 	method="POST"
 	action="?/suspend"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		return async ({ update }) => {
 			await update();
 			await invalidateAll();
 		};
-	}}
+	})}
 	class="hidden"
 >
 	<input type="hidden" name="tenantId" value={suspendTenantId} />

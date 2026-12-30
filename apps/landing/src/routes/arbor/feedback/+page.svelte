@@ -199,8 +199,8 @@
 						class="divide-y divide-border bg-white dark:bg-card"
 					>
 						{#each feedback as item}
-							{@const SourceIcon = sourceIcons[item.source] || Globe}
-							{@const SentimentIcon = item.sentiment ? sentimentIcons[item.sentiment] : null}
+							{const SourceIcon = $derived(sourceIcons[item.source] || Globe)}
+							{const SentimentIcon = $derived(item.sentiment ? sentimentIcons[item.sentiment] : null)}
 							<tr
 								class="hover:bg-surface-hover transition-colors cursor-pointer"
 								tabindex="0"
@@ -289,7 +289,7 @@
 													</div>
 												{/if}
 												{#if item.sentiment}
-													{@const DetailSentimentIcon = sentimentIcons[item.sentiment]}
+													{const DetailSentimentIcon = $derived(sentimentIcons[item.sentiment])}
 													<div class="flex items-center gap-2 text-foreground">
 														<strong>Sentiment:</strong>
 														{#if DetailSentimentIcon}
@@ -320,7 +320,7 @@
 													>Admin Notes</label
 												>
 												{#if editingNotesId === item.id}
-													<form method="POST" action="?/saveNotes" use:enhance>
+													<form method="POST" action="?/saveNotes" {@attach enhance()}>
 														<input type="hidden" name="id" value={item.id} />
 														<textarea
 															name="notes"
@@ -364,7 +364,7 @@
 											<!-- Actions -->
 											<div class="flex gap-2">
 												{#if item.status === "new"}
-													<form method="POST" action="?/markRead" use:enhance>
+													<form method="POST" action="?/markRead" {@attach enhance()}>
 														<input type="hidden" name="id" value={item.id} />
 														<button
 															type="submit"
@@ -375,7 +375,7 @@
 													</form>
 												{/if}
 												{#if item.status !== "archived"}
-													<form method="POST" action="?/archive" use:enhance>
+													<form method="POST" action="?/archive" {@attach enhance()}>
 														<input type="hidden" name="id" value={item.id} />
 														<button
 															type="submit"

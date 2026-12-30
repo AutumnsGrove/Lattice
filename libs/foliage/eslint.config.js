@@ -9,6 +9,14 @@ export default [
 	// Recommended ESLint rules
 	eslint.configs.recommended,
 
+	// New in eslint 10's recommended set — not adopted yet; its own follow-up sweep.
+	{
+		rules: {
+			"no-useless-assignment": "off",
+			"preserve-caught-error": "off",
+		},
+	},
+
 	// Ignore patterns
 	{
 		ignores: ["dist/", "node_modules/", ".svelte-kit/", "*.config.js"],

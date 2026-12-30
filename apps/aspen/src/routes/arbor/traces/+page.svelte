@@ -81,13 +81,13 @@
 			<form
 				method="POST"
 				action="?/markAllRead"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					markingAllRead = true;
 					return async ({ update }) => {
 						await update();
 						markingAllRead = false;
 					};
-				}}
+				})}
 			>
 				<button
 					type="submit"
@@ -273,13 +273,13 @@
 										<form
 											method="POST"
 											action="?/markRead"
-											use:enhance={() => {
+											{@attach enhance(() => {
 												markingRead = trace.id;
 												return async ({ update }) => {
 													await update();
 													markingRead = null;
 												};
-											}}
+											})}
 										>
 											<input type="hidden" name="id" value={trace.id} />
 											<button
@@ -300,13 +300,13 @@
 									<form
 										method="POST"
 										action="?/archive"
-										use:enhance={() => {
+										{@attach enhance(() => {
 											archiving = trace.id;
 											return async ({ update }) => {
 												await update();
 												archiving = null;
 											};
-										}}
+										})}
 									>
 										<input type="hidden" name="id" value={trace.id} />
 										<button
@@ -385,7 +385,7 @@
 
 				<div class="divide-y divide-divider">
 					{#each data.sourceStats as source}
-						{@const rate = source.total > 0 ? Math.round((source.upvotes / source.total) * 100) : 0}
+						{const rate = $derived(source.total > 0 ? Math.round((source.upvotes / source.total) * 100) : 0)}
 						<button
 							type="button"
 							onclick={() => {

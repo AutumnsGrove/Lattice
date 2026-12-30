@@ -66,8 +66,8 @@
 	<GlassCard variant="frosted" class="p-3!">
 		<div class="flex items-center justify-between">
 			{#each steps as step, index}
-				{@const status = getStepStatus(step.id)}
-				{@const Icon = step.icon}
+				{const status = $derived(getStepStatus(step.id))}
+				{const Icon = $derived(step.icon)}
 
 				<div class="flex items-center">
 					<!-- Step circle -->
@@ -109,9 +109,9 @@
 	<GlassCard variant="frosted" title="Your journey" gossamer="grove-mist" gossamerOpacity={0.03}>
 		<div class="space-y-1">
 			{#each steps as step, index}
-				{@const status = getStepStatus(step.id)}
-				{@const Icon = step.icon}
-				{@const isActive = currentPath === step.path}
+				{const status = $derived(getStepStatus(step.id))}
+				{const Icon = $derived(step.icon)}
+				{const isActive = $derived(currentPath === step.path)}
 
 				<div class="flex items-center gap-4 py-2 group">
 					<!-- Step indicator with vertical connector -->

@@ -54,10 +54,10 @@
 	<!-- Mobile Sidebar Overlay -->
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="sidebar-overlay" class:visible={$sidebarOpen} onclick={closeSidebar}></div>
+	<div class={["sidebar-overlay", { visible: $sidebarOpen }]} onclick={closeSidebar}></div>
 
 	<!-- Sidebar -->
-	<aside class="sidebar" class:open={$sidebarOpen}>
+	<aside class={["sidebar", { open: $sidebarOpen }]}>
 		<div class="sidebar-header">
 			<a href="/" class="logo">
 				<Logo class="w-6 h-6" monochromeColor="var(--color-primary)" />
@@ -77,9 +77,8 @@
 			{#each navItems as item}
 				<a
 					href={item.href}
-					class="nav-item"
-					class:active={page.url.pathname === item.href ||
-						(item.href !== "/" && page.url.pathname.startsWith(item.href))}
+					class={["nav-item", { active: page.url.pathname === item.href ||
+						(item.href !== "/" && page.url.pathname.startsWith(item.href)) }]}
 				>
 					<Icon name={item.icon} size={18} />
 					<span class="nav-label">{item.label}</span>
@@ -90,7 +89,7 @@
 		<div class="sidebar-divider"></div>
 
 		<nav class="nav-secondary">
-			<a href="/settings" class="nav-item" class:active={page.url.pathname === "/settings"}>
+			<a href="/settings" class={["nav-item", { active: page.url.pathname === "/settings" }]}>
 				<Icon name="settings" size={18} />
 				<span class="nav-label">Settings</span>
 			</a>

@@ -356,7 +356,7 @@
 						<h3 class="section-title">Validation Status</h3>
 
 						{#if customColorsEnabled}
-							<div class="status-item" class:success={contrastValid} class:error={!contrastValid}>
+							<div class={["status-item", { success: contrastValid, error: !contrastValid }]}>
 								<span class="status-icon" aria-hidden="true">
 									{contrastValid ? "✓" : "✗"}
 								</span>
@@ -370,9 +370,7 @@
 
 						{#if customCSSEnabled}
 							<div
-								class="status-item"
-								class:success={cssValid && cssSizeValid}
-								class:error={!cssValid || !cssSizeValid}
+								class={["status-item", { success: cssValid && cssSizeValid, error: !cssValid || !cssSizeValid }]}
 							>
 								<span class="status-icon" aria-hidden="true">
 									{cssValid && cssSizeValid ? "✓" : "✗"}

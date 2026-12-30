@@ -90,8 +90,7 @@
 
 			<button
 				type="button"
-				class="greenhouse-toggle"
-				class:greenhouse-active={greenhouseStore.current}
+				class={["greenhouse-toggle", { "greenhouse-active": greenhouseStore.current }]}
 				onclick={handleGreenhouseClick}
 				aria-label={greenhouseStore.current ? "Disable Greenhouse Mode" : "Enable Greenhouse Mode"}
 				aria-pressed={greenhouseStore.current}

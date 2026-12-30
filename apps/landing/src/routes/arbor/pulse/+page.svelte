@@ -42,8 +42,8 @@
 		<p class="text-foreground-muted">OBS_DB binding not available. Pulse data cannot be loaded.</p>
 	</GlassCard>
 {:else if data.overview}
-	{@const o = data.overview}
-	{@const organicSeg = o.segments.find((s) => s.source === "organic")}
+	{const o = $derived(data.overview)}
+	{const organicSeg = $derived(o.segments.find((s) => s.source === "organic"))}
 
 	<!-- Traffic Segments Overview -->
 	<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -70,8 +70,7 @@
 				Organic Error Rate (24h)
 			</p>
 			<p
-				class="text-3xl font-serif text-foreground mt-1"
-				class:text-error-foreground={o.errorRate24h > 5}
+				class={["text-3xl font-serif text-foreground mt-1", { "text-error-foreground": o.errorRate24h > 5 }]}
 			>
 				{o.errorRate24h.toFixed(2)}%
 			</p>
@@ -83,7 +82,7 @@
 		<h2 class="text-sm font-medium text-foreground mb-3">Traffic Breakdown</h2>
 		<div class="flex gap-1 h-3 rounded-full overflow-hidden mb-3">
 			{#each o.segments as seg}
-				{@const pct = o.totalRequests24h > 0 ? (seg.requests / o.totalRequests24h) * 100 : 0}
+				{const pct = $derived(o.totalRequests24h > 0 ? (seg.requests / o.totalRequests24h) * 100 : 0)}
 				<div
 					class="h-full transition-all {seg.source === 'organic'
 						? 'bg-accent-500'
@@ -97,7 +96,7 @@
 		</div>
 		<div class="flex flex-wrap gap-4 text-xs">
 			{#each o.segments as seg}
-				{@const pct = o.totalRequests24h > 0 ? (seg.requests / o.totalRequests24h) * 100 : 0}
+				{const pct = $derived(o.totalRequests24h > 0 ? (seg.requests / o.totalRequests24h) * 100 : 0)}
 				<div class="flex items-center gap-2">
 					<span class={segmentColor(seg.source)}>●</span>
 					<span class="text-foreground">{segmentLabel(seg.source)}</span>
@@ -249,9 +248,7 @@
 								<span class="text-foreground-muted font-mono">{route.count}</span>
 								{#if route.status}
 									<span
-										class="font-mono text-xs"
-										class:text-error-foreground={route.status >= 400}
-										class:text-foreground-subtle={route.status < 400}
+										class={["font-mono text-xs", { "text-error-foreground": route.status >= 400, "text-foreground-subtle": route.status < 400 }]}
 									>
 										{route.status}
 									</span>

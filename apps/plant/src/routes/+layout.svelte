@@ -107,7 +107,7 @@
 				<!-- Navigation links -->
 				<nav class="flex items-center gap-4 text-sm font-sans">
 					{#each navItems as item}
-						{@const Icon = item.icon}
+						{const Icon = $derived(item.icon)}
 						<a
 							href={item.href}
 							target={item.external ? '_blank' : undefined}

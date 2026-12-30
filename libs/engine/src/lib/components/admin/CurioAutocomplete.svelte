@@ -146,13 +146,11 @@
 		{#if filteredItems.regular.length > 0}
 			<div class="curio-section-label">Curios</div>
 			{#each filteredItems.regular as item, i}
-				{@const status = getStatus(item.id)}
-				{@const isActive = i === activeIndex}
+				{const status = $derived(getStatus(item.id))}
+				{const isActive = $derived(i === activeIndex)}
 				<button
 					type="button"
-					class="curio-item"
-					class:active={isActive}
-					class:unconfigured={!status.configured}
+					class={["curio-item", { active: isActive, unconfigured: !status.configured }]}
 					data-index={i}
 					role="option"
 					aria-selected={isActive}
@@ -182,12 +180,11 @@
 		{#if filteredItems.system.length > 0}
 			<div class="curio-section-label system">System</div>
 			{#each filteredItems.system as item, i}
-				{@const globalIndex = filteredItems.regular.length + i}
-				{@const isActive = globalIndex === activeIndex}
+				{const globalIndex = $derived(filteredItems.regular.length + i)}
+				{const isActive = $derived(globalIndex === activeIndex)}
 				<button
 					type="button"
-					class="curio-item system"
-					class:active={isActive}
+					class={["curio-item system", { active: isActive }]}
 					data-index={globalIndex}
 					role="option"
 					aria-selected={isActive}

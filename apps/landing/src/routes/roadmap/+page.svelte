@@ -280,7 +280,7 @@
 	>
 		<div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-2">
 			{#each Object.entries(phases) as [key, phase]}
-				{@const status = phaseStatus[key as PhaseKey]}
+				{const status = $derived(phaseStatus[key as PhaseKey])}
 				<a
 					href="#{key}"
 					class="px-3 py-1.5 rounded-full text-sm font-medium transition-all inline-flex items-center gap-1.5
@@ -864,7 +864,7 @@
 
 			<!-- Randomized silhouetted trees in the night -->
 			{#each midnightBloomTrees as tree (tree.id)}
-				{@const nightColor = ["#1e1b4b", "#2e1065", "#3b0764", "#4c1d95"][tree.id % 4]}
+				{const nightColor = $derived(["#1e1b4b", "#2e1065", "#3b0764", "#4c1d95"][tree.id % 4])}
 				<div
 					class="absolute bottom-0"
 					style="

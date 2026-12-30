@@ -358,13 +358,13 @@
 										<form
 											method="POST"
 											action="?/resend"
-											use:enhance={() => {
+											{@attach enhance(() => {
 												isResending = invite.id;
 												return async ({ update }) => {
 													await update();
 													isResending = null;
 												};
-											}}
+											})}
 										>
 											<input type="hidden" name="invite_id" value={invite.id} />
 											<button
@@ -452,7 +452,7 @@
 				<form
 					method="POST"
 					action="?/create"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						isAdding = true;
 						return async ({ update }) => {
 							await update();
@@ -463,7 +463,7 @@
 								newNotes = "";
 							}
 						};
-					}}
+					})}
 					class="space-y-4"
 				>
 					<div>
@@ -710,7 +710,7 @@
 				<form
 					method="POST"
 					action="?/revoke"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						isRevoking = true;
 						return async ({ update }) => {
 							await update();
@@ -720,7 +720,7 @@
 								revokeNotes = "";
 							}
 						};
-					}}
+					})}
 					class="space-y-4"
 				>
 					<input type="hidden" name="invite_id" value={revokeInvite.id} />

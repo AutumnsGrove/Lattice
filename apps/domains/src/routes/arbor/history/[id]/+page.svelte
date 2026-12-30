@@ -771,9 +771,9 @@
 									{:else if question.type === "multi_select" && question.options}
 										<div class="flex flex-wrap gap-2">
 											{#each question.options as opt}
-												{@const currentVal = followupAnswers[question.id]}
-												{@const currentArr = Array.isArray(currentVal) ? currentVal : []}
-												{@const selected = currentArr.includes(opt.value)}
+												{const currentVal = $derived(followupAnswers[question.id])}
+												{const currentArr = $derived(Array.isArray(currentVal) ? currentVal : [])}
+												{const selected = $derived(currentArr.includes(opt.value))}
 												<button
 													type="button"
 													onclick={() => {

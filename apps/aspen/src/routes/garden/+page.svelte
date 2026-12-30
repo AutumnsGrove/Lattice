@@ -130,7 +130,7 @@
 	<div class="grid gap-8 max-w-3xl mx-auto">
 		{#each data.posts as post (post.slug)}
 			<Card hoverable class="post-card">
-				{@const blazeDef = resolveBlaze(post.blaze, post.blazeDefinition)}
+				{const blazeDef = $derived(resolveBlaze(post.blaze, post.blazeDefinition))}
 				<h2 class="text-xl font-semibold mb-4 text-success transition-colors">
 					<a href="/garden/{post.slug}" class="post-link">{post.title}</a>
 				</h2>

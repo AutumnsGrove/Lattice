@@ -103,7 +103,7 @@
 
 <!-- Preview Modal -->
 {#if showPreviewModal && previewTheme}
-	{@const previewThemeObj = {
+	{const previewThemeObj = $derived({
 		id: previewTheme.id,
 		name: previewTheme.name,
 		description: previewTheme.description || "",
@@ -127,7 +127,7 @@
 			maxWidth: previewTheme.customLayout?.maxWidth || "1200px",
 			spacing: previewTheme.customLayout?.spacing || "comfortable",
 		},
-	}}
+	})}
 	<div
 		class="modal-overlay"
 		onclick={onClosePreview}

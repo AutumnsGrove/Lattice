@@ -100,7 +100,7 @@
 	</p>
 </noscript>
 
-<form class="reeds-form" class:compact onsubmit={handleSubmit}>
+<form class={["reeds-form", { compact }]} onsubmit={handleSubmit}>
 	{#if !compact}
 		<h3 class="form-heading">Leave a thought</h3>
 	{/if}
@@ -116,7 +116,7 @@
 			aria-label={parentId ? "Reply" : "Comment"}
 		></textarea>
 		{#if nearLimit}
-			<span class="char-count" class:over={charCount > MAX_LENGTH}>
+			<span class={["char-count", { over: charCount > MAX_LENGTH }]}>
 				{charCount.toLocaleString()}/{MAX_LENGTH.toLocaleString()}
 			</span>
 		{/if}

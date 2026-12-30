@@ -58,13 +58,13 @@
 				</p>
 				<form
 					method="POST"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						submitting = true;
 						return async ({ update }) => {
 							await update();
 							submitting = false;
 						};
-					}}
+					})}
 				>
 					<input type="hidden" name="token" value={data.token} />
 					<button

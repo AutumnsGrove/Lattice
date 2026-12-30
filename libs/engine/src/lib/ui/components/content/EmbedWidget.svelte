@@ -152,8 +152,7 @@
 </script>
 
 <div
-	class="embed-widget"
-	class:compact
+	class={["embed-widget", { compact }]}
 	style:max-width={displayMaxWidth ? `${displayMaxWidth}px` : undefined}
 >
 	{#if loading}

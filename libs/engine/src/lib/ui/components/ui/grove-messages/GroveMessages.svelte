@@ -141,7 +141,7 @@
 {#if visibleMessages.length > 0}
 	<div class={cn("flex flex-col gap-3", className)} role="region" aria-label="Messages from Grove">
 		{#each visibleMessages as message (message.id)}
-			{@const config = typeConfig[message.message_type]}
+			{const config = $derived(typeConfig[message.message_type])}
 			{#if centered}
 				<!-- Centered banner variant (landing page) -->
 				<div

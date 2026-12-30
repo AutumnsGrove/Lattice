@@ -108,8 +108,7 @@
 				</p>
 			</GlassCard>
 		{:else}
-			{@const config =
-				statusConfig[data.visit.status as keyof typeof statusConfig] || statusConfig.open}
+			{const config = $derived(statusConfig[data.visit.status as keyof typeof statusConfig] || statusConfig.open)}
 
 			<!-- Visit Header -->
 			<GlassCard class="mb-6">

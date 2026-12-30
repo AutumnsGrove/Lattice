@@ -344,8 +344,7 @@
 							{#each images as image (image.key)}
 								<button
 									type="button"
-									class="picker-thumb"
-									class:selected={selected.has(image.url)}
+									class={["picker-thumb", { selected: selected.has(image.url) }]}
 									onclick={() => toggleSelect(image.url)}
 									role="option"
 									aria-selected={selected.has(image.url)}

@@ -121,8 +121,8 @@
 	<section class="flex-1 py-12 px-6">
 		<div class="max-w-5xl mx-auto space-y-16">
 			{#each categories as category}
-				{@const categorySpecs = specsByCategory[category.id] ?? []}
-				{@const CategoryIcon = getToolIcon(category.icon)}
+				{const categorySpecs = $derived(specsByCategory[category.id] ?? [])}
+				{const CategoryIcon = $derived(getToolIcon(category.icon))}
 
 				{#if categorySpecs.length > 0}
 					<div id={getCategoryId(category.name)}>
@@ -142,7 +142,7 @@
 						<!-- Specs Grid -->
 						<div class="grid gap-4 md:grid-cols-2">
 							{#each categorySpecs as spec}
-								{@const SpecIcon = getToolIcon(spec.icon)}
+								{const SpecIcon = $derived(getToolIcon(spec.icon))}
 								<article
 									class="p-5 rounded-xl bg-surface dark:bg-surface shadow-xs border border-border hover:shadow-md hover:border-border dark:hover:border-border focus-within:shadow-md focus-within:border-border dark:focus-within:border-border transition-all motion-reduce:transition-none"
 								>

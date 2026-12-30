@@ -192,8 +192,7 @@
 				id="tab-inbox"
 				aria-selected={activeTab === "inbox"}
 				aria-controls="panel-inbox"
-				class="tab"
-				class:active={activeTab === "inbox"}
+				class={["tab", { active: activeTab === "inbox" }]}
 				onclick={() => (activeTab = "inbox")}
 			>
 				Inbox
@@ -206,8 +205,7 @@
 				id="tab-moderated"
 				aria-selected={activeTab === "moderated"}
 				aria-controls="panel-moderated"
-				class="tab"
-				class:active={activeTab === "moderated"}
+				class={["tab", { active: activeTab === "moderated" }]}
 				onclick={() => (activeTab = "moderated")}
 			>
 				Moderated
@@ -220,8 +218,7 @@
 				id="tab-blocked"
 				aria-selected={activeTab === "blocked"}
 				aria-controls="panel-blocked"
-				class="tab"
-				class:active={activeTab === "blocked"}
+				class={["tab", { active: activeTab === "blocked" }]}
 				onclick={() => (activeTab = "blocked")}
 			>
 				Blocked
@@ -234,8 +231,7 @@
 				id="tab-settings"
 				aria-selected={activeTab === "settings"}
 				aria-controls="panel-settings"
-				class="tab"
-				class:active={activeTab === "settings"}
+				class={["tab", { active: activeTab === "settings" }]}
 				onclick={() => (activeTab = "settings")}
 			>
 				Settings

@@ -63,21 +63,14 @@
 						class="flex items-center gap-3 p-2 rounded-md hover:bg-surface transition-colors group"
 					>
 						<div
-							class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
-							class:border-primary={item.completed}
-							class:bg-primary={item.completed}
-							class:border-default={!item.completed}
-							class:group-hover:border-primary={!item.completed}
+							class={["w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors", { "border-primary": item.completed, "bg-primary": item.completed, "border-default": !item.completed, "group-hover:border-primary": !item.completed }]}
 						>
 							{#if item.completed}
 								<stateIcons.check class="w-3 h-3 text-white" />
 							{/if}
 						</div>
 						<span
-							class="text-sm transition-colors"
-							class:text-foreground-subtle={item.completed}
-							class:line-through={item.completed}
-							class:text-foreground={!item.completed}
+							class={["text-sm transition-colors", { "text-foreground-subtle": item.completed, "line-through": item.completed, "text-foreground": !item.completed }]}
 						>
 							{item.label}
 						</span>
@@ -85,20 +78,14 @@
 				{:else}
 					<div class="flex items-center gap-3 p-2">
 						<div
-							class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
-							class:border-primary={item.completed}
-							class:bg-primary={item.completed}
-							class:border-default={!item.completed}
+							class={["w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0", { "border-primary": item.completed, "bg-primary": item.completed, "border-default": !item.completed }]}
 						>
 							{#if item.completed}
 								<stateIcons.check class="w-3 h-3 text-white" />
 							{/if}
 						</div>
 						<span
-							class="text-sm"
-							class:text-foreground-subtle={item.completed}
-							class:line-through={item.completed}
-							class:text-foreground={!item.completed}
+							class={["text-sm", { "text-foreground-subtle": item.completed, "line-through": item.completed, "text-foreground": !item.completed }]}
 						>
 							{item.label}
 						</span>

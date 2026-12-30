@@ -89,7 +89,7 @@
 </ArborPanel>
 
 <!-- Footer with sidebar margin offset -->
-<div class="vista-footer-wrapper" class:collapsed={sidebarCollapsed}>
+<div class={["vista-footer-wrapper", { collapsed: sidebarCollapsed }]}>
 	<Footer />
 </div>
 

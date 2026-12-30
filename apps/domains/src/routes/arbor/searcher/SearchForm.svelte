@@ -582,8 +582,8 @@
 				</legend>
 				<div class="space-y-2 border border-grove-200 rounded-lg overflow-hidden">
 					{#each tldGroups as group}
-						{@const isExpanded = expandedGroups.has(group.id)}
-						{@const selectedCount = getSelectedCountInGroup(group.id)}
+						{const isExpanded = $derived(expandedGroups.has(group.id))}
+						{const selectedCount = $derived(getSelectedCountInGroup(group.id))}
 						<div class="border-b border-grove-100 last:border-b-0">
 							<!-- Group Header -->
 							<button

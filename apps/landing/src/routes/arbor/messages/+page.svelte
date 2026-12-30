@@ -134,18 +134,18 @@
 {/snippet}
 
 {#snippet messageCard(msg: DbMessage)}
-	{@const config = typeConfig[msg.message_type] || typeConfig.info}
-	{@const status = statusLabel(msg)}
-	{@const TypeIcon = config.icon}
+	{const config = $derived(typeConfig[msg.message_type] || typeConfig.info)}
+	{const status = $derived(statusLabel(msg))}
+	{const TypeIcon = $derived(config.icon)}
 	<GlassCard class="p-4">
 		{#if editingId === msg.id}
 			<!-- Edit Form -->
-			<form method="POST" action="?/update" use:enhance={() => {
+			<form method="POST" action="?/update" {@attach enhance(() => {
 				return async ({ update }) => {
 					await update();
 					editingId = null;
 				};
-			}}>
+			})}>
 				<input type="hidden" name="id" value={msg.id} />
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
 					<input name="title" value={msg.title} required
@@ -199,7 +199,7 @@
 				</div>
 				<div class="flex items-center gap-1 shrink-0">
 					<!-- Publish toggle -->
-					<form method="POST" action="?/publish" use:enhance>
+					<form method="POST" action="?/publish" {@attach enhance()}>
 						<input type="hidden" name="id" value={msg.id} />
 						<input type="hidden" name="published" value={msg.published ? '0' : '1'} />
 						<button type="submit" class="p-1.5 rounded-md text-foreground-muted hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10 transition-colors" title={msg.published ? 'Unpublish' : 'Publish'}>
@@ -215,7 +215,7 @@
 						<Pencil class="w-4 h-4" />
 					</button>
 					<!-- Archive -->
-					<form method="POST" action="?/archive" use:enhance>
+					<form method="POST" action="?/archive" {@attach enhance()}>
 						<input type="hidden" name="id" value={msg.id} />
 						<button type="submit" class="p-1.5 rounded-md text-foreground-muted hover:text-error hover:bg-error-bg/10 transition-colors" title="Delete">
 							<Trash2 class="w-4 h-4" />
@@ -272,12 +272,12 @@
 {#if showCreateForm}
 	<GlassCard class="mb-8">
 		<h2 class="text-lg font-serif text-foreground mb-4">Compose Message</h2>
-		<form method="POST" action="?/create" use:enhance={() => {
+		<form method="POST" action="?/create" {@attach enhance(() => {
 			return async ({ update }) => {
 				await update();
 				showCreateForm = false;
 			};
-		}}>
+		})}>
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 				<div>
 					<label for="create-title" class="block text-sm font-sans font-medium text-foreground mb-1">Title</label>
@@ -380,7 +380,7 @@
 
 <!-- Preview -->
 {#if previewChannel}
-	{@const preview = toPreviewMessages(previewChannel)}
+	{const preview = $derived(toPreviewMessages(previewChannel))}
 	<div class="mb-8">
 		<p class="text-xs font-sans text-foreground-muted mb-2 uppercase tracking-wider">
 			Preview: {previewChannel} channel (published only)

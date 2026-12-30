@@ -195,8 +195,8 @@
 		<div class="max-w-4xl mx-auto">
 			<div class="grid gap-8 md:grid-cols-2">
 				{#each tools as tool}
-					{@const badge = getStatusBadge(tool.status)}
-					{@const ToolIcon = getToolIcon(tool.icon)}
+					{const badge = $derived(getStatusBadge(tool.status))}
+					{const ToolIcon = $derived(getToolIcon(tool.icon))}
 					<article class="p-6 rounded-xl bg-surface-hover border border-border backdrop-blur-xs">
 						<div class="flex items-start justify-between mb-4">
 							<div class="flex items-center gap-3">
@@ -219,7 +219,7 @@
 						{#if tool.subComponents && tool.subComponents.length > 0}
 							<div class="flex flex-wrap gap-1.5 mb-3" role="list" aria-label="Components">
 								{#each tool.subComponents as sub}
-									{@const SubIcon = getToolIcon(sub.icon)}
+									{const SubIcon = $derived(getToolIcon(sub.icon))}
 									<svelte:element
 										this={sub.href ? "a" : "span"}
 										href={sub.href}

@@ -51,7 +51,7 @@
 		{/if}
 		{#if footerLinks}
 			{#each footerLinks as link}
-				{@const Icon = getIcon(link)}
+				{const Icon = $derived(getIcon(link))}
 				<a
 					href={link.href}
 					target={link.external ? "_blank" : undefined}
@@ -91,7 +91,7 @@
 	<div class="arbor-footer-collapsed">
 		{#if footerLinks}
 			{#each footerLinks as link}
-				{@const Icon = getIcon(link)}
+				{const Icon = $derived(getIcon(link))}
 				<a
 					href={link.href}
 					target={link.external ? "_blank" : undefined}

@@ -92,8 +92,7 @@
 			id="lantern-tab-posts"
 			aria-selected={tab === "posts"}
 			aria-controls="lantern-posts"
-			class="tab"
-			class:active={tab === "posts"}
+			class={["tab", { active: tab === "posts" }]}
 			onclick={() => (tab = "posts")}
 		>
 			Posts
@@ -104,8 +103,7 @@
 			id="lantern-tab-people"
 			aria-selected={tab === "people"}
 			aria-controls="lantern-people"
-			class="tab"
-			class:active={tab === "people"}
+			class={["tab", { active: tab === "people" }]}
 			onclick={() => (tab = "people")}
 		>
 			People

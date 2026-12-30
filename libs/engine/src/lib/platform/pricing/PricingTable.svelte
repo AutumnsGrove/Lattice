@@ -147,7 +147,7 @@
 
 				<!-- Tier header cells -->
 				{#each tiers as tier}
-					{@const IconComponent = TIER_ICON_MAP[tier.icon]}
+					{const IconComponent = $derived(TIER_ICON_MAP[tier.icon])}
 					<th scope="col" aria-label="{tier.name} tier" class="py-4 px-3 text-center min-w-[120px]">
 						{#if tier.monthlyPrice > 0}
 							<div
@@ -176,7 +176,7 @@
 		</thead>
 		<tbody class="text-sm font-sans">
 			{#each tableRows as row, rowIndex}
-				{@const Icon = row.icon}
+				{const Icon = $derived(row.icon)}
 				<tr class="border-b border-subtle {rowIndex % 2 === 1 ? 'bg-surface' : ''}">
 					<!-- Row label -->
 					<th scope="row" class="py-3 px-3 text-foreground-muted font-normal text-left">
@@ -188,8 +188,8 @@
 
 					<!-- Tier values -->
 					{#each tiers as tier}
-						{@const value = row.getValue(tier)}
-						{@const rendered = renderValue(value, row)}
+						{const value = $derived(row.getValue(tier))}
+						{const rendered = $derived(renderValue(value, row))}
 						<td
 							class="py-3 px-3 text-center {rendered.type === 'dash'
 								? 'text-foreground-faint'

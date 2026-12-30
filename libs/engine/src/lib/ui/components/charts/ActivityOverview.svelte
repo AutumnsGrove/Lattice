@@ -103,8 +103,7 @@
     <div class="heatmap">
       {#each filledData as day}
         <div
-          class="heatmap-cell level-{getIntensity(day.commits)}"
-          class:today={day.isToday}
+          class={[`heatmap-cell level-${getIntensity(day.commits)}`, { today: day.isToday }]}
           title="{day.date}: {day.commits} commits"
         >
           <span class="cell-day">{day.dayOfWeek.charAt(0)}</span>

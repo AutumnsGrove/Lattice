@@ -134,8 +134,7 @@
 		<div class="hex-input-wrapper">
 			<input
 				type="text"
-				class="hex-input"
-				class:invalid={!isValidHex}
+				class={["hex-input", { invalid: !isValidHex }]}
 				value={hexInput}
 				oninput={handleHexInput}
 				placeholder="#16a34a"
@@ -154,8 +153,7 @@
 		{#each presets as preset}
 			<button
 				type="button"
-				class="preset-swatch"
-				class:selected={value === preset.color}
+				class={["preset-swatch", { selected: value === preset.color }]}
 				style="background-color: {preset.color}"
 				onclick={() => selectPreset(preset.color)}
 				onkeydown={(e) => handlePresetKeydown(e, preset.color)}
@@ -184,7 +182,7 @@
 		<div class="contrast-info" aria-live="polite">
 			<div class="contrast-ratio">
 				<span class="contrast-label">Contrast:</span>
-				<span class="contrast-value" class:pass={meetsAA} class:fail={!meetsAA}>
+				<span class={["contrast-value", { pass: meetsAA, fail: !meetsAA }]}>
 					{contrastRatio.toFixed(2)}:1
 				</span>
 				{#if meetsAA}

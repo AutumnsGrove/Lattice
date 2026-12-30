@@ -37,8 +37,7 @@
 					<span class="setting-desc">Allow visitors to leave comments on your posts</span>
 				</span>
 				<button
-					class="toggle-btn"
-					class:on={commentsEnabled}
+					class={["toggle-btn", { on: commentsEnabled }]}
 					onclick={onCommentsEnabledToggle}
 					role="switch"
 					aria-checked={!!commentsEnabled}
@@ -59,8 +58,7 @@
 					>
 				</span>
 				<button
-					class="toggle-btn"
-					class:on={publicEnabled}
+					class={["toggle-btn", { on: publicEnabled }]}
 					onclick={onPublicEnabledToggle}
 					role="switch"
 					aria-checked={!!publicEnabled}
@@ -96,8 +94,7 @@
 					<span class="setting-desc">Display comment count badge on blog posts</span>
 				</span>
 				<button
-					class="toggle-btn"
-					class:on={showCount}
+					class={["toggle-btn", { on: showCount }]}
 					onclick={onShowCountToggle}
 					role="switch"
 					aria-checked={!!showCount}

@@ -101,7 +101,7 @@
 		{#if loading}
 			<span class="follow-spinner" aria-hidden="true"></span>
 		{:else}
-			{@const Icon = icon}
+			{const Icon = $derived(icon)}
 			<Icon size={16} aria-hidden="true" />
 		{/if}
 		<span class="follow-text">{displayText}</span>

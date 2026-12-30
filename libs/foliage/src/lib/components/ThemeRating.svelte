@@ -87,15 +87,13 @@
 </script>
 
 <div
-	class="theme-rating"
+	class={["theme-rating", { interactive: !readonly, readonly }]}
 	role={readonly ? "img" : "radiogroup"}
 	aria-label={readonly ? formatRatingForAria(rating) : "Rate from 1 to 5 stars"}
-	class:interactive={!readonly}
-	class:readonly
 >
 	{#each [1, 2, 3, 4, 5] as starPosition, index}
-		{@const starState = getStarState(starPosition)}
-		{@const starRating = starPosition as 1 | 2 | 3 | 4 | 5}
+		{const starState = $derived(getStarState(starPosition))}
+		{const starRating = $derived(starPosition as 1 | 2 | 3 | 4 | 5)}
 
 		{#if readonly}
 			<!-- Read-only star display -->
@@ -137,9 +135,7 @@
 			<!-- Interactive star button -->
 			<button
 				type="button"
-				class="star-button"
-				class:filled={starState === "full"}
-				class:focused={focusedIndex === index}
+				class={["star-button", { filled: starState === "full", focused: focusedIndex === index }]}
 				onclick={() => handleStarClick(starRating)}
 				onmouseenter={() => (hoveredRating = starRating)}
 				onmouseleave={() => (hoveredRating = null)}
@@ -152,8 +148,7 @@
 				tabindex={index === 0 || focusedIndex === index ? 0 : -1}
 			>
 				<svg
-					class="star"
-					class:filled={starState === "full"}
+					class={["star", { filled: starState === "full" }]}
 					viewBox="0 0 24 24"
 					aria-hidden="true"
 				>

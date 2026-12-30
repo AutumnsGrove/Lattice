@@ -105,13 +105,13 @@
 			<form
 				method="POST"
 				action="?/create"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					isSubmitting = true;
 					return async ({ update }) => {
 						isSubmitting = false;
 						await update();
 					};
-				}}
+				})}
 			>
 				<!-- Question + Description -->
 				<div class="form-section">
@@ -299,11 +299,11 @@
 							<form
 								method="POST"
 								action="?/duplicate"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									return async ({ update }) => {
 										await update();
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="pollId" value={poll.id} />
 								<button
@@ -320,7 +320,7 @@
 								<form
 									method="POST"
 									action="?/archive"
-									use:enhance={({ cancel }) => {
+									{@attach enhance(({ cancel }) => {
 										if (!confirm("Archive this poll? It will be hidden from visitors.")) {
 											cancel();
 											return;
@@ -328,7 +328,7 @@
 										return async ({ update }) => {
 											await update();
 										};
-									}}
+									})}
 								>
 									<input type="hidden" name="pollId" value={poll.id} />
 									<button
@@ -346,7 +346,7 @@
 								<form
 									method="POST"
 									action="?/remove"
-									use:enhance={({ cancel }) => {
+									{@attach enhance(({ cancel }) => {
 										if (
 											!confirm("Permanently delete this poll and all votes? This cannot be undone.")
 										) {
@@ -356,7 +356,7 @@
 										return async ({ update }) => {
 											await update();
 										};
-									}}
+									})}
 								>
 									<input type="hidden" name="pollId" value={poll.id} />
 									<button type="submit" class="remove-btn" aria-label="Permanently delete poll">

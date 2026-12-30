@@ -157,12 +157,12 @@
 			{:else}
 				<div class="space-y-3">
 					{#each today as stat (stat.task)}
-						{@const info = taskInfo[stat.task] || {
+						{const info = $derived(taskInfo[stat.task] || {
 							name: stat.task,
 							icon: phaseIcons.zap,
 							color: "text-foreground-muted",
-						}}
-						{@const Icon = info.icon}
+						})}
+						{const Icon = $derived(info.icon)}
 						<div class="flex items-center justify-between p-3 rounded-lg bg-surface/50">
 							<div class="flex items-center gap-3">
 								<Icon class="w-4 h-4 {info.color}" />
@@ -241,12 +241,12 @@
 					</thead>
 					<tbody>
 						{#each recent.slice(0, 20) as request (request.id)}
-							{@const info = taskInfo[request.task] || {
+							{const info = $derived(taskInfo[request.task] || {
 								name: request.task,
 								icon: phaseIcons.zap,
 								color: "text-foreground-muted",
-							}}
-							{@const Icon = info.icon}
+							})}
+							{const Icon = $derived(info.icon)}
 							<tr
 								class="border-b border-grove-100 dark:border-grove-800 last:border-0 hover:bg-surface/30 transition-colors"
 							>

@@ -167,13 +167,13 @@
 				<form
 					method="POST"
 					action="?/submit"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						submitting = true;
 						return async ({ update }) => {
 							await update();
 							submitting = false;
 						};
-					}}
+					})}
 				>
 					<!-- Category Selection -->
 					<fieldset class="mb-6">

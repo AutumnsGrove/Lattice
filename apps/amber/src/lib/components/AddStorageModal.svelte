@@ -50,9 +50,7 @@
 				<div class="addons-grid">
 					{#each addons as addon}
 						<button
-							class="addon-card"
-							class:selected={selectedAddon === addon.type}
-							class:popular={addon.popular}
+							class={["addon-card", { selected: selectedAddon === addon.type, popular: addon.popular }]}
 							onclick={() => (selectedAddon = addon.type)}
 						>
 							{#if addon.popular}

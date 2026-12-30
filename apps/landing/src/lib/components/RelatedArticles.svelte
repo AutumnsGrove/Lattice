@@ -26,7 +26,7 @@
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {#each articles as article}
-        {@const colors = getColors(article)}
+        {const colors = $derived(getColors(article))}
         <a
           href="/knowledge/{article.category}/{article.slug}"
           aria-label="Read article: {article.title}"

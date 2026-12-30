@@ -604,9 +604,7 @@
 <svelte:window onkeydown={handleGlobalKeydown} />
 
 <div
-	class="editor-container"
-	class:dragging={imageUpload.isDragging}
-	class:zen-mode={isZenMode}
+	class={["editor-container", { dragging: imageUpload.isDragging, "zen-mode": isZenMode }]}
 	aria-label="Markdown editor with live preview"
 	role="application"
 	ondragenter={imageUpload.handleDragEnter}
@@ -626,7 +624,7 @@
 
 	<!-- Upload status -->
 	{#if imageUpload.isUploading || imageUpload.uploadError}
-		<div class="upload-status" class:error={imageUpload.uploadError}>
+		<div class={["upload-status", { error: imageUpload.uploadError }]}>
 			{#if imageUpload.isUploading}
 				<span class="upload-spinner"></span>
 				<span>{imageUpload.uploadProgress}</span>
@@ -693,8 +691,7 @@
 			{#if draftExcerpt}
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 				<pre
-					class="draft-preview"
-					class:expanded={showDraftPreview}
+					class={["draft-preview", { expanded: showDraftPreview }]}
 					tabindex={showDraftPreview ? 0 : undefined}
 					aria-label="Draft preview">{showDraftPreview
 						? draftManager.storedDraft.content

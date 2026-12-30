@@ -59,7 +59,7 @@
 			onclick={onClose}
 			aria-label="Close preview"
 		></button>
-		<div class="full-preview-container" class:has-vines={gutterItems.length > 0}>
+		<div class={["full-preview-container", { "has-vines": gutterItems.length > 0 }]}>
 			<header class="full-preview-header">
 				<h2>
 					:: full preview {#if gutterItems.length > 0}<span class="vine-count"

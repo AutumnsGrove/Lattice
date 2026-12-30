@@ -171,7 +171,7 @@
 						>
 							<div class="flex flex-wrap gap-1 items-center">
 								{#if post.blaze}
-									{@const blazeDef = resolveBlaze(post.blaze, post.blazeDefinition)}
+									{const blazeDef = $derived(resolveBlaze(post.blaze, post.blazeDefinition))}
 									{#if blazeDef}
 										<Blaze definition={blazeDef} />
 									{/if}

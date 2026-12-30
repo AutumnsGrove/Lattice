@@ -46,8 +46,7 @@
 		<input
 			id="theme-name"
 			type="text"
-			class="text-input"
-			class:invalid={name.length > 0 && !nameValid}
+			class={["text-input", { invalid: name.length > 0 && !nameValid }]}
 			value={name}
 			oninput={(e) => onNameChange(e.currentTarget.value)}
 			maxlength="60"
@@ -74,8 +73,7 @@
 		</label>
 		<textarea
 			id="theme-description"
-			class="textarea-input"
-			class:invalid={!descriptionValid}
+			class={["textarea-input", { invalid: !descriptionValid }]}
 			value={description}
 			oninput={(e) => onDescriptionChange(e.currentTarget.value)}
 			maxlength="300"
@@ -102,8 +100,7 @@
 		<input
 			id="theme-tags"
 			type="text"
-			class="text-input"
-			class:invalid={!tagsValid}
+			class={["text-input", { invalid: !tagsValid }]}
 			value={tagsInput}
 			oninput={(e) => onTagsInputChange(e.currentTarget.value)}
 			placeholder="minimal, dark, professional"

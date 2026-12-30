@@ -137,7 +137,7 @@
 		<!-- Tab navigation row -->
 		<nav class="flex gap-1 -mb-px overflow-x-auto scrollbar-hide" aria-label="Admin navigation">
 			{#each tabs as tab}
-				{@const active = isActiveTab(tab.href)}
+				{const active = $derived(isActiveTab(tab.href))}
 				<a
 					href={tab.href}
 					class="flex items-center gap-2 px-4 py-3 border-b-2 text-sm font-sans font-medium whitespace-nowrap transition-colors

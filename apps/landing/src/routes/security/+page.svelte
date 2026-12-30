@@ -266,13 +266,13 @@
 				<form
 					method="POST"
 					action="?/report"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						submitting = true;
 						return async ({ update }) => {
 							await update();
 							submitting = false;
 						};
-					}}
+					})}
 				>
 					<!-- Severity Selection -->
 					<fieldset class="mb-6">

@@ -219,11 +219,9 @@
 					{#each tourStops as stop, i}
 						<button
 							onclick={() => (currentStep = i)}
-							class="w-2 h-2 rounded-full transition-all backdrop-blur-xs {i !== currentStep
+							class={[`w-2 h-2 rounded-full transition-all backdrop-blur-xs ${i !== currentStep
 								? 'bg-border/50'
-								: ''}"
-							class:bg-primary={i === currentStep}
-							class:w-4={i === currentStep}
+								: ''}`, { "bg-primary": i === currentStep, "w-4": i === currentStep }]}
 							aria-label="Go to step {i + 1}: {stop.title}"
 							aria-selected={i === currentStep}
 							role="tab"

@@ -493,8 +493,7 @@
 
 		<button class="advanced-toggle" onclick={() => (showAdvanced = !showAdvanced)}>
 			<svg
-				class="chevron"
-				class:open={showAdvanced}
+				class={["chevron", { open: showAdvanced }]}
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="currentColor"
@@ -571,11 +570,7 @@
 					<div class="upload-header">
 						<span class="upload-name">{upload.name}</span>
 						<span
-							class="upload-badge"
-							class:processing={upload.status === "processing"}
-							class:success={upload.status === "success"}
-							class:duplicate={upload.status === "duplicate"}
-							class:error={upload.status === "error"}
+							class={["upload-badge", { processing: upload.status === "processing", success: upload.status === "success", duplicate: upload.status === "duplicate", error: upload.status === "error" }]}
 						>
 							{#if upload.status === "processing"}
 								{upload.stage}

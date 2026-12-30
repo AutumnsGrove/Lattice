@@ -35,7 +35,7 @@
   <div class="arbor-section-header">
     <div class="arbor-section-title-row">
       {#if icon}
-        {@const Icon = icon}
+        {const Icon = $derived(icon)}
         <Icon class="arbor-section-icon" />
       {/if}
       <h1 class="arbor-section-title">{resolvedTitle}</h1>

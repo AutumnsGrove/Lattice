@@ -241,8 +241,7 @@
 				</h4>
 				<div class="space-y-1.5">
 					{#each statusData.components as component}
-						{@const compConfig =
-							statusConfig[component.status as OverallStatus] || statusConfig.unknown}
+						{const compConfig = $derived(statusConfig[component.status as OverallStatus] || statusConfig.unknown)}
 						<div class="flex items-center justify-between text-sm">
 							<span class="text-foreground">{component.name}</span>
 							<span class={cn("text-xs", compConfig.color)}>

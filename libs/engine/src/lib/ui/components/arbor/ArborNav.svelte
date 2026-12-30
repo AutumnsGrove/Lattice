@@ -52,7 +52,7 @@
 <nav class="arbor-nav" aria-label={navLabel}>
 	{#each items as entry}
 		{#if entry.kind === "divider"}
-			<div class="arbor-divider" class:has-label={!!entry.label}>
+			<div class={["arbor-divider", { "has-label": !!entry.label }]}>
 				{#if entry.label && showExpanded}
 					<span class="arbor-divider-label">{entry.label}</span>
 				{/if}
@@ -69,17 +69,16 @@
 				{/if}
 			</div>
 		{:else if entry.visible !== false && hasPermissions(entry.requiredPermissions)}
-			{@const active = isActive(entry.href)}
+			{const active = $derived(isActive(entry.href))}
 			<a
 				href={entry.href}
-				class="arbor-nav-item"
-				class:active
+				class={["arbor-nav-item", { active }]}
 				onclick={closeSidebar}
 				title={resolveLabel(entry)}
 				aria-current={active ? "page" : undefined}
 			>
 				{#if entry.icon}
-					{@const Icon = entry.icon}
+					{const Icon = $derived(entry.icon)}
 					{#if entry.badge && entry.badge > 0}
 						<span class="arbor-nav-icon-wrap" aria-live="polite">
 							<Icon class="arbor-nav-icon" />
@@ -94,7 +93,7 @@
 						<Icon class="arbor-nav-icon" />
 					{/if}
 				{/if}
-				<span class="arbor-nav-label" class:hidden={!showExpanded}>{resolveLabel(entry)}</span>
+				<span class={["arbor-nav-label", { hidden: !showExpanded }]}>{resolveLabel(entry)}</span>
 			</a>
 		{/if}
 	{/each}
