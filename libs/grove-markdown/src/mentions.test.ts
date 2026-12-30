@@ -11,7 +11,7 @@ import MarkdownIt from "markdown-it";
 import { mentionsPlugin, processMentions } from "./mentions";
 
 // Create a fresh markdown-it instance with the mentions plugin
-function createMd(): MarkdownIt {
+function createMd() {
 	const md = new MarkdownIt({ html: true, linkify: true, breaks: false });
 	md.use(mentionsPlugin);
 	return md;

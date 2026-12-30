@@ -42,7 +42,7 @@
 		"wrangler": "^4.177.0"
 	},
 	"dependencies": {
-		"@11ty/gray-matter": "^2.0.1",
+		"@11ty/gray-matter": "^3.1.1",
 		"@autumnsgrove/curios": "workspace:*",
 		"@autumnsgrove/grove-markdown": "workspace:*",
 		"@autumnsgrove/infra": "workspace:*",

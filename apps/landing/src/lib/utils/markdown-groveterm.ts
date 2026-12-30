@@ -16,8 +16,8 @@
 
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import type MarkdownIt from "markdown-it";
-import type StateInline from "markdown-it/lib/rules_inline/state_inline.mjs";
+import type { MarkdownIt } from "markdown-it";
+import type { StateInline } from "markdown-it";
 
 // Type for manifest entries
 interface GroveTermEntry {
@@ -204,7 +204,10 @@ export function groveTermPlugin(md: MarkdownIt): void {
 	// Register the renderer
 	md.renderer.rules.grove_term = function (tokens, idx) {
 		const token = tokens[idx];
-		const { rawTerm, rawDisplay } = token.meta;
+		const { rawTerm, rawDisplay } = (token.meta ?? {}) as {
+			rawTerm: string;
+			rawDisplay?: string;
+		};
 
 		const slug = normalizeSlug(rawTerm);
 		const { found, actualSlug } = findInManifest(slug);
