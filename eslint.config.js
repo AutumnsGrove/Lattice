@@ -105,5 +105,11 @@ export default tseslint.config(
 				parser: tseslint.parser,
 			},
 		},
+		rules: {
+			// eslint-plugin-svelte 3 marks valid-compile recommended: false, so it
+			// is not in flat/recommended. Keep compiler errors failing lint while
+			// ignoring compiler warnings (Svelte 5.63's deprecation notices).
+			"svelte/valid-compile": ["error", { ignoreWarnings: true }],
+		},
 	},
 );
