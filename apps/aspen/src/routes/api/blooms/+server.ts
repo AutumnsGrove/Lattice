@@ -21,6 +21,7 @@ import {
 	recordAcceptance,
 	requireOwnedFiresideSession,
 } from "#lib/server/fireside/publish.js";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 interface PostRecord {
 	id?: string;
@@ -92,7 +93,7 @@ async function getNextUntitledTitle(db: D1Database, tenantId: string): Promise<s
  * Uses TenantDb for automatic tenant isolation
  */
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -106,7 +107,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 		if (locals.user) {
 			try {
 				// Check if authenticated user owns this tenant
-				await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+				await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 				isOwner = true;
 			} catch {
 				// User is authenticated but doesn't own this tenant - treat as anonymous
@@ -115,7 +116,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 		}
 
 		// Use TenantDb for automatic tenant isolation
-		const tenantDb = getTenantDb(platform.env.DB, {
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 
@@ -167,7 +168,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -175,10 +176,10 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		throwGroveError(401, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 	}
 
-	const kv = platform?.env?.CACHE_KV;
+	const kv = cloudflareEnv.CACHE_KV;
 
 	// Rate limit content creation to prevent spam
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -194,7 +195,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 
 	try {
 		// Verify the authenticated user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user, {
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user, {
 			isInternalService: locals.isInternalService,
 		});
 
@@ -206,7 +207,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		const fireside = readFiresideInput(data.fireside);
 		const firesideSession = fireside
 			? await requireOwnedFiresideSession(
-					platform.env.DB,
+					cloudflareEnv.DB,
 					tenantId,
 					locals.user.id,
 					fireside.sessionId,
@@ -216,7 +217,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		// A conversation belongs to one post. Claiming a spent one would leave two
 		// posts on one row, and deleting either would take the other's transcript.
 		if (fireside) {
-			await assertConversationUnclaimed(platform.env.DB, tenantId, fireside.sessionId);
+			await assertConversationUnclaimed(cloudflareEnv.DB, tenantId, fireside.sessionId);
 		}
 
 		// Tier-based limit enforcement (isolated — DB failures fail open)
@@ -226,15 +227,15 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		let publishedCount: { count: number } | null;
 		try {
 			[tenant, draftCount, publishedCount] = await Promise.all([
-				platform.env.DB.prepare("SELECT plan FROM tenants WHERE id = ?")
+				cloudflareEnv.DB.prepare("SELECT plan FROM tenants WHERE id = ?")
 					.bind(tenantId)
 					.first<{ plan: string }>(),
-				platform.env.DB.prepare(
+				cloudflareEnv.DB.prepare(
 					"SELECT COUNT(*) as count FROM posts WHERE tenant_id = ? AND status = 'draft'",
 				)
 					.bind(tenantId)
 					.first<{ count: number }>(),
-				platform.env.DB.prepare(
+				cloudflareEnv.DB.prepare(
 					"SELECT COUNT(*) as count FROM posts WHERE tenant_id = ? AND status = 'published'",
 				)
 					.bind(tenantId)
@@ -286,7 +287,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		// Generate defaults for missing fields on drafts
 		let title = data.title?.trim() || "";
 		if (!title) {
-			title = await getNextUntitledTitle(platform.env.DB, tenantId);
+			title = await getNextUntitledTitle(cloudflareEnv.DB, tenantId);
 		}
 		const markdownContent = data.markdown_content || "";
 
@@ -348,7 +349,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		}
 
 		// Use TenantDb for automatic tenant isolation
-		const tenantDb = getTenantDb(platform.env.DB, { tenantId });
+		const tenantDb = getTenantDb(cloudflareEnv.DB, { tenantId });
 
 		// Check if slug already exists for this tenant
 		const existing = await tenantDb.exists("posts", "slug = ?", [slug]);
@@ -426,15 +427,15 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		}
 
 		// Track activity for inactivity reclamation
-		updateLastActivity(platform.env.DB, tenantId);
+		updateLastActivity(cloudflareEnv.DB, tenantId);
 
 		// Queue the email digest for the next subscription run (#1857). Publishing
 		// does not wait for it, and it never throws — a missing email beats a failed
 		// publish. Only a post created as published counts; a draft published later
 		// goes through the update route.
-		if (isPublishing && platform.context) {
-			platform.context.waitUntil(
-				queueFeedPost(platform.env.FEED_QUEUE, {
+		if (isPublishing ) {
+			waitUntil(
+				queueFeedPost(cloudflareEnv.FEED_QUEUE, {
 					tenantId,
 					slug,
 					title,
@@ -444,8 +445,8 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 				}),
 			);
 
-			platform.context.waitUntil(
-				queueDigestPost(platform.env.DB, {
+			waitUntil(
+				queueDigestPost(cloudflareEnv.DB, {
 					targetTenantId: tenantId,
 					slug,
 					title,
@@ -459,7 +460,7 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		// this is lost the post is still true — the session is merely still `drafted`.
 		if (fireside && firesideSession) {
 			await recordAcceptance({
-				db: platform.env.DB,
+				db: cloudflareEnv.DB,
 				tenantId,
 				userId: locals.user.id,
 				sessionId: fireside.sessionId,
@@ -468,8 +469,8 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 				session: firesideSession,
 				// A create always links: the post was born carrying this conversation.
 				linked: true,
-				env: platform.env,
-				waitUntil: platform.context?.waitUntil.bind(platform.context),
+				env: cloudflareEnv,
+				waitUntil: waitUntil,
 			});
 		}
 
@@ -485,13 +486,13 @@ export const POST: RequestHandler = async ({ request, platform, locals, url }) =
 		}
 
 		// Thorn: async post-publish moderation (non-blocking)
-		if (platform?.env?.AI && data.status === "published" && platform.context) {
-			platform.context.waitUntil(
+		if (cloudflareEnv.AI && data.status === "published" ) {
+			waitUntil(
 				moderatePublishedContent({
 					content: `${title}\n\n${markdownContent}`,
-					ai: platform.env.AI,
-					db: platform.env.DB,
-					openrouterApiKey: platform.env.OPENROUTER_API_KEY,
+					ai: cloudflareEnv.AI,
+					db: cloudflareEnv.DB,
+					openrouterApiKey: cloudflareEnv.OPENROUTER_API_KEY,
 					tenantId,
 					userId: locals.user.id,
 					contentType: "blog_post",

@@ -8,9 +8,9 @@
 
 	import ReedsComment from "./ReedsComment.svelte";
 	import ReedsCommentForm from "./ReedsCommentForm.svelte";
-	import GlassConfirmDialog from "$lib/ui/components/ui/GlassConfirmDialog.svelte";
-	import { toast } from "$lib/ui/components/ui/toast";
-	import GroveTerm from "$lib/components/terminology/GroveTerm.svelte";
+	import GlassConfirmDialog from "#lib/ui/components/ui/GlassConfirmDialog.svelte";
+	import { toast } from "#lib/ui/components/ui/toast.js";
+	import GroveTerm from "#lib/components/terminology/GroveTerm.svelte";
 
 	interface Comment {
 		id: string;

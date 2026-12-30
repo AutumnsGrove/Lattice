@@ -1,5 +1,6 @@
 import { getAllPosts } from "@autumnsgrove/grove-markdown";
 import type { PageServerLoad } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const prerender = false;
 
@@ -40,7 +41,7 @@ function mapPostRow(post: PostRow): PostMeta {
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	let posts: PostMeta[] = [];
 	const tenantId = locals.tenantId;
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	if (db && tenantId) {
 		try {

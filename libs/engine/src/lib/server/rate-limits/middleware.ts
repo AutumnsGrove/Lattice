@@ -1,12 +1,12 @@
 /**
- * @deprecated Use $lib/threshold/ modules instead.
+ * @deprecated Use #lib/threshold/ modules instead.
  * This file is a compatibility shim — all real logic lives in threshold/.
  *
  * Migration guide:
  *   checkRateLimit     → createThreshold() + thresholdCheck()
  *   rateLimitHeaders   → thresholdHeaders()
  *   buildRateLimitKey  → template string `a:b`
- *   getClientIP        → import from $lib/threshold/adapters/worker.js
+ *   getClientIP        → import from #lib/threshold/adapters/worker.js
  */
 
 import { json } from "@sveltejs/kit";

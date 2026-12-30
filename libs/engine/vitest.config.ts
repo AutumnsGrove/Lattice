@@ -12,7 +12,7 @@ const __dirname = new URL(".", import.meta.url).pathname;
  * post-migrator package which has compatible vitest version.
  */
 export default defineConfig({
-	plugins: [svelte({ hot: false })],
+	plugins: [svelte()],
 	test: {
 		globals: true,
 		environment: "happy-dom",
@@ -31,6 +31,7 @@ export default defineConfig({
 		conditions: ["browser"],
 		alias: {
 			$lib: "/src/lib",
+			"cloudflare:workers": resolve(__dirname, "../infra/src/testing/cloudflare-workers.ts"),
 			"$lib/*": "/src/lib/*",
 			// SvelteKit virtual modules need stubs for vitest
 			"$app/state": resolve(__dirname, "tests/mocks/app-state.ts"),

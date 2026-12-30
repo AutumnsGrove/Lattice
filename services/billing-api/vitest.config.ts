@@ -13,6 +13,10 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@": "./src",
+			"cloudflare:workers": new URL(
+				"../../libs/infra/src/testing/cloudflare-workers.ts",
+				import.meta.url,
+			).pathname,
 		},
 	},
 });

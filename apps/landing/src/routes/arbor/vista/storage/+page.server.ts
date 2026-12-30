@@ -8,11 +8,12 @@ import {
 	getCollectionStatus,
 } from "@autumnsgrove/lattice/monitoring/observability";
 import type { CollectionStatus } from "@autumnsgrove/lattice/monitoring/observability";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ parent, platform }) => {
 	await parent();
 
-	const db = platform?.env?.OBS_DB;
+	const db = cloudflareEnv.OBS_DB;
 
 	if (!db) {
 		return {

@@ -34,21 +34,21 @@ function workspace(files) {
 }
 
 const ENGINE_EXPORTS = {
-	".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
-	"./ui": { types: "./dist/ui/index.d.ts", default: "./dist/ui/index.js" },
-	"./ui/*": { types: "./dist/ui/*.d.ts", default: "./dist/ui/*.js" },
-	"./ui/*.svelte": { types: "./dist/ui/*.svelte.d.ts", default: "./dist/ui/*.svelte" },
-	"./styles/tokens.css": { default: "./dist/styles/tokens.css" },
-	"./styles/*": { default: "./dist/styles/*" },
+	".": { types: "./dist/types/index.d.ts", default: "./dist/src/index.js" },
+	"./ui": { types: "./dist/types/ui/index.d.ts", default: "./dist/src/ui/index.js" },
+	"./ui/*": { types: "./dist/types/ui/*.d.ts", default: "./dist/src/ui/*.js" },
+	"./ui/*.svelte": { types: "./dist/types/ui/*.d.svelte.ts", default: "./dist/src/ui/*.svelte" },
+	"./styles/tokens.css": { default: "./dist/src/styles/tokens.css" },
+	"./styles/*": { default: "./dist/src/styles/*" },
 	"./platform/config": {
-		types: "./dist/platform/config/index.d.ts",
-		default: "./dist/platform/config/index.js",
+		types: "./dist/types/platform/config/index.d.ts",
+		default: "./dist/src/platform/config/index.js",
 	},
 	"./platform/config/*": {
-		types: "./dist/platform/config/*.d.ts",
-		default: "./dist/platform/config/*.js",
+		types: "./dist/types/platform/config/*.d.ts",
+		default: "./dist/src/platform/config/*.js",
 	},
-	"./server/*": { types: "./dist/server/*.d.ts", default: "./dist/server/*.js" },
+	"./server/*": { types: "./dist/types/server/*.d.ts", default: "./dist/src/server/*.js" },
 };
 
 /**
@@ -187,15 +187,15 @@ test("re-exports are followed, imports are not", () => {
 	});
 });
 
-test("a `$lib` re-export is followed, not treated as unresolvable", () => {
+test("a `#lib` re-export is followed, not treated as unresolvable", () => {
 	// The real engine does this: `server/petal/types.ts` says
-	// `export type { PetalCategory } from "$lib/types/petal"`. Dropping aliased
+	// `export type { PetalCategory } from "#lib/types/petal.js"`. Dropping aliased
 	// re-exports made those types look internal while they sat on a public subpath,
 	// so a type change there reached no consumer at all.
 	const root = engineWorkspace({
 		"libs/engine/src/lib/types/petal.ts": "export type PetalCategory = string;",
 		"libs/engine/src/lib/server/petal/index.ts":
-			'export type { PetalCategory } from "$lib/types/petal";',
+			'export type { PetalCategory } from "#lib/types/petal.js";',
 	});
 	withSurface(root, (surface) => {
 		assert.deepEqual(exposed(surface, "libs/engine/src/lib/types/petal.ts"), ["./server/*"]);
@@ -223,7 +223,7 @@ test("an exact subpath with no source here is not uncertainty", () => {
 	const root = engineWorkspace({
 		"libs/engine/package.json": {
 			name: "@autumnsgrove/lattice",
-			exports: { ...ENGINE_EXPORTS, "./gone": { default: "./dist/gone/index.js" } },
+			exports: { ...ENGINE_EXPORTS, "./gone": { default: "./dist/src/gone/index.js" } },
 		},
 	});
 	withSurface(root, (surface) => {

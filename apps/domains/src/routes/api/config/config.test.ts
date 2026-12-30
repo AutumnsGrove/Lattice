@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { POST } from "./+server";
 
 // Mock @sveltejs/kit
@@ -38,7 +39,7 @@ function makeEvent(options: { user?: any; body?: any; env?: any } = {}) {
 					? options.user
 					: { id: "a1", email: "admin@test.com", is_admin: true },
 		},
-		platform: { env: options.env ?? { DB: {} } },
+		platform: { env: resetCloudflareEnv(options.env ?? { DB: {} }) },
 	} as any;
 }
 
@@ -104,7 +105,7 @@ describe("POST /api/config", () => {
 				body: "not valid json",
 			}),
 			locals: { user: { id: "a1", email: "admin@test.com", is_admin: true } },
-			platform: { env: { DB: {} } },
+			platform: { env: resetCloudflareEnv({ DB: {} }) },
 		} as any;
 
 		try {

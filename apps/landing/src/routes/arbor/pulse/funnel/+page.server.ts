@@ -1,4 +1,5 @@
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface FunnelStep {
 	step: string;
@@ -9,7 +10,7 @@ interface FunnelStep {
 export const load: PageServerLoad = async ({ parent, platform }) => {
 	await parent();
 
-	const db = platform?.env?.OBS_DB;
+	const db = cloudflareEnv.OBS_DB;
 	if (!db) {
 		return { funnel: null, dbAvailable: false };
 	}

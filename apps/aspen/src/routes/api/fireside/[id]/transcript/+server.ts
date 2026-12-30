@@ -27,11 +27,12 @@ import { requireFireside } from "#lib/server/fireside/guard.js";
 import { setTranscriptPublic } from "#lib/server/fireside/publish.js";
 import { listMessages, loadOwnedSession } from "#lib/server/fireside/session.js";
 import { buildTranscript } from "#lib/server/fireside/transcript.js";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 export const POST: RequestHandler = async (event) => {
 	const { db, tenantId, userId } = await requireFireside(event);
 	const sessionId = event.params.id;
-	const env = event.platform?.env;
+	const env = cloudflareEnv;
 
 	const session = await loadOwnedSession(db, tenantId, userId, sessionId);
 	if (!session) {
@@ -83,7 +84,7 @@ export const POST: RequestHandler = async (event) => {
 		wasPublic: session.transcript_public === 1,
 		messages,
 		env,
-		waitUntil: event.platform?.context?.waitUntil.bind(event.platform.context),
+		waitUntil: waitUntil,
 	});
 
 	const transcript =

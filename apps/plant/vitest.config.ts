@@ -5,6 +5,7 @@ export default defineConfig({
 	resolve: {
 		alias: [
 			{ find: "$lib", replacement: resolve(__dirname, "./src/lib") },
+			{ find: "cloudflare:workers", replacement: resolve(__dirname, "../../libs/infra/src/testing/cloudflare-workers.ts") },
 			{
 				find: "@autumnsgrove/lattice/ui/icons",
 				replacement: resolve(__dirname, "./src/lib/__mocks__/icons.ts"),

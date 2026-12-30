@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { POST } from "./+server";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // Mock @sveltejs/kit
 vi.mock("@sveltejs/kit", () => ({
@@ -16,6 +17,7 @@ vi.mock("#lib/server/db.js", () => ({
 }));
 
 import * as dbModule from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Helper to create mock event
 function makeEvent(
@@ -44,7 +46,7 @@ function makeEvent(
 			set: vi.fn(),
 			delete: vi.fn(),
 		},
-		platform: { env: { ...defaultEnv, ...options.env } },
+		platform: { env: resetCloudflareEnv({ ...defaultEnv, ...options.env }) },
 	} as any;
 }
 
@@ -74,7 +76,7 @@ describe("POST /api/auth/logout", () => {
 
 		const response = await POST(event);
 
-		expect(dbModule.deleteSession).toHaveBeenCalledWith(event.platform.env.DB, "sess-123");
+		expect(dbModule.deleteSession).toHaveBeenCalledWith(cloudflareEnv.DB, "sess-123");
 		expect(response.status).toBe(200);
 	});
 
@@ -86,7 +88,7 @@ describe("POST /api/auth/logout", () => {
 
 		const response = await POST(event);
 
-		expect(event.platform.env.AUTH.fetch).toHaveBeenCalledWith(
+		expect(cloudflareEnv.AUTH.fetch).toHaveBeenCalledWith(
 			"https://login.grove.place/session/revoke",
 			{
 				method: "POST",
@@ -221,7 +223,7 @@ describe("POST /api/auth/logout", () => {
 
 		const response = await POST(event);
 
-		expect(event.platform.env.AUTH.fetch).not.toHaveBeenCalled();
+		expect(cloudflareEnv.AUTH.fetch).not.toHaveBeenCalled();
 		expect(response.status).toBe(200);
 	});
 

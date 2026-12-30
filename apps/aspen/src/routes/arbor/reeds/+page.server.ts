@@ -17,6 +17,7 @@ import {
 	type BlockedCommenterRecord,
 } from "@autumnsgrove/lattice/server/services/reeds";
 import type { PageServerLoad } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PostLookup {
 	id: string;
@@ -27,7 +28,7 @@ interface PostLookup {
 export const load: PageServerLoad = async ({ platform, locals, parent }) => {
 	await parent();
 
-	if (!locals.tenantId || !platform?.env?.DB) {
+	if (!locals.tenantId || !cloudflareEnv.DB) {
 		return {
 			pending: [],
 			replies: [],
@@ -38,7 +39,7 @@ export const load: PageServerLoad = async ({ platform, locals, parent }) => {
 		};
 	}
 
-	const tenantDb = getTenantDb(platform.env.DB, {
+	const tenantDb = getTenantDb(cloudflareEnv.DB, {
 		tenantId: locals.tenantId,
 	});
 
@@ -55,7 +56,7 @@ export const load: PageServerLoad = async ({ platform, locals, parent }) => {
 			console.error("[Reeds] Failed to load moderated comments:", err);
 			return [] as CommentRecord[];
 		}),
-		getBlockedCommenters(platform.env.DB, locals.tenantId).catch((err) => {
+		getBlockedCommenters(cloudflareEnv.DB, locals.tenantId).catch((err) => {
 			console.error("[Reeds] Failed to load blocked users:", err);
 			return [] as BlockedCommenterRecord[];
 		}),

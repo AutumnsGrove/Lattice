@@ -11,6 +11,7 @@ import { createTenant, getTenantForOnboarding, SignupBlockedError } from "#lib/s
 import { PLANT_ERRORS } from "#lib/errors.js";
 import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface CompedInvite {
 	id: string;
@@ -44,7 +45,7 @@ export const load: PageServerLoad = async ({ parent, cookies, platform }) => {
 		redirect(302, "/success");
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	const db = rawDb ? new CloudflareDatabase(rawDb) : null;
 	if (!db) {
 		throw error(503, "Database not available");
@@ -87,7 +88,7 @@ export const actions: Actions = {
 			throw error(401, "Session expired");
 		}
 
-		const rawDb = platform?.env?.DB;
+		const rawDb = cloudflareEnv.DB;
 		const db = rawDb ? new CloudflareDatabase(rawDb) : null;
 		if (!db) {
 			throw error(503, "Database not available");

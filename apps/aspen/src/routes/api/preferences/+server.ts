@@ -1,5 +1,6 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * PUT /api/preferences
@@ -11,7 +12,7 @@ export const PUT: RequestHandler = async ({ request, platform, locals }) => {
 		return json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	const authBinding = platform?.env?.AUTH;
+	const authBinding = cloudflareEnv.AUTH;
 	if (!authBinding) {
 		return json({ error: "Auth service unavailable" }, { status: 503 });
 	}

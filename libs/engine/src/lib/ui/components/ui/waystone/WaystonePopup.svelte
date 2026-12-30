@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Dialog as DialogPrimitive } from "bits-ui";
 	import { stateIcons, featureIcons } from "@autumnsgrove/prism/icons";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 	import GlassCard from "../GlassCard.svelte";
 	import Button from "../Button.svelte";
-	import { DialogOverlay } from "$lib/ui/components/primitives/dialog";
-	import { sanitizeMarkdown } from "$lib/utils/sanitize";
+	import { DialogOverlay } from "#lib/ui/components/primitives/dialog/index.js";
+	import { sanitizeMarkdown } from "#lib/utils/sanitize.js";
 	import type { WaystoneExcerpt } from "./types";
 
 	/**

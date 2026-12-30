@@ -19,9 +19,9 @@
 
 	import type { GraftControlPanelProps } from "./types.js";
 	import GraftToggleRow from "./GraftToggleRow.svelte";
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
-	import Button from "$lib/ui/components/ui/Button.svelte";
-	import Waystone from "$lib/ui/components/ui/Waystone.svelte";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+	import Button from "#lib/ui/components/ui/Button.svelte";
+	import Waystone from "#lib/ui/components/ui/Waystone.svelte";
 	import { stateIcons, natureIcons, actionIcons, phaseIcons } from "@autumnsgrove/prism/icons";
 
 	let {

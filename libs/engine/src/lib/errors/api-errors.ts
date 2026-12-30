@@ -15,6 +15,7 @@
  */
 
 import type { GroveErrorDef } from "@autumnsgrove/grove-errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const API_ERRORS = {
 	// ─────────────────────────────────────────────────────────────────────────
@@ -25,14 +26,14 @@ export const API_ERRORS = {
 		code: "GROVE-API-001",
 		category: "bug" as const,
 		userMessage: "Service temporarily unavailable. Please try again in a moment.",
-		adminMessage: "D1 database binding (platform.env.DB) is not available.",
+		adminMessage: "D1 database binding (cloudflareEnv.DB) is not available.",
 	},
 
 	R2_NOT_CONFIGURED: {
 		code: "GROVE-API-002",
 		category: "bug" as const,
 		userMessage: "Service temporarily unavailable. Please try again in a moment.",
-		adminMessage: "R2 bucket binding (platform.env.IMAGES) is not available.",
+		adminMessage: "R2 bucket binding (cloudflareEnv.IMAGES) is not available.",
 	},
 
 	DURABLE_OBJECTS_NOT_CONFIGURED: {

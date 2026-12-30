@@ -5,8 +5,8 @@
 	 * Glassmorphic track with seasonal accent color on the filled portion.
 	 * Supports mouse drag, click-to-seek, and arrow key fine-tuning.
 	 */
-	import { seasonStore } from "$lib/ui/stores/season.svelte";
-	import { themeStore } from "$lib/ui/stores/theme.svelte";
+	import { seasonStore } from "#lib/ui/stores/season.svelte.js";
+	import { themeStore } from "#lib/ui/stores/theme.svelte.js";
 
 	interface Props {
 		/** Current progress as a 0-1 fraction */

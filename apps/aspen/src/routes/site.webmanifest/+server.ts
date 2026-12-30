@@ -3,6 +3,7 @@ import type { RequestHandler } from "./$types";
 import { building } from "$app/env";
 import { getSeasonFavicons, resolveSeasonPreference } from "@autumnsgrove/lattice/ui/season-meta";
 import { DEFAULT_SEASON, type Season } from "@autumnsgrove/lattice/ui/types/season";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Dynamic PWA manifest — serves season-aware icon paths based on tenant's
@@ -15,7 +16,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 
 	// Read tenant's preferred season from site_settings (if available)
 	if (!building) {
-		const db = platform?.env?.DB;
+		const db = cloudflareEnv.DB;
 		if (db && locals.tenantId) {
 			const row = await db
 				.prepare(

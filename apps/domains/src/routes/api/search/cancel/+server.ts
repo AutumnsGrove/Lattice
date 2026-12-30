@@ -4,6 +4,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { updateSearchJobStatus } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ request, locals, platform }) => {
   // Check authentication
@@ -11,7 +12,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     throw error(401, "Unauthorized");
   }
 
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
@@ -30,7 +31,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 
   try {
     // Call the worker's cancel endpoint
-    const workerUrl = platform.env.DOMAIN_WORKER_URL;
+    const workerUrl = cloudflareEnv.DOMAIN_WORKER_URL;
     if (workerUrl) {
       try {
         await fetch(`${workerUrl}/api/cancel?job_id=${job_id}`, {
@@ -43,7 +44,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     }
 
     // Update local job status to cancelled
-    await updateSearchJobStatus(platform.env.DB, job_id, {
+    await updateSearchJobStatus(cloudflareEnv.DB, job_id, {
       status: "cancelled",
       error: "Cancelled by user",
     });

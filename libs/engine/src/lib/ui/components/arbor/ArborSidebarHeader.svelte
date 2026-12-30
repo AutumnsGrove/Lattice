@@ -8,7 +8,7 @@
 <script lang="ts">
 	import Logo from "../ui/Logo.svelte";
 	import { navIcons, stateIcons } from "@autumnsgrove/prism/icons";
-	import GroveTerm from "$lib/components/terminology/GroveTerm.svelte";
+	import GroveTerm from "#lib/components/terminology/GroveTerm.svelte";
 	import { sidebarStore } from "../../stores/sidebar.svelte";
 	import type { Snippet } from "svelte";
 

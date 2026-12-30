@@ -4,10 +4,11 @@
  * Tests for cultivation, garden tending, and growth status APIs.
  */
 
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 
 // Mock dependencies before imports
-vi.mock("$lib/errors", () => ({
+vi.mock("#lib/errors/index.js", () => ({
 	throwGroveError: vi.fn().mockImplementation((status, error, prefix, context) => {
 		throw Object.assign(new Error(error.userMessage), {
 			status,
@@ -66,19 +67,19 @@ vi.mock("$lib/errors", () => ({
 	logGroveError: vi.fn(),
 }));
 
-vi.mock("$lib/auth/session", () => ({
+vi.mock("#lib/auth/session.js", () => ({
 	getVerifiedTenantId: vi.fn(),
 }));
 
-vi.mock("$lib/platform/threshold/factory.js", () => ({
+vi.mock("#lib/platform/threshold/factory.js", () => ({
 	createThreshold: vi.fn(),
 }));
 
-vi.mock("$lib/platform/threshold/adapters/sveltekit.js", () => ({
+vi.mock("#lib/platform/threshold/adapters/sveltekit.js", () => ({
 	thresholdCheck: vi.fn(),
 }));
 
-vi.mock("$lib/platform/config/billing", () => ({
+vi.mock("#lib/platform/config/billing.js", () => ({
 	buildCheckoutUrl: vi
 		.fn()
 		.mockReturnValue("https://billing.grove.place?action=checkout&tier=seedling"),
@@ -89,18 +90,18 @@ vi.mock("$lib/platform/config/billing", () => ({
 		),
 }));
 
-vi.mock("$lib/server/billing", () => ({
+vi.mock("#lib/server/billing.js", () => ({
 	logBillingAudit: vi.fn(),
 	isCompedAccount: vi.fn(),
 }));
 
 // Import mocked modules
-import { throwGroveError, API_ERRORS } from "$lib/errors";
-import { getVerifiedTenantId } from "$lib/auth/session";
-import { createThreshold } from "$lib/platform/threshold/factory.js";
-import { thresholdCheck } from "$lib/platform/threshold/adapters/sveltekit.js";
-import { buildCheckoutUrl, buildPortalUrl } from "$lib/platform/config/billing";
-import { logBillingAudit, isCompedAccount } from "$lib/server/billing";
+import { throwGroveError, API_ERRORS } from "#lib/errors/index.js";
+import { getVerifiedTenantId } from "#lib/auth/session.js";
+import { createThreshold } from "#lib/platform/threshold/factory.js";
+import { thresholdCheck } from "#lib/platform/threshold/adapters/sveltekit.js";
+import { buildCheckoutUrl, buildPortalUrl } from "#lib/platform/config/billing.js";
+import { logBillingAudit, isCompedAccount } from "#lib/server/billing.js";
 
 // Import after mocking
 const { POST: cultivatePOST } = await import("./server/api/cultivate");
@@ -144,7 +145,7 @@ describe("UpgradesGraft API", () => {
 				origin: "https://grove.place",
 			};
 			const mockPlatform = {
-				env: { DB: {} },
+				env: resetCloudflareEnv({ DB: {} }),
 			};
 
 			await expect(
@@ -170,7 +171,7 @@ describe("UpgradesGraft API", () => {
 				origin: "https://grove.place",
 			};
 			const mockPlatform = {
-				env: { DB: {} },
+				env: resetCloudflareEnv({ DB: {} }),
 			};
 
 			await expect(
@@ -200,7 +201,7 @@ describe("UpgradesGraft API", () => {
 				origin: "https://grove.place",
 			};
 			const mockPlatform = {
-				env: { DB: {} },
+				env: resetCloudflareEnv({ DB: {} }),
 			};
 
 			vi.mocked(getVerifiedTenantId).mockResolvedValue("tenant-123");
@@ -235,10 +236,10 @@ describe("UpgradesGraft API", () => {
 				origin: "https://grove.place",
 			};
 			const mockPlatform = {
-				env: {
+				env: resetCloudflareEnv({
 					DB: createMockDB({}),
 					APP_URL: "https://grove.place",
-				},
+				}),
 			};
 
 			vi.mocked(getVerifiedTenantId).mockResolvedValue("tenant-123");
@@ -274,11 +275,11 @@ describe("UpgradesGraft API", () => {
 				origin: "https://grove.place",
 			};
 			const mockPlatform = {
-				env: {
+				env: resetCloudflareEnv({
 					// Mock DB returns plan=oak (same as target), so should redirect
 					DB: createMockDB({ plan: "oak" }),
 					APP_URL: "https://grove.place",
-				},
+				}),
 			};
 
 			vi.mocked(getVerifiedTenantId).mockResolvedValue("tenant-123");
@@ -310,7 +311,7 @@ describe("UpgradesGraft API", () => {
 				origin: "https://grove.place",
 			};
 			const mockPlatform = {
-				env: { DB: {} },
+				env: resetCloudflareEnv({ DB: {} }),
 			};
 
 			await expect(
@@ -336,10 +337,10 @@ describe("UpgradesGraft API", () => {
 				origin: "https://grove.place",
 			};
 			const mockPlatform = {
-				env: {
+				env: resetCloudflareEnv({
 					DB: createMockDB({}),
 					APP_URL: "https://grove.place",
-				},
+				}),
 			};
 
 			vi.mocked(getVerifiedTenantId).mockResolvedValue("tenant-123");
@@ -361,7 +362,7 @@ describe("UpgradesGraft API", () => {
 	describe("Growth API", () => {
 		it("should return 401 when user is not authenticated", async () => {
 			const mockLocals = { user: null, tenantId: "tenant-123" };
-			const mockPlatform = { env: { DB: {} } };
+			const mockPlatform = { env: resetCloudflareEnv({ DB: {} }) };
 
 			await expect(
 				growthGET({ locals: mockLocals, platform: mockPlatform } as any),
@@ -376,7 +377,7 @@ describe("UpgradesGraft API", () => {
 				tenantId: "tenant-123",
 			};
 			const mockPlatform = {
-				env: {
+				env: resetCloudflareEnv({
 					DB: createMockDB({
 						plan: "seedling",
 						status: "active",
@@ -386,7 +387,7 @@ describe("UpgradesGraft API", () => {
 						payment_method_last4: "4242",
 						payment_method_brand: "visa",
 					}),
-				},
+				}),
 			};
 
 			vi.mocked(getVerifiedTenantId).mockResolvedValue("tenant-123");

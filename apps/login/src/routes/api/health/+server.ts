@@ -8,11 +8,12 @@
  * GET /api/health → { status, binding, heartwood, timestamp }
  */
 
+import { env } from "cloudflare:workers";
 import type { RequestHandler } from "./$types";
 
 const DEFAULT_AUTH_URL = "https://login.grove.place";
 
-export const GET: RequestHandler = async ({ platform }) => {
+export const GET: RequestHandler = async () => {
 	const result: Record<string, unknown> = {
 		status: "ok",
 		service: "grove-login",
@@ -29,7 +30,7 @@ export const GET: RequestHandler = async ({ platform }) => {
 	};
 
 	// Check if AUTH service binding exists
-	if (!platform?.env?.AUTH) {
+	if (!env.AUTH) {
 		result.status = "degraded";
 		result.binding = {
 			exists: false,
@@ -42,13 +43,13 @@ export const GET: RequestHandler = async ({ platform }) => {
 
 	result.binding = {
 		exists: true,
-		type: typeof platform.env.AUTH,
+		type: typeof env.AUTH,
 	};
 
 	// Test the binding by calling Heartwood's health endpoint
-	const authBaseUrl = platform.env.GROVEAUTH_URL ?? DEFAULT_AUTH_URL;
+	const authBaseUrl = env.GROVEAUTH_URL ?? DEFAULT_AUTH_URL;
 	try {
-		const response = await platform.env.AUTH.fetch(`${authBaseUrl}/health`, {
+		const response = await env.AUTH.fetch(`${authBaseUrl}/health`, {
 			method: "GET",
 			headers: { Accept: "application/json" },
 		});

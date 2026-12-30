@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { storage } from "@autumnsgrove/lattice/services";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ parent, platform }) => {
   // Auth is handled by parent /arbor layout
@@ -10,7 +11,7 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
     throw error(500, "Platform not available");
   }
 
-  const { DB, CDN_URL } = platform.env;
+  const { DB, CDN_URL } = cloudflareEnv;
 
   const [filesData, folders] = await Promise.all([
     storage.listAllFiles(DB, { limit: 50, offset: 0 }),

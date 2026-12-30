@@ -3,7 +3,7 @@
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { ThemeGlass } from "@autumnsgrove/prism";
 	import { BLUR_CSS } from "@autumnsgrove/prism";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 	import { GossamerClouds } from "@autumnsgrove/gossamer/svelte";
 	import { phaseIcons } from "@autumnsgrove/prism/icons";
 	import Waystone from "./Waystone.svelte";

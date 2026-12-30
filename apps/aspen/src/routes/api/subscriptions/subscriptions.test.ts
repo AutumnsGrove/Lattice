@@ -7,6 +7,7 @@
  * User-scoped: endpoints use locals.user.id directly.
  */
 
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { POST, DELETE, GET } from "./[tenantId]/+server";
 
@@ -70,7 +71,7 @@ function createPOSTEvent(
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(body),
 		}),
-		platform: { env: { DB: db } },
+		platform: { env: resetCloudflareEnv({ DB: db }) },
 		// Production shape: the grove being served *is* the target. The old tests
 		// passed a made-up "user-own-tenant" here, which is a value
 		// `hooks.server.ts` never produces — that is why #1859 passed CI.
@@ -85,7 +86,7 @@ function createDELETEEvent(
 ) {
 	return {
 		params: { tenantId },
-		platform: { env: { DB: db } },
+		platform: { env: resetCloudflareEnv({ DB: db }) },
 		locals: { user },
 	} as unknown as Parameters<typeof DELETE>[0];
 }
@@ -93,7 +94,7 @@ function createDELETEEvent(
 function createGETEvent(tenantId: string, db: ReturnType<typeof createMockDB>, user = TEST_USER) {
 	return {
 		params: { tenantId },
-		platform: { env: { DB: db } },
+		platform: { env: resetCloudflareEnv({ DB: db }) },
 		locals: { user },
 	} as unknown as Parameters<typeof GET>[0];
 }

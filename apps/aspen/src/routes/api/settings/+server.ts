@@ -1,5 +1,6 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const prerender = false;
 
@@ -17,7 +18,7 @@ interface SiteSettings {
  * Public endpoint to retrieve site settings
  */
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	if (!db) {
 		// Return defaults if database not available

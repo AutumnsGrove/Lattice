@@ -25,9 +25,10 @@ import {
 	changeUsername,
 } from "@autumnsgrove/lattice/server/services/username";
 import { loadProfileData, migrateTenantDODrafts } from "./profile-service";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
-	const env = platform?.env;
+	const env = cloudflareEnv;
 
 	if (!env?.DB || !locals.tenantId) {
 		return loadProfileData(
@@ -48,7 +49,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 
 export const actions: Actions = {
 	changeUsername: async ({ request, locals, platform }) => {
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -149,7 +150,7 @@ export const actions: Actions = {
 	},
 
 	changeDisplayName: async ({ request, locals, platform }) => {
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -209,7 +210,7 @@ export const actions: Actions = {
 	},
 
 	toggleGraft: async ({ request, locals, platform }) => {
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -266,7 +267,7 @@ export const actions: Actions = {
 	},
 
 	resetGrafts: async ({ locals, platform }) => {
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -316,7 +317,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -358,7 +359,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -399,7 +400,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -444,7 +445,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
@@ -485,7 +486,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const env = platform?.env;
+		const env = cloudflareEnv;
 		if (!env?.DB || !env?.CACHE_KV) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,

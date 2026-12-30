@@ -1,5 +1,5 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  "extends": "$app/tsconfig",
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -10,9 +10,17 @@
     "sourceMap": true,
     "strict": true,
     "moduleResolution": "bundler",
-    "types": ["@cloudflare/workers-types"],
+    "types": [
+      "$app/types",
+      "@cloudflare/workers-types"
+    ],
     "jsx": "react-jsx"
   },
+  "include": [
+    "src",
+    "tests",
+    "*"
+  ],
   "exclude": [
     "**/*.test.ts",
     "**/__mocks__/**",

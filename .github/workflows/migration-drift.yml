@@ -2,7 +2,7 @@
 name: Migration Drift
 
 # `d1_migrations` is a claim, not a record — a row saying a migration applied
-# does not mean its SQL ever ran, and `wrangler d1 migrations apply` believes
+# does not mean its SQL ever ran, and `cf d1 migrations apply` believes
 # the claim and skips the file forever. That is how `tenants` went nine months
 # without a `last_activity_at` column two migrations are on record as having
 # created (#1692).
@@ -37,14 +37,13 @@ jobs:
         with:
           node-version: "26.15.1"
 
-      # `wrangler` is a root devDependency, so installing the workspace is
-      # enough — and it pins the version the migrations were written against.
-      # node_modules/.bin goes on PATH because the drift script shells out to
-      # `wrangler` rather than importing it.
+      # `cf` is a root devDependency, so installing the workspace is enough —
+      # and it pins the CLI version the drift script shells out to.
+      # node_modules/.bin goes on PATH because the script calls it directly.
       - name: Install workspace
         run: pnpm install --frozen-lockfile
 
-      - name: Put wrangler on PATH
+      - name: Put cf on PATH
         run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
       # sqlite3 replays the migration files into a scratch database.

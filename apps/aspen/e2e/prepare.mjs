@@ -6,11 +6,11 @@
  * the same files `dev-stack.sh seed blog` applies — written into a dedicated
  * state directory that only the e2e run uses.
  *
- * Idempotent: migrations are tracked by wrangler, and the seed SQL deletes and
- * re-inserts its own rows.
+ * Idempotent: migrations are tracked in the D1 ledger, and the seed SQL deletes
+ * and re-inserts its own rows.
  */
 import { execFileSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,9 +19,9 @@ const aspen = path.resolve(here, "..");
 const repo = path.resolve(aspen, "../..");
 const state = path.join(aspen, ".e2e-state");
 
-const SEPARATE_MIGRATIONS = [
-	{ dir: path.join(repo, "libs/engine/migrations/curios"), db: "grove-curios-db" },
-];
+// D1 databases are addressed by id under the cf CLI (see cloudflare.config.ts).
+const ENGINE_DB_ID = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68";
+const CURIOS_DB_ID = "b03756ad-30d7-427a-9a1b-ec2f6478fcbd";
 
 const SEEDS = [
 	"seed-midnight-bloom.sql",
@@ -33,84 +33,60 @@ const SEEDS = [
 	"seed-empty-grove.sql",
 ];
 
-function wrangler(args) {
-	execFileSync("npx", ["wrangler", ...args], {
+function run(cmd, args, opts = {}) {
+	execFileSync(cmd, args, {
 		cwd: repo,
 		stdio: "inherit",
 		env: { ...process.env, CI: "true" },
+		...opts,
 	});
 }
 
-// CI has no Cloudflare credentials, and an AI binding always resolves remotely —
-// wrangler refuses to start without a token. The journey never touches AI, so it
-// runs against a copy of the config with that one binding removed. Generated
-// rather than hand-kept, so the two cannot drift.
-const wranglerToml = await readFile(path.join(aspen, "wrangler.toml"), "utf-8");
-const withoutAi = wranglerToml.replace(/^\[ai\]\n(?:[^\[].*\n)*/m, "");
-if (withoutAi === wranglerToml) {
-	throw new Error("expected to strip an [ai] block from wrangler.toml; none found");
+function cf(args) {
+	run("pnpm", ["exec", "cf", ...args]);
 }
-await writeFile(path.join(aspen, "wrangler.e2e.toml"), withoutAi);
 
 // The Durable Objects worker needs its local config (a throwaway migration that
 // enables SQLite storage). dev-stack generates the same file; on a cold runner
 // nothing has, so the shared script is called here too.
 console.log("[e2e] writing local durable-objects config");
-execFileSync("bash", [path.join(repo, "scripts/repo/write-local-do-config.sh")], {
-	cwd: repo,
-	stdio: "inherit",
-});
+run("bash", [path.join(repo, "scripts/repo/write-local-do-config.sh")]);
 
-// The worker wrangler dev serves is the build output, not the source.
+// adapter-cloudflare builds the worker into .cloudflare/output; vite preview
+// then serves that output in workerd.
 console.log("[e2e] building aspen");
-execFileSync("pnpm", ["run", "build"], {
-	cwd: aspen,
-	stdio: "inherit",
-	env: { ...process.env, CI: "true" },
-});
+run("pnpm", ["run", "build"], { cwd: aspen });
 
 console.log("[e2e] applying migrations");
-wrangler([
+cf([
 	"d1",
 	"migrations",
 	"apply",
-	"grove-engine-db",
+	ENGINE_DB_ID,
+	"--dir",
+	"libs/engine/migrations",
 	"--local",
-	"-c",
-	"apps/aspen/wrangler.toml",
+	"--persist-to",
+	state,
+]);
+cf([
+	"d1",
+	"migrations",
+	"apply",
+	CURIOS_DB_ID,
+	"--dir",
+	"libs/engine/migrations/curios",
+	"--local",
 	"--persist-to",
 	state,
 ]);
 
-for (const extra of SEPARATE_MIGRATIONS) {
-	wrangler([
-		"d1",
-		"migrations",
-		"apply",
-		extra.db,
-		"--local",
-		"-c",
-		"apps/aspen/wrangler.toml",
-		"--persist-to",
-		state,
-	]);
-}
-
 console.log("[e2e] seeding");
 for (const file of SEEDS) {
-	wrangler([
-		"d1",
-		"execute",
-		"grove-engine-db",
-		"--local",
-		"-c",
-		"apps/aspen/wrangler.toml",
-		"--persist-to",
-		state,
-		"--file",
-		path.join("scripts/db", file),
-		"-y",
-	]);
+	const sql = readFileSync(path.join(repo, "scripts/db", file), "utf8");
+	// `--sql=` form: a bare `--sql` followed by SQL starting with a comment is
+	// mis-parsed by the cf CLI as an unknown flag.
+	cf(["d1", "raw", ENGINE_DB_ID, "--local", "--persist-to", state, `--sql=${sql}`]);
 }
 
 console.log("[e2e] state ready");

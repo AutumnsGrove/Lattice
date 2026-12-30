@@ -13,7 +13,7 @@ import {
 	FAILOVER_CONFIG,
 	CLASSIFICATION_PROMPT,
 	SANITY_CHECK_PROMPT,
-} from "$lib/platform/config/petal.js";
+} from "#lib/platform/config/petal.js";
 import { logGroveError } from "@autumnsgrove/grove-errors";
 import {
 	PetalError,

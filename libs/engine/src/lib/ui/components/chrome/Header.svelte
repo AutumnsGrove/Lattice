@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import Logo from "$lib/ui/components/ui/Logo.svelte";
-	import ThemeToggle from "$lib/ui/components/chrome/ThemeToggle.svelte";
+	import Logo from "#lib/ui/components/ui/Logo.svelte";
+	import ThemeToggle from "#lib/ui/components/chrome/ThemeToggle.svelte";
 	import MobileMenu from "./MobileMenu.svelte";
-	import { seasonStore } from "$lib/ui/stores/season.svelte";
+	import { seasonStore } from "#lib/ui/stores/season.svelte.js";
 	import { navIcons, stateIcons, chromeIcons } from "@autumnsgrove/prism/icons";
-	import type { NavItem, MaxWidth, FooterLink, HeaderUser } from "$lib/ui/components/chrome/types";
-	import type { Season } from "$lib/ui/types/season";
-	import { isActivePath } from "$lib/ui/components/chrome/types";
-	import { DEFAULT_NAV_ITEMS } from "$lib/ui/components/chrome/defaults";
-	import AccountStatus from "$lib/ui/components/chrome/AccountStatus.svelte";
-	import BetaBadge from "$lib/ui/components/ui/BetaBadge.svelte";
-	import DemoBadge from "$lib/ui/components/ui/DemoBadge.svelte";
-	import { sidebarStore } from "$lib/ui/stores/sidebar.svelte";
-	import { groveModeStore } from "$lib/ui/stores/grove-mode.svelte";
-	import { resolveNavLabel } from "$lib/ui/components/chrome/types";
-	import defaultManifestData from "$lib/data/grove-term-manifest.json";
+	import type { NavItem, MaxWidth, FooterLink, HeaderUser } from "#lib/ui/components/chrome/types.js";
+	import type { Season } from "#lib/ui/types/season.js";
+	import { isActivePath } from "#lib/ui/components/chrome/types.js";
+	import { DEFAULT_NAV_ITEMS } from "#lib/ui/components/chrome/defaults.js";
+	import AccountStatus from "#lib/ui/components/chrome/AccountStatus.svelte";
+	import BetaBadge from "#lib/ui/components/ui/BetaBadge.svelte";
+	import DemoBadge from "#lib/ui/components/ui/DemoBadge.svelte";
+	import { sidebarStore } from "#lib/ui/stores/sidebar.svelte.js";
+	import { groveModeStore } from "#lib/ui/stores/grove-mode.svelte.js";
+	import { resolveNavLabel } from "#lib/ui/components/chrome/types.js";
+	import defaultManifestData from "#lib/data/grove-term-manifest.json";
 
 	// Determine current page for highlighting
 	let currentPath = $derived(page.url.pathname);

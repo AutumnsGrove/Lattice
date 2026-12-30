@@ -44,7 +44,7 @@
 	 */
 
 	import type { GlassVariant } from './types';
-	import type { Season } from '$lib/ui/types/season';
+	import type { Season } from '#lib/ui/types/season.js';
 
 	// ─────────────────────────────────────────────────────────────────────────────
 	// TYPES

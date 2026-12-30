@@ -9,12 +9,12 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import LanternFollowing from "./LanternFollowing.svelte";
-import { feedStore } from "$lib/ui/stores/feed.svelte";
-import { friendsStore } from "$lib/ui/stores/friends.svelte";
-import { subscriptionsStore } from "$lib/ui/stores/subscriptions.svelte";
-import { api } from "$lib/utils/api";
+import { feedStore } from "#lib/ui/stores/feed.svelte.js";
+import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+import { subscriptionsStore } from "#lib/ui/stores/subscriptions.svelte.js";
+import { api } from "#lib/utils/api.js";
 
-vi.mock("$lib/utils/api", () => ({
+vi.mock("#lib/utils/api.js", () => ({
 	api: {
 		get: vi.fn(),
 		post: vi.fn(),

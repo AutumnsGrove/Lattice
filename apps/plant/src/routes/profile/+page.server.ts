@@ -6,6 +6,7 @@ import { parseFormData } from "@autumnsgrove/lattice/server";
 import { safeParseJson } from "@autumnsgrove/lattice/utils";
 import { emitPulseEvent } from "@autumnsgrove/lattice/pulse";
 import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // ─── Zod schema for profile form validation (Rootwork Phase 3) ──────
 const ProfileSchema = z.object({
@@ -89,7 +90,7 @@ export const actions: Actions = {
 			redirect(302, "/");
 		}
 
-		const db = platform?.env?.DB;
+		const db = cloudflareEnv.DB;
 		if (!db) {
 			logPlantError(PLANT_ERRORS.DB_UNAVAILABLE, { path: "/profile" });
 			return fail(500, { error: "Service temporarily unavailable" });

@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { PETAL_PROVIDERS, PETAL_PROVIDER_CASCADE } from "$lib/platform/config/petal.js";
+import { PETAL_PROVIDERS, PETAL_PROVIDER_CASCADE } from "#lib/platform/config/petal.js";
 import { PETAL_ERRORS } from "./errors.js";
 import { PetalError, type PetalEnv } from "./types.js";
 import { scanImage } from "./index.js";

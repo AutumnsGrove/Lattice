@@ -21,6 +21,7 @@ import {
 	logGroveError,
 	throwGroveError,
 } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export interface FiresideContext {
 	db: D1Database;
@@ -40,7 +41,7 @@ export async function requireFireside({ locals, url, platform }: Event): Promise
 		throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "Fireside");
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "Fireside");
 	}

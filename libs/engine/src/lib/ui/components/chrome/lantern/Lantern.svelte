@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { lanternStore } from "$lib/ui/stores/lantern.svelte";
+	import { lanternStore } from "#lib/ui/stores/lantern.svelte.js";
 	import LanternFAB from "./LanternFAB.svelte";
 	import LanternPanel from "./LanternPanel.svelte";
 	import type { LanternLayoutData } from "./types";

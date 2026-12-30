@@ -13,6 +13,7 @@ import { createTenant, getTenantForOnboarding, SignupBlockedError } from "#lib/s
 import { PLANT_ERRORS, logPlantError } from "#lib/errors.js";
 import { isHumanVerified, turnstileEnv } from "#lib/server/human-check.js";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface CompedInvite {
 	id: string;
@@ -40,7 +41,7 @@ export const POST: RequestHandler = async ({ cookies, platform, url }) => {
 		);
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	const db = rawDb ? new CloudflareDatabase(rawDb) : null;
 	if (!db) {
 		logPlantError(PLANT_ERRORS.DB_UNAVAILABLE, { path: "/api/claim-comped" });

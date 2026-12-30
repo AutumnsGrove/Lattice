@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Input as ShadcnInput } from "$lib/ui/components/primitives/input";
+	import { Input as ShadcnInput } from "#lib/ui/components/primitives/input/index.js";
 	import type { HTMLInputAttributes } from "svelte/elements";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 
 	/**
 	 * Input component wrapper with label, error handling, and validation

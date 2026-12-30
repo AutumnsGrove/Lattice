@@ -7,6 +7,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { updateSearchJobStatus } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ResumeBody {
   followup_responses: Record<string, string | string[]>;
@@ -28,7 +29,7 @@ export const POST: RequestHandler = async ({
     throw error(401, "Unauthorized");
   }
 
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
@@ -48,7 +49,7 @@ export const POST: RequestHandler = async ({
     throw error(400, "followup_responses is required");
   }
 
-  const workerUrl = platform.env.DOMAIN_WORKER_URL;
+  const workerUrl = cloudflareEnv.DOMAIN_WORKER_URL;
   if (!workerUrl) {
     throw error(500, "DOMAIN_WORKER_URL not configured");
   }
@@ -84,7 +85,7 @@ export const POST: RequestHandler = async ({
     );
 
     // Update local job status to running
-    await updateSearchJobStatus(platform.env.DB, jobId, {
+    await updateSearchJobStatus(cloudflareEnv.DB, jobId, {
       status: "running",
     });
 

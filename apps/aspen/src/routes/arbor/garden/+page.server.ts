@@ -1,5 +1,6 @@
 import { getTenantDb } from "@autumnsgrove/lattice/server/services/database";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PostRecord {
 	slug: string;
@@ -55,14 +56,14 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 	}
 
 	// Require database
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		console.error("[Admin Blog] D1 database not available");
 		return { posts: [] as BlogPost[], isExampleSite };
 	}
 
 	try {
 		// Use TenantDb for automatic tenant scoping
-		const tenantDb = getTenantDb(platform.env.DB, {
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 
@@ -74,7 +75,7 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 				[],
 				{ orderBy: "published_at DESC, created_at DESC", limit: 500 },
 			),
-			platform.env.DB.prepare(
+			cloudflareEnv.DB.prepare(
 				"SELECT slug, label, icon, color, tenant_id FROM blaze_definitions WHERE tenant_id = ? OR tenant_id IS NULL",
 			)
 				.bind(locals.tenantId)

@@ -18,6 +18,7 @@ import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, throwGroveError, buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { validateUUID } from "@autumnsgrove/lattice/utils/validation";
 import { readWorkerJson } from "#lib/server/export-worker.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const ACTIVE_PHASES = ["pending", "querying", "assembling", "uploading", "notifying"];
 
@@ -26,7 +27,7 @@ export const POST: RequestHandler = async ({ params, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -36,9 +37,9 @@ export const POST: RequestHandler = async ({ params, platform, locals }) => {
 		});
 	}
 
-	const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+	const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
-	const record = await platform.env.DB.prepare(
+	const record = await cloudflareEnv.DB.prepare(
 		`SELECT status FROM storage_exports WHERE id = ? AND tenant_id = ?`,
 	)
 		.bind(params.id, tenantId)
@@ -55,13 +56,13 @@ export const POST: RequestHandler = async ({ params, platform, locals }) => {
 		);
 	}
 
-	if (!platform.env.EXPORT) {
+	if (!cloudflareEnv.EXPORT) {
 		throwGroveError(500, API_ERRORS.OPERATION_FAILED, "API", {
 			detail: "Export service not available",
 		});
 	}
 
-	const response = await platform.env.EXPORT.fetch(`https://export/exports/${params.id}/cancel`, {
+	const response = await cloudflareEnv.EXPORT.fetch(`https://export/exports/${params.id}/cancel`, {
 		method: "POST",
 	});
 

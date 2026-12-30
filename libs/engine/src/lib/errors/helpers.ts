@@ -27,8 +27,7 @@ export function throwGroveError(
 ): never {
 	logGroveError(prefix, groveError, context);
 
-	throw error(status, {
-		message: groveError.userMessage,
+	throw error(status, groveError.userMessage, {
 		code: groveError.code,
 	});
 }

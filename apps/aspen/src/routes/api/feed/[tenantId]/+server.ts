@@ -11,6 +11,7 @@ import type { RequestHandler } from "./$types";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { unsubscribe } from "@autumnsgrove/lattice/server/services/subscriptions";
 import { askFeed, feedFor } from "#lib/server/feed.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
@@ -18,7 +19,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	const tenantId = params.tenantId;
 	if (!tenantId) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 
 	try {
@@ -27,7 +28,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 
 		// Then the feed. A DO that cannot be reached must not undo the unsubscribe —
 		// the mail stopping is the promise that matters.
-		const feed = feedFor(platform?.env, locals.user.id);
+		const feed = feedFor(cloudflareEnv, locals.user.id);
 		if (feed) {
 			try {
 				await askFeed(feed, `/tenant/${encodeURIComponent(tenantId)}`, { method: "DELETE" });

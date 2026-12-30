@@ -1,4 +1,4 @@
-import type { Handle } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { sequence } from "@sveltejs/kit/hooks";
 import { isGreenhouseMode, GREENHOUSE_AUTH } from "#lib/greenhouse.js";
 import {
@@ -13,6 +13,7 @@ import {
 	createPulseFlushHook,
 	createPulseErrorHook,
 } from "@autumnsgrove/lattice/pulse";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 /**
  * Server hooks for the Billing app
@@ -108,13 +109,13 @@ const billingHandle: Handle = async ({ event, resolve }) => {
 	}
 
 	// Validate session for non-API, non-webhook routes
-	if (!isApi && platform?.env?.AUTH) {
+	if (!isApi && cloudflareEnv.AUTH) {
 		const cookieHeader = request.headers.get("Cookie");
 		const session = await validateSession(
-			platform.env.AUTH,
+			cloudflareEnv.AUTH,
 			request,
 			cookieHeader,
-			platform?.context?.waitUntil?.bind(platform.context),
+			waitUntil,
 		);
 		if (session) {
 			event.locals.tenantId = session.tenantId;

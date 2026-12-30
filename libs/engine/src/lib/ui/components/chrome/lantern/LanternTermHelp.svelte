@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { stateIcons } from "@autumnsgrove/prism/icons";
-	import GroveTermPopup from "$lib/components/terminology/GroveTermPopup.svelte";
-	import type { GroveTermManifest } from "$lib/components/terminology/types";
-	import manifestData from "$lib/data/grove-term-manifest.json";
-	import { getTermEntry } from "$lib/ui/utils/grove-term-resolve";
+	import GroveTermPopup from "#lib/components/terminology/GroveTermPopup.svelte";
+	import type { GroveTermManifest } from "#lib/components/terminology/types.js";
+	import manifestData from "#lib/data/grove-term-manifest.json";
+	import { getTermEntry } from "#lib/ui/utils/grove-term-resolve.js";
 
 	/**
 	 * LanternTermHelp — a small "?" beside a Grove term in the Lantern panel.

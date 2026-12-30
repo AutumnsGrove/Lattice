@@ -15,6 +15,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { normalizeDomain, checkDomain } from "@autumnsgrove/lattice/server/rdap";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Rate limit: 15 checks per minute per IP */
 const RATE_LIMIT = {
@@ -85,7 +86,7 @@ export const GET: RequestHandler = async ({ url, locals, platform, getClientAddr
 
 	// Rate limit
 	const clientIp = getClientAddress();
-	const kv = platform?.env?.CACHE_KV;
+	const kv = cloudflareEnv.CACHE_KV;
 	const rateLimit = await checkRateLimit(kv, clientIp);
 
 	const headers: Record<string, string> = {

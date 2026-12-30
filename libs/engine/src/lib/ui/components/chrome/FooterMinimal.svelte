@@ -4,9 +4,9 @@
 	 *
 	 * Minimal footer with links to main Grove site and support.
 	 */
-	import { cn } from '$lib/utils/cn';
+	import { cn } from '#lib/utils/cn.js';
 	import { featureIcons, navIcons } from '@autumnsgrove/prism/icons';
-	import { defaultSuite, resolveIcon } from '$lib/ui/components/ui/groveicon';
+	import { defaultSuite, resolveIcon } from '#lib/ui/components/ui/groveicon/index.js';
 	import type { FooterLink, MaxWidth } from './types';
 
 	const groveIcon = resolveIcon(defaultSuite.grove.icon);

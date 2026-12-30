@@ -41,8 +41,8 @@
 		"@lucide/svelte": "^1.33.0"
 	},
 	"devDependencies": {
-		"svelte": "^5.50.1",
-		"typescript": "^5.9.3",
+		"svelte": "^5.63.0",
+		"typescript": "~6.0.3",
 		"vitest": "^4.1.0"
 	},
 	"keywords": [

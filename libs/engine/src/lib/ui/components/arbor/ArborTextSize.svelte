@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FONT_SCALE } from "$lib/platform/config/presets";
+	import { FONT_SCALE } from "#lib/platform/config/presets.js";
 
 	/**
 	 * ArborTextSize — pick the grove's text size.

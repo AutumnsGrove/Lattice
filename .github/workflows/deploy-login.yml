@@ -19,10 +19,10 @@ permissions:
 
 jobs:
   deploy:
-    uses: ./.github/workflows/_deploy-pages.yml
+    uses: ./.github/workflows/_deploy-worker.yml
     with:
-      app-dir: apps/login
-      project-name: grove-login
+      worker-dir: apps/login
       needs-engine: true
+      run-build: true
       run-tests: true
     secrets: inherit

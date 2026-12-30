@@ -8,11 +8,11 @@
  * @example
  * ```typescript
  * // In admin/+layout.server.ts
- * import { getEnabledFlags } from '$lib/platform/feature-flags';
+ * import { getEnabledFlags } from '#lib/platform/feature-flags/index.js';
  *
  * const flags = await getEnabledFlags(
  *   { tenantId: locals.tenantId, inGreenhouse },
- *   { DB: platform.env.DB, FLAGS_KV: platform.env.FLAGS_KV }
+ *   { DB: cloudflareEnv.DB, FLAGS_KV: cloudflareEnv.FLAGS_KV }
  * );
  *
  * return { ...parentData, flags };
@@ -26,6 +26,7 @@
 
 import { evaluateFlags } from "./evaluate.js";
 import type { EvaluationContext, FeatureFlagsEnv } from "./types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // TYPES
@@ -93,7 +94,7 @@ async function getAllFlagIds(db: D1Database): Promise<string[]> {
  * ```typescript
  * const flags = await getEnabledFlags(
  *   { tenantId: 'abc123', inGreenhouse: true },
- *   { DB: platform.env.DB, FLAGS_KV: platform.env.FLAGS_KV }
+ *   { DB: cloudflareEnv.DB, FLAGS_KV: cloudflareEnv.FLAGS_KV }
  * );
  *
  * // flags = { fireside_mode: true, scribe_mode: false, ... }

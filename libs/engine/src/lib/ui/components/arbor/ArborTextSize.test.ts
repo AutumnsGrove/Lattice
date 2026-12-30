@@ -9,7 +9,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/svelte";
 import ArborTextSize from "./ArborTextSize.svelte";
-import { FONT_SCALE } from "$lib/platform/config/presets";
+import { FONT_SCALE } from "#lib/platform/config/presets.js";
 
 afterEach(cleanup);
 

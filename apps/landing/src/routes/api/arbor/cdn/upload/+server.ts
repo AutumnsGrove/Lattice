@@ -7,6 +7,7 @@ import { storage, StorageError } from "@autumnsgrove/lattice/services";
 import { parseFormData } from "@autumnsgrove/lattice/server";
 import { getUserByEmail } from "#lib/server/db.js";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const UploadMetadataSchema = z.object({
   folder: z.string().optional().default("/"),
@@ -24,7 +25,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     throw error(500, "Platform not available");
   }
 
-  const { DB, CDN_BUCKET, CDN_URL } = platform.env;
+  const { DB, CDN_BUCKET, CDN_URL } = cloudflareEnv;
 
   // Get the user from database to get their ID
   const user = await getUserByEmail(DB, locals.user.email);

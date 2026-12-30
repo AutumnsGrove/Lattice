@@ -5,11 +5,12 @@
 import type { PageServerLoad } from "./$types";
 import { aggregateWarden } from "@autumnsgrove/lattice/monitoring/observability";
 import type { WardenAggregateResult } from "@autumnsgrove/lattice/monitoring/observability";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ parent, platform }) => {
 	await parent();
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	if (!db) {
 		return { warden: null as WardenAggregateResult | null, dbAvailable: false };

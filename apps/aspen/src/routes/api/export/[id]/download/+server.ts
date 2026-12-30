@@ -17,6 +17,7 @@ import type { RequestHandler } from "./$types";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, throwGroveError, buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { validateUUID, sanitizeFilename } from "@autumnsgrove/lattice/utils/validation";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface StorageExport {
 	id: string;
@@ -33,7 +34,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -46,10 +47,10 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 		}
 
 		// Get verified tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		// Query export record with tenant_id for additional validation
-		const record = await platform.env.DB.prepare(
+		const record = await cloudflareEnv.DB.prepare(
 			`SELECT id, status, r2_key, file_size_bytes, created_at, expires_at, tenant_id
        FROM storage_exports
        WHERE id = ? AND tenant_id = ?`,
@@ -100,7 +101,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 		}
 
 		// Get file from R2
-		const object = await platform.env.EXPORTS_BUCKET?.get(record.r2_key);
+		const object = await cloudflareEnv.EXPORTS_BUCKET?.get(record.r2_key);
 		if (!object) {
 			throwGroveError(404, API_ERRORS.EXPORT_NOT_FOUND, "API", {
 				detail: "Export file not found in storage",

@@ -22,6 +22,7 @@ import { isBetaDeployment } from "#lib/server/beta.js";
 import { postCacheKey, readPostCacheGeneration } from "#lib/server/post-cache.js";
 import { listMessages } from "#lib/server/fireside/session.js";
 import { buildTranscript, type TranscriptEntry } from "#lib/server/fireside/transcript.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Disable prerendering - D1 posts are fetched dynamically at runtime
 export const prerender = false;
@@ -125,14 +126,14 @@ export const load: PageServerLoad = async ({ params, locals, platform, setHeader
 	// the session belongs to a person, so it must not ride in the payload every
 	// visitor shares. Beta only, because the route that flips it is 404 elsewhere.
 	const transcriptSwitch =
-		isOwner && tenantId && platform?.env?.DB && isBetaDeployment(locals, url)
-			? await readTranscriptSwitch(platform.env.DB, tenantId, slug)
+		isOwner && tenantId && cloudflareEnv.DB && isBetaDeployment(locals, url)
+			? await readTranscriptSwitch(cloudflareEnv.DB, tenantId, slug)
 			: null;
 
 	try {
 		// Try to get from KV cache first, or compute from D1/filesystem
-		const kv = platform?.env?.CACHE_KV;
-		const db = platform?.env?.DB;
+		const kv = cloudflareEnv.CACHE_KV;
+		const db = cloudflareEnv.DB;
 
 		// The key carries the tenant (isolation) and its current generation, so a
 		// purge in flight cannot be re-cached underneath it — see
@@ -257,8 +258,8 @@ export const load: PageServerLoad = async ({ params, locals, platform, setHeader
 				: deepCause;
 		console.error(`[garden/${slug}] POST_LOAD_FAILED — ${errName}: ${errMessage}`, {
 			tenantId,
-			hasKV: !!platform?.env?.CACHE_KV,
-			hasDB: !!platform?.env?.DB,
+			hasKV: !!cloudflareEnv.CACHE_KV,
+			hasDB: !!cloudflareEnv.DB,
 			cause: causeInfo,
 			deepCause: deepCauseInfo,
 			stack: err instanceof Error ? err.stack : undefined,

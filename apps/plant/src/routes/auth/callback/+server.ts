@@ -17,6 +17,7 @@ import {
 	upsertOnboarding,
 } from "./auth-callback-service";
 import { CloudflareDatabase } from "@autumnsgrove/infra/cloudflare";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 function errorRedirect(
 	error: (typeof PLANT_ERRORS)[keyof typeof PLANT_ERRORS],
@@ -28,9 +29,9 @@ function errorRedirect(
 }
 
 export const GET: RequestHandler = async ({ url, cookies, platform }) => {
-	const env = platform?.env as Record<string, string> | undefined;
+	const env = cloudflareEnv as Record<string, string> | undefined;
 	const authBaseUrl = env?.GROVEAUTH_URL || AUTH_HUB_URL;
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	const db = rawDb ? new CloudflareDatabase(rawDb) : null;
 	const path = url.pathname;
 
@@ -51,7 +52,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 
 	// Pre-flight checks
 	if (!db) errorRedirect(PLANT_ERRORS.DB_UNAVAILABLE, { path });
-	if (!platform?.env?.AUTH) errorRedirect(PLANT_ERRORS.AUTH_BINDING_MISSING, { path });
+	if (!cloudflareEnv.AUTH) errorRedirect(PLANT_ERRORS.AUTH_BINDING_MISSING, { path });
 
 	// Step 1: Verify session cookie
 	getSessionToken(cookies, path);
@@ -61,7 +62,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 	const cookieHeader = allCookies.map((c) => `${c.name}=${c.value}`).join("; ");
 
 	const { user, session } = await fetchSessionData(
-		platform.env.AUTH,
+		cloudflareEnv.AUTH,
 		authBaseUrl,
 		cookieHeader,
 		path,
@@ -88,7 +89,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 
 	// If they have a tenant, redirect to arbor
 	if (tenantSubdomain) {
-		redirect(302, `https://${tenantSubdomain}.grove.place/arbor`);
+		redirect(302, `https://${tenantSubdomain}.grove.place/arbor`, { external: true });
 	}
 
 	// Step 5: Set cookies

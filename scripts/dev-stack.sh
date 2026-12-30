@@ -3,7 +3,7 @@
 # Grove Dev Stack — Local Development Environment
 #
 # Runs the real Grove stack locally: real workers, real DOs, real D1/KV/R2.
-# No mocks. Single miniflare instance via wrangler multi-config.
+# No mocks. Real workerd via wrangler dev (services) and the Cloudflare Vite plugin (apps).
 #
 # Usage:
 #   ./scripts/dev-stack.sh                Full stack (workers + aspen)
@@ -40,6 +40,11 @@ RESET='\033[0m'
 WRANGLER_PID=""
 ASPEN_PID=""
 PIDS=()
+# adapter-cloudflare 10 apps address D1 by id and share this state dir via
+# `cf d1 --persist-to` (cf appends /v3, matching the adapter's persistState).
+ENGINE_DB_ID="a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
+CURIOS_DB_ID="b03756ad-30d7-427a-9a1b-ec2f6478fcbd"
+SHARED_STATE="apps/aspen/.wrangler/state"
 # 1 in `fast` mode: no production builds, Aspen runs under `vite dev`.
 FAST_MODE=0
 
@@ -78,7 +83,7 @@ stop_stack() {
     # aren't adjacent, so a literal "wrangler dev" match misses it and
     # only ever kills the disposable child, which just comes back.
     local pids
-    pids=$(ps aux | grep -E "wrangler.*dev -c|workerd serve" | grep -v grep | awk '{print $2}')
+    pids=$(ps aux | grep -E "wrangler.*dev -c|workerd serve|vite.*--strictPort" | grep -v grep | awk '{print $2}')
 
     if [ -z "$pids" ]; then
         log "Nothing running — dev stack already stopped."
@@ -99,6 +104,10 @@ preflight() {
 
     if ! command -v wrangler &>/dev/null; then
         err "wrangler not found on PATH. Install it globally: npm i -g wrangler"
+        missing=1
+    fi
+    if ! pnpm exec cf --version &>/dev/null; then
+        err "cf CLI not available via pnpm exec — run pnpm install"
         missing=1
     fi
 
@@ -148,20 +157,23 @@ preflight() {
 apply_migrations() {
     log "Applying D1 migrations..."
 
-    # Engine DB (118 migrations)
+    # Engine DB (118 migrations) — cf d1 addresses databases by id and writes
+    # into the same shared state dir the apps' persistState uses.
     dim "  → engine (grove-engine-db)"
-    wrangler d1 migrations apply grove-engine-db \
+    pnpm exec cf d1 migrations apply "$ENGINE_DB_ID" \
+        --dir libs/engine/migrations \
         --local \
-        -c apps/aspen/wrangler.toml \
-        2>&1 | grep -E "applied|Already|Migrations" || true
+        --persist-to "$SHARED_STATE" \
+        2>&1 | grep -E "applied|Already|Migrations|name" || true
 
     # Curios DB
     if [ -d "libs/engine/migrations/curios" ]; then
         dim "  → curios (grove-curios-db)"
-        wrangler d1 migrations apply grove-curios-db \
+        pnpm exec cf d1 migrations apply "$CURIOS_DB_ID" \
+            --dir libs/engine/migrations/curios \
             --local \
-            -c apps/aspen/wrangler.toml \
-            2>&1 | grep -E "applied|Already|Migrations" || true
+            --persist-to "$SHARED_STATE" \
+            2>&1 | grep -E "applied|Already|Migrations|name" || true
     fi
 
     # Heartwood DB
@@ -194,76 +206,52 @@ seed_data() {
 
     log "Seeding data (profile: ${CYAN}$profile${RESET})..."
 
+    # cf d1 has no --file flag: hand the SQL to `raw` directly.
+    seed_sql() {
+        pnpm exec cf d1 raw "$ENGINE_DB_ID" \
+            --local \
+            --persist-to "$SHARED_STATE" \
+            "--sql=$(cat "$1")" 2>&1 | tail -3
+    }
+
     case "$profile" in
         blog)
             dim "  → Midnight Bloom tenant (4 posts, 5 pages)"
-            wrangler d1 execute grove-engine-db \
-                --local \
-                -c apps/aspen/wrangler.toml \
-                --file scripts/db/seed-midnight-bloom.sql \
-                -y 2>&1 | tail -3
+            seed_sql scripts/db/seed-midnight-bloom.sql
 
             if [ -f "scripts/db/add-midnight-bloom-pages.sql" ]; then
-                wrangler d1 execute grove-engine-db \
-                    --local \
-                    -c apps/aspen/wrangler.toml \
-                    --file scripts/db/add-midnight-bloom-pages.sql \
-                    -y 2>&1 | tail -3
+                seed_sql scripts/db/add-midnight-bloom-pages.sql
             fi
 
             if [ -f "scripts/db/fix-midnight-bloom-content.sql" ]; then
-                wrangler d1 execute grove-engine-db \
-                    --local \
-                    -c apps/aspen/wrangler.toml \
-                    --file scripts/db/fix-midnight-bloom-content.sql \
-                    -y 2>&1 | tail -3
+                seed_sql scripts/db/fix-midnight-bloom-content.sql
             fi
 
             # Two more tenants for cross-account testing (Lantern friends,
             # Reeds comments) — see #1581. Local-only, unlike Midnight
             # Bloom's tenants row (migration 010, also applied to prod).
             dim "  → Driftwood & Ink tenant (3 posts, 2 pages)"
-            wrangler d1 execute grove-engine-db \
-                --local \
-                -c apps/aspen/wrangler.toml \
-                --file scripts/db/seed-tenant-002.sql \
-                -y 2>&1 | tail -3
+            seed_sql scripts/db/seed-tenant-002.sql
 
             dim "  → The Quiet Orchard tenant (3 posts, 2 pages)"
-            wrangler d1 execute grove-engine-db \
-                --local \
-                -c apps/aspen/wrangler.toml \
-                --file scripts/db/seed-tenant-003.sql \
-                -y 2>&1 | tail -3
+            seed_sql scripts/db/seed-tenant-003.sql
 
             # Image uploads: every tenant starts suspended (a safety gate), which
             # makes any local upload fail with GROVE-API-047. Unsuspend the three
             # seeded tenants the same way the real admin action does. Local only.
             dim "  → Upload gate (unsuspend uploads for the seeded tenants)"
-            wrangler d1 execute grove-engine-db \
-                --local \
-                -c apps/aspen/wrangler.toml \
-                --file scripts/db/seed-upload-unsuspend.sql \
-                -y 2>&1 | tail -3
+            seed_sql scripts/db/seed-upload-unsuspend.sql
 
             # Comped/beta invite rows for apps/landing's Wayfinder-only
             # /arbor/comped-invites admin page — pending, used, and legacy
             # "beta"-typed invites so the list/filter/audit views have real
             # data instead of an empty state.
             dim "  → Comped invites (pending, used, legacy beta)"
-            wrangler d1 execute grove-engine-db \
-                --local \
-                -c apps/aspen/wrangler.toml \
-                --file scripts/db/seed-comped-invites.sql \
-                -y 2>&1 | tail -3
+            seed_sql scripts/db/seed-comped-invites.sql
             ;;
         empty)
             dim "  → Empty tenant (defaults only)"
-            wrangler d1 execute grove-engine-db \
-                --local \
-                -c apps/aspen/wrangler.toml \
-                --file scripts/db/seed-empty-grove.sql \
-                -y 2>&1 | tail -3
+            seed_sql scripts/db/seed-empty-grove.sql
             ;;
         fresh)
             dim "  → Fresh (migrations only, no data)"
@@ -276,11 +264,7 @@ seed_data() {
             tmp_file="$(mktemp -t grove-fake-seed)"
             dim "  → Random faker tenant (${fake_posts} posts)"
             node scripts/db/generate-fake-seed.mjs --posts "$fake_posts" > "$tmp_file"
-            wrangler d1 execute grove-engine-db \
-                --local \
-                -c apps/aspen/wrangler.toml \
-                --file "$tmp_file" \
-                -y 2>&1 | tail -3
+            seed_sql "$tmp_file"
             rm -f "$tmp_file"
             ;;
         *)
@@ -506,7 +490,7 @@ start_workers() {
         warn "Login hub didn't start on 5176 — email-code sign-in won't be testable (rest of the stack continues)"
     fi
 
-    # wrangler dev serves each app's built .svelte-kit/output — it does NOT
+    # vite preview serves each app's built .cloudflare/output — it does NOT
     # watch source files the way `vite dev` does. Always rebuild here so
     # edits made before this run are actually reflected, not a stale bundle.
     # Point every app's "Sign in" button at the local login hub (5176) instead of
@@ -543,7 +527,7 @@ start_workers() {
 
     if [ "$FAST_MODE" -eq 1 ]; then
         # Fast mode: Aspen runs under `vite dev` (HMR, no build). Its platform
-        # proxy (svelte.config.js) reaches the DO, zephyr and export workers
+        # bindings (cloudflare.config.ts) reach the DO, zephyr and export workers
         # through wrangler's dev registry, so those still run here. --persist-to
         # keeps their state in aspen's shared dir. --port avoids Heartwood's
         # 8787 — the first config in a multi-config list claims the port.
@@ -570,8 +554,8 @@ start_workers() {
             err "Aspen (vite dev) failed to start within 30 seconds"
             exit 1
         fi
-        # Plant and Landing run under vite dev too. Their svelte.config.js
-        # platformProxy persists into aspen's shared state. Non-fatal, like
+        # Plant and Landing run under vite dev too; their adapter persistState
+        # points at aspen's shared state. Non-fatal, like
         # Landing in the full mode — Aspen is what most work needs.
         (cd apps/plant && pnpm exec vite dev --port 5175 --strictPort) \
             2>&1 | sed "s/^/  ${DIM}[plant]${RESET} /" &
@@ -591,29 +575,34 @@ start_workers() {
         return 0
     fi
 
-    # Start main multi-config (aspen + auxiliary DOs/zephyr, which are
-    # service-binding-only and don't need their own port).
-    # Explicit --inspector-port per process — each `wrangler dev` process
-    # independently tries to claim the default inspector port and doesn't
-    # reliably auto-increment past a collision when several start close
-    # together, so a bare default risks one process failing to bind.
-    #
-    # They must also be unique ACROSS the whole stack, not just within a
-    # multi-config group: this one shared 9230 with Lumen, and the losing
-    # process died at startup with "Address already in use (127.0.0.1:9230)"
-    # rather than degrading. The map is
+    # Auxiliary workers — DOs, Zephyr, Export: service-binding-only, no page
+    # port of their own. adapter-cloudflare 10 apps reach them through the dev
+    # registry (the Cloudflare Vite plugin proxies bindings to these running
+    # `wrangler dev` processes). Explicit --inspector-port per process — each
+    # `wrangler dev` process independently tries to claim the default inspector
+    # port and doesn't reliably auto-increment past a collision when several
+    # start close together, so a bare default risks one process failing to bind.
+    # The map is
     #   heartwood 9229 · lumen 9230 · plant 9231 · landing 9232
-    #   aspen group (full mode) and the DO/zephyr group (fast mode) 9233
-    # The last two share a number because they never run in the same mode.
+    #   aux workers group 9233
     wrangler dev \
-        -c apps/aspen/wrangler.toml \
         -c services/durable-objects/wrangler.local.toml \
         -c services/zephyr/wrangler.toml \
         -c workers/export/wrangler.toml \
+        --persist-to "$shared_state" \
+        --port 8790 \
         --inspector-port 9233 \
-        2>&1 &
-    WRANGLER_PID=$!
-    PIDS+=("$WRANGLER_PID")
+        2>&1 | sed "s/^/  ${DIM}[aux workers]${RESET} /" &
+    PIDS+=("$!")
+
+    # adapter-cloudflare 10 serves the built worker through `vite preview`
+    # (workerd via the Cloudflare Vite plugin), reading bindings from
+    # cloudflare.config.ts. persistState in each app's vite.config.ts points at
+    # the shared state dir.
+    (cd apps/aspen && ASPEN_STATE_DIR="$GROVE_ROOT/$shared_state" pnpm exec vite preview --port 5173 --strictPort) \
+        2>&1 | sed "s/^/  ${DIM}[aspen]${RESET} /" &
+    ASPEN_PID=$!
+    PIDS+=("$ASPEN_PID")
 
     log "Waiting for aspen (port 5173)..."
     if ! wait_for_port 5173 "aspen"; then
@@ -621,22 +610,7 @@ start_workers() {
         exit 1
     fi
 
-    # Plant — separate process, explicitly shares aspen's local D1/KV so the
-    # onboarding flow sees the same seeded tenant data.
-    #
-    # --local-upstream localhost: without this, wrangler dev simulates the
-    # production route (plant.grove.place/* from wrangler.toml) by rewriting
-    # the Host/Origin the app sees to "plant.grove.place" over plain HTTP.
-    # Plant's hooks.server.ts CSRF check (validateCSRF) correctly requires
-    # HTTPS for any non-localhost origin, so EVERY state-changing POST
-    # (profile save, plan selection, etc.) gets rejected with a generic
-    # "Cross-site request blocked" 403 unless this is set. Found while
-    # debugging the profile-save step throwing "Something went wrong."
-    wrangler dev \
-        -c apps/plant/wrangler.toml \
-        --persist-to "$shared_state" \
-        --local-upstream localhost \
-        --inspector-port 9231 \
+    (cd apps/plant && pnpm exec vite preview --port 5175 --strictPort) \
         2>&1 | sed "s/^/  ${DIM}[plant]${RESET} /" &
     PLANT_PID=$!
     PIDS+=("$PLANT_PID")
@@ -648,14 +622,7 @@ start_workers() {
     fi
 
     if [ "$landing_ready" -eq 1 ]; then
-        # Same --local-upstream reasoning as plant above — landing has its
-        # own production route pattern (grove.place/*) that would otherwise
-        # get faked into the Host/Origin headers locally.
-        wrangler dev \
-            -c apps/landing/wrangler.toml \
-            --persist-to "$shared_state" \
-            --local-upstream localhost \
-            --inspector-port 9232 \
+        (cd apps/landing && pnpm exec vite preview --port 5174 --strictPort) \
             2>&1 | sed "s/^/  ${DIM}[landing]${RESET} /" &
         LANDING_PID=$!
         PIDS+=("$LANDING_PID")

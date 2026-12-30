@@ -9,6 +9,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { createVerificationCode, getRateLimitStatus } from "#lib/server/email-verification.js";
 import { CloudflareDatabase, CloudflareKV } from "@autumnsgrove/infra/cloudflare";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ cookies, platform }) => {
 	const onboardingId = cookies.get("onboarding_id");
@@ -17,11 +18,11 @@ export const POST: RequestHandler = async ({ cookies, platform }) => {
 		return json({ success: false, error: "Not authenticated" }, { status: 401 });
 	}
 
-	const rawDb = platform?.env?.DB;
+	const rawDb = cloudflareEnv.DB;
 	const db = rawDb ? new CloudflareDatabase(rawDb) : null;
-	const rawKv = platform?.env?.KV;
+	const rawKv = cloudflareEnv.KV;
 	const kv = rawKv ? new CloudflareKV(rawKv) : null;
-	const env = platform?.env as Record<string, string> | undefined;
+	const env = cloudflareEnv as Record<string, string> | undefined;
 	const zephyrApiKey = env?.ZEPHYR_API_KEY;
 
 	if (!db || !kv) {
@@ -89,7 +90,7 @@ export const GET: RequestHandler = async ({ cookies, platform }) => {
 		return json({ error: "Not authenticated" }, { status: 401 });
 	}
 
-	const rawKv = platform?.env?.KV;
+	const rawKv = cloudflareEnv.KV;
 	const kv = rawKv ? new CloudflareKV(rawKv) : null;
 
 	if (!kv) {

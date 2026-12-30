@@ -2,28 +2,30 @@
  * Tests for SvelteKit handle hook integration.
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createGroveHandle } from "../../src/cloudflare/sveltekit.js";
+import { resetCloudflareEnv } from "../../src/testing/cloudflare-workers.js";
 import { createMockD1, createMockR2, createMockKVNamespace } from "./helpers.js";
 
 vi.mock("@autumnsgrove/grove-errors", () => ({
 	logGroveError: vi.fn(),
 }));
 
-function createMockEvent(env?: Record<string, unknown>) {
-	return {
-		platform: env ? { env } : undefined,
-		locals: {} as Record<string, unknown>,
-	};
+function createMockEvent() {
+	return { locals: {} as Record<string, unknown> };
 }
 
 describe("createGroveHandle", () => {
-	it("should set ctx on event.locals when platform env exists", async () => {
-		const env = {
+	beforeEach(() => {
+		resetCloudflareEnv();
+	});
+
+	it("should set ctx on event.locals when cloudflareEnv has bindings", async () => {
+		const env = resetCloudflareEnv({
 			DB: createMockD1(),
 			BUCKET: createMockR2(),
 			KV: createMockKVNamespace(),
-		};
+		});
 
 		const handle = createGroveHandle((env) => ({
 			db: env.DB as unknown as D1Database,
@@ -32,26 +34,27 @@ describe("createGroveHandle", () => {
 			env: env as Record<string, unknown>,
 		}));
 
-		const event = createMockEvent(env as Record<string, unknown>);
+		const event = createMockEvent();
 		const mockResponse = new Response("ok");
 		const resolve = vi.fn().mockResolvedValue(mockResponse);
 
 		const result = await handle({ event, resolve });
 
 		expect(event.locals.ctx).toBeDefined();
-		expect(event.locals.rawEnv).toBeUndefined(); // rawEnv intentionally NOT set — use event.platform.env
+		expect(event.locals.rawEnv).toBeUndefined(); // raw env is never attached to locals
 		expect(result).toBe(mockResponse);
+		expect(env.DB).toBeDefined();
 		expect(resolve).toHaveBeenCalledWith(event);
 	});
 
-	it("should skip context creation and warn when platform.env is undefined", async () => {
+	it("should skip context creation and warn when cloudflareEnv has no bindings", async () => {
 		const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
 		const handle = createGroveHandle((env) => ({
 			env: env as Record<string, unknown>,
 		}));
 
-		const event = createMockEvent(); // no platform
+		const event = createMockEvent(); // empty mock env
 		const mockResponse = new Response("ok");
 		const resolve = vi.fn().mockResolvedValue(mockResponse);
 
@@ -59,7 +62,7 @@ describe("createGroveHandle", () => {
 
 		expect(event.locals.ctx).toBeUndefined();
 		expect(result).toBe(mockResponse);
-		expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("platform.env not available"));
+		expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("cloudflareEnv not available"));
 
 		warnSpy.mockRestore();
 	});
@@ -91,14 +94,14 @@ describe("createGroveHandle", () => {
 	});
 
 	it("should support partial context (db only)", async () => {
-		const env = { DB: createMockD1() };
+		resetCloudflareEnv({ DB: createMockD1() });
 
 		const handle = createGroveHandle((env) => ({
 			db: env.DB as unknown as D1Database,
 			env: env as Record<string, unknown>,
 		}));
 
-		const event = createMockEvent(env as Record<string, unknown>);
+		const event = createMockEvent();
 		const resolve = vi.fn().mockResolvedValue(new Response("ok"));
 
 		await handle({ event, resolve });

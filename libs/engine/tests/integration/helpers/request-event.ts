@@ -11,6 +11,7 @@ import {
 	createMockR2,
 	createMockKV,
 } from "../../../src/lib/server/services/__mocks__/cloudflare.js";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // ============================================================================
 // Types
@@ -168,6 +169,10 @@ export function createMockRequestEvent(config: MockRequestEventConfig = {}): Moc
 		AUTH: createMockServiceBinding(),
 		...platform?.env,
 	};
+
+	// Handlers read bindings from the cloudflare:workers env, which vitest
+	// aliases to the shared mock — seed it with this event's bindings.
+	resetCloudflareEnv(env as Record<string, unknown>);
 
 	// Build locals
 	const locals: Record<string, unknown> = {

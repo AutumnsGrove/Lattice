@@ -9,6 +9,7 @@
 
 import { redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ url, cookies, platform }) => {
 	const isProduction = url.hostname !== "localhost" && url.hostname !== "127.0.0.1";
@@ -21,9 +22,9 @@ export const POST: RequestHandler = async ({ url, cookies, platform }) => {
 
 	// Revoke SessionDO session via service binding (if available)
 	const groveSession = cookies.get("grove_session");
-	if (groveSession && platform?.env?.AUTH) {
+	if (groveSession && cloudflareEnv.AUTH) {
 		try {
-			await platform.env.AUTH.fetch("https://login.grove.place/session/revoke", {
+			await cloudflareEnv.AUTH.fetch("https://login.grove.place/session/revoke", {
 				method: "POST",
 				headers: { Cookie: `grove_session=${groveSession}` },
 			});

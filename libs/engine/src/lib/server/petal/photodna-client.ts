@@ -13,7 +13,7 @@
  */
 
 import { logGroveError } from "@autumnsgrove/grove-errors";
-import { PHOTODNA_CONFIG } from "$lib/platform/config/petal.js";
+import { PHOTODNA_CONFIG } from "#lib/platform/config/petal.js";
 import { PetalError } from "./types.js";
 import { PETAL_ERRORS } from "./errors.js";
 

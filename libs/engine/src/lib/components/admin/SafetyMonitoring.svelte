@@ -6,8 +6,8 @@
 	 * Props-based widget for embedding in admin panels (e.g., landing Lumen).
 	 */
 
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
-	import { formatDateTime } from "$lib/utils/date";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+	import { formatDateTime } from "#lib/utils/date.js";
 	import { authIcons, stateIcons, metricIcons } from "@autumnsgrove/prism/icons";
 
 	interface Props {

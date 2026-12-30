@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { sveltekit } from "@sveltejs/kit/vite";
 
 /**
@@ -18,11 +19,32 @@ import { sveltekit } from "@sveltejs/kit/vite";
  * @returns {import('vite').UserConfig}
  */
 export function createGroveViteConfig(overrides = {}, sveltekitConfig) {
+	// Under vitest there is no workerd: the Cloudflare Vite plugin rejects
+	// SvelteKit's node ssr externals, so drop the adapter and let the kit
+	// plugin run alone (cloudflare:workers is aliased to a mock below).
+	let kitConfig = sveltekitConfig;
+	if (process.env.VITEST && kitConfig) {
+		const { adapter: _adapter, ...rest } = kitConfig;
+		kitConfig = rest;
+	}
+
 	const base = {
-		plugins: [sveltekit(sveltekitConfig)],
+		plugins: [sveltekit(kitConfig)],
 		ssr: {
 			noExternal: ["@lucide/svelte", /^@autumnsgrove\//],
 		},
+		// Tests run in node, not workerd: point cloudflare:workers at the mock.
+		...(process.env.VITEST
+			? {
+					resolve: {
+						alias: {
+							"cloudflare:workers": fileURLToPath(
+								new URL("../testing/cloudflare-workers.ts", import.meta.url),
+							),
+						},
+					},
+				}
+			: {}),
 	};
 
 	return deepMergeConfig(base, overrides);

@@ -12,8 +12,11 @@
  * The canonical DO implementation lives in `services/durable-objects` (the
  * deployed `grove-durable-objects` worker). `libs/engine` still carries an older
  * twin; tests must never be the thing that keeps it alive.
+ *
+ * adapter-cloudflare 10 emits the artifact under
+ * `.cloudflare/output/v1/workers/default/bundle/`, not `.svelte-kit/cloudflare/`.
  */
-export { default } from "../.svelte-kit/cloudflare/_worker.js";
+export { default } from "../.cloudflare/output/v1/workers/default/bundle/index.js";
 
 export { TenantDO } from "../../../services/durable-objects/src/TenantDO";
 export { PostMetaDO } from "../../../services/durable-objects/src/PostMetaDO";

@@ -57,6 +57,7 @@ import { createCurioLibrary } from "#lib/server/fireside/curios.js";
 import { createPageLibrary } from "#lib/server/fireside/pages.js";
 import { recentPostsFor } from "#lib/server/fireside/recent-posts.js";
 import type { FiresideState, FiresideVine } from "#lib/server/fireside/tools.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * The spec's ceiling. Longer than this is not a message, it is a paste.
@@ -81,7 +82,7 @@ function encodeEvent(event: unknown): Uint8Array {
 export const POST: RequestHandler = async (event) => {
 	const { db, tenantId, userId } = await requireFireside(event);
 	const sessionId = event.params.id;
-	const env = event.platform?.env;
+	const env = cloudflareEnv;
 
 	const session = await loadOwnedSession(db, tenantId, userId, sessionId);
 	if (!session) {

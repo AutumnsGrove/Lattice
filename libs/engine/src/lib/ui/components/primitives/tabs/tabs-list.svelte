@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Tabs as TabsPrimitive } from "bits-ui";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 
 	// svelte-ignore custom_element_props_identifier
 	let { ref = $bindable(null), class: className, ...restProps }: TabsPrimitive.ListProps = $props();

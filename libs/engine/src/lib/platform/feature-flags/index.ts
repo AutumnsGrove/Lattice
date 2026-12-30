@@ -6,7 +6,7 @@
  *
  * @example
  * ```typescript
- * import { isFeatureEnabled, getFeatureValue, getVariant } from '$lib/platform/feature-flags';
+ * import { isFeatureEnabled, getFeatureValue, getVariant } from '#lib/platform/feature-flags/index.js';
  *
  * // Simple boolean check
  * const uploadsEnabled = await isFeatureEnabled('image_uploads', { tenantId }, env);
@@ -23,6 +23,7 @@
 
 import { evaluateFlag, evaluateFlags } from "./evaluate.js";
 import type { EvaluationContext, EvaluationResult, FeatureFlagsEnv } from "./types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // PUBLIC API
@@ -43,7 +44,7 @@ import type { EvaluationContext, EvaluationResult, FeatureFlagsEnv } from "./typ
  * const uploadsEnabled = await isFeatureEnabled('image_uploads', {
  *   tenantId: locals.tenantId,
  *   userId: locals.user?.id
- * }, platform.env);
+ * }, cloudflareEnv);
  *
  * if (uploadsEnabled) {
  *   return handleUpload(file);
@@ -74,7 +75,7 @@ export async function isFeatureEnabled(
  * ```typescript
  * const maxPosts = await getFeatureValue('max_posts_override', {
  *   tier: locals.tenant?.tier
- * }, platform.env, 50);
+ * }, cloudflareEnv, 50);
  * ```
  */
 export async function getFeatureValue<T>(
@@ -101,7 +102,7 @@ export async function getFeatureValue<T>(
  * ```typescript
  * const pricingVariant = await getVariant('pricing_experiment', {
  *   sessionId: cookies.get('session_id')
- * }, platform.env);
+ * }, cloudflareEnv);
  *
  * // Returns 'control', 'annual_first', or 'comparison_table'
  * ```
@@ -154,7 +155,7 @@ export async function getFlag<T = unknown>(
  * const flags = await getFlags(
  *   ['meadow_access', 'dark_mode_default', 'new_nav'],
  *   { tenantId, tier, userId },
- *   platform.env
+ *   cloudflareEnv
  * );
  *
  * return {

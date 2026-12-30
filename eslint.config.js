@@ -86,5 +86,13 @@ export default tseslint.config(
 				parser: tseslint.parser,
 			},
 		},
+		rules: {
+			// Svelte 5.63 emits the migration deprecations (class:, use:,
+			// {@const}, <svelte:component>) as compiler warnings. valid-compile
+			// reports compiler warnings as lint errors by default; the deprecation
+			// sweep is its own follow-up slice, and svelte-check still surfaces
+			// every one of them. Keep failing lint on real compile errors only.
+			"svelte/valid-compile": ["error", { ignoreWarnings: true }],
+		},
 	},
 );

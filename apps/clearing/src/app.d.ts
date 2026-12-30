@@ -1,6 +1,11 @@
 /// <reference types="@cloudflare/workers-types" />
 
 declare global {
+	// `cloudflare:workers` exports `env: Cloudflare.Env`; adapter-cloudflare 10
+	// no longer populates event.platform, so server code reads that instead.
+	namespace Cloudflare {
+		interface Env extends NonNullable<App.Platform["env"]> {}
+	}
 	namespace App {
 		interface Locals {
 			/** D1 database session for consistent reads within a request */
@@ -9,6 +14,7 @@ declare global {
 
 		interface Platform {
 			env: {
+				[key: string]: unknown;
 				DB: D1Database;
 				BACKUPS_DB: D1Database;
 				/** KV namespace for monitor consecutive failure tracking */

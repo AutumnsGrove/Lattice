@@ -22,7 +22,7 @@ import {
 	processGroveTerms,
 	type RehypeGroveTermOptions,
 } from "./rehype-groveterm";
-import type { GroveTermManifest } from "$lib/components/terminology/types";
+import type { GroveTermManifest } from "#lib/components/terminology/types.js";
 
 // Mock manifest for testing
 const mockManifest: GroveTermManifest = {

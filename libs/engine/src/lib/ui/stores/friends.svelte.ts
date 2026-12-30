@@ -9,7 +9,7 @@
  * exported as a plain object with getters and methods.
  */
 
-import type { Friend } from "$lib/types/friend";
+import type { Friend } from "#lib/types/friend.js";
 
 let friends = $state<Friend[]>([]);
 let loaded = $state(false);

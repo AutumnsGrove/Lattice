@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { pulseHandle, createPulseFlushHook } from "../hook.js";
 
 vi.mock("../emitter.js", () => ({
@@ -43,7 +44,7 @@ function makeEvent(
 		}),
 		route: routeId !== null ? { id: routeId } : { id: null },
 		locals,
-		platform: collector !== null ? { env: { PULSE_COLLECTOR: collector } } : { env: {} },
+		platform: { env: resetCloudflareEnv(collector !== null ? { PULSE_COLLECTOR: collector } : {}) },
 	};
 }
 

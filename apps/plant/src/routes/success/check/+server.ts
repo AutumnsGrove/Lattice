@@ -6,6 +6,7 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ cookies, platform }) => {
 	const onboardingId = cookies.get('onboarding_id');
@@ -14,7 +15,7 @@ export const GET: RequestHandler = async ({ cookies, platform }) => {
 		return json({ ready: false, error: 'No session' });
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		return json({ ready: false, error: 'Service unavailable' });
 	}

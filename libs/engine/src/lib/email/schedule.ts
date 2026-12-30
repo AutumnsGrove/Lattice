@@ -17,8 +17,8 @@
  * });
  * ```
  */
-import { ZephyrClient } from "$lib/zephyr/client.js";
-import { sendAs } from "$lib/platform/config/emails.js";
+import { ZephyrClient } from "#lib/zephyr/client.js";
+import { sendAs } from "#lib/platform/config/emails.js";
 import { render } from "./render";
 import { WelcomeEmail } from "./sequences/WelcomeEmail";
 import { Day1Email } from "./sequences/Day1Email";

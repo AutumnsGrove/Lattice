@@ -6,6 +6,7 @@ import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Explicitly disable prerender — articles are loaded from D1 at runtime (SSR at the edge).
 // Without this, SvelteKit's prerender crawler auto-prerenders articles discovered
@@ -42,7 +43,7 @@ export const load: PageServerLoad = async ({ params, platform }) => {
 		throw error(404, "Category not found");
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	// D1 runtime path (production)
 	if (db) {

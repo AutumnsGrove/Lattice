@@ -8,6 +8,7 @@ import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { storage } from "@autumnsgrove/lattice/services";
 import { getUserByEmail } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ locals, platform }) => {
   // Auth check
@@ -21,7 +22,7 @@ export const POST: RequestHandler = async ({ locals, platform }) => {
     throw error(500, "Platform not available");
   }
 
-  const { DB, CDN_BUCKET } = platform.env;
+  const { DB, CDN_BUCKET } = cloudflareEnv;
 
   // Get the user from database to get their ID for attribution
   const user = await getUserByEmail(DB, locals.user.email);

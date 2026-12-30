@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { stateIcons } from "@autumnsgrove/prism/icons";
-	import type { Friend } from "$lib/types/friend";
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { buildGroveHref } from "$lib/ui/stores/wanderer.svelte";
-	import { api } from "$lib/utils/api";
+	import type { Friend } from "#lib/types/friend.js";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { buildGroveHref } from "#lib/ui/stores/wanderer.svelte.js";
+	import { api } from "#lib/utils/api.js";
 
 	interface Props {
 		friend: Friend;

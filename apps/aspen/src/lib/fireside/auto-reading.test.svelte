@@ -5,11 +5,11 @@
 		open = false,
 		content = "words",
 		editor = null,
-	} = $props<{
+	}: {
 		open?: boolean;
 		content?: string;
 		editor?: FiresideEditor | null;
-	}>();
+	} = $props();
 
 	useFiresideAutoReading({
 		open: () => open,

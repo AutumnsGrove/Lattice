@@ -25,5 +25,5 @@ export const load: PageServerLoad = async ({ url }) => {
 	const callbackUrl = `${url.origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
 
 	// Redirect to the login hub with the callback URL
-	throw redirect(302, buildLoginUrl(callbackUrl));
+	throw redirect(302, buildLoginUrl(callbackUrl), { external: true });
 };

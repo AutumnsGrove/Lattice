@@ -20,6 +20,7 @@ import {
 	listLinks,
 } from "@autumnsgrove/lattice/services/short-links";
 import { requireGroveLinkAccess } from "#lib/server/short-links.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const CreateLinkSchema = z.object({
 	target_url: z.string().trim().min(1, "Please enter where the link should go"),
@@ -52,7 +53,7 @@ export const actions: Actions = {
 			slug: String(formData.get("slug") ?? ""),
 		};
 
-		const threshold = createThreshold(platform?.env, { identifier: access.userId });
+		const threshold = createThreshold(cloudflareEnv, { identifier: access.userId });
 		if (threshold) {
 			const { limit, windowSeconds } = getEndpointLimitByKey("links/create");
 			const denied = await thresholdCheck(threshold, {

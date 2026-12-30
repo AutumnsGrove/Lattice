@@ -8,7 +8,7 @@
  */
 
 import type { D1Database } from "@cloudflare/workers-types";
-import { getSanityRequirements, type SanityRequirements } from "$lib/platform/config/petal.js";
+import { getSanityRequirements, type SanityRequirements } from "#lib/platform/config/petal.js";
 import type { SanityResult, PetalContext } from "./types.js";
 import { runSanityCheck } from "./vision-client.js";
 import { logSecurityEvent } from "./logging.js";

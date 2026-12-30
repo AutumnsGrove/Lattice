@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 
 	/**
 	 * ChatTypingIndicator - Three bouncing dots for "thinking" state.

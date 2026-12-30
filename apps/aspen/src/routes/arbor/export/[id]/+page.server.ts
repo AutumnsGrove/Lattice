@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 import { validateUUID } from "@autumnsgrove/lattice/utils/validation";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * One export, on its own page.
@@ -42,7 +43,7 @@ interface ExportRow {
 const ACTIVE_PHASES = ["pending", "querying", "assembling", "uploading", "notifying"];
 
 export const load: PageServerLoad = async ({ params, locals, platform }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throw error(500, "Database is not available");
 	}
 
@@ -56,7 +57,7 @@ export const load: PageServerLoad = async ({ params, locals, platform }) => {
 		throw error(404, "Export not found");
 	}
 
-	const row = await platform.env.DB.prepare(
+	const row = await cloudflareEnv.DB.prepare(
 		`SELECT id, status, progress, items_done, items_kind, include_images, delivery_method,
 		        file_size_bytes, item_counts, error_message, notified_at, notification_error,
 		        created_at, updated_at, completed_at, expires_at

@@ -14,17 +14,18 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { getCookie } from "@autumnsgrove/lattice/server";
 import { listDemoIdentities } from "@autumnsgrove/lattice/server/services/users";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const DEMO_IDENTITY_COOKIE_NAME = "grove_demo_identity";
 const SEED_TENANT_PREFIX = "example-tenant-";
 
 export const GET: RequestHandler = async ({ platform, request, locals }) => {
-	const demoSecret = platform?.env?.DEMO_MODE_SECRET;
+	const demoSecret = cloudflareEnv.DEMO_MODE_SECRET;
 	if (!demoSecret) {
 		return new Response("Not found", { status: 404 });
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		return new Response("Database not available", { status: 503 });
 	}
@@ -37,7 +38,7 @@ export const GET: RequestHandler = async ({ platform, request, locals }) => {
 };
 
 export const POST: RequestHandler = async ({ platform, request }) => {
-	const demoSecret = platform?.env?.DEMO_MODE_SECRET;
+	const demoSecret = cloudflareEnv.DEMO_MODE_SECRET;
 	if (!demoSecret) {
 		return new Response("Not found", { status: 404 });
 	}

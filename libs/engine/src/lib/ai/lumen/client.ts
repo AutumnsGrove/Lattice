@@ -25,8 +25,8 @@
  * ```
  */
 
-import type { TierKey } from "$lib/platform/config/tiers.js";
-import { safeDecryptToken, isEncryptedToken } from "$lib/server/encryption.js";
+import type { TierKey } from "#lib/platform/config/tiers.js";
+import { safeDecryptToken, isEncryptedToken } from "#lib/server/encryption.js";
 
 import { assertToolSupport, getTaskConfig, resolveModelId } from "./config.js";
 import { LumenError } from "./errors.js";
@@ -61,6 +61,7 @@ import {
 	buildScribeDraftPrompt,
 	parseScribeDraftResponse,
 } from "./prompts/scribe-draft.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // LUMEN CLIENT
@@ -688,9 +689,9 @@ function extractUserContent(messages: LumenMessage[]): string {
  * // In a SvelteKit endpoint
  * export async function POST({ request, platform, locals }) {
  *   const lumen = createLumenClient({
- *     openrouterApiKey: platform.env.OPENROUTER_API_KEY,
- *     ai: platform.env.AI,
- *     db: platform.env.DB,
+ *     openrouterApiKey: cloudflareEnv.OPENROUTER_API_KEY,
+ *     ai: cloudflareEnv.AI,
+ *     db: cloudflareEnv.DB,
  *   });
  *
  *   const response = await lumen.run({

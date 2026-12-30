@@ -13,8 +13,8 @@
  * ```typescript
  * import { createLumenClientAuto } from '@autumnsgrove/lattice/ai/lumen';
  *
- * // SvelteKit callers pass platform.env.*; standalone workers pass env.*
- * const lumen = createLumenClientAuto(platform.env);
+ * // SvelteKit callers pass cloudflareEnv.*; standalone workers pass env.*
+ * const lumen = createLumenClientAuto(cloudflareEnv);
  *
  * // Automatically picks: service binding → HTTP → in-process
  * const result = await lumen.run({
@@ -27,6 +27,7 @@
 
 import { LumenClient, createLumenClient } from "./client.js";
 import { RemoteLumenClient } from "./remote.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const DEFAULT_LUMEN_URL = "https://lumen.grove.place";
 

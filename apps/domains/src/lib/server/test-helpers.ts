@@ -6,6 +6,7 @@
  */
 
 import { vi } from "vitest";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Mock D1 statement — chainable .bind().first()/.run() pattern */
 export function createMockStatement(firstResult: unknown = null) {
@@ -26,7 +27,7 @@ export function createMockD1() {
 	} as any;
 }
 
-/** Mock platform.env matching App.Platform['env'] */
+/** Mock cloudflareEnv matching App.Platform['env'] */
 export function createMockEnv(overrides: Record<string, unknown> = {}) {
 	return {
 		DB: createMockD1(),

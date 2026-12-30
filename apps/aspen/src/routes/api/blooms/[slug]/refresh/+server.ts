@@ -10,29 +10,30 @@ import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { invalidatePostCaches } from "../bloom-service";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * POST /api/blooms/[slug]/refresh - Purge KV and CDN caches
  */
 export const POST: RequestHandler = async ({ params, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	if (!platform?.env?.DB) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
+	if (!cloudflareEnv.DB) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	if (!locals.tenantId) throwGroveError(401, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 
 	const { slug } = params;
 	if (!slug) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		// Step 1: Clear KV cache
-		await invalidatePostCaches(platform.env.CACHE_KV, tenantId, slug);
+		await invalidatePostCaches(cloudflareEnv.CACHE_KV, tenantId, slug);
 
 		// Step 2: Purge CDN cache (if credentials available)
 		const cdnPurged = await purgeCDNCache(slug, tenantId, {
-			CF_API_TOKEN: platform.env.CF_API_TOKEN,
-			CF_ZONE_ID: platform.env.CF_ZONE_ID,
-			TENANT_DOMAIN: platform.env.TENANT_DOMAIN,
+			CF_API_TOKEN: cloudflareEnv.CF_API_TOKEN,
+			CF_ZONE_ID: cloudflareEnv.CF_ZONE_ID,
+			TENANT_DOMAIN: cloudflareEnv.TENANT_DOMAIN,
 		});
 
 		return json({

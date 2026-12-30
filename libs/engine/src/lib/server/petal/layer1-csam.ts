@@ -25,7 +25,7 @@
  */
 
 import type { D1Database } from "@cloudflare/workers-types";
-import { FAILOVER_CONFIG, PHOTODNA_CONFIG } from "$lib/platform/config/petal.js";
+import { FAILOVER_CONFIG, PHOTODNA_CONFIG } from "#lib/platform/config/petal.js";
 import { logGroveError } from "@autumnsgrove/grove-errors";
 import { PetalError, type CSAMResult } from "./types.js";
 import { classifyImage } from "./vision-client.js";

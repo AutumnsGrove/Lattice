@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // =============================================================================
 // MOCK SETUP
@@ -62,6 +63,7 @@ vi.mock("@autumnsgrove/lattice/server/services/users", () => ({
 
 // Import after mocks
 import { handle } from "./hooks.server";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // FAKE ENVIRONMENT
@@ -123,9 +125,10 @@ function createWorld({ tenants = {}, renamed = {} }: World = {}) {
 	};
 
 	// AUTH must exist, or the hook never starts a session lookup and the "no session lookup" tests guard nothing.
+	const env = resetCloudflareEnv({ DB: db, TENANTS, AUTH: {}, TURNSTILE_SECRET_KEY: "secret" });
 	return {
 		calls,
-		platform: { env: { DB: db, TENANTS, AUTH: {}, TURNSTILE_SECRET_KEY: "secret" } },
+		platform: { env },
 	};
 }
 
@@ -389,7 +392,7 @@ describe("the gate is otherwise unchanged", () => {
 
 	it("does not challenge at all when Turnstile is not configured", async () => {
 		const world = createWorld({ tenants: { autumn: true } });
-		(world.platform.env as Record<string, unknown>).TURNSTILE_SECRET_KEY = undefined;
+		(cloudflareEnv as Record<string, unknown>).TURNSTILE_SECRET_KEY = undefined;
 
 		const { resolve } = await run(world, { host: "autumn.grove.place" });
 

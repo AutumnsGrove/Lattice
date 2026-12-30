@@ -13,6 +13,7 @@ import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, buildErrorJson, logGroveError } from "@autumnsgrove/lattice/errors";
 import { validateUsernameAvailability } from "@autumnsgrove/lattice/server/services/username";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
 	// Auth required
@@ -20,7 +21,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 		return json(buildErrorJson(API_ERRORS.UNAUTHORIZED), { status: 401 });
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		return json(buildErrorJson(API_ERRORS.DB_NOT_CONFIGURED), { status: 503 });
 	}

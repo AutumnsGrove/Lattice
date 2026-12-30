@@ -18,7 +18,7 @@
  *   CLOUDFLARE_ACCOUNT_ID — Cloudflare account ID
  *   CLOUDFLARE_API_TOKEN  — API token with D1 write permissions
  *
- * The D1 database ID is read from apps/landing/wrangler.toml (DB binding).
+ * The D1 database ID matches the DB binding in apps/landing/cloudflare.config.ts.
  */
 
 import { readFileSync, readdirSync, statSync } from "fs";
@@ -36,7 +36,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, "../../..");
 const DOCS_ROOT = resolve(PROJECT_ROOT, "docs");
 
-// Database ID from wrangler.toml (DB binding = grove-engine-db)
+// Database ID for grove-engine-db (apps/landing/cloudflare.config.ts)
 const D1_DATABASE_ID = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68";
 
 /** Category → docs directory mapping (mirrors docs-scanner.ts) */

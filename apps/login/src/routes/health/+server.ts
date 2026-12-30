@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 
@@ -33,7 +34,7 @@ interface HealthCheckResponse {
  * Used by clearing-monitor for automated status monitoring.
  * Unauthenticated - monitoring systems need access.
  */
-export const GET: RequestHandler = async ({ platform }) => {
+export const GET: RequestHandler = async () => {
   const checks: HealthCheckResponse["checks"] = [];
 
   // Check 1: UI responsiveness (always passes if we get here)
@@ -43,7 +44,7 @@ export const GET: RequestHandler = async ({ platform }) => {
   });
 
   // Check 2: Heartwood connectivity via service binding
-  const heartwoodCheck = await checkHeartwood(platform?.env?.AUTH);
+  const heartwoodCheck = await checkHeartwood(env.AUTH);
   checks.push(heartwoodCheck);
 
   // Determine overall status

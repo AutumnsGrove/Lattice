@@ -24,6 +24,7 @@ import {
 import { createSecretsManager } from "@autumnsgrove/lattice/server/secrets";
 import { AI_SECRETS } from "@autumnsgrove/lyra-lumen/secrets";
 import { readAiKeySource } from "#lib/server/ai-key.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface TimelineConfigRow {
 	enabled: number | null;
@@ -43,7 +44,7 @@ interface TimelineConfigRow {
 }
 
 export const load: PageServerLoad = async ({ platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db || !tenantId) {
@@ -89,14 +90,14 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 		// throws "no such table: tenant_secrets", silently caught and
 		// falling back to the legacy column check every time.
 		const env = {
-			DB: platform?.env?.DB as D1Database,
-			GROVE_KEK: platform?.env?.GROVE_KEK,
+			DB: cloudflareEnv.DB as D1Database,
+			GROVE_KEK: cloudflareEnv.GROVE_KEK,
 		};
 
 		const hasGithub = await hasTimelineToken(env, tenantId, TIMELINE_SECRET_KEYS.GITHUB_TOKEN);
 		// The AI key may have been set in Settings instead of here (#1801), so ask
 		// the shared lookup rather than this screen's own name.
-		const hasOpenrouter = Boolean(await readAiKeySource(platform?.env, tenantId));
+		const hasOpenrouter = Boolean(await readAiKeySource(cloudflareEnv, tenantId));
 
 		parsedConfig = {
 			enabled: Boolean(config.enabled),
@@ -173,7 +174,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const db = platform?.env?.CURIO_DB;
+		const db = cloudflareEnv.CURIO_DB;
 		const tenantId = locals.tenantId;
 		console.warn("[Timeline Config] tenantId:", tenantId, "db:", !!db);
 
@@ -245,8 +246,8 @@ export const actions: Actions = {
 			// SecretsManager's tenant_secrets/tenants tables live in the main
 			// engine DB, not CURIO_DB (`db` above) — see same fix in load().
 			const env = {
-				DB: platform?.env?.DB as D1Database,
-				GROVE_KEK: platform?.env?.GROVE_KEK,
+				DB: cloudflareEnv.DB as D1Database,
+				GROVE_KEK: cloudflareEnv.GROVE_KEK,
 			};
 
 			// Tokens go to SecretsManager. The legacy columns are only ever

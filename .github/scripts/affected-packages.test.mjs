@@ -679,16 +679,16 @@ test("needsEngine is true only when an engine consumer is affected", () => {
  * barrel that re-exports its own files.
  */
 const ENGINE_EXPORTS = {
-	".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
-	"./ui/*": { default: "./dist/ui/*.js" },
-	"./ui/*.svelte": { default: "./dist/ui/*.svelte" },
+	".": { types: "./dist/types/index.d.ts", default: "./dist/src/index.js" },
+	"./ui/*": { default: "./dist/src/ui/*.js" },
+	"./ui/*.svelte": { default: "./dist/src/ui/*.svelte" },
 	"./platform/config": {
-		types: "./dist/platform/config/index.d.ts",
-		default: "./dist/platform/config/index.js",
+		types: "./dist/types/platform/config/index.d.ts",
+		default: "./dist/src/platform/config/index.js",
 	},
-	"./platform/config/*": { default: "./dist/platform/config/*.js" },
-	"./styles/tokens.css": { default: "./dist/styles/tokens.css" },
-	"./styles/*": { default: "./dist/styles/*" },
+	"./platform/config/*": { default: "./dist/src/platform/config/*.js" },
+	"./styles/tokens.css": { default: "./dist/src/styles/tokens.css" },
+	"./styles/*": { default: "./dist/src/styles/*" },
 };
 
 function engineWorkspace(overrides = {}) {
@@ -927,9 +927,9 @@ test("a prism token change reaches every app that imports the tokens", () => {
 	}
 });
 
-test("an engine type re-exported through `$lib` reaches that subpath's consumers", () => {
+test("an engine type re-exported through `#lib` reaches that subpath's consumers", () => {
 	// The real-engine regression a review caught: `server/petal/types.ts` re-exports
-	// `$lib/types/petal`, so the alias is the difference between a public type and
+	// `#lib/types/petal.js`, so the alias is the difference between a public type and
 	// one classed as internal.
 	const result = detectAffected({
 		entries: files(["libs/engine/src/lib/types/petal.ts"]),

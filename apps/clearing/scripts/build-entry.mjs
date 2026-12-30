@@ -1,59 +1,82 @@
 /**
- * Post-Build: Compile worker-entry.ts → _entry.js
+ * Post-Build: wrap the adapter's Worker entry with our scheduled() handler.
+ *
+ * adapter-cloudflare 10 writes its Worker into the Cloudflare Build Output
+ * (`.cloudflare/output/v1/workers/<env>/bundle/`), and its manifest is
+ * `partial` — modules are inferred from the bundle directory, so adding one
+ * file there is all a custom entry needs.
  *
  * This script runs after `vite build` and uses esbuild to:
- * 1. Rename the adapter's output (_entry.js → _worker.js)
- *    The adapter reads `main` from wrangler.toml, so it outputs as _entry.js.
- *    We rename it so our custom entry can import it as _worker.js.
- * 2. Bundle all monitor code (config, health-checks, incident-manager, daily-history, utils)
- *    inline into our custom entry point
- * 3. Mark ./_worker.js as external (preserved as ES module import, not re-bundled)
- * 4. Output as ESM to .svelte-kit/cloudflare/_entry.js
+ * 1. Rename the adapter's entry (`index.js` → `sveltekit.js`) so our custom
+ *    entry can import it as a module.
+ * 2. Bundle all monitor code (config, health-checks, incident-manager,
+ *    daily-history, utils) inline into `index.js`, keeping `./sveltekit.js`
+ *    as an external import so SvelteKit's output is not re-bundled.
  *
- * The result is two files in .svelte-kit/cloudflare/:
- * - _worker.js  — SvelteKit's generated worker (fetch handler, renamed from adapter output)
- * - _entry.js   — Our custom entry (imports _worker.js + adds scheduled handler)
+ * The result in the bundle directory:
+ * - `sveltekit.js` — SvelteKit's generated worker (fetch handler)
+ * - `index.js`     — Our custom entry (delegates fetch to `sveltekit.js`,
+ *                     adds `scheduled()` for the cron triggers)
  */
 
 import { build } from "esbuild";
-import { existsSync, renameSync } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { existsSync, readdirSync, renameSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, "..");
-const cloudflareDir = resolve(projectRoot, ".svelte-kit/cloudflare");
 
-const adapterOutput = resolve(cloudflareDir, "_entry.js");
-const workerFile = resolve(cloudflareDir, "_worker.js");
+function findBundleDir() {
+	const workersDir = resolve(projectRoot, ".cloudflare/output/v1/workers");
+	if (!existsSync(workersDir)) return null;
+	for (const env of readdirSync(workersDir)) {
+		const bundle = resolve(workersDir, env, "bundle");
+		if (
+			(existsSync(resolve(bundle, "index.js")) || existsSync(resolve(bundle, "sveltekit.js"))) &&
+			existsSync(resolve(bundle, "server.js"))
+		) {
+			return bundle;
+		}
+	}
+	return null;
+}
 
-// Step 1: Rename adapter output (_entry.js → _worker.js)
-// The adapter reads `main` from wrangler.toml and outputs to that filename.
-// Since main = "_entry.js", we need to rename before creating our custom entry.
-if (existsSync(adapterOutput)) {
-	renameSync(adapterOutput, workerFile);
-	console.log("[build-entry] Renamed _entry.js → _worker.js");
-} else if (!existsSync(workerFile)) {
+const bundleDir = findBundleDir();
+if (!bundleDir) {
 	console.error(
-		"Error: Neither _entry.js nor _worker.js found in .svelte-kit/cloudflare/. Run `vite build` first.",
+		"Error: No Worker bundle found in .cloudflare/output/v1/workers/*/bundle/. Run `vite build` first.",
 	);
 	process.exit(1);
+}
+
+const adapterEntry = resolve(bundleDir, "index.js");
+const sveltekitWorker = resolve(bundleDir, "sveltekit.js");
+
+// Step 1: Rename adapter entry (index.js → sveltekit.js)
+if (!existsSync(sveltekitWorker)) {
+	renameSync(adapterEntry, sveltekitWorker);
+	if (existsSync(resolve(bundleDir, "index.js.map"))) {
+		renameSync(resolve(bundleDir, "index.js.map"), resolve(bundleDir, "sveltekit.js.map"));
+	}
+	console.log("[build-entry] Renamed index.js → sveltekit.js");
 }
 
 // Step 2: Bundle our custom entry that wraps SvelteKit + adds scheduled()
 await build({
 	entryPoints: [resolve(projectRoot, "src/worker-entry.ts")],
-	outfile: resolve(cloudflareDir, "_entry.js"),
+	outfile: adapterEntry,
 	bundle: true,
 	format: "esm",
 	target: "es2022",
 	platform: "neutral",
-	// Keep _worker.js as an external import — don't re-bundle SvelteKit's output
-	external: ["./_worker.js"],
+	// Keep sveltekit.js as an external import — don't re-bundle SvelteKit's output.
+	// cloudflare:workers is a workerd-only runtime module, never bundled.
+	external: ["./sveltekit.js", "cloudflare:workers"],
 	// Minify for smaller deployment
 	minify: true,
 	// Source maps for debugging cron failures
 	sourcemap: true,
 });
 
-console.log("[build-entry] Compiled _entry.js successfully");
+console.log("[build-entry] Compiled index.js successfully");

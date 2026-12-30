@@ -8,6 +8,7 @@
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { now } from "#lib/server/db.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface StartSearchBody {
   business_name?: string;
@@ -30,7 +31,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     throw error(401, "Unauthorized");
   }
 
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
@@ -64,7 +65,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     );
   }
 
-  const workerUrl = platform.env.DOMAIN_WORKER_URL;
+  const workerUrl = cloudflareEnv.DOMAIN_WORKER_URL;
   if (!workerUrl) {
     throw error(500, "DOMAIN_WORKER_URL not configured");
   }
@@ -107,7 +108,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
     // Use the worker's job_id directly to avoid ID mismatch issues
     // Use INSERT OR REPLACE to handle any existing job with the same ID
     try {
-      await platform.env.DB.prepare(
+      await cloudflareEnv.DB.prepare(
         `INSERT OR REPLACE INTO domain_search_jobs
          (id, client_id, client_email, business_name, domain_idea, tld_preferences, vibe, keywords, status, batch_num, domains_checked, domains_available, good_results, started_at, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

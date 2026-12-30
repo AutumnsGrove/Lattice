@@ -6,6 +6,7 @@ import { isWayfinder, GROVE_EMAILS } from "@autumnsgrove/lattice/platform/config
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 import { Resend } from "resend";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const ReplySchema = z.object({
 	content: z.string().trim().min(1, "Please enter a reply."),
@@ -57,7 +58,7 @@ export const load: PageServerLoad = async ({ params, parent, platform }) => {
 		throw redirect(302, "/arbor");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		return {
 			visit: null,
 			messages: [],
@@ -72,7 +73,7 @@ export const load: PageServerLoad = async ({ params, parent, platform }) => {
 	try {
 		// Run all queries in parallel to reduce latency (~60% improvement per AGENT.md:316-366)
 		const [visitResult, messagesResult] = await Promise.all([
-			platform.env.DB.prepare(
+			cloudflareEnv.DB.prepare(
 				`SELECT id, visit_number, user_id, guest_email, guest_name, category, subject, status, admin_notes, created_at, updated_at
 				 FROM porch_visits
 				 WHERE id = ?`,
@@ -83,7 +84,7 @@ export const load: PageServerLoad = async ({ params, parent, platform }) => {
 					console.warn("Failed to load visit:", err);
 					return null;
 				}),
-			platform.env.DB.prepare(
+			cloudflareEnv.DB.prepare(
 				`SELECT id, visit_id, sender_type, sender_name, content, created_at
 				 FROM porch_messages
 				 WHERE visit_id = ?
@@ -102,7 +103,7 @@ export const load: PageServerLoad = async ({ params, parent, platform }) => {
 
 		// Get user email if this is an authenticated visitor (separate query since it depends on visit.user_id)
 		if (visit?.user_id) {
-			const user = await platform.env.DB.prepare(`SELECT email FROM users WHERE id = ?`)
+			const user = await cloudflareEnv.DB.prepare(`SELECT email FROM users WHERE id = ?`)
 				.bind(visit.user_id)
 				.first<User>()
 				.catch(() => null);
@@ -125,7 +126,7 @@ export const actions: Actions = {
 			throw redirect(302, "/arbor/login");
 		}
 
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, { error: "Database not available." });
 		}
 
@@ -137,7 +138,7 @@ export const actions: Actions = {
 		const { content } = result.data;
 
 		// Get visit with email
-		const visit = await platform.env.DB.prepare(
+		const visit = await cloudflareEnv.DB.prepare(
 			`SELECT id, visit_number, subject, user_id, guest_email FROM porch_visits WHERE id = ?`,
 		)
 			.bind(params.id)
@@ -150,7 +151,7 @@ export const actions: Actions = {
 		// Get recipient email
 		let recipientEmail = visit.guest_email;
 		if (visit.user_id && !recipientEmail) {
-			const user = await platform.env.DB.prepare(`SELECT email FROM users WHERE id = ?`)
+			const user = await cloudflareEnv.DB.prepare(`SELECT email FROM users WHERE id = ?`)
 				.bind(visit.user_id)
 				.first<User>();
 			recipientEmail = user?.email || null;
@@ -161,7 +162,7 @@ export const actions: Actions = {
 
 		try {
 			// Insert message
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`INSERT INTO porch_messages (id, visit_id, sender_type, sender_name, content, created_at)
 				 VALUES (?, ?, ?, ?, ?, ?)`,
 			)
@@ -169,7 +170,7 @@ export const actions: Actions = {
 				.run();
 
 			// Update visit - mark as pending (waiting for user response)
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`UPDATE porch_visits SET updated_at = ?, status = 'pending' WHERE id = ?`,
 			)
 				.bind(now, visit.id)
@@ -180,9 +181,9 @@ export const actions: Actions = {
 		}
 
 		// Email reply to visitor
-		if (platform.env.RESEND_API_KEY && recipientEmail) {
+		if (cloudflareEnv.RESEND_API_KEY && recipientEmail) {
 			try {
-				const resend = new Resend(platform.env.RESEND_API_KEY);
+				const resend = new Resend(cloudflareEnv.RESEND_API_KEY);
 
 				const emailSubject = `Re: ${visit.subject} [${visit.visit_number}]`;
 
@@ -230,7 +231,7 @@ Grove`;
 			throw redirect(302, "/arbor/login");
 		}
 
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, { error: "Database not available." });
 		}
 
@@ -245,13 +246,13 @@ Grove`;
 
 		try {
 			if (status === "resolved") {
-				await platform.env.DB.prepare(
+				await cloudflareEnv.DB.prepare(
 					`UPDATE porch_visits SET status = ?, updated_at = ?, resolved_at = ?, resolved_by = ? WHERE id = ?`,
 				)
 					.bind(status, now, now, locals.user.id, params.id)
 					.run();
 			} else {
-				await platform.env.DB.prepare(
+				await cloudflareEnv.DB.prepare(
 					`UPDATE porch_visits SET status = ?, updated_at = ?, resolved_at = NULL, resolved_by = NULL WHERE id = ?`,
 				)
 					.bind(status, now, params.id)
@@ -270,7 +271,7 @@ Grove`;
 			throw redirect(302, "/arbor/login");
 		}
 
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, { error: "Database not available." });
 		}
 
@@ -281,7 +282,7 @@ Grove`;
 		const now = Math.floor(Date.now() / 1000);
 
 		try {
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`UPDATE porch_visits SET admin_notes = ?, updated_at = ? WHERE id = ?`,
 			)
 				.bind(notes, now, params.id)

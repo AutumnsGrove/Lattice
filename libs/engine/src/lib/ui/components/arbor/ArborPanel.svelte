@@ -21,7 +21,7 @@
 	import ArborSidebarFooter from "./ArborSidebarFooter.svelte";
 	import ArborOverlay from "./ArborOverlay.svelte";
 	import type { ArborPanelProps } from "./types";
-	import VineBackground from "$lib/ui/components/nature/VineBackground.svelte";
+	import VineBackground from "#lib/ui/components/nature/VineBackground.svelte";
 
 	let {
 		navItems,

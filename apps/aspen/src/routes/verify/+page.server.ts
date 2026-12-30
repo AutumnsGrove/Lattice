@@ -12,6 +12,7 @@ import {
 	validateVerificationCookie,
 } from "@autumnsgrove/lattice/server/services/turnstile";
 import { getRealOrigin } from "@autumnsgrove/lattice/server/origin";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Validates if a redirect target is safe (relative path or same-origin URL).
@@ -33,8 +34,8 @@ function isValidRedirect(target: string, origin: string): boolean {
 }
 
 export const load: PageServerLoad = async ({ cookies, platform, url, request }) => {
-	const secretKey = platform?.env?.TURNSTILE_SECRET_KEY;
-	const siteKey = platform?.env?.TURNSTILE_SITE_KEY;
+	const secretKey = cloudflareEnv.TURNSTILE_SECRET_KEY;
+	const siteKey = cloudflareEnv.TURNSTILE_SITE_KEY;
 
 	// Get the real origin (respects X-Forwarded-Host from grove-router proxy)
 	const realOrigin = getRealOrigin(request, url);

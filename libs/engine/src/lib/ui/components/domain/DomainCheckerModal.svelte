@@ -13,9 +13,9 @@
 	 */
 
 	import { Dialog as DialogPrimitive } from "bits-ui";
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
-	import Button from "$lib/ui/components/ui/Button.svelte";
-	import { DialogOverlay } from "$lib/ui/components/primitives/dialog";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+	import Button from "#lib/ui/components/ui/Button.svelte";
+	import { DialogOverlay } from "#lib/ui/components/primitives/dialog/index.js";
 	import DomainChecker from "./DomainChecker.svelte";
 
 	interface Props {

@@ -22,6 +22,7 @@ import {
 	TIMELINE_SECRET_KEYS,
 } from "@autumnsgrove/curios/timeline/secrets.server";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface ConfigRow {
 	enabled: number;
@@ -57,7 +58,7 @@ interface ConfigUpdateRequest {
 }
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "timeline-config");
 
 	if (!db) {
@@ -110,8 +111,8 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 	// Tokens live in tenant_secrets now; the legacy columns are always NULL, so
 	// asking them whether a token exists would always answer no.
 	const secretEnv = {
-		DB: platform?.env?.DB as D1Database,
-		GROVE_KEK: platform?.env?.GROVE_KEK,
+		DB: cloudflareEnv.DB as D1Database,
+		GROVE_KEK: cloudflareEnv.GROVE_KEK,
 	};
 	const [hasGithubToken, hasOpenrouterKey] = await Promise.all([
 		hasTimelineToken(secretEnv, tenantId, TIMELINE_SECRET_KEYS.GITHUB_TOKEN),
@@ -141,7 +142,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 };
 
 export const PUT: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "timeline-config");
 
 	if (!db) {
@@ -202,7 +203,7 @@ export const PUT: RequestHandler = async ({ request, platform, locals }) => {
 		// Tokens go to SecretsManager; the legacy columns are only ever cleared.
 		const secretEnv = {
 			DB: db,
-			GROVE_KEK: platform?.env?.GROVE_KEK,
+			GROVE_KEK: cloudflareEnv.GROVE_KEK,
 		};
 
 		let githubTokenForDb: string | null = null;

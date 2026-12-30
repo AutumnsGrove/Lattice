@@ -5,6 +5,7 @@ import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factor
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface BatchDeleteBody {
 	keys: string[];
@@ -28,7 +29,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit deletions (prevent deletion storms)
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -41,17 +42,17 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Check for R2 binding
-	if (!platform?.env?.IMAGES) {
+	if (!cloudflareEnv.IMAGES) {
 		throwGroveError(500, API_ERRORS.R2_NOT_CONFIGURED, "API");
 	}
 
 	// Check for database
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 		const body = sanitizeObject(await request.json()) as BatchDeleteBody;
 		const { keys } = body;
 
@@ -106,11 +107,11 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				}
 
 				// Delete from R2 (idempotent)
-				await platform.env.IMAGES.delete(sanitizedKey);
+				await cloudflareEnv.IMAGES.delete(sanitizedKey);
 
 				// Clean up D1 metadata
 				try {
-					await platform.env.DB.prepare(
+					await cloudflareEnv.DB.prepare(
 						"DELETE FROM gallery_images WHERE r2_key = ? AND tenant_id = ?",
 					)
 						.bind(sanitizedKey, tenantId)

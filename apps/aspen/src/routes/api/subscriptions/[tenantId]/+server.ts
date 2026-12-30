@@ -20,6 +20,7 @@ import {
 import { emailsMatch } from "@autumnsgrove/lattice/utils/user";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Refuse the two subscriptions that cannot work, before writing a row.
@@ -59,13 +60,13 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 	const tenantId = params.tenantId;
 	if (!tenantId) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 
 	await assertCanSubscribe(db, tenantId, locals.user.email);
 
 	// Rate limit: 30 subscription actions per hour
-	const threshold = createThreshold(platform?.env, { identifier: locals.user.id });
+	const threshold = createThreshold(cloudflareEnv, { identifier: locals.user.id });
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: "subscriptions/toggle",
@@ -99,11 +100,11 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	const tenantId = params.tenantId;
 	if (!tenantId) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 
 	// Rate limit
-	const threshold = createThreshold(platform?.env, { identifier: locals.user.id });
+	const threshold = createThreshold(cloudflareEnv, { identifier: locals.user.id });
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: "subscriptions/toggle",
@@ -133,7 +134,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	const tenantId = params.tenantId;
 	if (!tenantId) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 
 	try {

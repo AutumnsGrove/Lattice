@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { Dialog as DialogPrimitive } from "bits-ui";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 	import { stateIcons, actionIcons } from "@autumnsgrove/prism/icons";
 	import Button from "./Button.svelte";
 	import GlassCard from "./GlassCard.svelte";
-	import { DialogOverlay } from "$lib/ui/components/primitives/dialog";
+	import { DialogOverlay } from "#lib/ui/components/primitives/dialog/index.js";
 
 	/**
 	 * GlassConfirmDialog - A confirmation dialog with glassmorphism styling

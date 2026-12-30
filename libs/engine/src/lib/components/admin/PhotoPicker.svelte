@@ -1,6 +1,6 @@
 <script lang="ts">
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
-	import { apiRequest } from "$lib/utils/api";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+	import { apiRequest } from "#lib/utils/api.js";
 	import { tick } from "svelte";
 	import { stateIcons, navIcons, featureIcons, actionIcons } from "@autumnsgrove/prism/icons";
 

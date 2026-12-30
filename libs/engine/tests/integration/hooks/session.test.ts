@@ -12,22 +12,24 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
+import { env as cloudflareEnv } from "cloudflare:workers";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // Mock CSRF utilities (needed by hooks)
-vi.mock("$lib/utils/csrf.js", () => ({
+vi.mock("#lib/utils/csrf.js", () => ({
 	generateCSRFToken: vi.fn(() => "mock-csrf-token"),
 	validateCSRFToken: vi.fn(() => true),
 	validateCSRF: vi.fn(() => true),
 }));
 
 // Mock Turnstile service
-vi.mock("$lib/server/services/turnstile.js", () => ({
+vi.mock("#lib/server/services/turnstile.js", () => ({
 	TURNSTILE_COOKIE_NAME: "cf_turnstile",
 	validateVerificationCookie: vi.fn(async () => true),
 }));
 
 // Mock tiers config
-vi.mock("$lib/config/tiers.js", () => ({
+vi.mock("#lib/config/tiers.js", () => ({
 	TIERS: {
 		seedling: {
 			limits: { posts: 50, storage: 1073741824 },
@@ -116,6 +118,13 @@ function createMockEvent(
 		}),
 	};
 
+	const env = resetCloudflareEnv({
+		TENANTS: undefined,
+		AUTH: mockAuthService,
+		TURNSTILE_SECRET_KEY: undefined,
+		GROVEAUTH_URL: "https://login.grove.place",
+	});
+
 	return {
 		request,
 		url,
@@ -124,14 +133,7 @@ function createMockEvent(
 			context: { type: "landing" },
 			csrfToken: null,
 		} as any,
-		platform: {
-			env: {
-				TENANTS: undefined,
-				AUTH: mockAuthService,
-				TURNSTILE_SECRET_KEY: undefined,
-				GROVEAUTH_URL: "https://login.grove.place",
-			},
-		} as any,
+		platform: { env } as any,
 	};
 }
 
@@ -156,7 +158,7 @@ describe("Session Hook Orchestration", () => {
 				},
 			});
 
-			const authService = mockEvent.platform.env.AUTH;
+			const authService = cloudflareEnv.AUTH;
 			expect(authService).toBeDefined();
 			expect(authService?.fetch).toBeDefined();
 		});
@@ -228,9 +230,9 @@ describe("Session Hook Orchestration", () => {
 			// The hook validates that all required fields exist
 			expect(mockEvent.locals.user).toBeNull(); // Initially null
 
-			if (mockEvent.platform.env.AUTH && typeof mockEvent.platform.env.AUTH.fetch === "function") {
+			if (cloudflareEnv.AUTH && typeof cloudflareEnv.AUTH.fetch === "function") {
 				// Simulating what the hook does with the response
-				const response = await mockEvent.platform.env.AUTH.fetch(
+				const response = await cloudflareEnv.AUTH.fetch(
 					"https://login.grove.place/session/validate",
 					{ method: "POST", headers: { Cookie: "grove_session=session-123" } },
 				);
@@ -377,7 +379,7 @@ describe("Session Hook Orchestration", () => {
 			});
 
 			// Create a failing auth service
-			mockEvent.platform.env.AUTH = {
+			cloudflareEnv.AUTH = {
 				fetch: vi.fn(async () => {
 					throw new Error("Network error");
 				}),
@@ -403,7 +405,7 @@ describe("Session Hook Orchestration", () => {
 			});
 
 			// Mock auth service returning error status
-			mockEvent.platform.env.AUTH = {
+			cloudflareEnv.AUTH = {
 				fetch: vi.fn(async () => {
 					return new Response(JSON.stringify({ error: "Internal server error" }), {
 						status: 500,

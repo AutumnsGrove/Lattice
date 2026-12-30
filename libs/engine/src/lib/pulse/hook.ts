@@ -12,11 +12,12 @@
  * @module pulse/hook
  */
 
-import type { Handle } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { initPulse, emitPulseEvent, flushPulse } from "./emitter.js";
 import { hashVisitor } from "./visitor.js";
 import { sanitizeRef } from "../utils/acquisition-ref.js";
 import type { PulseCollector } from "./types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export interface PulseHandleOptions {
 	app: string;
@@ -26,7 +27,7 @@ export interface PulseHandleOptions {
 
 /**
  * Create a SvelteKit handle hook that automatically instruments all requests.
- * Requires PULSE_COLLECTOR service binding on platform.env.
+ * Requires PULSE_COLLECTOR service binding on cloudflareEnv.
  */
 export function pulseHandle(options: PulseHandleOptions): Handle {
 	const { app, skip = ["/_app", "/favicon", "/__data"] } = options;
@@ -40,11 +41,11 @@ export function pulseHandle(options: PulseHandleOptions): Handle {
 			return resolve(event);
 		}
 
-		// adapter-cloudflare proxies platform.env and throws on property
+		// adapter-cloudflare proxies cloudflareEnv and throws on property
 		// access during prerender — wrap the entire env block in try/catch
 		if (!initialized) {
 			try {
-				const env = event.platform?.env as Record<string, unknown> | undefined;
+				const env = cloudflareEnv as Record<string, unknown> | undefined;
 				const raw = env?.PULSE_COLLECTOR;
 				const collector =
 					raw && typeof (raw as { fetch?: unknown }).fetch === "function"

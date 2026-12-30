@@ -35,10 +35,9 @@ describe("createPulseErrorHook", () => {
 		const event = makeEvent("/garden", "/garden/[slug]");
 
 		handleError({
+			kind: "unknown",
 			error: new Error("boom"),
 			event: event as never,
-			status: 500,
-			message: "Internal Server Error",
 		});
 
 		expect(emitPulseEvent).toHaveBeenCalledOnce();
@@ -52,29 +51,55 @@ describe("createPulseErrorHook", () => {
 		const event = makeEvent("/garden");
 
 		handleError({
+			kind: "unknown",
 			error: new Error("something broke"),
 			event: event as never,
-			status: 500,
-			message: "fallback",
 		});
 
 		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
 		expect((opts?.metadata as Record<string, unknown>)?.message).toBe("something broke");
 	});
 
-	it("falls back to message param when error is not an Error instance", () => {
+	it("reads message from App.Error objects for app errors", () => {
 		const handleError = createPulseErrorHook({ app: "aspen" });
 		const event = makeEvent("/garden");
 
 		handleError({
-			error: { weird: true },
+			kind: "app",
+			error: { message: "app error message" },
 			event: event as never,
-			status: 500,
-			message: "fallback message",
 		});
 
 		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
-		expect((opts?.metadata as Record<string, unknown>)?.message).toBe("fallback message");
+		expect((opts?.metadata as Record<string, unknown>)?.message).toBe("app error message");
+	});
+
+	it("reports the route status for app errors, not 500", () => {
+		const handleError = createPulseErrorHook({ app: "aspen" });
+		const event = makeEvent("/garden");
+
+		handleError({
+			kind: "app",
+			error: { status: 404, message: "Not found", code: "GROVE-API-040" },
+			event: event as never,
+		});
+
+		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
+		expect(opts?.status).toBe(404);
+	});
+
+	it("falls back to 'Unknown error' for anonymous thrown values", () => {
+		const handleError = createPulseErrorHook({ app: "aspen" });
+		const event = makeEvent("/garden");
+
+		handleError({
+			kind: "unknown",
+			error: { weird: true },
+			event: event as never,
+		});
+
+		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
+		expect((opts?.metadata as Record<string, unknown>)?.message).toBe("Unknown error");
 	});
 
 	it("truncates stack to MAX_STACK_LINES (5 lines)", () => {
@@ -94,10 +119,9 @@ describe("createPulseErrorHook", () => {
 		].join("\n");
 
 		handleError({
+			kind: "unknown",
 			error: err,
 			event: event as never,
-			status: 500,
-			message: "Internal Server Error",
 		});
 
 		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
@@ -110,10 +134,9 @@ describe("createPulseErrorHook", () => {
 		const event = makeEvent("/garden");
 
 		const result = handleError({
+			kind: "unknown",
 			error: new Error("oops"),
 			event: event as never,
-			status: 500,
-			message: "Internal Server Error",
 		});
 
 		expect(result).toEqual({ message: "An unexpected error occurred.", code: "INTERNAL_ERROR" });
@@ -124,10 +147,9 @@ describe("createPulseErrorHook", () => {
 		const event = makeEvent("/garden/my-post", "/garden/[slug]");
 
 		handleError({
+			kind: "unknown",
 			error: new Error("oops"),
 			event: event as never,
-			status: 500,
-			message: "Internal Server Error",
 		});
 
 		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
@@ -139,10 +161,9 @@ describe("createPulseErrorHook", () => {
 		const event = makeEvent("/some/path", null);
 
 		handleError({
+			kind: "unknown",
 			error: new Error("oops"),
 			event: event as never,
-			status: 500,
-			message: "Internal Server Error",
 		});
 
 		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
@@ -155,14 +176,13 @@ describe("createPulseErrorHook", () => {
 
 		expect(() =>
 			handleError({
+				kind: "unknown",
 				error: undefined,
 				event: event as never,
-				status: 500,
-				message: "Unknown failure",
 			}),
 		).not.toThrow();
 
 		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
-		expect((opts?.metadata as Record<string, unknown>)?.message).toBe("Unknown failure");
+		expect((opts?.metadata as Record<string, unknown>)?.message).toBe("Unknown error");
 	});
 });

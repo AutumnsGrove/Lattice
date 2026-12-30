@@ -8,7 +8,7 @@
   @example
   ```svelte
   <script>
-    import { GreenhouseAdminPanel } from '$lib/platform/greenhouse';
+    import { GreenhouseAdminPanel } from '#lib/platform/greenhouse/index.js';
     let { data } = $props();
   </script>
 
@@ -28,8 +28,8 @@
   ```
 -->
 <script lang="ts">
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
-	import Button from "$lib/ui/components/ui/Button.svelte";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+	import Button from "#lib/ui/components/ui/Button.svelte";
 	import GreenhouseEnrollTable from "./GreenhouseEnrollTable.svelte";
 	import GreenhouseEnrollDialog from "./GreenhouseEnrollDialog.svelte";
 	import CultivateFlagTable from "./CultivateFlagTable.svelte";

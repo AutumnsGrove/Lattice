@@ -1,6 +1,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const prerender = false;
 
@@ -15,7 +16,7 @@ export const POST: RequestHandler = async ({ platform, locals, url }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	const tenants = platform?.env?.TENANTS;
+	const tenants = cloudflareEnv.TENANTS;
 	if (!tenants) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}

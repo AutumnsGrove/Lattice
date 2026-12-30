@@ -22,12 +22,7 @@ export default defineConfig({
 		{
 			preprocess: vitePreprocess(),
 
-			adapter: adapter({
-				routes: {
-					include: ["/*"],
-					exclude: ["<all>"],
-				},
-			}),
+			adapter: adapter(),
 			alias: {
 				$lib: "./src/lib",
 				$components: "./src/lib/components",

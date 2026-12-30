@@ -15,6 +15,7 @@
 
 import type { ErrorCategory as _ErrorCategory, GroveErrorDef } from "@autumnsgrove/lattice/errors";
 import { logGroveError, buildErrorUrl } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // BACKWARD-COMPATIBLE TYPE ALIASES
@@ -39,14 +40,14 @@ export const PLANT_ERRORS = {
 		category: "bug" as const,
 		userMessage: "Service temporarily unavailable. Please try again in a moment.",
 		adminMessage:
-			"D1 database binding (platform.env.DB) is not available. Configure in Cloudflare Dashboard > Pages > grove-plant > Settings > Database bindings. See https://developers.cloudflare.com/pages/platform/functions/#databases",
+			"D1 database binding (cloudflareEnv.DB) is not available. Configure in Cloudflare Dashboard > Pages > grove-plant > Settings > Database bindings. See https://developers.cloudflare.com/pages/platform/functions/#databases",
 	},
 
 	AUTH_BINDING_MISSING: {
 		code: "PLANT-002",
 		category: "bug" as const,
 		userMessage: "Service temporarily unavailable. Please try again in a moment.",
-		adminMessage: "AUTH service binding (platform.env.AUTH) is not available.",
+		adminMessage: "AUTH service binding (cloudflareEnv.AUTH) is not available.",
 	},
 
 	KV_BINDING_MISSING: {
@@ -54,7 +55,7 @@ export const PLANT_ERRORS = {
 		category: "bug" as const,
 		userMessage: "Service temporarily unavailable. Please try again in a moment.",
 		adminMessage:
-			"KV binding (platform.env.KV) is not available. Configure in Cloudflare Dashboard > Pages > grove-plant > Settings > KV namespace bindings.",
+			"KV binding (cloudflareEnv.KV) is not available. Configure in Cloudflare Dashboard > Pages > grove-plant > Settings > KV namespace bindings.",
 	},
 
 	// ─────────────────────────────────────────────────────────────────────────

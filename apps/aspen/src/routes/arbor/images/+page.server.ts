@@ -1,6 +1,7 @@
 import type { PageServerLoad } from "./$types";
 import { canUploadImages } from "@autumnsgrove/lattice/server/upload-gate";
 import { buildUploadAccessRequestUrl } from "@autumnsgrove/lattice/platform/config/porch";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Two things this page needs and the Arbor layout cannot know:
@@ -16,8 +17,8 @@ import { buildUploadAccessRequestUrl } from "@autumnsgrove/lattice/platform/conf
  *    so this banner, the gallery and the editor ask the same question.
  */
 export const load: PageServerLoad = async ({ locals, platform }) => {
-	const db = platform?.env?.DB;
-	const kv = platform?.env?.CACHE_KV;
+	const db = cloudflareEnv.DB;
+	const kv = cloudflareEnv.CACHE_KV;
 	const tenantId = locals.tenantId;
 
 	const flagsEnv = db && kv ? { DB: db, FLAGS_KV: kv } : null;

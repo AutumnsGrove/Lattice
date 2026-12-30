@@ -14,9 +14,10 @@ import { getUserHomeGrove } from "@autumnsgrove/lattice/server/services/users";
 import { listFriends, addFriend } from "@autumnsgrove/lattice/server/services/friends";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
@@ -39,7 +40,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 };
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
@@ -50,7 +51,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit: 30 friend additions per hour
-	const threshold = createThreshold(platform?.env, { identifier: locals.user.id });
+	const threshold = createThreshold(cloudflareEnv, { identifier: locals.user.id });
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: `friends/add:${locals.user.id}`,

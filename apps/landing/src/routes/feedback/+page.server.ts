@@ -6,6 +6,7 @@ import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
 import { GROVE_EMAILS, sendAs } from "@autumnsgrove/lattice/platform/config";
 import { escapeHtml } from "@autumnsgrove/lattice/utils";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const FeedbackSchema = z.object({
 	name: z.string().trim().optional().default(""),
@@ -22,13 +23,13 @@ const FeedbackSchema = z.object({
 
 export const load: PageServerLoad = async ({ platform }) => {
 	return {
-		turnstileKey: platform?.env?.TURNSTILE_SITE_KEY || "",
+		turnstileKey: cloudflareEnv.TURNSTILE_SITE_KEY || "",
 	};
 };
 
 export const actions: Actions = {
 	submit: async ({ request, platform, getClientAddress }) => {
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, { error: "Database not available" });
 		}
 
@@ -54,7 +55,7 @@ export const actions: Actions = {
 
 		const turnstileResult = await verifyTurnstileToken({
 			token: turnstileToken,
-			secretKey: platform.env.TURNSTILE_SECRET_KEY || "",
+			secretKey: cloudflareEnv.TURNSTILE_SECRET_KEY || "",
 			remoteip: getClientAddress(),
 		});
 
@@ -70,8 +71,8 @@ export const actions: Actions = {
 
 		try {
 			// Check rate limit (if CACHE is available)
-			if (platform.env.CACHE) {
-				const existing = await platform.env.CACHE.get(rateLimitKey);
+			if (cloudflareEnv.CACHE) {
+				const existing = await cloudflareEnv.CACHE.get(rateLimitKey);
 				const count = existing ? parseInt(existing, 10) : 0;
 
 				if (count >= 5) {
@@ -82,7 +83,7 @@ export const actions: Actions = {
 				}
 
 				// Increment counter (24 hour TTL)
-				await platform.env.CACHE.put(rateLimitKey, (count + 1).toString(), {
+				await cloudflareEnv.CACHE.put(rateLimitKey, (count + 1).toString(), {
 					expirationTtl: 60 * 60 * 24,
 				});
 			}
@@ -100,7 +101,7 @@ export const actions: Actions = {
 
 		// Insert feedback into D1
 		try {
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				`INSERT INTO feedback (id, source, name, email, subject, message, sentiment, ip_address, user_agent, status, created_at, updated_at)
 				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			)
@@ -114,9 +115,9 @@ export const actions: Actions = {
 		}
 
 		// Forward to autumn@grove.place via Zephyr
-		if (platform.env.ZEPHYR_API_KEY) {
+		if (cloudflareEnv.ZEPHYR_API_KEY) {
 			try {
-				const zephyr = createZephyrClient(platform.env);
+				const zephyr = createZephyrClient(cloudflareEnv);
 
 				const sentimentEmoji =
 					sentiment === "positive"

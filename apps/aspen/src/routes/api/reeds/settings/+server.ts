@@ -16,6 +16,7 @@ import {
 	upsertCommentSettings,
 } from "@autumnsgrove/lattice/server/services/reeds";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Check if the reeds_comments graft is enabled for this tenant. */
 async function isReedsEnabled(
@@ -37,18 +38,18 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB || !locals.tenantId) {
+	if (!cloudflareEnv.DB || !locals.tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
 	// Gate: reeds_comments graft
-	if (!(await isReedsEnabled(platform.env.DB, platform?.env?.CACHE_KV, locals.tenantId))) {
+	if (!(await isReedsEnabled(cloudflareEnv.DB, cloudflareEnv.CACHE_KV, locals.tenantId))) {
 		throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API");
 	}
 
 	try {
-		await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
-		const tenantDb = getTenantDb(platform.env.DB, {
+		await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 		const settings = await getCommentSettings(tenantDb);
@@ -73,18 +74,18 @@ export const PATCH: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB || !locals.tenantId) {
+	if (!cloudflareEnv.DB || !locals.tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
 	// Gate: reeds_comments graft
-	if (!(await isReedsEnabled(platform.env.DB, platform?.env?.CACHE_KV, locals.tenantId))) {
+	if (!(await isReedsEnabled(cloudflareEnv.DB, cloudflareEnv.CACHE_KV, locals.tenantId))) {
 		throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API");
 	}
 
 	try {
-		await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
-		const tenantDb = getTenantDb(platform.env.DB, {
+		await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 

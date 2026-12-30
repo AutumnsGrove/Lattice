@@ -2,6 +2,7 @@ import { json } from "@sveltejs/kit";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * DELETE /api/blazes/:slug — Delete a custom blaze definition
@@ -15,7 +16,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -30,10 +31,10 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	}
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		// Only delete tenant-scoped definitions (tenant_id IS NOT NULL)
-		const result = await platform.env.DB.prepare(
+		const result = await cloudflareEnv.DB.prepare(
 			"DELETE FROM blaze_definitions WHERE tenant_id = ? AND slug = ?",
 		)
 			.bind(tenantId, slug)

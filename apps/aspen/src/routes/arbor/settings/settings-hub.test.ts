@@ -7,6 +7,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { assertLoaded } from "../../../test-utils";
+import { env as cloudflareEnv } from "cloudflare:workers";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 
 // ============================================================================
 // MOCK D1
@@ -73,6 +75,7 @@ function createLoadEvent(
 	} = {},
 ) {
 	const { tenantId = TENANT_ID, db = createMockDB() } = overrides;
+	resetCloudflareEnv({ DB: db });
 
 	return {
 		locals: {
@@ -98,7 +101,7 @@ describe("Settings Hub — load()", () => {
 	it("should return defaults when no env bindings", async () => {
 		const { load } = await import("./+page.server.js");
 		const event = createLoadEvent({ db: undefined });
-		event.platform.env.DB = undefined as unknown as ReturnType<typeof createMockDB>;
+		cloudflareEnv.DB = undefined as never;
 
 		const result = await load(event as any);
 		assertLoaded(result);

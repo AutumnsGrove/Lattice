@@ -5,6 +5,12 @@
 	"license": "AGPL-3.0-only",
 	"author": "AutumnsGrove",
 	"packageManager": "pnpm@9.15.0",
+	"pnpm": {
+		"patchedDependencies": {
+			"@sveltejs/kit@3.7.0": "patches/@sveltejs__kit@3.7.0.patch"
+		}
+	},
+
 	"engines": {
 		"node": ">=26.9.0"
 	},
@@ -52,6 +58,7 @@
 		"@faker-js/faker": "^10.3.0",
 		"@playwright/test": "^1.65.1",
 		"@types/sql.js": "^1.4.11",
+		"cf": "^1.4.0",
 		"eslint": "^9.0.0",
 		"eslint-plugin-oxlint": "^1.48.0",
 		"eslint-plugin-svelte": "^2.46.0",
@@ -66,8 +73,9 @@
 		"sql.js": "^1.15.1",
 		"svelte-eslint-parser": "^1.4.1",
 		"tsx": "^4.21.0",
+		"typescript": "~6.0.3",
 		"typescript-eslint": "^8.0.0",
-		"wrangler": "^4.126.0"
+		"wrangler": "^4.177.0"
 	},
 	"main": "./libs/engine/dist/index.js",
 	"types": "./libs/engine/dist/index.d.ts",

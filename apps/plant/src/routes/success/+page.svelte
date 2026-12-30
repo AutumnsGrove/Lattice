@@ -10,8 +10,8 @@
 	let errorMessage = $state<string | null>(null);
 	let tenant = $state<{ subdomain: string } | null>(null);
 
-	const blogUrl = $derived(tenant ? buildBlogUrl(tenant.subdomain, page.url) : "");
-	const adminUrl = $derived(tenant ? buildAdminUrl(tenant.subdomain, page.url, "welcome=true") : "");
+	const blogUrl = $derived(tenant ? buildBlogUrl(tenant.subdomain, new URL(page.url.href)) : "");
+	const adminUrl = $derived(tenant ? buildAdminUrl(tenant.subdomain, new URL(page.url.href), "welcome=true") : "");
 
 	$effect(() => {
 		let interval: ReturnType<typeof setInterval> | null = null;

@@ -8,6 +8,7 @@ import {
 } from "@autumnsgrove/grove-markdown";
 import type { PageServerLoad } from "./$types.js";
 import { linkPolicyFromContext } from "#lib/server/link-policy.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface HeroData {
 	title?: string;
@@ -38,7 +39,7 @@ interface PageData {
 export const load: PageServerLoad = async ({ params, platform, locals }) => {
 	const { slug } = params;
 	const tenantId = locals.tenantId;
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	// Reserved slugs that have their own routes
 	const reservedSlugs = ["blog", "admin", "auth", "verify"];

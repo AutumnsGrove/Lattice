@@ -7,9 +7,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { ThresholdDOStore } from "$lib/platform/threshold/stores/do.js";
-import { ThresholdKVStore } from "$lib/platform/threshold/stores/kv.js";
-import { createThreshold } from "$lib/platform/threshold/factory.js";
+import { ThresholdDOStore } from "#lib/platform/threshold/stores/do.js";
+import { ThresholdKVStore } from "#lib/platform/threshold/stores/kv.js";
+import { createThreshold } from "#lib/platform/threshold/factory.js";
 
 // =============================================================================
 // Mock DO Namespace

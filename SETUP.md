@@ -75,7 +75,7 @@ cd libs/engine
 pnpm dev:wrangler
 ```
 
-This uses `wrangler dev` under the hood and creates local D1/KV/R2 stores automatically.
+This uses `vite dev` (adapter-cloudflare 10 runs the Cloudflare Vite plugin in workerd) and creates local D1/KV/R2 stores automatically.
 
 ---
 
@@ -170,13 +170,13 @@ Full setup instructions: [`docs/setup/stripe-setup.md`](docs/setup/stripe-setup.
 
 ## Deployment
 
-Apps auto-deploy via GitHub Actions on push to `main`. Each app's `wrangler.toml` has its resource IDs hardcoded.
+Apps auto-deploy via GitHub Actions on push to `main`. Each app's `cloudflare.config.ts` has its resource IDs hardcoded.
 
 Manual deployment for any package:
 
 ```bash
 cd apps/<name>
-pnpm build && wrangler pages deploy .svelte-kit/cloudflare --project-name <project>
+pnpm build && pnpm exec cf deploy --prebuilt
 ```
 
 ---
@@ -240,6 +240,6 @@ Lattice/
 
 **Port conflicts:** Each app defaults to a different port. If you get conflicts, use `--port <number>`.
 
-**Missing Cloudflare bindings:** If you see D1/KV/R2 errors in local dev, make sure you're using `pnpm dev:wrangler` (engine only) or that the app's `wrangler.toml` is configured.
+**Missing Cloudflare bindings:** If you see D1/KV/R2 errors in local dev, make sure the app's `cloudflare.config.ts` declares the binding and its `persistState` in `vite.config.ts` points at the shared state dir.
 
 **Tailwind classes not working:** Make sure the app imports `@autumnsgrove/prism/tailwind.css` and points `@source` at the engine source (`@source '../../../libs/engine/src/lib';`). See the Tailwind 4 section above.

@@ -24,10 +24,10 @@
 		isProviderAvailable,
 		getProviderName,
 	} from "./config.js";
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
-	import GroveTerm from "$lib/components/terminology/GroveTerm.svelte";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+	import GroveTerm from "#lib/components/terminology/GroveTerm.svelte";
 	import ProviderIcon from "./ProviderIcon.svelte";
-	import GlassButton from "$lib/ui/components/ui/GlassButton.svelte";
+	import GlassButton from "#lib/ui/components/ui/GlassButton.svelte";
 
 	let {
 		providers = DEFAULT_PROVIDERS,

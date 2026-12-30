@@ -1,8 +1,9 @@
 import { loadCurioStatus } from "@autumnsgrove/curios/status";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
-	const env = platform?.env;
+	const env = cloudflareEnv;
 
 	// The count comes from the list that defines "kept curios", not from a
 	// number typed into the page. Both halves of this drifted: the copy said

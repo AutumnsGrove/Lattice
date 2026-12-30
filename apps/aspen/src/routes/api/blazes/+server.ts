@@ -9,6 +9,7 @@ import {
 } from "@autumnsgrove/lattice/social/blazes";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Max custom blazes per tenant */
 const MAX_BLAZES_PER_TENANT = 20;
@@ -30,13 +31,13 @@ interface BlazeRow {
  * Unauthenticated requests receive only global defaults.
  */
 export const GET: RequestHandler = async ({ platform, locals }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
 	try {
 		// Fire global query immediately — it's needed regardless of auth
-		const globalQuery = platform.env.DB.prepare(
+		const globalQuery = cloudflareEnv.DB.prepare(
 			"SELECT slug, label, icon, color FROM blaze_definitions WHERE tenant_id IS NULL ORDER BY sort_order",
 		).all<BlazeRow>();
 
@@ -45,7 +46,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		if (locals.user && locals.tenantId) {
 			const [globalResult, tenantResult] = await Promise.all([
 				globalQuery,
-				platform.env.DB.prepare(
+				cloudflareEnv.DB.prepare(
 					"SELECT slug, label, icon, color FROM blaze_definitions WHERE tenant_id = ? ORDER BY sort_order",
 				)
 					.bind(locals.tenantId)
@@ -88,7 +89,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -97,7 +98,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit
-	const threshold = createThreshold(platform?.env, { identifier: locals.user?.id });
+	const threshold = createThreshold(cloudflareEnv, { identifier: locals.user?.id });
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: `blazes/create:${locals.user.id}`,
@@ -109,7 +110,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user, {
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user, {
 			isInternalService: locals.isInternalService,
 		});
 
@@ -142,7 +143,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// Enforce per-tenant soft cap. The COUNT/INSERT is not atomic, but D1
 		// serializes writes so the race window is negligible. The UNIQUE constraint
 		// on (tenant_id, slug) prevents true duplicates regardless.
-		const countResult = await platform.env.DB.prepare(
+		const countResult = await cloudflareEnv.DB.prepare(
 			"SELECT COUNT(*) as count FROM blaze_definitions WHERE tenant_id = ?",
 		)
 			.bind(tenantId)
@@ -157,7 +158,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		const nextOrder = (countResult?.count ?? 0) + 1;
 
 		try {
-			await platform.env.DB.prepare(
+			await cloudflareEnv.DB.prepare(
 				"INSERT INTO blaze_definitions (id, tenant_id, slug, label, icon, color, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)",
 			)
 				.bind(id, tenantId, slug, label, icon, color, nextOrder)

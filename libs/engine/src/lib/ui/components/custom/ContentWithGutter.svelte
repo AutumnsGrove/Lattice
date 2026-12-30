@@ -12,9 +12,9 @@
 		findAnchorElement,
 		type GutterItem as GutterItemType,
 		type Header,
-	} from "$lib/utils/gutter";
-	import type { HumProvider } from "$lib/ui/components/content/hum/types";
-	import "$lib/styles/content.css";
+	} from "#lib/utils/gutter.js";
+	import type { HumProvider } from "#lib/ui/components/content/hum/types.js";
+	import "#lib/styles/content.css";
 
 	let {
 		content = "",
@@ -136,7 +136,7 @@
 		let cancelled = false;
 		let cleanup: (() => void) | null = null;
 
-		import("$lib/ui/components/content/hum/HumCard.svelte")
+		import("#lib/ui/components/content/hum/HumCard.svelte")
 			.then((module) => {
 				if (cancelled) return;
 				card.innerHTML = "";
@@ -234,7 +234,7 @@
 		let cancelled = false;
 		let cleanup: (() => void) | null = null;
 
-		import("$lib/ui/components/gallery/PostCarousel.svelte")
+		import("#lib/ui/components/gallery/PostCarousel.svelte")
 			.then((module) => {
 				if (cancelled) return;
 				el.innerHTML = "";

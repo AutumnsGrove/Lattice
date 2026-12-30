@@ -6,7 +6,7 @@
 		DialogTitle,
 		DialogDescription,
 		DialogFooter
-	} from "$lib/ui/components/primitives/dialog";
+	} from "#lib/ui/components/primitives/dialog/index.js";
 	import type { Snippet } from "svelte";
 
 	/**

@@ -2,6 +2,7 @@ import { redirect, error } from "@sveltejs/kit";
 import type { LayoutServerLoad } from "./$types";
 import { loadChannelMessages } from "@autumnsgrove/lattice/services";
 import { isWayfinder, WAYFINDER_PLATFORM_EMAIL } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Admin Layout Server
@@ -50,7 +51,7 @@ function isLocalBetaBranch(url: URL): boolean {
 	return url.hostname === "localhost" && __GIT_BRANCH__ === "beta";
 }
 
-export const load: LayoutServerLoad = async ({ locals, url, platform, cookies }) => {
+export const load: LayoutServerLoad = async ({ locals, url, cookies }) => {
 	// Allow access to login page (its +page.server.ts handles the redirect to login hub)
 	if (url.pathname === "/arbor/login") {
 		return { user: locals.user, isWayfinder: false, messages: [] };
@@ -58,14 +59,14 @@ export const load: LayoutServerLoad = async ({ locals, url, platform, cookies })
 
 	const isDemoMode = isDemoRequest(
 		url,
-		platform?.env?.DEMO_MODE_SECRET,
+		cloudflareEnv.DEMO_MODE_SECRET,
 		cookies.get(DEMO_MODE_COOKIE_NAME),
 	);
 
 	if (isDemoMode) {
 		// Keep the ?demo= proof alive across navigation the same way Aspen
 		// does, so clicking around /arbor doesn't drop back out to login.
-		cookies.set(DEMO_MODE_COOKIE_NAME, platform!.env!.DEMO_MODE_SECRET!, {
+		cookies.set(DEMO_MODE_COOKIE_NAME, cloudflareEnv.DEMO_MODE_SECRET!, {
 			path: "/",
 			httpOnly: true,
 			sameSite: "lax",
@@ -89,8 +90,8 @@ export const load: LayoutServerLoad = async ({ locals, url, platform, cookies })
 	const wayfinderCheck = isWayfinder(user.email);
 
 	// Fetch arbor-channel messages for admin panel banner
-	const messages = platform?.env?.DB
-		? await loadChannelMessages(platform.env.DB, "arbor").catch((err) => {
+	const messages = cloudflareEnv.DB
+		? await loadChannelMessages(cloudflareEnv.DB, "arbor").catch((err) => {
 				console.error("[Arbor] Failed to load messages:", err);
 				return [];
 			})

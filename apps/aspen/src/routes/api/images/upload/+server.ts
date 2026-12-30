@@ -27,8 +27,9 @@ import {
 	checkDuplicate,
 	uploadAndStore,
 } from "./upload-pipeline";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
@@ -38,8 +39,8 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Upload Gate
-	const flagsEnv = platform?.env?.CACHE_KV
-		? { DB: platform.env.DB!, FLAGS_KV: platform.env.CACHE_KV }
+	const flagsEnv = cloudflareEnv.CACHE_KV
+		? { DB: cloudflareEnv.DB!, FLAGS_KV: cloudflareEnv.CACHE_KV }
 		: null;
 
 	if (!flagsEnv) {
@@ -52,16 +53,16 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Validate environment
-	const envValidation = validateEnv(platform?.env, ["DB", "IMAGES", "CACHE_KV"]);
+	const envValidation = validateEnv(cloudflareEnv, ["DB", "IMAGES", "CACHE_KV"]);
 	if (!envValidation.valid) {
 		console.error(`[Image Upload] ${envValidation.message}`);
 		throwGroveError(503, API_ERRORS.UPLOAD_SERVICE_UNAVAILABLE, "API");
 	}
 
-	const db = platform!.env!.DB;
-	const images = platform!.env!.IMAGES;
-	const kv = platform!.env!.CACHE_KV;
-	const threshold = createThreshold(platform?.env, { identifier: locals.user?.id });
+	const db = cloudflareEnv.DB;
+	const images = cloudflareEnv.IMAGES;
+	const kv = cloudflareEnv.CACHE_KV;
+	const threshold = createThreshold(cloudflareEnv, { identifier: locals.user?.id });
 
 	// Two-layer rate limiting: burst + hourly.
 	// Burst (20/5min) catches scripted rapid-fire uploads.
@@ -163,10 +164,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// Fails open: if the DO is unavailable, the upload proceeds rather than blocking.
 		let storageReservationId: string | null = null;
 		let tenantStub: DurableObjectStub | null = null;
-		if (platform?.env?.TENANTS && locals.context?.type === "tenant") {
+		if (cloudflareEnv.TENANTS && locals.context?.type === "tenant") {
 			try {
-				const doId = platform.env.TENANTS.idFromName(`tenant:${locals.context.tenant.subdomain}`);
-				tenantStub = platform.env.TENANTS.get(doId);
+				const doId = cloudflareEnv.TENANTS.idFromName(`tenant:${locals.context.tenant.subdomain}`);
+				tenantStub = cloudflareEnv.TENANTS.get(doId);
 				const storageRes = await tenantStub.fetch("https://tenant.internal/storage/check", {
 					method: "POST",
 					headers: {
@@ -202,7 +203,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		}
 
 		// Petal Content Moderation
-		const hasPetalProvider = platform?.env?.AI || platform?.env?.OPENROUTER_API_KEY;
+		const hasPetalProvider = cloudflareEnv.AI || cloudflareEnv.OPENROUTER_API_KEY;
 		if (hasPetalProvider) {
 			const petalResult = await runPetalScan(
 				buffer,
@@ -212,10 +213,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				meta.hash ?? null,
 				meta.context || "general",
 				{
-					AI: platform!.env!.AI,
+					AI: cloudflareEnv.AI,
 					DB: db,
 					CACHE_KV: kv,
-					OPENROUTER_API_KEY: platform!.env!.OPENROUTER_API_KEY as string | undefined,
+					OPENROUTER_API_KEY: cloudflareEnv.OPENROUTER_API_KEY as string | undefined,
 				},
 			);
 
@@ -280,7 +281,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		// Upload and store
 		const thumbnail = formData.get("thumbnail") as File | null;
-		const cdnBaseUrl = (platform?.env?.CDN_BASE_URL as string) || "https://cdn.grove.place";
+		const cdnBaseUrl = (cloudflareEnv.CDN_BASE_URL as string) || "https://cdn.grove.place";
 
 		const result = await uploadAndStore({
 			file,

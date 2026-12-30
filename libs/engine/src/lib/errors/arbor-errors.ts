@@ -14,6 +14,7 @@
  */
 
 import type { GroveErrorDef } from "@autumnsgrove/grove-errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const ARBOR_ERRORS = {
 	// ─────────────────────────────────────────────────────────────────────────
@@ -24,7 +25,7 @@ export const ARBOR_ERRORS = {
 		code: "GROVE-ARBOR-001",
 		category: "bug" as const,
 		userMessage: "The admin dashboard can't reach the database right now.",
-		adminMessage: "D1 database binding (platform.env.DB) not available in arbor route.",
+		adminMessage: "D1 database binding (cloudflareEnv.DB) not available in arbor route.",
 	},
 
 	// ─────────────────────────────────────────────────────────────────────────

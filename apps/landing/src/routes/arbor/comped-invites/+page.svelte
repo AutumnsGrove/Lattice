@@ -123,14 +123,14 @@
 		if (searchQuery) params.set("search", searchQuery);
 		if (statusFilter) params.set("status", statusFilter);
 		if (typeFilter) params.set("type", typeFilter);
-		goto(`?${params.toString()}`, { replaceState: true });
+		goto(`?${params.toString()}`, { replace: true });
 	}
 
 	function clearFilters() {
 		searchQuery = "";
 		statusFilter = "";
 		typeFilter = "";
-		goto("?", { replaceState: true });
+		goto("?", { replace: true });
 	}
 
 	function goToPage(pageNum: number) {

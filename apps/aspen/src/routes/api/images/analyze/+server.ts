@@ -8,6 +8,7 @@ import { validateEnv } from "@autumnsgrove/lattice/server/env-validation";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { createLumenClient } from "@autumnsgrove/lattice/ai/lumen";
 import { LumenError } from "@autumnsgrove/lattice/ai/lumen/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface AnalysisResult {
 	filename: string;
@@ -19,7 +20,7 @@ interface AnalysisResult {
  * AI Image Analysis Endpoint
  * Uses Claude's vision API to generate smart filenames, descriptions, and alt text
  */
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	// Authentication check
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
@@ -31,15 +32,15 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Validate required environment variables (fail-fast with actionable errors)
-	const envValidation = validateEnv(platform?.env, ["DB", "OPENROUTER_API_KEY", "CACHE_KV"]);
+	const envValidation = validateEnv(cloudflareEnv, ["DB", "OPENROUTER_API_KEY", "CACHE_KV"]);
 	if (!envValidation.valid) {
 		console.error(`[AI Analyze] ${envValidation.message}`);
 		throwGroveError(503, API_ERRORS.AI_SERVICE_NOT_CONFIGURED, "API");
 	}
 
 	// Safe to access after validation (non-null assertion is safe here)
-	const db = platform!.env!.DB;
-	const openrouterApiKey = platform!.env!.OPENROUTER_API_KEY as string;
+	const db = cloudflareEnv.DB;
+	const openrouterApiKey = cloudflareEnv.OPENROUTER_API_KEY as string;
 
 	// Verify tenant ownership
 	try {
@@ -57,7 +58,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit expensive AI operations (fail-closed - already validated above)
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -99,7 +100,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// Call Lumen AI gateway with image task
 		const lumen = createLumenClient({
 			openrouterApiKey,
-			ai: platform?.env?.AI,
+			ai: cloudflareEnv.AI,
 			db,
 		});
 

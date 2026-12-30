@@ -9,11 +9,11 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
-vi.mock("$lib/utils/api", () => ({
+vi.mock("#lib/utils/api.js", () => ({
 	apiRequest: vi.fn(() => Promise.resolve({})),
 }));
 
-import { apiRequest } from "$lib/utils/api";
+import { apiRequest } from "#lib/utils/api.js";
 import { useDraftManager, type StoredDraft } from "./useDraftManager.svelte";
 
 const mockedApiRequest = vi.mocked(apiRequest);

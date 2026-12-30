@@ -17,6 +17,7 @@ import { redirect, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { createSession, getOrCreateUser } from "#lib/server/db.js";
 import { sanitizeReturnTo } from "@autumnsgrove/lattice/utils/grove-url";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // =============================================================================
 // Constants
@@ -47,7 +48,7 @@ function getFriendlyErrorMessage(errorCode: string): string {
 // =============================================================================
 
 export const GET: RequestHandler = async ({ url, cookies, platform }) => {
-	if (!platform?.env?.DB || !platform?.env?.AUTH) {
+	if (!cloudflareEnv.DB || !cloudflareEnv.AUTH) {
 		throw error(500, "Database or auth service not available");
 	}
 
@@ -82,7 +83,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 		? BETTER_AUTH_COOKIE_SECURE
 		: BETTER_AUTH_COOKIE;
 	try {
-		const sessionResponse = await platform.env.AUTH.fetch(
+		const sessionResponse = await cloudflareEnv.AUTH.fetch(
 			"https://login.grove.place/api/auth/session",
 			{
 				headers: {
@@ -115,7 +116,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 			);
 		}
 
-		const { DB } = platform.env;
+		const { DB } = cloudflareEnv;
 		const userEmail = sessionData.user.email;
 
 		// Create or get local user in domains D1 database

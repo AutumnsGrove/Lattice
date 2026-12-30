@@ -17,7 +17,7 @@ import {
 	GENERIC_REJECTION_MESSAGE,
 	PETAL_RATE_LIMITS,
 	getRejectionMessage,
-} from "$lib/platform/config/petal.js";
+} from "#lib/platform/config/petal.js";
 import { logGroveError } from "@autumnsgrove/grove-errors";
 import {
 	PetalError,
@@ -367,4 +367,4 @@ export {
 	PHOTODNA_CONFIG,
 	getRejectionMessage,
 	getSanityRequirements,
-} from "$lib/platform/config/petal.js";
+} from "#lib/platform/config/petal.js";

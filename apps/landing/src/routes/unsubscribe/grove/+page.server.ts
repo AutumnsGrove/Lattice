@@ -16,6 +16,7 @@ import {
 	unsubscribeByToken,
 	lookupUnsubscribeToken,
 } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ url, platform }) => {
 	const token = url.searchParams.get("token");
@@ -24,7 +25,7 @@ export const load: PageServerLoad = async ({ url, platform }) => {
 		return { status: "invalid" as const, groveName: null };
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		return { status: "error" as const, groveName: null };
 	}
@@ -46,7 +47,7 @@ export const actions: Actions = {
 
 		if (!token) return fail(400, { error: "Missing token" });
 
-		const db = platform?.env?.DB;
+		const db = cloudflareEnv.DB;
 		if (!db) return fail(503, { error: "Service unavailable" });
 
 		const result = await unsubscribeByToken(db, token);

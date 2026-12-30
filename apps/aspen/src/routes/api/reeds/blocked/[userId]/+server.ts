@@ -10,6 +10,7 @@ import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { isInGreenhouse, isFeatureEnabled } from "@autumnsgrove/lattice/platform/feature-flags";
 import { unblockCommenter } from "@autumnsgrove/lattice/server/services/reeds";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Check if the reeds_comments graft is enabled for this tenant. */
 async function isReedsEnabled(
@@ -31,21 +32,21 @@ export const DELETE: RequestHandler = async ({ params, request, platform, locals
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB || !locals.tenantId) {
+	if (!cloudflareEnv.DB || !locals.tenantId) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
 	// Gate: reeds_comments graft
-	if (!(await isReedsEnabled(platform.env.DB, platform?.env?.CACHE_KV, locals.tenantId))) {
+	if (!(await isReedsEnabled(cloudflareEnv.DB, cloudflareEnv.CACHE_KV, locals.tenantId))) {
 		throwGroveError(404, API_ERRORS.RESOURCE_NOT_FOUND, "API");
 	}
 
 	const { userId } = params;
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
-		await unblockCommenter(platform.env.DB, tenantId, userId);
+		await unblockCommenter(cloudflareEnv.DB, tenantId, userId);
 
 		return json({
 			success: true,

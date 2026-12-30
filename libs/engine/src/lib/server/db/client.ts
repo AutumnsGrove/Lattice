@@ -11,9 +11,9 @@
  * ```ts
  * import { createDb, createCurioDb, createObsDb } from '@autumnsgrove/lattice/db';
  *
- * const db = createDb(platform.env.DB);
- * const curioDb = createCurioDb(platform.env.CURIO_DB);
- * const obsDb = createObsDb(platform.env.OBS_DB);
+ * const db = createDb(cloudflareEnv.DB);
+ * const curioDb = createCurioDb(cloudflareEnv.CURIO_DB);
+ * const obsDb = createObsDb(cloudflareEnv.OBS_DB);
  * ```
  */
 
@@ -21,6 +21,7 @@ import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 import * as engineSchema from "./schema/engine.js";
 import * as curiosSchema from "./schema/curios.js";
 import * as obsSchema from "./schema/observability.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // ── Engine DB (env.DB) ──────────────────────────────────────────────
 export type EngineDb = DrizzleD1Database<typeof engineSchema>;

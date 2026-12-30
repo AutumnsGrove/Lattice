@@ -6,6 +6,7 @@
  */
 
 import { json } from "@sveltejs/kit";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Build a standard 401 Unauthorized response.
@@ -49,7 +50,7 @@ export function guardAuth(user: unknown): Response | null {
  * Returns a 503 Response if the binding is missing; returns null if available.
  *
  * Usage:
- *   const guard = guardDb(platform?.env?.DB);
+ *   const guard = guardDb(cloudflareEnv.DB);
  *   if (guard) return guard;
  */
 export function guardDb(db: unknown): Response | null {

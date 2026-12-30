@@ -1,20 +1,20 @@
 <script lang="ts">
-	import ThemeToggle from "$lib/ui/components/chrome/ThemeToggle.svelte";
-	import Logo from "$lib/ui/components/ui/Logo.svelte";
-	import GroveDivider from "$lib/ui/components/nature/GroveDivider.svelte";
+	import ThemeToggle from "#lib/ui/components/chrome/ThemeToggle.svelte";
+	import Logo from "#lib/ui/components/ui/Logo.svelte";
+	import GroveDivider from "#lib/ui/components/nature/GroveDivider.svelte";
 	import { navIcons, natureIcons } from "@autumnsgrove/prism/icons";
-	import { seasonStore } from "$lib/ui/stores/season.svelte";
-	import { groveModeStore } from "$lib/ui/stores/grove-mode.svelte";
-	import type { FooterLink, MaxWidth, Season } from "$lib/ui/components/chrome/types";
-	import { resolveNavLabel } from "$lib/ui/components/chrome/types";
+	import { seasonStore } from "#lib/ui/stores/season.svelte.js";
+	import { groveModeStore } from "#lib/ui/stores/grove-mode.svelte.js";
+	import type { FooterLink, MaxWidth, Season } from "#lib/ui/components/chrome/types.js";
+	import { resolveNavLabel } from "#lib/ui/components/chrome/types.js";
 	import {
 		DEFAULT_RESOURCE_LINKS,
 		DEFAULT_CONNECT_LINKS,
 		DEFAULT_LEGAL_LINKS,
 		DIVIDER_VERTICAL,
-	} from "$lib/ui/components/chrome/defaults";
+	} from "#lib/ui/components/chrome/defaults.js";
 
-	import defaultManifestData from "$lib/data/grove-term-manifest.json";
+	import defaultManifestData from "#lib/data/grove-term-manifest.json";
 
 	// Easter egg: cycle through seasons when clicking the footer logo
 	function handleLogoClick() {

@@ -19,6 +19,7 @@ import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factor
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const POST: RequestHandler = async ({ request, platform }) => {
 	// Get the token from the request body
@@ -36,7 +37,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	}
 
 	// Rate limit Turnstile verification (each call hits Cloudflare API)
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 	if (threshold) {
 		const denied = await thresholdCheck(threshold, {
 			key: `turnstile:${getClientIP(request)}`,
@@ -48,7 +49,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	}
 
 	// Get the secret key from environment
-	const secretKey = (platform?.env as Record<string, unknown>)?.TURNSTILE_SECRET_KEY as
+	const secretKey = (cloudflareEnv as Record<string, unknown>)?.TURNSTILE_SECRET_KEY as
 		| string
 		| undefined;
 

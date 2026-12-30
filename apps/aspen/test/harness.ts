@@ -61,7 +61,12 @@ export async function request(path: string, options: RequestOptions = {}): Promi
 	const origin = `https://${tenant ?? "grove"}.grove.place`;
 
 	const ctx = createExecutionContext();
-	const response = await worker.fetch(
+	// The built artifact's own JSDoc pulls in workers-types; view it through the
+	// DOM/global types this test file uses instead.
+	const builtWorker = worker as unknown as {
+		fetch(request: Request, bindings: Cloudflare.Env, executionCtx: unknown): Promise<Response>;
+	};
+	const response = await builtWorker.fetch(
 		new Request(`${origin}${path}`, {
 			method: options.method ?? "GET",
 			headers,
@@ -78,7 +83,10 @@ export async function request(path: string, options: RequestOptions = {}): Promi
 	const body = await response.arrayBuffer();
 	await waitOnExecutionContext(ctx);
 
-	return new Response(body, { status: response.status, headers: response.headers });
+	return new Response(body, {
+		status: response.status,
+		headers: response.headers as unknown as HeadersInit,
+	});
 }
 
 export interface PageResult {

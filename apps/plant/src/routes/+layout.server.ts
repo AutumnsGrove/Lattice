@@ -2,15 +2,16 @@ import type { LayoutServerLoad } from "./$types";
 import { loadChannelMessages } from "@autumnsgrove/lattice/services";
 import { safeParseJson } from "@autumnsgrove/lattice/utils";
 import { PLANT_ERRORS } from "#lib/errors.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: LayoutServerLoad = async ({ cookies, platform }) => {
 	// Mirrors Aspen's grove_demo_mode cookie check — set by /auth/demo,
 	// drives the DemoBadge chip in +layout.svelte across the whole flow.
-	const demoSecret = platform?.env?.DEMO_MODE_SECRET;
+	const demoSecret = cloudflareEnv.DEMO_MODE_SECRET;
 	const isDemoMode = !!demoSecret && cookies.get("grove_demo_mode") === demoSecret;
 
 	// Fail-fast: Check if database binding is configured
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		console.error(
 			"[Layout] Database binding missing. Configure in Cloudflare Dashboard > Pages > grove-plant > Settings > Database bindings",
 		);
@@ -30,7 +31,7 @@ export const load: LayoutServerLoad = async ({ cookies, platform }) => {
 
 	if (!onboardingId || !accessToken) {
 		// Still load messages even for unauthenticated visitors
-		const messages = await loadChannelMessages(platform.env.DB, "plant").catch(() => []);
+		const messages = await loadChannelMessages(cloudflareEnv.DB, "plant").catch(() => []);
 		return {
 			user: null,
 			onboarding: null,
@@ -40,7 +41,7 @@ export const load: LayoutServerLoad = async ({ cookies, platform }) => {
 	}
 
 	// Fetch onboarding state from database
-	const db = platform.env.DB;
+	const db = cloudflareEnv.DB;
 
 	try {
 		const result = await db
@@ -84,8 +85,7 @@ export const load: LayoutServerLoad = async ({ cookies, platform }) => {
 		}
 
 		// Determine current step (now includes verify-email between profile and plans)
-		let step: "auth" | "profile" | "verify-email" | "plans" | "checkout" | "success" | "tour" =
-			"profile";
+		let step: "auth" | "profile" | "verify-email" | "plans" | "checkout" | "success" | "tour";
 		if (!result.profile_completed_at) {
 			step = "profile";
 		} else if (!result.email_verified) {

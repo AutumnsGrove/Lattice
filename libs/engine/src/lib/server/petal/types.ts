@@ -29,8 +29,8 @@ export type PetalDecision = "allow" | "block" | "retry" | "review";
 /**
  * Re-export PetalCategory from the canonical types location
  */
-import type { PetalCategory } from "$lib/types/petal";
-export type { PetalCategory } from "$lib/types/petal";
+import type { PetalCategory } from "#lib/types/petal.js";
+export type { PetalCategory } from "#lib/types/petal.js";
 
 // ============================================================================
 // Layer Results
@@ -209,7 +209,7 @@ export interface PetalSecurityLog {
 /**
  * Re-export PetalProviderConfig from the canonical types location
  */
-export type { PetalProviderConfig } from "$lib/types/petal";
+export type { PetalProviderConfig } from "#lib/types/petal.js";
 
 /**
  * Provider health status (for circuit breaker)

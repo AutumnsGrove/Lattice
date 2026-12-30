@@ -7,11 +7,12 @@
  */
 
 import type { UpgradesConfig } from "./types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Create the upgrade configuration from environment variables.
  *
- * @param env - Environment variables (process.env or platform.env)
+ * @param env - Environment variables (process.env or cloudflareEnv)
  * @returns Configured upgrade settings
  */
 export function createUpgradeConfig(env: Record<string, string | undefined>): UpgradesConfig {

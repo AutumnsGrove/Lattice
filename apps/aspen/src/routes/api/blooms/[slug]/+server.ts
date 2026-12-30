@@ -10,6 +10,7 @@ import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import type { RequestHandler } from "./$types.js";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { getPost, updatePost, deletePost } from "./bloom-service";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 /**
  * GET /api/posts/[slug] - Get a single post
@@ -22,16 +23,16 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 
 	// Determine access level
 	let isOwner = false;
-	if (locals.user && platform?.env?.DB) {
+	if (locals.user && cloudflareEnv.DB) {
 		try {
-			await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+			await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 			isOwner = true;
 		} catch {
 			isOwner = false;
 		}
 	}
 
-	const result = await getPost(slug, locals.tenantId, isOwner, platform?.env?.DB);
+	const result = await getPost(slug, locals.tenantId, isOwner, cloudflareEnv.DB);
 
 	return json(
 		{ source: result.source, post: result.post },
@@ -44,29 +45,29 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
  */
 export const PUT: RequestHandler = async ({ params, request, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	if (!platform?.env?.DB) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
+	if (!cloudflareEnv.DB) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	if (!locals.tenantId) throwGroveError(401, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 
 	const { slug } = params;
 	if (!slug) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 		const requestData = await request.json();
 
 		const result = await updatePost(
 			slug,
 			requestData,
-			platform.env.DB,
+			cloudflareEnv.DB,
 			tenantId,
 			locals.user.id,
 			{
-				AI: platform.env.AI,
-				OPENROUTER_API_KEY: platform.env.OPENROUTER_API_KEY,
-				CACHE_KV: platform.env.CACHE_KV,
-				FEED_QUEUE: platform.env.FEED_QUEUE,
+				AI: cloudflareEnv.AI,
+				OPENROUTER_API_KEY: cloudflareEnv.OPENROUTER_API_KEY,
+				CACHE_KV: cloudflareEnv.CACHE_KV,
+				FEED_QUEUE: cloudflareEnv.FEED_QUEUE,
 			},
-			platform.context?.waitUntil.bind(platform.context),
+			waitUntil,
 		);
 
 		return json({
@@ -85,15 +86,15 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
  */
 export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 	if (!locals.user) throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
-	if (!platform?.env?.DB) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
+	if (!cloudflareEnv.DB) throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	if (!locals.tenantId) throwGroveError(401, API_ERRORS.TENANT_CONTEXT_REQUIRED, "API");
 
 	const { slug } = params;
 	if (!slug) throwGroveError(400, API_ERRORS.MISSING_REQUIRED_FIELDS, "API");
 
 	try {
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
-		await deletePost(slug, platform.env.DB, tenantId, platform.env.CACHE_KV);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
+		await deletePost(slug, cloudflareEnv.DB, tenantId, cloudflareEnv.CACHE_KV);
 
 		return json({
 			success: true,

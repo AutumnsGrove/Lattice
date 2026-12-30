@@ -5,7 +5,7 @@
  * and attaches it to `event.locals.ctx` for downstream load/action functions.
  *
  * Raw env bindings are NOT attached to locals — access them via
- * `event.platform.env` directly to avoid accidental serialization
+ * `cloudflareEnv` directly to avoid accidental serialization
  * of secrets to the browser.
  *
  * @example
@@ -24,6 +24,7 @@
 
 import type { CloudflareContextOptions } from "./index.js";
 import { createCloudflareContext } from "./index.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface SvelteKitEvent {
 	platform?: { env?: Record<string, unknown> };
@@ -38,11 +39,11 @@ type Handle = (input: {
 /**
  * Create a SvelteKit handle hook that wires up GroveContext.
  *
- * When `event.platform?.env` is absent (e.g. local dev without the
+ * When `cloudflareEnv` has no bindings (e.g. local dev without the
  * Cloudflare adapter), `event.locals.ctx` will NOT be set and a
  * warning is logged (throttled to once per 60 s to avoid flooding).
  * Routes that access `ctx` should guard against this or use
- * `wrangler pages dev` for local testing.
+ * `wrangler dev` for local testing.
  *
  * @param configure - Function that maps platform env to CloudflareContextOptions
  */
@@ -53,15 +54,16 @@ export function createGroveHandle(
 	let lastWarnedAt = 0;
 
 	return async ({ event, resolve }) => {
-		const env = event.platform?.env;
-		if (env) {
-			const ctx = createCloudflareContext(configure(env));
+		if (cloudflareEnv && Object.keys(cloudflareEnv).length > 0) {
+			const ctx = createCloudflareContext(
+				configure(cloudflareEnv as unknown as Record<string, unknown>),
+			);
 			event.locals.ctx = ctx;
 		} else {
 			const now = Date.now();
 			if (now - lastWarnedAt > 60_000) {
 				console.warn(
-					"[InfraSDK] platform.env not available — GroveContext not created. " +
+					"[InfraSDK] cloudflareEnv not available — GroveContext not created. " +
 						"Use `wrangler pages dev` for local Cloudflare bindings.",
 				);
 				lastWarnedAt = now;

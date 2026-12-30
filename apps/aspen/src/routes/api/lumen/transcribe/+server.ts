@@ -19,6 +19,7 @@ import type { ScribeMode } from "@autumnsgrove/lattice/ai/lumen/types";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Maximum audio file size (25MB as per plan)
 const MAX_AUDIO_SIZE = 25 * 1024 * 1024;
@@ -35,7 +36,7 @@ const ALLOWED_AUDIO_TYPES = [
 	"audio/mp3",
 ];
 
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	// Authentication check
 	if (!locals.user) {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
@@ -47,7 +48,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Rate limit transcriptions (expensive AI operation)
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -61,15 +62,15 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Validate required environment variables
-	const envValidation = validateEnv(platform?.env, ["DB", "AI", "OPENROUTER_API_KEY"]);
+	const envValidation = validateEnv(cloudflareEnv, ["DB", "AI", "OPENROUTER_API_KEY"]);
 	if (!envValidation.valid) {
 		console.error(`[Scribe] ${envValidation.message}`);
 		throwGroveError(503, API_ERRORS.AI_SERVICE_NOT_CONFIGURED, "API");
 	}
 
-	const db = platform!.env!.DB;
-	const ai = platform!.env!.AI;
-	const openrouterApiKey = platform!.env!.OPENROUTER_API_KEY as string;
+	const db = cloudflareEnv.DB;
+	const ai = cloudflareEnv.AI;
+	const openrouterApiKey = cloudflareEnv.OPENROUTER_API_KEY as string;
 
 	// Verify tenant ownership and get subscription in parallel
 	// (Independent D1 queries should use Promise.all per AGENT.md)

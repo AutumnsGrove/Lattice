@@ -10,6 +10,7 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { CLOUDFLARE_WORKER_CLIENT_IP } from "@autumnsgrove/lattice/server";
+import { resetCloudflareEnv } from "@autumnsgrove/infra/testing/cloudflare-workers";
 import { proxyToHeartwood } from "../proxy";
 
 function makeEvent(headers: Record<string, string> = {}) {
@@ -19,12 +20,16 @@ function makeEvent(headers: Record<string, string> = {}) {
 		headers,
 	});
 
+	resetCloudflareEnv({
+		AUTH: { fetch: authFetch },
+		GROVEAUTH_URL: "https://login.grove.place",
+	});
+
 	return {
 		authFetch,
 		event: {
 			request,
 			cookies: { getAll: () => [] },
-			platform: { env: { AUTH: { fetch: authFetch }, GROVEAUTH_URL: "https://login.grove.place" } },
 			url: new URL("https://login.grove.place/api/auth/session"),
 		},
 	};

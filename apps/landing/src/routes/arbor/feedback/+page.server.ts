@@ -2,6 +2,7 @@ import { error, fail, type Actions } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import { parseFormData } from "@autumnsgrove/lattice/server";
 import { z } from "zod";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const FeedbackIdSchema = z.object({
   id: z.string().min(1, "Missing feedback ID"),
@@ -41,11 +42,11 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
   // Auth is handled by parent /arbor layout
   const parentData = await parent();
 
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     throw error(500, "Database not available");
   }
 
-  const { DB } = platform.env;
+  const { DB } = cloudflareEnv;
 
   // Run queries in parallel
   const [feedbackResult, statsResult] = await Promise.all([
@@ -92,7 +93,7 @@ export const actions: Actions = {
     if (!locals.user?.is_admin) {
       return fail(403, { error: "Admin access required" });
     }
-    if (!platform?.env?.DB) {
+    if (!cloudflareEnv.DB) {
       return fail(500, { error: "Database not available" });
     }
 
@@ -106,7 +107,7 @@ export const actions: Actions = {
     const now = Math.floor(Date.now() / 1000);
 
     try {
-      await platform.env.DB.prepare(
+      await cloudflareEnv.DB.prepare(
         "UPDATE feedback SET status = ?, read_at = ?, updated_at = ? WHERE id = ?",
       )
         .bind("read", now, now, id)
@@ -123,7 +124,7 @@ export const actions: Actions = {
     if (!locals.user?.is_admin) {
       return fail(403, { error: "Admin access required" });
     }
-    if (!platform?.env?.DB) {
+    if (!cloudflareEnv.DB) {
       return fail(500, { error: "Database not available" });
     }
 
@@ -137,7 +138,7 @@ export const actions: Actions = {
     const now = Math.floor(Date.now() / 1000);
 
     try {
-      await platform.env.DB.prepare(
+      await cloudflareEnv.DB.prepare(
         "UPDATE feedback SET status = ?, archived_at = ?, updated_at = ? WHERE id = ?",
       )
         .bind("archived", now, now, id)
@@ -154,7 +155,7 @@ export const actions: Actions = {
     if (!locals.user?.is_admin) {
       return fail(403, { error: "Admin access required" });
     }
-    if (!platform?.env?.DB) {
+    if (!cloudflareEnv.DB) {
       return fail(500, { error: "Database not available" });
     }
 
@@ -169,7 +170,7 @@ export const actions: Actions = {
     const now = Math.floor(Date.now() / 1000);
 
     try {
-      await platform.env.DB.prepare(
+      await cloudflareEnv.DB.prepare(
         "UPDATE feedback SET admin_notes = ?, updated_at = ? WHERE id = ?",
       )
         .bind(notes, now, id)

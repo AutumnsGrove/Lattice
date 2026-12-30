@@ -7,8 +7,8 @@
 	 */
 
 	import { stateIcons } from "@autumnsgrove/prism/icons";
-	import { defaultSuite, resolveIcon } from "$lib/ui/components/ui/groveicon";
-	import type { IconComponent } from "$lib/ui/components/ui/groveicon";
+	import { defaultSuite, resolveIcon } from "#lib/ui/components/ui/groveicon/index.js";
+	import type { IconComponent } from "#lib/ui/components/ui/groveicon/index.js";
 	import type { PricingCardProps } from "./types.js";
 	import type { TierIcon } from "../config/tiers.js";
 	import PricingCTA from "./PricingCTA.svelte";

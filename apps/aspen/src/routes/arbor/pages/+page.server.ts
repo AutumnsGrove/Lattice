@@ -1,5 +1,6 @@
 import { loadCurioStatus, type CurioStatus } from "@autumnsgrove/curios/status";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PageRecord {
 	slug: string;
@@ -18,9 +19,9 @@ export const load: PageServerLoad = async ({ platform, locals }) => {
 	let curios: CurioStatus[] = [];
 	let pagesLoadError = false;
 
-	if (platform?.env?.DB) {
-		const db = platform.env.DB;
-		const curioDb = platform.env.CURIO_DB;
+	if (cloudflareEnv.DB) {
+		const db = cloudflareEnv.DB;
+		const curioDb = cloudflareEnv.CURIO_DB;
 
 		// Run pages query and curio status load in parallel
 		const [pagesResult, curioStatuses] = await Promise.all([

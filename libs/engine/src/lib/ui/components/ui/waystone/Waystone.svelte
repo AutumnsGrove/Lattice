@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { stateIcons } from '@autumnsgrove/prism/icons';
-	import { cn } from '$lib/ui/utils';
+	import { cn } from '#lib/ui/utils/index.js';
 	import WaystonePopup from './WaystonePopup.svelte';
 	import type { WaystoneExcerpt, WaystoneManifest } from './types';
 
@@ -14,7 +14,7 @@
 	//   <p>Configure your theme <Waystone slug="choosing-a-theme" inline /></p>
 	//
 	// With static manifest (optional):
-	//   import waystoneManifest from '$lib/data/waystone-manifest.json';
+	//   import waystoneManifest from '#lib/data/waystone-manifest.json';
 	//   <Waystone slug="custom-fonts" manifest={waystoneManifest} />
 
 	interface Props {

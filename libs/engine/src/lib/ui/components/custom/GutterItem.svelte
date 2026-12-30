@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Lightbox from "$lib/ui/components/gallery/Lightbox.svelte";
-	import GlassCarousel from "$lib/ui/components/ui/GlassCarousel.svelte";
-	import EmbedWidget from "$lib/ui/components/content/EmbedWidget.svelte";
-	import { sanitizeHTML } from "$lib/utils/sanitize";
-	import type { GutterItem as GutterItemData } from "$lib/utils/gutter";
+	import Lightbox from "#lib/ui/components/gallery/Lightbox.svelte";
+	import GlassCarousel from "#lib/ui/components/ui/GlassCarousel.svelte";
+	import EmbedWidget from "#lib/ui/components/content/EmbedWidget.svelte";
+	import { sanitizeHTML } from "#lib/utils/sanitize.js";
+	import type { GutterItem as GutterItemData } from "#lib/utils/gutter.js";
 
 	interface Props {
 		item?: GutterItemData;

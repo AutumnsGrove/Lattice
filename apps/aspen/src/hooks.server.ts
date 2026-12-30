@@ -1,4 +1,4 @@
-import type { Handle } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { sequence } from "@sveltejs/kit/hooks";
 import {
 	generateCSRFToken,
@@ -29,6 +29,7 @@ import {
 import { getUserByTenantId } from "@autumnsgrove/lattice/server/services/users";
 import { isSuspendedSubdomain } from "#lib/server/suspension.js";
 import { isValidSubdomain } from "@autumnsgrove/lattice/utils/subdomain";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 /**
  * Reserved subdomains that route to internal apps or have special handling.
@@ -243,7 +244,7 @@ async function checkUsernameRedirect(
 	subdomain: string,
 	platform: App.Platform | undefined,
 ): Promise<string | null> {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) return null;
 
 	try {
@@ -283,11 +284,11 @@ async function getTenantConfig(
 		return null;
 	}
 
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) return null;
 
 	// Try TenantDO first for cached config (includes tenant ID)
-	const tenants = platform?.env?.TENANTS;
+	const tenants = cloudflareEnv.TENANTS;
 	if (tenants) {
 		try {
 			const doId = tenants.idFromName(`tenant:${subdomain}`);
@@ -446,7 +447,7 @@ const LOCAL_SEED_IMAGE_HOSTS = ["https://images.unsplash.com", "https://images.p
 
 const aspenHandle: Handle = async ({ event, resolve }) => {
 	// Seed the one Wayfinder list from this deployment's bindings.
-	configureWayfinder(event.platform?.env as { WAYFINDER_EMAILS?: string } | undefined);
+	configureWayfinder(cloudflareEnv as { WAYFINDER_EMAILS?: string } | undefined);
 
 	// Initialize context and user
 	event.locals.user = null;
@@ -501,7 +502,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 	// =========================================================================
 	// TURNSTILE VERIFICATION (Shade)
 	// =========================================================================
-	const demoModeSecret = event.platform?.env?.DEMO_MODE_SECRET;
+	const demoModeSecret = cloudflareEnv.DEMO_MODE_SECRET;
 	const isDemoModeActive = isDemoModeRequest(event.url, demoModeSecret, cookieHeader);
 	event.locals.isDemoMode = isDemoModeActive;
 
@@ -514,7 +515,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 		!isDemoModeActive
 	) {
 		const verificationCookie = getCookie(cookieHeader, TURNSTILE_COOKIE_NAME);
-		const secretKey = event.platform?.env?.TURNSTILE_SECRET_KEY;
+		const secretKey = cloudflareEnv.TURNSTILE_SECRET_KEY;
 
 		// Only enforce if Turnstile is configured (has secret key)
 		if (secretKey) {
@@ -537,13 +538,13 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 	// A visitor who is about to be challenged gets no session lookup: they have not proved they
 	// are a person yet, and the gate should not be a way to make Grove do work.
 	const sessionAuthPromise =
-		sessionCookie && !needsChallenge && event.platform?.env?.AUTH
+		sessionCookie && !needsChallenge && cloudflareEnv.AUTH
 			? validateGroveSession(
-					event.platform.env.AUTH,
+					cloudflareEnv.AUTH,
 					event.request,
 					sessionCookie,
 					cookieHeader || "",
-					event.platform?.context?.waitUntil?.bind(event.platform.context),
+					waitUntil,
 				)
 			: Promise.resolve(null as Response | null);
 
@@ -604,6 +605,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 				throw redirect(
 					302,
 					`https://${redirectTarget}.grove.place${event.url.pathname}${event.url.search}`,
+					{ external: true },
 				);
 			}
 			// A suspended grove is not a missing one. The lookup above filters on
@@ -611,7 +613,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 			// narrower question instead: does a row exist here that was switched off?
 			// Telling its owner their garden "doesn't exist yet" is the shape of #1720,
 			// and the page invites them to sign up again for a grove they still own.
-			if (await isSuspendedSubdomain(event.platform?.env?.DB, subdomain)) {
+			if (await isSuspendedSubdomain(cloudflareEnv.DB, subdomain)) {
 				event.locals.context = { type: "suspended", subdomain };
 			} else {
 				// Subdomain not registered
@@ -710,13 +712,13 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 			try {
 				// SECURITY: Use service binding when available (Worker-to-Worker, no public internet)
 				// Falls back to bare fetch only when AUTH binding is unavailable (e.g., local dev)
-				const authBinding = event.platform?.env?.AUTH;
+				const authBinding = cloudflareEnv.AUTH;
 				const userInfoResponse = authBinding
 					? await authBinding.fetch("https://login.grove.place/userinfo", {
 							headers: { Authorization: `Bearer ${accessToken}` },
 						})
 					: await fetch(
-							`${event.platform?.env?.GROVEAUTH_URL || "https://login.grove.place"}/userinfo`,
+							`${cloudflareEnv.GROVEAUTH_URL || "https://login.grove.place"}/userinfo`,
 							{
 								headers: { Authorization: `Bearer ${accessToken}` },
 							},
@@ -762,7 +764,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 	//   3. x-grove-dev-auth header carries a valid JSON user object
 	// The env var gate makes this dead code in production regardless of
 	// header spoofing — if DEV_AUTH_ENABLED doesn't exist, nothing happens.
-	if (!event.locals.user && event.platform?.env?.DEV_AUTH_ENABLED) {
+	if (!event.locals.user && cloudflareEnv.DEV_AUTH_ENABLED) {
 		const rawHost = event.request.headers.get("host") || "";
 		if (rawHost.includes("localhost") || rawHost.includes("127.0.0.1")) {
 			const devAuth = event.request.headers.get("x-grove-dev-auth");
@@ -800,7 +802,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 		const internalKey = event.request.headers.get("X-Internal-Service-Key");
 		const internalTenant = event.request.headers.get("X-Tenant-Id");
 		if (internalKey && internalTenant) {
-			const expected = event.platform?.env?.INTERNAL_SERVICE_KEY;
+			const expected = cloudflareEnv.INTERNAL_SERVICE_KEY;
 			if (expected) {
 				// Timing-safe comparison via HMAC to prevent timing attacks.
 				// HMAC outputs are always 32 bytes (SHA-256) regardless of input
@@ -855,7 +857,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 	// friends, Reeds comments) where viewing and acting-as can't be the same
 	// tenant. See apps/aspen/src/routes/api/dev/demo-identity/+server.ts.
 	if (!event.locals.user && isDemoModeActive) {
-		const db = event.platform?.env?.DB;
+		const db = cloudflareEnv.DB;
 		let identityTenant: { id: string; name: string; ownerId: string } | null = null;
 
 		const identityTenantId = getCookie(cookieHeader, DEMO_IDENTITY_COOKIE_NAME);
@@ -954,7 +956,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 		// Authenticated users: rate limit per user ID so limits follow sessions, not IPs.
 		// Anonymous: rate limit per IP.
 		const identifier = event.locals.user?.id ?? clientIp;
-		const threshold = createThreshold(event.platform?.env, { identifier });
+		const threshold = createThreshold(cloudflareEnv, { identifier });
 		if (threshold) {
 			const isWrite = ["POST", "PUT", "PATCH", "DELETE"].includes(event.request.method);
 			const denied = await thresholdCheck(threshold, {
@@ -971,7 +973,7 @@ const aspenHandle: Handle = async ({ event, resolve }) => {
 	// =========================================================================
 	// Use the shared getCookie helper for consistent cookie parsing
 	let csrfToken: string | null = getCookie(cookieHeader, "csrf_token");
-	const csrfSecret = event.platform?.env?.CSRF_SECRET;
+	const csrfSecret = cloudflareEnv.CSRF_SECRET;
 
 	// Generate CSRF token: session-bound HMAC for authenticated users, random UUID for guests
 	if (event.locals.user && csrfSecret && sessionCookie) {

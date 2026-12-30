@@ -22,6 +22,7 @@ import {
 	checkCommentRateLimit,
 } from "@autumnsgrove/lattice/server/services/reeds";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv, waitUntil } from "cloudflare:workers";
 
 // ============================================================================
 // Validation Constants
@@ -35,7 +36,7 @@ const MIN_CONTENT_LENGTH = 1;
 // ============================================================================
 
 export const GET: RequestHandler = async ({ params, platform, locals }) => {
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -46,7 +47,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	const { slug } = params;
 
 	try {
-		const tenantDb = getTenantDb(platform.env.DB, {
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 
@@ -106,7 +107,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -117,7 +118,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 	const { slug } = params;
 
 	// Rate limit comment creation
-	const threshold = createThreshold(platform?.env, {
+	const threshold = createThreshold(cloudflareEnv, {
 		identifier: locals.user?.id,
 	});
 	if (threshold) {
@@ -131,7 +132,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 	}
 
 	try {
-		const tenantDb = getTenantDb(platform.env.DB, {
+		const tenantDb = getTenantDb(cloudflareEnv.DB, {
 			tenantId: locals.tenantId,
 		});
 
@@ -170,7 +171,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 		}
 
 		// Check if user is blocked
-		const blocked = await isUserBlocked(platform.env.DB, locals.tenantId, locals.user.id);
+		const blocked = await isUserBlocked(cloudflareEnv.DB, locals.tenantId, locals.user.id);
 		if (blocked) {
 			throwGroveError(403, API_ERRORS.COMMENT_BLOCKED, "API");
 		}
@@ -205,7 +206,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 			const window = isPublic ? "week" : "day";
 
 			const rateCheck = await checkCommentRateLimit(
-				platform.env.DB,
+				cloudflareEnv.DB,
 				locals.user.id,
 				limitType,
 				limit,
@@ -241,13 +242,13 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 		});
 
 		// Thorn: async content moderation for public comments (non-blocking)
-		if (isPublic && platform?.env?.AI && platform.context) {
-			platform.context.waitUntil(
+		if (isPublic && cloudflareEnv.AI ) {
+			waitUntil(
 				moderatePublishedContent({
 					content: data.content,
-					ai: platform.env.AI,
-					db: platform.env.DB,
-					openrouterApiKey: platform.env.OPENROUTER_API_KEY,
+					ai: cloudflareEnv.AI,
+					db: cloudflareEnv.DB,
+					openrouterApiKey: cloudflareEnv.OPENROUTER_API_KEY,
 					tenantId: locals.tenantId,
 					userId: locals.user.id,
 					contentType: "comment",

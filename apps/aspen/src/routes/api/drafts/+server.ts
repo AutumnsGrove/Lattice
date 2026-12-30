@@ -1,6 +1,7 @@
 import { json, error, type RequestHandler } from "@sveltejs/kit";
 import { getVerifiedTenantId } from "@autumnsgrove/lattice/auth/session";
 import { API_ERRORS, logGroveError, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * GET /api/drafts - List all drafts for the current tenant
@@ -14,7 +15,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -24,10 +25,10 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 
 	try {
 		// Verify user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		// Get tenant subdomain for DO lookup
-		const tenant = await platform.env.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
+		const tenant = await cloudflareEnv.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
 			.bind(tenantId)
 			.first<{ subdomain: string }>();
 
@@ -36,7 +37,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 		}
 
 		// Proxy to TenantDO
-		const tenants = platform.env.TENANTS;
+		const tenants = cloudflareEnv.TENANTS;
 		if (!tenants) {
 			throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 		}
@@ -72,7 +73,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		throwGroveError(401, API_ERRORS.UNAUTHORIZED, "API");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}
 
@@ -82,10 +83,10 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	try {
 		// Verify user owns this tenant
-		const tenantId = await getVerifiedTenantId(platform.env.DB, locals.tenantId, locals.user);
+		const tenantId = await getVerifiedTenantId(cloudflareEnv.DB, locals.tenantId, locals.user);
 
 		// Get tenant subdomain for DO lookup
-		const tenant = await platform.env.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
+		const tenant = await cloudflareEnv.DB.prepare("SELECT subdomain FROM tenants WHERE id = ?")
 			.bind(tenantId)
 			.first<{ subdomain: string }>();
 
@@ -118,7 +119,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 				Date.now();
 
 		// Proxy to TenantDO
-		const tenants = platform.env.TENANTS;
+		const tenants = cloudflareEnv.TENANTS;
 		if (!tenants) {
 			throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 		}

@@ -8,7 +8,7 @@
 		SheetTitle,
 		SheetDescription,
 		SheetFooter
-	} from "$lib/ui/components/primitives/sheet";
+	} from "#lib/ui/components/primitives/sheet/index.js";
 	import type { Snippet } from "svelte";
 
 	/**

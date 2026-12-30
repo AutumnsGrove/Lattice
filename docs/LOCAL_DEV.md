@@ -35,7 +35,7 @@ Heartwood (port 8787)  ←  separate wrangler dev process
        ↕
    dev registry  (wrangler's local service discovery)
        ↕
-Multi-config wrangler dev (port 5173):
+Aspen in `vite preview` on port 5173 (adapter-cloudflare 10 serves the built Worker in workerd), plus a wrangler dev group for the auxiliary workers (DOs, Zephyr, Export on port 8790):
 ├── grove-aspen             (primary — serves HTTP, owns port 5173)
 ├── grove-durable-objects   (auxiliary — Loom DOs)
 └── grove-zephyr            (auxiliary — email gateway)
@@ -200,7 +200,7 @@ A few things genuinely need the cloud:
 | Thing | Why | Workaround |
 |-------|-----|-----------|
 | **Workers AI** | Always remote (Cloudflare's GPU infra) | May incur small charges; disable AI features locally if needed |
-| **Image uploads** | Uploads run the Petal safety scan, which calls Workers AI. Locally the `AI` binding isn't set to run remotely, so the scan fails closed with `PETAL-023` / `GROVE-API-011` and nothing is stored. | Test the editor by pasting image URLs instead. To try real uploads, Wrangler's own warning suggests `remote = true` on the `[ai]` binding in `apps/aspen/wrangler.toml` (untested here; it uses real Workers AI, and the edit shouldn't be committed). |
+| **Image uploads** | Uploads run the Petal safety scan, which calls Workers AI. Locally the `AI` binding isn't set to run remotely, so the scan fails closed with `PETAL-023` / `GROVE-API-011` and nothing is stored. | Test the editor by pasting image URLs instead. To try real uploads, give the `AI` binding `dev: { remote: true }` in `apps/aspen/cloudflare.config.ts` (untested here; it uses real Workers AI, and the edit shouldn't be committed). |
 | **Stripe webhooks** | Needs a public URL to receive events | Use [ngrok](https://ngrok.com/) or a Cloudflare Tunnel for billing flow testing |
 | **Email delivery** | Zephyr has no Resend key locally | Auth still completes; sign-in codes print in the Heartwood log (see [Email Code](#auth-setup-email-code)) |
 | **CDN fonts** | Loads from `cdn.grove.place` | Works fine, just slightly slower on first load |

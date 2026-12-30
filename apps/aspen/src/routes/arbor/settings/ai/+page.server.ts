@@ -25,20 +25,21 @@ import { AI_SECRETS } from "@autumnsgrove/lyra-lumen/secrets";
 import { readAiKeySource } from "#lib/server/ai-key.js";
 import { requireTenantOwner } from "#lib/server/tenant-access.js";
 import type { Actions, PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /** Lumen refuses a longer key at its own boundary; refuse it here first. */
 const MAX_KEY_LENGTH = 500;
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	return {
-		keySource: await readAiKeySource(platform?.env, locals.tenantId),
-		kekConfigured: Boolean(platform?.env?.GROVE_KEK),
+		keySource: await readAiKeySource(cloudflareEnv, locals.tenantId),
+		kekConfigured: Boolean(cloudflareEnv.GROVE_KEK),
 	};
 };
 
 export const actions: Actions = {
 	save: async ({ request, locals, platform }) => {
-		const env = platform?.env;
+		const env = cloudflareEnv;
 
 		const access = await requireTenantOwner(platform, locals);
 		if (!access.ok) {
@@ -96,7 +97,7 @@ export const actions: Actions = {
 	},
 
 	remove: async ({ locals, platform }) => {
-		const env = platform?.env;
+		const env = cloudflareEnv;
 
 		const access = await requireTenantOwner(platform, locals);
 		if (!access.ok) {

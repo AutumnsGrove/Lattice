@@ -15,6 +15,7 @@ import {
 	unsubscribe,
 	updatePreferences,
 } from "@autumnsgrove/lattice/server/services/subscriptions";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const UnsubscribeSchema = z.object({
 	tenantId: z.string().min(1),
@@ -27,18 +28,18 @@ const PreferencesSchema = z.object({
 });
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
-	if (!locals.user || !platform?.env?.DB) {
+	if (!locals.user || !cloudflareEnv.DB) {
 		return { subscriptions: [] };
 	}
 
-	const subscriptions = await getUserSubscriptions(platform.env.DB, locals.user.id);
+	const subscriptions = await getUserSubscriptions(cloudflareEnv.DB, locals.user.id);
 
 	return { subscriptions };
 };
 
 export const actions: Actions = {
 	unsubscribe: async ({ request, locals, platform }) => {
-		if (!locals.user || !platform?.env?.DB) {
+		if (!locals.user || !cloudflareEnv.DB) {
 			return fail(401, { error: "Unauthorized" });
 		}
 
@@ -50,12 +51,12 @@ export const actions: Actions = {
 			return fail(400, { error: "Invalid tenant ID" });
 		}
 
-		await unsubscribe(platform.env.DB, locals.user.id, result.data.tenantId);
+		await unsubscribe(cloudflareEnv.DB, locals.user.id, result.data.tenantId);
 		return { success: true, action: "unsubscribed" };
 	},
 
 	updatePreferences: async ({ request, locals, platform }) => {
-		if (!locals.user || !platform?.env?.DB) {
+		if (!locals.user || !cloudflareEnv.DB) {
 			return fail(401, { error: "Unauthorized" });
 		}
 
@@ -72,7 +73,7 @@ export const actions: Actions = {
 		if (result.data.preferredHour !== undefined) prefs.preferredHour = result.data.preferredHour;
 
 		const updated = await updatePreferences(
-			platform.env.DB,
+			cloudflareEnv.DB,
 			locals.user.id,
 			result.data.tenantId,
 			prefs,

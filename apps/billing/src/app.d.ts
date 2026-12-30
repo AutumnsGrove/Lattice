@@ -10,6 +10,11 @@
 /// <reference types="@cloudflare/workers-types" />
 
 declare global {
+	// `cloudflare:workers` exports `env: Cloudflare.Env`; adapter-cloudflare 10
+	// no longer populates event.platform, so server code reads that instead.
+	namespace Cloudflare {
+		interface Env extends NonNullable<App.Platform["env"]> {}
+	}
 	namespace App {
 		interface Error {
 			message: string;
@@ -25,6 +30,7 @@ declare global {
 
 		interface Platform {
 			env?: {
+				[key: string]: unknown;
 				/** Billing API Service Binding (grove-billing-api) */
 				BILLING_API: Fetcher;
 				/** GroveAuth Service Binding (Heartwood — session validation) */

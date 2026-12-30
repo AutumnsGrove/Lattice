@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet, Component } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
-	import { cn } from "$lib/ui/utils";
+	import { cn } from "#lib/ui/utils/index.js";
 	import { slide } from "svelte/transition";
 
 	/**

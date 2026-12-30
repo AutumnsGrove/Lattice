@@ -281,6 +281,15 @@ describe("searchTenants", () => {
 		expect(bindCall).toHaveBeenCalledWith("%test\\_name%", "%test\\_name%", "exclude-me");
 	});
 
+	it("should escape the LIKE escape character itself", async () => {
+		const db = createMockDB();
+
+		await searchTenants(db, "test\\name", "exclude-me");
+
+		const bindCall = (db.prepare as ReturnType<typeof vi.fn>).mock.results[0].value.bind;
+		expect(bindCall).toHaveBeenCalledWith("%test\\\\name%", "%test\\\\name%", "exclude-me");
+	});
+
 	it("should exclude the specified tenant from results", async () => {
 		const db = createMockDB();
 

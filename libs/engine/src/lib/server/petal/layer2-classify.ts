@@ -15,7 +15,7 @@ import {
 	getRejectionMessage,
 	isCategoryBlocked,
 	isCategoryReview,
-} from "$lib/platform/config/petal.js";
+} from "#lib/platform/config/petal.js";
 import type { ClassificationResult, PetalCategory, PetalDecision, PetalContext } from "./types.js";
 import { classifyImage } from "./vision-client.js";
 import { logSecurityEvent } from "./logging.js";

@@ -20,8 +20,8 @@
 import { visit, SKIP } from "unist-util-visit";
 import type { Root, Text, Html, Parent, RootContent } from "mdast";
 import type { Plugin } from "unified";
-import type { GroveTermManifest } from "$lib/components/terminology/types";
-import type { GroveErrorDef } from "$lib/errors/types";
+import type { GroveTermManifest } from "#lib/components/terminology/types.js";
+import type { GroveErrorDef } from "#lib/errors/types.js";
 import { escapeHtml } from "./escape-html.js";
 
 /** Error catalog for rehype-groveterm plugin */
@@ -213,7 +213,7 @@ function processTextNode(text: string, options: RehypeGroveTermOptions): Array<T
  * import rehypeRaw from 'rehype-raw';
  * import rehypeStringify from 'rehype-stringify';
  * import { rehypeGroveTerm } from '@autumnsgrove/lattice/utils';
- * import manifestData from '$lib/data/grove-term-manifest.json';
+ * import manifestData from '#lib/data/grove-term-manifest.json';
  *
  * const result = await unified()
  *   .use(remarkParse)
@@ -230,7 +230,7 @@ function processTextNode(text: string, options: RehypeGroveTermOptions): Array<T
  * ```javascript
  * // svelte.config.js
  * import { rehypeGroveTerm } from '@autumnsgrove/lattice/utils';
- * import manifestData from '$lib/data/grove-term-manifest.json';
+ * import manifestData from '#lib/data/grove-term-manifest.json';
  *
  * const mdsvexConfig = {
  *   remarkPlugins: [[rehypeGroveTerm, { manifest: manifestData }]],

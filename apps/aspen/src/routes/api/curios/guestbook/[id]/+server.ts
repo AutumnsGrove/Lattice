@@ -9,13 +9,14 @@ import { assertTenantOwner } from "#lib/server/tenant-access.js";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { API_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PATCH — Approve/reject an entry
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const PATCH: RequestHandler = async ({ params, request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "guestbook");
 
 	if (!db) {
@@ -66,7 +67,7 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "guestbook");
 
 	if (!db) {

@@ -1,5 +1,6 @@
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Visit {
   id: string;
@@ -31,10 +32,10 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
   let visits: Visit[] = [];
   let stats: Stats = { open: 0, pending: 0, resolved: 0 };
 
-  if (platform?.env?.DB) {
+  if (cloudflareEnv.DB) {
     try {
       // Load visits with message counts
-      const result = await platform.env.DB.prepare(
+      const result = await cloudflareEnv.DB.prepare(
         `SELECT
 					v.id, v.visit_number, v.user_id, v.guest_email, v.guest_name,
 					v.category, v.subject, v.status, v.created_at, v.updated_at,
@@ -49,7 +50,7 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
       visits = result.results || [];
 
       // Get stats
-      const statsResult = await platform.env.DB.prepare(
+      const statsResult = await cloudflareEnv.DB.prepare(
         `SELECT
 					SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) as open,
 					SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,

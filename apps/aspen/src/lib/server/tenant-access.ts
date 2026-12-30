@@ -17,6 +17,7 @@
 
 import { getVerifiedTenantId, type SessionError } from "@autumnsgrove/lattice/auth/session";
 import { ARBOR_ERRORS, throwGroveError, type GroveErrorDef } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export type TenantAccess =
 	| { ok: true; tenantId: string }
@@ -33,7 +34,7 @@ export async function requireTenantOwner(
 	platform: App.Platform | undefined,
 	locals: App.Locals,
 ): Promise<TenantAccess> {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) return { ok: false, status: 500, error: ARBOR_ERRORS.DB_NOT_AVAILABLE };
 
 	const tenantId = locals.tenantId;

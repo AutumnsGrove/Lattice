@@ -12,7 +12,7 @@
 	 */
 
 	import type { GreenhouseStatusCardProps } from "./types.js";
-	import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
+	import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
 	import { natureIcons, phaseIcons } from "@autumnsgrove/prism/icons";
 
 	let {

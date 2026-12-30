@@ -14,7 +14,7 @@
  * @example
  * ```svelte
  * <script>
- *   import { createAIChatController } from '$lib/ui/components/ui/glasschat';
+ *   import { createAIChatController } from '#lib/ui/components/ui/glasschat/index.js';
  *
  *   const chat = createAIChatController({
  *     aiRole: 'assistant',

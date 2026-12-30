@@ -4,7 +4,7 @@
 		SelectContent,
 		SelectItem,
 		SelectTrigger
-	} from "$lib/ui/components/primitives/select";
+	} from "#lib/ui/components/primitives/select/index.js";
 	import type { Snippet } from "svelte";
 
 	interface Option {

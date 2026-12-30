@@ -46,24 +46,8 @@ export default createGroveViteConfig(
 		preprocess: vitePreprocess(),
 
 		adapter: adapter({
-			routes: {
-				include: ["/*"],
-				exclude: ["<all>"],
-			},
-			platformProxy: {
-				configPath: "../../libs/engine/wrangler.toml",
-				persist: {
-					// Must match dev-stack.sh's shared_state (apps/aspen/.wrangler/state),
-					// where migrations are applied. A different dir silently gets its own
-					// stale copy of the D1 file.
-					path: ".wrangler/state/v3",
-				},
-				// The proxy resolves .dev.vars next to configPath (libs/engine), but
-				// Aspen's secrets (DEMO_MODE_SECRET, etc.) live in apps/aspen/.dev.vars.
-				// Path is relative to configPath's directory.
-				envFiles: ["../../apps/aspen/.dev.vars"],
-				remoteBindings: false,
-			},
+			persistState: { path: process.env.ASPEN_STATE_DIR ?? ".wrangler/state" },
+			remoteBindings: false,
 		}),
 
 		// Disable SvelteKit's built-in CSRF origin check for two reasons:

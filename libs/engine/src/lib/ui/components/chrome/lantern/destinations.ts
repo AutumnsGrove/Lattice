@@ -7,8 +7,8 @@
  */
 
 import { featureIcons } from "@autumnsgrove/prism/icons";
-import { defaultSuite, resolveIcon } from "$lib/ui/components/ui/groveicon";
-import { getArborHref } from "$lib/ui/stores/wanderer.svelte";
+import { defaultSuite, resolveIcon } from "#lib/ui/components/ui/groveicon/index.js";
+import { getArborHref } from "#lib/ui/stores/wanderer.svelte.js";
 import type { LanternDestination } from "./types";
 
 // Resolve service icons from the canonical manifest

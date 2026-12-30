@@ -9,6 +9,7 @@
  * - All auth logic runs in the Cloudflare Worker isolate alongside everything else
  */
 
+import { env } from "cloudflare:workers";
 import { redirect, fail } from "@sveltejs/kit";
 import { dev } from "$app/env";
 import type { Actions } from "./$types";
@@ -159,7 +160,7 @@ export const actions: Actions = {
 	 * time a code is proven. Always answers the same way whether or not the email
 	 * already has an account, so this can't be used to probe for registered emails.
 	 */
-	sendCode: async ({ request, platform, url, getClientAddress }) => {
+	sendCode: async ({ request, url, getClientAddress }) => {
 		const formData = await request.formData();
 		const redirectTo = validateRedirectUrl(formData.get("redirect")?.toString(), dev);
 		const email = normalizeEmail(formData.get("email"));
@@ -167,7 +168,7 @@ export const actions: Actions = {
 		if (!email) {
 			return fail(400, { step: "email" as const, error: EMAIL_CODE_MESSAGES.INVALID_EMAIL });
 		}
-		if (!platform?.env?.AUTH) {
+		if (!env.AUTH) {
 			return fail(503, {
 				step: "email" as const,
 				email,
@@ -178,7 +179,7 @@ export const actions: Actions = {
 		let response: Response;
 		try {
 			response = await postToHeartwood(
-				platform.env,
+				env,
 				url.origin,
 				getClientAddress(),
 				"/api/auth/email-otp/send-verification-otp",
@@ -213,7 +214,7 @@ export const actions: Actions = {
 	 * On success Heartwood's session cookies are forwarded to the browser
 	 * (scoped to .grove.place) and we hand off to /callback, exactly like Google.
 	 */
-	verifyCode: async ({ request, cookies, platform, url, getClientAddress }) => {
+	verifyCode: async ({ request, cookies, url, getClientAddress }) => {
 		const formData = await request.formData();
 		const redirectTo = validateRedirectUrl(formData.get("redirect")?.toString(), dev);
 		const email = normalizeEmail(formData.get("email"));
@@ -230,7 +231,7 @@ export const actions: Actions = {
 				error: EMAIL_CODE_MESSAGES.INVALID_CODE_FORMAT,
 			});
 		}
-		if (!platform?.env?.AUTH) {
+		if (!env.AUTH) {
 			return fail(503, {
 				step: "code" as const,
 				email,
@@ -242,7 +243,7 @@ export const actions: Actions = {
 		let response: Response;
 		try {
 			response = await postToHeartwood(
-				platform.env,
+				env,
 				url.origin,
 				getClientAddress(),
 				"/api/auth/sign-in/email-otp",
@@ -297,7 +298,7 @@ export const actions: Actions = {
 		// validation, so ask before sending someone to a grove that will bounce them
 		// straight back here (#1719).
 		if (
-			(await sessionRefusal(platform.env, authCookieHeader(issued), getClientAddress())) ===
+			(await sessionRefusal(env, authCookieHeader(issued), getClientAddress())) ===
 			"banned"
 		) {
 			// Leave nothing behind: a cookie the hub refuses to honour is a cookie that
@@ -327,14 +328,14 @@ export const actions: Actions = {
 	 * sets the redirect cookie (now HttpOnly), forwards the oauth_state cookie
 	 * Better Auth generates, then redirects the browser to Google.
 	 */
-	google: async ({ request, cookies, platform, url, getClientAddress }) => {
+	google: async ({ request, cookies, url, getClientAddress }) => {
 		const formData = await request.formData();
 		const redirectTo = validateRedirectUrl(formData.get("redirect")?.toString(), dev);
 		// Relative URL — Heartwood resolves it against the login origin (login.grove.place).
 		// Safe because AUTH is a service binding; this never becomes a public redirect target.
 		const callbackURL = `/callback?redirect=${encodeURIComponent(redirectTo)}`;
 
-		if (!platform?.env?.AUTH) {
+		if (!env.AUTH) {
 			return fail(503, {
 				provider: "google" as const,
 				error: "Auth service unavailable. Please try again shortly.",
@@ -352,10 +353,10 @@ export const actions: Actions = {
 			httpOnly: true,
 		});
 
-		const authBaseUrl = platform.env.GROVEAUTH_URL ?? DEFAULT_AUTH_URL;
+		const authBaseUrl = env.GROVEAUTH_URL ?? DEFAULT_AUTH_URL;
 		let response: Response;
 		try {
-			response = await platform.env.AUTH.fetch(`${authBaseUrl}/api/auth/sign-in/social`, {
+			response = await env.AUTH.fetch(`${authBaseUrl}/api/auth/sign-in/social`, {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",

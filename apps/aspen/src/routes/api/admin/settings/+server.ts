@@ -11,7 +11,9 @@ import { json, error } from "@sveltejs/kit";
 function rethrowHttpError(err: unknown): void {
 	const status = (err as { status?: number }).status;
 	if (typeof status !== "number" || status < 400 || status > 599) return;
-	throw error(status, (err as { body?: App.Error }).body);
+	const body = (err as { body?: App.Error }).body;
+	const { message, ...props } = body ?? { message: "Request failed" };
+	throw error(status, message, props);
 }
 import { sanitizeObject } from "@autumnsgrove/lattice/utils/validation";
 import type { RequestHandler } from "./$types";
@@ -24,6 +26,7 @@ import {
 	parseCssColor,
 } from "@autumnsgrove/lattice/platform/config/presets";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const prerender = false;
 
@@ -42,7 +45,7 @@ export const PUT: RequestHandler = async ({ request, platform, locals }) => {
 	}
 
 	// Use the correct D1 database binding (multi-tenant architecture)
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) {
 		throwGroveError(500, API_ERRORS.DB_NOT_CONFIGURED, "API");
 	}

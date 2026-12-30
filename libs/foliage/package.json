@@ -1,40 +1,40 @@
 {
 	"name": "@autumnsgrove/foliage",
 	"version": "0.1.0",
-	"description": "Theme system for Grove — personal expression with modern guardrails",
+	"description": "Theme system for Grove \u2014 personal expression with modern guardrails",
 	"author": "AutumnsGrove",
 	"homepage": "https://github.com/AutumnsGrove/Foliage#readme",
 	"bugs": {
 		"url": "https://github.com/AutumnsGrove/Foliage/issues"
 	},
 	"type": "module",
-	"main": "./dist/index.js",
-	"types": "./dist/index.d.ts",
+	"main": "./dist/src/index.js",
+	"types": "./dist/types/index.d.ts",
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
-			"svelte": "./dist/index.js",
-			"default": "./dist/index.js"
+			"types": "./dist/types/index.d.ts",
+			"svelte": "./dist/src/index.js",
+			"default": "./dist/src/index.js"
 		},
 		"./themes": {
-			"types": "./dist/themes/index.d.ts",
-			"default": "./dist/themes/index.js"
+			"types": "./dist/types/themes/index.d.ts",
+			"default": "./dist/src/themes/index.js"
 		},
 		"./components": {
-			"types": "./dist/components/index.d.ts",
-			"svelte": "./dist/components/index.js",
-			"default": "./dist/components/index.js"
+			"types": "./dist/types/components/index.d.ts",
+			"svelte": "./dist/src/components/index.js",
+			"default": "./dist/src/components/index.js"
 		},
 		"./server": {
-			"types": "./dist/server/index.d.ts",
-			"default": "./dist/server/index.js"
+			"types": "./dist/types/server/index.d.ts",
+			"default": "./dist/src/server/index.js"
 		},
 		"./prism": {
-			"types": "./dist/prism/index.d.ts",
-			"default": "./dist/prism/index.js"
+			"types": "./dist/types/prism/index.d.ts",
+			"default": "./dist/src/prism/index.js"
 		}
 	},
-	"svelte": "./dist/index.js",
+	"svelte": "./dist/src/index.js",
 	"files": [
 		"dist"
 	],
@@ -43,7 +43,7 @@
 		"build": "svelte-kit sync && svelte-package",
 		"test": "vitest",
 		"test:run": "vitest run",
-		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "eslint .",
 		"format": "prettier --write ."
 	},
@@ -51,25 +51,25 @@
 		"@autumnsgrove/prism": "workspace:*"
 	},
 	"peerDependencies": {
-		"svelte": "^5.50.1"
+		"svelte": "^5.63.0"
 	},
 	"devDependencies": {
 		"@eslint/js": "^9.39.2",
-		"@sveltejs/adapter-auto": "^7.0.0",
-		"@sveltejs/kit": "^2.70.4",
-		"@sveltejs/package": "^2.5.7",
-		"@sveltejs/vite-plugin-svelte": "^6.2.4",
+		"@sveltejs/adapter-auto": "^10.0.0",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/package": "^4.0.1",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@typescript-eslint/eslint-plugin": "^8.0.0",
 		"@typescript-eslint/parser": "^8.0.0",
 		"eslint-plugin-svelte": "^2.46.0",
 		"globals": "^16.5.0",
 		"prettier": "^3.5.0",
 		"prettier-plugin-svelte": "^3.4.0",
-		"svelte": "^5.50.1",
-		"svelte-check": "^4.3.6",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
 		"svelte-eslint-parser": "^1.4.1",
-		"typescript": "^5.9.3",
-		"vite": "^7.3.1",
+		"typescript": "~6.0.3",
+		"vite": "^8.4.6",
 		"vitest": "^4.1.0"
 	},
 	"keywords": [

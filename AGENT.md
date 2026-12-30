@@ -237,14 +237,14 @@ pnpm install                 # workspace deps, once
 
 **Fast mode (`fast`):** skips the Aspen/Plant/Landing production builds and serves Aspen (5173), Landing (5174) and Plant (5175) from `vite dev` with hot reload — about 1 min to start versus ~3 min. Heartwood, the durable-objects worker and Zephyr still run under `wrangler dev`; Aspen reaches them through wrangler's dev registry. It skips the engine rebuild when no `libs/engine` source is newer than the last build.
 
-**How `vite dev` gets bindings:** each app's `platform.env` comes from adapter-cloudflare's `platformProxy` (wrangler's `getPlatformProxy`), configured in that app's `vite.config.ts` (the `adapter(...)` call: aspen, plant, landing) — **not** from `@cloudflare/vite-plugin` (SvelteKit isn't compatible with it, and it isn't needed). Two settings there must stay in sync with the rest of the stack, and neither fails loudly when wrong:
+**How `vite dev`/`vite preview` gets bindings:** each app describes its Worker (bindings, vars, secrets) in `cloudflare.config.ts`; adapter-cloudflare 10 and the Cloudflare Vite plugin read it for dev, preview and deploy. Server code reads bindings from `cloudflare:workers` (`env`), never `event.platform`. One setting must stay in sync with the rest of the stack, and it fails silently when wrong:
 
-- `persist.path` must resolve to `apps/aspen/.wrangler/state/v3` (plant and landing use `../aspen/.wrangler/state/v3`), the same dir `dev-stack.sh` migrates and seeds. Any other dir silently gets its own stale copy of the D1 file, which looks like a "stale schema" bug (`no such table` for migrated tables).
-- Aspen's `envFiles` points at `apps/aspen/.dev.vars` (plant and landing keep their `.dev.vars` next to their own wrangler config, so they need none). The proxy otherwise looks for `.dev.vars` next to `configPath` (`libs/engine`), so `DEMO_MODE_SECRET` never arrives and demo login falls through to production login.
+- The adapter's `persistState.path` in each app's `vite.config.ts` must resolve to `apps/aspen/.wrangler/state` (plant and landing use `../aspen/.wrangler/state`; the adapter appends `/v3`), the same dir `dev-stack.sh` migrates and seeds with `cf d1 --persist-to`. Any other dir silently gets its own stale copy of the D1 file, which looks like a "stale schema" bug (`no such table` for migrated tables). Aspen's `ASPEN_STATE_DIR` env var overrides it for e2e runs.
+- Secrets come from each app's own `.dev.vars` (or `.dev.vars.<mode>`; the e2e run writes `.dev.vars.e2e`). `DEMO_MODE_SECRET` must be in `apps/aspen/.dev.vars` for demo login.
 
 **Local durable objects:** `services/durable-objects/wrangler.toml` deliberately has no `[[migrations]]` (history was reset 2026-06-27; the classes already exist in Cloudflare — don't re-add them, re-applying `v1` breaks deploys). Miniflare only enables SQLite for classes a migration declares, so `dev-stack.sh` generates a gitignored `wrangler.local.toml` with a `new_sqlite_classes` migration appended and runs that instead. Without it every Loom DO fails locally with `SQL is not enabled for this Durable Object class`.
 
-`dev-stack.sh stop` only kills wrangler processes — a leftover `vite dev` (login hub on 5176, or Aspen in fast mode) can survive it and block the next start.
+`dev-stack.sh stop` kills wrangler processes and any `vite dev|preview --strictPort` servers it started — a leftover one blocks the next start.
 
 **Logging in locally:** use Demo Mode, not Google OAuth — `dev-stack.sh` reads `DEMO_MODE_SECRET` from `apps/aspen/.dev.vars` and prints the exact `?demo=<secret>` URL to visit once the stack is up. If you don't see it, the secret or `.dev.vars` file is missing (script warns instead of failing). Full details: `docs/LOCAL_DEV.md`.
 
@@ -254,7 +254,7 @@ Products and prices are managed in Stripe Dashboard. Price IDs are hardcoded in 
 
 ### Production Deployment
 
-Apps auto-deploy via GitHub Actions on push to main. Resource IDs are hardcoded in each app's `wrangler.toml`.
+Apps auto-deploy via GitHub Actions on push to main with `cf deploy --prebuilt`. Resource IDs are hardcoded in each app's `cloudflare.config.ts`.
 
 ### Beta Deployment (Aspen only)
 
@@ -266,12 +266,12 @@ Aspen has a second live deployment for testing real changes against real Cloudfl
 
 1. Land the change on `main` as normal.
 2. `git checkout beta && git merge main && git push origin beta` — beta is a trial ground, so it's expected to carry commits that aren't on `main` yet (features being tried out on purpose). Merge `main` into it and keep those commits; never reset or force beta to match `main`. Try `--ff-only` first if you like, but a refusal just means beta has its own work — merge instead.
-3. `.github/workflows/deploy-aspen-beta.yml` (triggers on push to `beta`, same path filters as `deploy-aspen.yml`) redeploys `grove-aspen-beta` via `_deploy-worker.yml` with `deploy-env: beta` (→ `wrangler deploy --env beta`) and `service-name-override: aspen-beta` (keeps its failure-tracking issue separate from prod's).
+3. `.github/workflows/deploy-aspen-beta.yml` (triggers on push to `beta`, same path filters as `deploy-aspen.yml`) redeploys `grove-aspen-beta` via `_deploy-worker.yml` with `deploy-env: beta` (→ build and `cf deploy --prebuilt --mode beta`) and `service-name-override: aspen-beta` (keeps its failure-tracking issue separate from prod's).
 4. A same-SHA branch push (nothing new to diff against path filters) won't auto-trigger — use `gh workflow run deploy-aspen-beta.yml --ref beta` to force it.
 
 **Routing:** `services/grove-router` holds an `ASPEN_BETA` service binding alongside `ASPEN`. It checks the subdomain (`parts[0]`) for a trailing `-beta` suffix and dispatches there instead of the default `ASPEN` target, forwarding `X-Forwarded-Host` unchanged. Aspen's own `hooks.server.ts` strips the `-beta` suffix to recover the real tenant and sets `locals.isBeta`, which `+layout.svelte` uses to show a `BetaBadge` next to the site title in the header.
 
-**Bindings:** `apps/aspen/wrangler.toml`'s `[env.beta]` block must redeclare every top-level binding (`vars`, `kv_namespaces`, `r2_buckets`, `d1_databases`, `services`, `ai`, `durable_objects`) — wrangler environments do **not** inherit them. `wrangler deploy --env beta --dry-run` will show only `ASSETS` bound if this drifts; always dry-run after touching this block.
+**Bindings:** `apps/aspen/cloudflare.config.ts` is a `defineConfig((ctx) => …)` factory: with `ctx.mode === "beta"` it names the Worker `grove-aspen-beta`, and both deployments share one `env` map (same D1/KV/R2/DO bindings by construction — nothing to duplicate).
 
 **Secrets:** kept in parity with prod manually — `gw secret apply <name...> -w grove-aspen-beta --write`, mirroring whatever `wrangler secret list` shows on `grove-aspen`. No automatic sync.
 

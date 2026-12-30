@@ -4,7 +4,7 @@
 		TabsContent,
 		TabsList,
 		TabsTrigger
-	} from "$lib/ui/components/primitives/tabs";
+	} from "#lib/ui/components/primitives/tabs/index.js";
 	import type { Snippet } from "svelte";
 
 	interface Tab {

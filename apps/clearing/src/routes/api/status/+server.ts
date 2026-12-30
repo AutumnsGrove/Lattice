@@ -13,10 +13,11 @@ import {
   getScheduledMaintenance,
 } from "#lib/server/status.js";
 import { calculateOverallStatus } from "#lib/types/status.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const GET: RequestHandler = async ({ platform }) => {
   // Return mock data if DB not available
-  if (!platform?.env?.DB) {
+  if (!cloudflareEnv.DB) {
     return Response.json(
       {
         status: "operational",
@@ -39,9 +40,9 @@ export const GET: RequestHandler = async ({ platform }) => {
     // Parallel fetch for efficiency
     const [components, activeIncidents, scheduledMaintenance] =
       await Promise.all([
-        getComponents(platform.env.DB),
-        getActiveIncidents(platform.env.DB),
-        getScheduledMaintenance(platform.env.DB),
+        getComponents(cloudflareEnv.DB),
+        getActiveIncidents(cloudflareEnv.DB),
+        getScheduledMaintenance(cloudflareEnv.DB),
       ]);
 
     const status = calculateOverallStatus(components);

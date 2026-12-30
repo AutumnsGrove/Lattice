@@ -10,6 +10,7 @@ import { getVerifiedTenantId, type SessionError } from "@autumnsgrove/lattice/au
 import { LINK_ERRORS } from "@autumnsgrove/lattice/errors";
 import type { GroveErrorDef } from "@autumnsgrove/lattice/errors";
 import { getGroveOwner, type LinkOwner } from "@autumnsgrove/lattice/services/short-links";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export type GroveLinkAccess =
 	| { ok: true; db: D1Database; owner: LinkOwner; userId: string }
@@ -19,7 +20,7 @@ export async function requireGroveLinkAccess(
 	platform: App.Platform | undefined,
 	locals: App.Locals,
 ): Promise<GroveLinkAccess> {
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 	if (!db) return { ok: false, status: 500, error: LINK_ERRORS.DB_NOT_AVAILABLE };
 	if (!locals.user || !locals.tenantId) {
 		return { ok: false, status: 401, error: LINK_ERRORS.UNAUTHORIZED };

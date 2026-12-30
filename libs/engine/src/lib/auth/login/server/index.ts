@@ -12,7 +12,7 @@
  *
  * @example Redirect to login hub
  * ```typescript
- * import { buildLoginUrl } from '$lib/auth/login/config.js';
+ * import { buildLoginUrl } from '#lib/auth/login/config.js';
  * throw redirect(302, buildLoginUrl(`${url.origin}/auth/callback?returnTo=/arbor`));
  * ```
  */

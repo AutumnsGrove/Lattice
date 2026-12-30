@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Logo from "$lib/ui/components/ui/Logo.svelte";
+	import Logo from "#lib/ui/components/ui/Logo.svelte";
 	import CurioAutocomplete from "../../components/admin/CurioAutocomplete.svelte";
 
 	interface Props {

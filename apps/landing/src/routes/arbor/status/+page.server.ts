@@ -8,6 +8,7 @@
 import { redirect, fail } from "@sveltejs/kit";
 import type { PageServerLoad, Actions } from "./$types";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface Incident {
 	id: string;
@@ -48,8 +49,8 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 	let components: Component[] = [];
 	let scheduled: ScheduledMaintenance[] = [];
 
-	if (platform?.env?.DB) {
-		const DB = platform.env.DB;
+	if (cloudflareEnv.DB) {
+		const DB = cloudflareEnv.DB;
 
 		const [incidentsResult, componentsResult, scheduledResult] = await Promise.all([
 			DB.prepare(
@@ -104,8 +105,8 @@ export const actions: Actions = {
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
 
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
-		const DB = platform.env.DB;
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
+		const DB = cloudflareEnv.DB;
 
 		const formData = await request.formData();
 		const slug = formData.get("slug")?.toString();

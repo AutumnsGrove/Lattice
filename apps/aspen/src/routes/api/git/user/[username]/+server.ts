@@ -21,6 +21,7 @@ import {
 import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";
 import type { ThresholdResult } from "@autumnsgrove/lattice/platform/threshold/types";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Rate limit: 60 requests per minute per IP
 // Calls GitHub REST API (60 req/hour unauthenticated, 5000 with token)
@@ -29,7 +30,7 @@ const RATE_LIMIT = { limit: 60, windowSeconds: 60 };
 
 export const GET: RequestHandler = async ({ params, platform, request }) => {
 	const { username } = params;
-	const kv = platform?.env?.CACHE_KV;
+	const kv = cloudflareEnv.CACHE_KV;
 
 	if (!username || !isValidUsername(username)) {
 		throwGroveError(400, API_ERRORS.VALIDATION_FAILED, "API");
@@ -37,7 +38,7 @@ export const GET: RequestHandler = async ({ params, platform, request }) => {
 
 	// Rate limiting by IP using Threshold SDK
 	let rateLimitResult: ThresholdResult | null = null;
-	const threshold = createThreshold(platform?.env);
+	const threshold = createThreshold(cloudflareEnv);
 	if (threshold) {
 		const clientIP = getClientIP(request);
 		const { result, response } = await thresholdCheckWithResult(threshold, {

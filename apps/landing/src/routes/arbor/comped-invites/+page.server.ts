@@ -12,6 +12,7 @@ import { parseFormData } from "@autumnsgrove/lattice/server";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config";
 import { VALID_TIERS, VALID_INVITE_TYPES, CreateInviteSchema, InviteIdSchema } from "./schemas";
 import { loadInviteData, createInvite, resendInvite, revokeInvite } from "./invite-service";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 export const load: PageServerLoad = async ({ parent, platform, url }) => {
 	const { isWayfinder, user } = await parent();
@@ -20,7 +21,7 @@ export const load: PageServerLoad = async ({ parent, platform, url }) => {
 		throw error(403, "Access denied. This page is for the Wayfinder only.");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throw error(500, "Database not available");
 	}
 
@@ -31,7 +32,7 @@ export const load: PageServerLoad = async ({ parent, platform, url }) => {
 	const typeFilter = url.searchParams.get("type") || "";
 
 	try {
-		const data = await loadInviteData(platform.env.DB, {
+		const data = await loadInviteData(cloudflareEnv.DB, {
 			page,
 			pageSize,
 			search,
@@ -56,7 +57,7 @@ export const actions: Actions = {
 		const user = locals.user;
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
 
 		const formData = await request.formData();
 		const result = parseFormData(formData, CreateInviteSchema);
@@ -66,7 +67,7 @@ export const actions: Actions = {
 		}
 
 		const serviceResult = await createInvite(
-			platform.env.DB,
+			cloudflareEnv.DB,
 			{
 				email: result.data.email,
 				tier: result.data.tier,
@@ -75,10 +76,10 @@ export const actions: Actions = {
 				actorEmail: user.email,
 			},
 			{
-				ZEPHYR_API_KEY: platform.env.ZEPHYR_API_KEY,
-				RESEND_API_KEY: platform.env.RESEND_API_KEY,
-				ZEPHYR_URL: platform.env.ZEPHYR_URL,
-				ZEPHYR: platform.env.ZEPHYR,
+				ZEPHYR_API_KEY: cloudflareEnv.ZEPHYR_API_KEY,
+				RESEND_API_KEY: cloudflareEnv.RESEND_API_KEY,
+				ZEPHYR_URL: cloudflareEnv.ZEPHYR_URL,
+				ZEPHYR: cloudflareEnv.ZEPHYR,
 			},
 		);
 
@@ -98,17 +99,17 @@ export const actions: Actions = {
 		const user = locals.user;
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
 
 		const formData = await request.formData();
 		const result = parseFormData(formData, InviteIdSchema);
 		if (!result.success) return fail(400, { error: "Invite ID is required" });
 
-		const serviceResult = await resendInvite(platform.env.DB, result.data.invite_id, user.email, {
-			ZEPHYR_API_KEY: platform.env.ZEPHYR_API_KEY,
-			RESEND_API_KEY: platform.env.RESEND_API_KEY,
-			ZEPHYR_URL: platform.env.ZEPHYR_URL,
-			ZEPHYR: platform.env.ZEPHYR,
+		const serviceResult = await resendInvite(cloudflareEnv.DB, result.data.invite_id, user.email, {
+			ZEPHYR_API_KEY: cloudflareEnv.ZEPHYR_API_KEY,
+			RESEND_API_KEY: cloudflareEnv.RESEND_API_KEY,
+			ZEPHYR_URL: cloudflareEnv.ZEPHYR_URL,
+			ZEPHYR: cloudflareEnv.ZEPHYR,
 		});
 
 		if (!serviceResult.success) {
@@ -127,14 +128,14 @@ export const actions: Actions = {
 		const user = locals.user;
 		if (!user) return fail(403, { error: "Not authenticated" });
 		if (!isWayfinder(user.email)) return fail(403, { error: "Access denied" });
-		if (!platform?.env?.DB) return fail(500, { error: "Database not available" });
+		if (!cloudflareEnv.DB) return fail(500, { error: "Database not available" });
 
 		const formData = await request.formData();
 		const result = parseFormData(formData, InviteIdSchema);
 		if (!result.success) return fail(400, { error: "Invite ID is required" });
 
 		const serviceResult = await revokeInvite(
-			platform.env.DB,
+			cloudflareEnv.DB,
 			result.data.invite_id,
 			result.data.notes || null,
 			user.email,

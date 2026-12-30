@@ -1,5 +1,6 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Health check response format
@@ -35,7 +36,7 @@ export const GET: RequestHandler = async ({ platform }) => {
 	const startTime = Date.now();
 
 	// Run health checks in parallel (independent operations, reduces total latency)
-	const checks = await Promise.all([checkD1(platform?.env?.DB), checkKV(platform?.env?.CACHE_KV)]);
+	const checks = await Promise.all([checkD1(cloudflareEnv.DB), checkKV(cloudflareEnv.CACHE_KV)]);
 
 	// Determine overall status
 	const failedChecks = checks.filter((c) => c.status === "fail");

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from "svelte";
 	import GutterItem from "./GutterItem.svelte";
-	import type { GutterItem as GutterItemType, Header as HeaderType } from "$lib/utils/gutter";
+	import type { GutterItem as GutterItemType, Header as HeaderType } from "#lib/utils/gutter.js";
 
 	interface Props {
 		items?: GutterItemType[];

@@ -11,11 +11,12 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { Handle, RequestEvent } from "@sveltejs/kit";
+import type { RequestEvent } from "@sveltejs/kit";
+import type { Handle } from "@sveltejs/kit/hooks";
 import { error, redirect } from "@sveltejs/kit";
 
 // Mock CSRF utilities
-vi.mock("$lib/utils/csrf.js", () => ({
+vi.mock("#lib/utils/csrf.js", () => ({
 	generateCSRFToken: vi.fn(() => "mock-csrf-token"),
 	validateCSRFToken: vi.fn((req: Request, token: string) => {
 		const headerToken = req.headers.get("x-csrf-token");
@@ -38,13 +39,13 @@ vi.mock("$lib/utils/csrf.js", () => ({
 }));
 
 // Mock Turnstile service
-vi.mock("$lib/server/services/turnstile.js", () => ({
+vi.mock("#lib/server/services/turnstile.js", () => ({
 	TURNSTILE_COOKIE_NAME: "cf_turnstile",
 	validateVerificationCookie: vi.fn(async () => true),
 }));
 
 // Mock tiers config
-vi.mock("$lib/config/tiers.js", () => ({
+vi.mock("#lib/config/tiers.js", () => ({
 	TIERS: {
 		seedling: {
 			limits: { posts: 50, storage: 1073741824 },
@@ -123,7 +124,7 @@ describe("CSRF Hook Orchestration", () => {
 
 	describe("Token Generation", () => {
 		it("should generate CSRF token when missing from request", async () => {
-			const { generateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { generateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			expect(generateCSRFToken()).toBe("mock-csrf-token");
 		});
@@ -140,7 +141,7 @@ describe("CSRF Hook Orchestration", () => {
 
 	describe("POST Request Validation", () => {
 		it("should validate POST request with valid CSRF token", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -152,7 +153,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should reject POST request with invalid CSRF token", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -164,7 +165,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should reject POST request without CSRF token", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -177,7 +178,7 @@ describe("CSRF Hook Orchestration", () => {
 
 	describe("PUT/DELETE/PATCH Request Validation", () => {
 		it("should validate PUT requests", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "PUT",
@@ -189,7 +190,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should validate DELETE requests", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "DELETE",
@@ -201,7 +202,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should validate PATCH requests", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "PATCH",
@@ -242,7 +243,7 @@ describe("CSRF Hook Orchestration", () => {
 
 	describe("Auth Endpoints - Origin Validation", () => {
 		it("should use origin validation for /auth/ endpoints", async () => {
-			const { validateCSRF } = await import("$lib/utils/csrf.js");
+			const { validateCSRF } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -258,7 +259,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should reject auth endpoints with mismatched origin", async () => {
-			const { validateCSRF } = await import("$lib/utils/csrf.js");
+			const { validateCSRF } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -274,7 +275,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should handle X-Forwarded-Host header for auth endpoints", async () => {
-			const { validateCSRF } = await import("$lib/utils/csrf.js");
+			const { validateCSRF } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -312,7 +313,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should use origin validation for form actions", async () => {
-			const { validateCSRF } = await import("$lib/utils/csrf.js");
+			const { validateCSRF } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -330,7 +331,7 @@ describe("CSRF Hook Orchestration", () => {
 
 	describe("Arbor API Endpoints", () => {
 		it("should validate /api/arbor/ endpoints with origin", async () => {
-			const { validateCSRF } = await import("$lib/utils/csrf.js");
+			const { validateCSRF } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -348,7 +349,7 @@ describe("CSRF Hook Orchestration", () => {
 
 	describe("Turnstile Verification Endpoint", () => {
 		it("should use origin validation for /api/verify/turnstile", async () => {
-			const { validateCSRF } = await import("$lib/utils/csrf.js");
+			const { validateCSRF } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -385,7 +386,7 @@ describe("CSRF Hook Orchestration", () => {
 
 	describe("CSRF Token in Request Headers", () => {
 		it("should accept x-csrf-token header", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",
@@ -397,7 +398,7 @@ describe("CSRF Hook Orchestration", () => {
 		});
 
 		it("should accept csrf-token header as fallback", async () => {
-			const { validateCSRFToken } = await import("$lib/utils/csrf.js");
+			const { validateCSRFToken } = await import("#lib/utils/csrf.js");
 
 			const mockEvent = createMockEvent({
 				method: "POST",

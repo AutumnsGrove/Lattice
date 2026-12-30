@@ -13,6 +13,7 @@
  * Security: Only redirects to *.grove.place domains to prevent open redirects.
  */
 
+import { env } from "cloudflare:workers";
 import { redirect } from "@sveltejs/kit";
 import { dev } from "$app/env";
 import type { RequestHandler } from "./$types";
@@ -40,7 +41,7 @@ function authCookieHeader(cookies: { get(name: string): string | undefined }): s
 		.join("; ");
 }
 
-export const GET: RequestHandler = async ({ url, cookies, platform, getClientAddress }) => {
+export const GET: RequestHandler = async ({ url, cookies, getClientAddress }) => {
 	// Try query param first, then fall back to cookie.
 	// The cookie fallback handles the case where Better Auth's OAuth redirect
 	// drops the ?redirect= query parameter from the callbackURL.
@@ -63,10 +64,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform, getClientAdd
 	// answer is "this account isn't available" rather than a grove that bounces
 	// them back to an unexplained form (#1719).
 	let banned = false;
-	if (hasSession && platform?.env?.AUTH) {
-		const authBaseUrl = platform.env.GROVEAUTH_URL ?? DEFAULT_AUTH_URL;
+	if (hasSession && env.AUTH) {
+		const authBaseUrl = env.GROVEAUTH_URL ?? DEFAULT_AUTH_URL;
 		try {
-			const response = await platform.env.AUTH.fetch(`${authBaseUrl}/session/validate`, {
+			const response = await env.AUTH.fetch(`${authBaseUrl}/session/validate`, {
 				method: "POST",
 				headers: {
 					Cookie: authCookieHeader(cookies),

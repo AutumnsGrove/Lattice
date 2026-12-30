@@ -1,7 +1,7 @@
 // Utils barrel — explicit named exports (no export * wildcards)
 //
 // Prefer importing from the specific util file directly:
-//   import { formatRelativeTime } from "$lib/utils/date"
+//   import { formatRelativeTime } from "#lib/utils/date.js"
 
 // --- API ---
 export { getCSRFToken, apiRequest, api } from "./api";

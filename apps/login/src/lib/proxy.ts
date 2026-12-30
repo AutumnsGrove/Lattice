@@ -11,6 +11,7 @@
  * - Cookie filtering sends only auth-related cookies (HAWK-007)
  */
 
+import { env } from "cloudflare:workers";
 import type { Cookies, RequestEvent } from "@sveltejs/kit";
 import { buildErrorJson } from "@autumnsgrove/lattice/errors";
 import { clientIpHeaders, resolveClientIP } from "@autumnsgrove/lattice/server";
@@ -89,9 +90,9 @@ function isAuthCookie(name: string): boolean {
  * @param targetPath - The full path to proxy to (e.g., "/api/auth/sign-in/social")
  */
 export async function proxyToHeartwood(event: RequestEvent, targetPath: string): Promise<Response> {
-	const { request, cookies, platform, url } = event;
+	const { request, cookies, url } = event;
 
-	if (!platform?.env?.AUTH) {
+	if (!env.AUTH) {
 		return new Response(JSON.stringify(buildErrorJson(LOGIN_ERRORS.AUTH_SERVICE_UNAVAILABLE)), {
 			status: 503,
 			headers: { "Content-Type": "application/json" },
@@ -109,7 +110,7 @@ export async function proxyToHeartwood(event: RequestEvent, targetPath: string):
 		}
 	}
 
-	const authBaseUrl = platform.env.GROVEAUTH_URL || DEFAULT_AUTH_URL;
+	const authBaseUrl = env.GROVEAUTH_URL || DEFAULT_AUTH_URL;
 	// Forward query parameters from the original request (critical for OAuth
 	// callbacks where Google sends ?state=...&code=... that Better Auth needs)
 	const targetUrl = `${authBaseUrl}${targetPath}${url.search}`;
@@ -147,7 +148,7 @@ export async function proxyToHeartwood(event: RequestEvent, targetPath: string):
 	}
 
 	// Perform the service binding fetch
-	const response = await platform.env.AUTH.fetch(targetUrl, {
+	const response = await env.AUTH.fetch(targetUrl, {
 		method: request.method,
 		headers: proxyHeaders,
 		body: ["GET", "HEAD"].includes(request.method) ? undefined : await request.arrayBuffer(),

@@ -24,8 +24,8 @@
     "@cloudflare/workers-types": "^4.20260317.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^25.6.0",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.0",
-    "wrangler": "^4.126.0"
+    "wrangler": "^4.177.0"
   }
 }

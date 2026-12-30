@@ -9,6 +9,7 @@
  */
 
 import { buildErrorJson, BILLING_ERRORS } from "#lib/errors.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * Proxy a request to the billing-api worker via service binding.
@@ -26,7 +27,7 @@ export async function proxyToBillingApi(
 		headers?: Record<string, string>;
 	} = {},
 ): Promise<Response> {
-	if (!platform?.env?.BILLING_API) {
+	if (!cloudflareEnv.BILLING_API) {
 		return new Response(JSON.stringify(buildErrorJson(BILLING_ERRORS.SERVICE_UNAVAILABLE)), {
 			status: 503,
 			headers: { "Content-Type": "application/json" },
@@ -52,7 +53,7 @@ export async function proxyToBillingApi(
 	}
 
 	try {
-		return await platform.env.BILLING_API.fetch(url, fetchOptions);
+		return await cloudflareEnv.BILLING_API.fetch(url, fetchOptions);
 	} catch (err) {
 		console.error("[billing-proxy] Service binding fetch failed:", err);
 		return new Response(JSON.stringify(buildErrorJson(BILLING_ERRORS.SERVICE_UNAVAILABLE)), {
@@ -72,7 +73,7 @@ export async function proxyRawToBillingApi(
 	body: ArrayBuffer,
 	headers: Record<string, string>,
 ): Promise<Response> {
-	if (!platform?.env?.BILLING_API) {
+	if (!cloudflareEnv.BILLING_API) {
 		return new Response(JSON.stringify(buildErrorJson(BILLING_ERRORS.SERVICE_UNAVAILABLE)), {
 			status: 503,
 			headers: { "Content-Type": "application/json" },
@@ -82,7 +83,7 @@ export async function proxyRawToBillingApi(
 	const url = `https://billing-api.internal${path}`;
 
 	try {
-		return await platform.env.BILLING_API.fetch(url, {
+		return await cloudflareEnv.BILLING_API.fetch(url, {
 			method: "POST",
 			headers,
 			body,

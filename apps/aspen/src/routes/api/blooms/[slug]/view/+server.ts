@@ -1,5 +1,6 @@
 import { json, error, type RequestHandler } from "@sveltejs/kit";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 /**
  * POST /api/posts/[slug]/view - Record a view for a post
@@ -10,7 +11,7 @@ import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
  * Body: { sessionId?: string } - Optional session ID for deduplication
  */
 export const POST: RequestHandler = async ({ params, request, platform, locals }) => {
-	if (!platform?.env?.POST_META) {
+	if (!cloudflareEnv.POST_META) {
 		throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 	}
 
@@ -26,7 +27,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
 	try {
 		const data = (await request.json()) as { sessionId?: string };
 
-		const postMeta = platform.env.POST_META;
+		const postMeta = cloudflareEnv.POST_META;
 		const doId = postMeta.idFromName(`post:${locals.tenantId}:${slug}`);
 		const stub = postMeta.get(doId);
 
@@ -62,7 +63,7 @@ export const POST: RequestHandler = async ({ params, request, platform, locals }
  * Public endpoint - anyone can see view counts.
  */
 export const GET: RequestHandler = async ({ params, platform, locals }) => {
-	if (!platform?.env?.POST_META) {
+	if (!cloudflareEnv.POST_META) {
 		throwGroveError(500, API_ERRORS.DURABLE_OBJECTS_NOT_CONFIGURED, "API");
 	}
 
@@ -76,7 +77,7 @@ export const GET: RequestHandler = async ({ params, platform, locals }) => {
 	}
 
 	try {
-		const postMeta = platform.env.POST_META;
+		const postMeta = cloudflareEnv.POST_META;
 		const doId = postMeta.idFromName(`post:${locals.tenantId}:${slug}`);
 		const stub = postMeta.get(doId);
 

@@ -8,8 +8,8 @@
  * @see docs/specs/petal-spec.md
  */
 
-import type { PetalCategory, PetalProviderConfig } from "$lib/types/petal";
-import { MODELS } from "$lib/ai/lumen/config.js";
+import type { PetalCategory, PetalProviderConfig } from "#lib/types/petal.js";
+import { MODELS } from "#lib/ai/lumen/config.js";
 
 // ============================================================================
 // Provider Configuration

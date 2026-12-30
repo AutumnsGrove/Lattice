@@ -1,6 +1,7 @@
 import { getAboutPage, type GutterItem, renderMarkdown } from "@autumnsgrove/grove-markdown";
 import { SITE_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import type { PageServerLoad } from "./$types.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Disable prerendering - content is fetched from D1 at runtime for tenants
 export const prerender = false;
@@ -23,7 +24,7 @@ interface PageData {
 
 export const load: PageServerLoad = async ({ platform, locals }) => {
 	const tenantId = locals.tenantId;
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	// Try D1 first for multi-tenant mode
 	if (db && tenantId) {

@@ -31,7 +31,7 @@
     seed: string;
   }
 
-  let { data } = $props<{ data: { canopy: CanopyData; user: any } }>();
+  let { data }: { data: { canopy: CanopyData; user: any } } = $props();
 
   // Reactive state
   let searchQuery = $state('');

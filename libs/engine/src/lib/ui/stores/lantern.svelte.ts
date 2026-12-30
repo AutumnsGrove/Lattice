@@ -12,7 +12,7 @@ import type {
 	LanternTab,
 	LanternView,
 	LanternSearchResult,
-} from "$lib/ui/components/chrome/lantern/types";
+} from "#lib/ui/components/chrome/lantern/types.js";
 
 let open = $state(false);
 let activeTab = $state<LanternTab>("destinations");

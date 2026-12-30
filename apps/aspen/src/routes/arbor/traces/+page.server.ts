@@ -9,6 +9,7 @@ import { error, fail } from "@sveltejs/kit";
 import { ARBOR_ERRORS, throwGroveError, logGroveError } from "@autumnsgrove/lattice/errors";
 import { isWayfinder } from "@autumnsgrove/lattice/platform/config/wayfinder";
 import type { PageServerLoad, Actions } from "./$types";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface TraceFeedback {
 	id: string;
@@ -55,11 +56,11 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 		throwGroveError(403, ARBOR_ERRORS.ACCESS_DENIED, "Arbor");
 	}
 
-	if (!platform?.env?.DB) {
+	if (!cloudflareEnv.DB) {
 		throwGroveError(500, ARBOR_ERRORS.DB_NOT_AVAILABLE, "Arbor");
 	}
 
-	const { DB } = platform.env;
+	const { DB } = cloudflareEnv;
 
 	// Filters from URL params
 	const voteFilter = url.searchParams.get("vote") || "";
@@ -189,14 +190,14 @@ export const actions: Actions = {
 			});
 		}
 
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
 				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
 			});
 		}
 
-		const { DB } = platform.env;
+		const { DB } = cloudflareEnv;
 		const formData = await request.formData();
 		const id = formData.get("id")?.toString();
 
@@ -232,14 +233,14 @@ export const actions: Actions = {
 			});
 		}
 
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
 				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
 			});
 		}
 
-		const { DB } = platform.env;
+		const { DB } = cloudflareEnv;
 
 		try {
 			const now = Math.floor(Date.now() / 1000);
@@ -270,14 +271,14 @@ export const actions: Actions = {
 			});
 		}
 
-		if (!platform?.env?.DB) {
+		if (!cloudflareEnv.DB) {
 			return fail(500, {
 				error: ARBOR_ERRORS.DB_NOT_AVAILABLE.userMessage,
 				error_code: ARBOR_ERRORS.DB_NOT_AVAILABLE.code,
 			});
 		}
 
-		const { DB } = platform.env;
+		const { DB } = cloudflareEnv;
 		const formData = await request.formData();
 		const id = formData.get("id")?.toString();
 

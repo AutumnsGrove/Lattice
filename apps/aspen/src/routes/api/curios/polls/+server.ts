@@ -26,6 +26,7 @@ import {
 	MAX_POLLS_PER_TENANT,
 	type PollOption,
 } from "@autumnsgrove/curios/polls";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 interface PollRow {
 	id: string;
@@ -48,7 +49,7 @@ interface PollRow {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const GET: RequestHandler = async ({ url, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = locals.tenantId;
 
 	if (!db) {
@@ -110,7 +111,7 @@ export const GET: RequestHandler = async ({ url, platform, locals }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const POST: RequestHandler = async ({ request, platform, locals }) => {
-	const db = platform?.env?.CURIO_DB;
+	const db = cloudflareEnv.CURIO_DB;
 	const tenantId = await assertTenantOwner(platform, locals, "polls");
 
 	if (!db) {

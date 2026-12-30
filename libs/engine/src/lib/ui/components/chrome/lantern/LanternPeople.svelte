@@ -14,12 +14,12 @@
 -->
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { friendsStore } from "$lib/ui/stores/friends.svelte";
-	import { subscriptionsStore } from "$lib/ui/stores/subscriptions.svelte";
-	import { lanternStore } from "$lib/ui/stores/lantern.svelte";
-	import { buildGroveHref } from "$lib/ui/stores/wanderer.svelte";
+	import { friendsStore } from "#lib/ui/stores/friends.svelte.js";
+	import { subscriptionsStore } from "#lib/ui/stores/subscriptions.svelte.js";
+	import { lanternStore } from "#lib/ui/stores/lantern.svelte.js";
+	import { buildGroveHref } from "#lib/ui/stores/wanderer.svelte.js";
 	import { authIcons, featureIcons, stateIcons } from "@autumnsgrove/prism/icons";
-	import { api } from "$lib/utils/api";
+	import { api } from "#lib/utils/api.js";
 
 	interface Person {
 		tenantId: string;

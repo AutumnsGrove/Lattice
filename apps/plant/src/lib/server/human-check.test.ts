@@ -4,6 +4,7 @@ import {
 	TURNSTILE_COOKIE_NAME,
 	createVerificationCookie,
 } from "@autumnsgrove/lattice/server/services/turnstile";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 const SECRET = "test-turnstile-secret";
 
@@ -102,7 +103,7 @@ describe("safeReturnTo", () => {
 });
 
 describe("turnstileEnv", () => {
-	it("reads the keys off platform.env", () => {
+	it("reads the keys off cloudflareEnv", () => {
 		const env = turnstileEnv({
 			env: { TURNSTILE_SITE_KEY: "site", TURNSTILE_SECRET_KEY: "secret" },
 		});

@@ -9,6 +9,7 @@ import {
 import { SITE_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import type { PageServerLoad } from "./$types.js";
 import { linkPolicyFromContext } from "#lib/server/link-policy.js";
+import { env as cloudflareEnv } from "cloudflare:workers";
 
 // Disable prerendering - latest post is fetched from D1 at runtime
 export const prerender = false;
@@ -63,7 +64,7 @@ export const load: PageServerLoad = async ({ platform, locals, setHeaders }) => 
 		font?: string;
 	} | null = null;
 	const tenantId = locals.tenantId;
-	const db = platform?.env?.DB;
+	const db = cloudflareEnv.DB;
 
 	// Run home page and latest post queries in parallel (100-300ms savings)
 	let pageData: PageData | null = null;

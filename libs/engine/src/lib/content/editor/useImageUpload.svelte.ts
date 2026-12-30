@@ -1,12 +1,12 @@
-import { toast } from "$lib/ui/components/ui/toast";
-import { apiRequest } from "$lib/utils/api";
+import { toast } from "#lib/ui/components/ui/toast.js";
+import { apiRequest } from "#lib/utils/api.js";
 import {
 	getActionableUploadError,
 	isConvertibleFormat,
 	isUploadGateError,
 	normalizeFileForUpload,
-} from "$lib/media/validation/upload-validation";
-import { convertHeicToJpeg } from "$lib/media/processing/imageProcessor";
+} from "#lib/media/validation/upload-validation.js";
+import { convertHeicToJpeg } from "#lib/media/processing/imageProcessor.js";
 
 interface ImageUploadOptions {
 	uploadsEnabled: () => boolean;
