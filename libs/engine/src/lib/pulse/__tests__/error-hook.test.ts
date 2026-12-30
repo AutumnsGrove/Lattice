@@ -74,6 +74,20 @@ describe("createPulseErrorHook", () => {
 		expect((opts?.metadata as Record<string, unknown>)?.message).toBe("app error message");
 	});
 
+	it("reports the route status for app errors, not 500", () => {
+		const handleError = createPulseErrorHook({ app: "aspen" });
+		const event = makeEvent("/garden");
+
+		handleError({
+			kind: "app",
+			error: { status: 404, message: "Not found", code: "GROVE-API-040" },
+			event: event as never,
+		});
+
+		const opts = vi.mocked(emitPulseEvent).mock.calls[0][1];
+		expect(opts?.status).toBe(404);
+	});
+
 	it("falls back to 'Unknown error' for anonymous thrown values", () => {
 		const handleError = createPulseErrorHook({ app: "aspen" });
 		const event = makeEvent("/garden");
