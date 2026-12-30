@@ -169,7 +169,9 @@ export async function searchTenants(
 	query: string,
 	excludeTenantId: string,
 ): Promise<FriendSearchResult[]> {
-	const escaped = query.replace(/[%_]/g, "\\$&");
+	// Escape the LIKE escape character too, so a backslash in the query cannot
+	// escape the wildcard before it.
+	const escaped = query.replace(/[\\%_]/g, "\\$&");
 	const pattern = `%${escaped}%`;
 
 	const result = await db

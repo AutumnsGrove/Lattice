@@ -85,8 +85,7 @@ export const load: LayoutServerLoad = async ({ cookies, platform }) => {
 		}
 
 		// Determine current step (now includes verify-email between profile and plans)
-		let step: "auth" | "profile" | "verify-email" | "plans" | "checkout" | "success" | "tour" =
-			"profile";
+		let step: "auth" | "profile" | "verify-email" | "plans" | "checkout" | "success" | "tour";
 		if (!result.profile_completed_at) {
 			step = "profile";
 		} else if (!result.email_verified) {

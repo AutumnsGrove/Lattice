@@ -17,7 +17,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..", "..");
@@ -265,7 +265,11 @@ export function detectDrift(shims, wranglers, repoRoot = REPO_ROOT) {
 
 export function getChangedFiles(baseRef) {
 	try {
-		const out = execSync(`git diff --name-only ${baseRef}...HEAD`, { encoding: "utf8" }).trim();
+		// Pass ref as an argv entry, never through a shell: it can come from an
+		// environment variable or CLI argument.
+		const out = execFileSync("git", ["diff", "--name-only", `${baseRef}...HEAD`], {
+			encoding: "utf8",
+		}).trim();
 		return out ? out.split("\n") : [];
 	} catch {
 		return [];
