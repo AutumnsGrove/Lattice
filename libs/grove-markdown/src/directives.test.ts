@@ -11,7 +11,7 @@ import { groveDirectivePlugin, CURIO_DIRECTIVES, MAX_GALLERY_IMAGES } from "./di
 import { renderMarkdown } from "./markdown";
 import { sanitizeMarkdown } from "./utils/sanitize";
 
-function createMd(): MarkdownIt {
+function createMd() {
 	const md = new MarkdownIt({ html: true });
 	md.use(groveDirectivePlugin);
 	return md;

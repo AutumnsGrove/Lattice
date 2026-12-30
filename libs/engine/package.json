@@ -1,7 +1,7 @@
 {
 	"author": "AutumnsGrove",
 	"dependencies": {
-		"@11ty/gray-matter": "^2.0.1",
+		"@11ty/gray-matter": "^3.1.1",
 		"@autumnsgrove/curios": "workspace:*",
 		"@autumnsgrove/grove-crypto": "workspace:*",
 		"@autumnsgrove/grove-errors": "workspace:*",
@@ -26,7 +26,7 @@
 		"drizzle-orm": "0.44.5",
 		"esm-env": "^1.2.2",
 		"heic2any": "^0.0.4",
-		"markdown-it": "^14.1.1",
+		"markdown-it": "^15.3.0",
 		"markdown-it-footnote": "^4.0.0",
 		"resend": "^6.51.2",
 		"sanitize-html": "^2.17.0",
@@ -46,7 +46,6 @@
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@testing-library/jest-dom": "^8.0.0",
 		"@testing-library/svelte": "^5.4.2",
-		"@types/markdown-it": "^14.1.2",
 		"@types/markdown-it-footnote": "^3.0.4",
 		"@types/mdast": "^4.0.4",
 		"@types/react": "^19.2.14",

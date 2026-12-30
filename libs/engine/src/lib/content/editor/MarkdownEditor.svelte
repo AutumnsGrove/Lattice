@@ -5,6 +5,8 @@
 
 	// Local instance for admin editor preview
 	const editorMd = new MarkdownIt({ html: false, linkify: true });
+	// markdown-it 15 defaults fuzzyLink off; keep bare domains linking as before.
+	editorMd.linkify.set({ fuzzyLink: true });
 	import { extractHeaders } from "@autumnsgrove/grove-markdown/markdown";
 	import { groveDirectivePlugin } from "@autumnsgrove/grove-markdown/directives";
 	editorMd.use(groveDirectivePlugin);

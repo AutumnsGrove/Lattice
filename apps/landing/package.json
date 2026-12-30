@@ -29,7 +29,6 @@
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.3.5",
 		"@testing-library/svelte": "^5.4.2",
-		"@types/markdown-it": "^14.1.2",
 		"cf": "^1.4.0",
 		"jsdom": "^31.3.0",
 		"svelte": "^5.63.0",
@@ -41,13 +40,13 @@
 		"wrangler": "^4.177.0"
 	},
 	"dependencies": {
-		"@11ty/gray-matter": "^2.0.1",
+		"@11ty/gray-matter": "^3.1.1",
 		"@autumnsgrove/lattice": "workspace:*",
 		"@autumnsgrove/prism": "workspace:*",
 		"@autumnsgrove/thorn": "workspace:*",
 		"@lucide/lab": "^0.1.2",
 		"@lucide/svelte": "^1.33.0",
-		"markdown-it": "^14.1.1",
+		"markdown-it": "^15.3.0",
 		"resend": "^6.51.2",
 		"zod": "^4.3.6"
 	}

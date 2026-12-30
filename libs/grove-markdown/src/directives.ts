@@ -19,8 +19,8 @@
  * Future directives (callout, embed, aside) plug into the handler map.
  */
 
-import type MarkdownIt from "markdown-it";
-import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
+import type { MarkdownIt } from "markdown-it";
+import type { StateBlock } from "markdown-it";
 import { escapeHtml } from "./utils/escape-html.js";
 
 const MAX_CURIO_ARG_LENGTH = 200;
