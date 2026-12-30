@@ -8,6 +8,10 @@ export default defineConfig({
 	resolve: {
 		alias: [
 			{
+				find: "cloudflare:workers",
+				replacement: resolve(__dirname, "../../libs/infra/src/testing/cloudflare-workers.ts"),
+			},
+			{
 				find: /^@autumnsgrove\/lattice\/services\/(.*)$/,
 				replacement: `${engine}/server/services/$1.ts`,
 			},

@@ -39,11 +39,11 @@ type Handle = (input: {
 /**
  * Create a SvelteKit handle hook that wires up GroveContext.
  *
- * When `cloudflareEnv` is absent (e.g. local dev without the
+ * When `cloudflareEnv` has no bindings (e.g. local dev without the
  * Cloudflare adapter), `event.locals.ctx` will NOT be set and a
  * warning is logged (throttled to once per 60 s to avoid flooding).
  * Routes that access `ctx` should guard against this or use
- * `wrangler pages dev` for local testing.
+ * `wrangler dev` for local testing.
  *
  * @param configure - Function that maps platform env to CloudflareContextOptions
  */
@@ -54,9 +54,10 @@ export function createGroveHandle(
 	let lastWarnedAt = 0;
 
 	return async ({ event, resolve }) => {
-		const env = cloudflareEnv;
-		if (env) {
-			const ctx = createCloudflareContext(configure(env as unknown as Record<string, unknown>));
+		if (cloudflareEnv && Object.keys(cloudflareEnv).length > 0) {
+			const ctx = createCloudflareContext(
+				configure(cloudflareEnv as unknown as Record<string, unknown>),
+			);
 			event.locals.ctx = ctx;
 		} else {
 			const now = Date.now();
