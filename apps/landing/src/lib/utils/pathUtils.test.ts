@@ -160,16 +160,6 @@ describe("pathUtils.ts", () => {
   });
 
   describe("createPathElement", () => {
-    let originalDocument: typeof document;
-
-    beforeEach(() => {
-      originalDocument = global.document;
-    });
-
-    afterEach(() => {
-      global.document = originalDocument;
-    });
-
     it("should create SVG path element with correct d attribute", () => {
       // Skip if document not available (SSR environment)
       if (typeof document === "undefined") {
