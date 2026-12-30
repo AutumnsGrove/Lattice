@@ -77,13 +77,13 @@
 		"@types/node": "^25.6.0",
 		"canvas": "^3.2.1",
 		"gif-encoder-2": "^1.0.5",
-		"jsdom": "^27.4.0",
+		"jsdom": "^31.3.0",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
 		"tsx": "^4.21.0",
 		"typescript": "~6.0.3",
 		"vite": "^8.4.6",
 		"vite-plugin-dts": "^3.7.0",
-		"vitest": "^4.1.0"
+		"vitest": "^5.1.2"
 	}
 }

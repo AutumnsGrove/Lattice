@@ -25,6 +25,15 @@ import { BEHAVIORAL_RULES } from "./rules.js";
 import { checkBehavioralRateLimit, mapHookToEndpoint, bridgeAbuseToLabels } from "./rate-check.js";
 import type { BehavioralContext } from "./types.js";
 
+// vitest 5 requires vi.mock at the top level. Keep the recordViolation mock
+// controllable per-test through a hoisted spy.
+const { recordViolationMock } = vi.hoisted(() => ({ recordViolationMock: vi.fn() }));
+
+vi.mock("@autumnsgrove/lattice/platform/threshold", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@autumnsgrove/lattice/platform/threshold")>();
+	return { ...actual, recordViolation: recordViolationMock };
+});
+
 // =============================================================================
 // Mock D1 Database
 // =============================================================================
@@ -594,16 +603,10 @@ describe("Rate Check Bridge", () => {
 			const { db, prepare } = createMockDB();
 
 			// Mock recordViolation to simulate ban
-			vi.mock("@autumnsgrove/lattice/platform/threshold", async (importOriginal) => {
-				const actual = await importOriginal<typeof import("@autumnsgrove/lattice/platform/threshold")>();
-				return {
-					...actual,
-					recordViolation: vi.fn().mockResolvedValue({
-						warning: false,
-						banned: true,
-						bannedUntil: Math.floor(Date.now() / 1000) + 86400,
-					}),
-				};
+			recordViolationMock.mockResolvedValue({
+				warning: false,
+				banned: true,
+				bannedUntil: Math.floor(Date.now() / 1000) + 86400,
 			});
 
 			await bridgeAbuseToLabels(mockKV, db, "tenant1", "user123");
