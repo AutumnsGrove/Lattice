@@ -1,0 +1,24 @@
+diff --git a/src/exports/internal/server/telemetry.js b/src/exports/internal/server/telemetry.js
+--- a/src/exports/internal/server/telemetry.js
++++ b/src/exports/internal/server/telemetry.js
+@@ -32,7 +32,7 @@
+ /** @type {RecordSpan} */
+ export async function record_span({ name, attributes, fn }) {
+ 	if (otel === null) {
+-		return fn(noop_span);
++		return await fn(noop_span);
+ 	}
+ 
+ 	const { SpanStatusCode, tracer } = await otel;
+diff --git a/src/runtime/server/endpoint.js b/src/runtime/server/endpoint.js
+--- a/src/runtime/server/endpoint.js
++++ b/src/runtime/server/endpoint.js
+@@ -59,7 +59,7 @@
+ 			},
+ 			fn: async (current) => {
+ 				const traced_event = merge_tracing(event, current);
+-				return with_request_store({ event: traced_event, state }, () =>
++				return await with_request_store({ event: traced_event, state }, () =>
+ 					handler(
+ 						/** @type {import('@sveltejs/kit').RequestEvent<Record<string, any>>} */ (traced_event)
+ 					)
