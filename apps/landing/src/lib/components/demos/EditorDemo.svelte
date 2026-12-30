@@ -21,6 +21,8 @@
 		breaks: true,
 		linkify: true,
 	});
+	// markdown-it 15 defaults fuzzyLink off; keep bare domains linking as before.
+	md.linkify.set({ fuzzyLink: true });
 
 	const sampleContent = `# Finding Quiet on the Internet
 
@@ -127,8 +129,7 @@ Here, my words grow at their own pace. No analytics telling me which posts *perf
 					class="w-full h-full p-4 font-mono text-sm text-foreground bg-transparent resize-none
 						focus:outline-hidden leading-relaxed placeholder:text-foreground-faint"
 					spellcheck="false"
-					aria-label="Markdown editor"
-				></textarea>
+					aria-label="Markdown editor"></textarea>
 				{#if activeTab === "split"}
 					<div
 						class="absolute right-0 top-0 bottom-0 w-px bg-subtle hidden sm:block"
