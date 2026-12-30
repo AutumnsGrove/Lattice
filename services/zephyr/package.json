@@ -14,7 +14,7 @@
   "dependencies": {
     "@atproto/api": "^0.13.35",
     "@autumnsgrove/lattice": "workspace:*",
-    "hono": "^4.11.9",
+    "hono": "^5.0.7",
     "resend": "^4.8.0"
   },
   "devDependencies": {

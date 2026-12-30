@@ -14,7 +14,7 @@
 	"dependencies": {
 		"@autumnsgrove/infra": "workspace:*",
 		"@autumnsgrove/lattice": "workspace:*",
-		"hono": "^4.11.9",
+		"hono": "^5.0.7",
 		"zod": "^4.3.6"
 	},
 	"devDependencies": {

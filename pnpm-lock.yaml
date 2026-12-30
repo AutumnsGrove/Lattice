@@ -936,7 +936,7 @@ importers:
         version: 5.63.0(@typescript-eslint/types@8.79.0)
       svelte-check:
         specifier: ^4.8.2
-        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)
+        version: 4.8.2(picomatch@4.0.4)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)
       svelte-eslint-parser:
         specifier: ^1.13.0
         version: 1.13.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))
@@ -1078,8 +1078,8 @@ importers:
         specifier: workspace:*
         version: link:../grove-errors
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
@@ -1232,8 +1232,8 @@ importers:
   services/billing-api:
     dependencies:
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
@@ -1353,8 +1353,8 @@ importers:
         specifier: 0.44.5
         version: 0.44.5(@cloudflare/workers-types@4.20260414.1)(@opentelemetry/api@1.9.1)(@types/sql.js@1.4.11)(kysely@0.28.16)(sql.js@1.15.1)
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
       jose:
         specifier: ^6.1.3
         version: 6.2.2
@@ -1430,8 +1430,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/engine
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
       resend:
         specifier: ^4.8.0
         version: 4.8.0(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
@@ -1521,8 +1521,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/engine
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
       zod:
         specifier: ^4.3.6
         version: 4.3.6
@@ -1561,8 +1561,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/engine
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
@@ -1580,8 +1580,8 @@ importers:
   workers/patina:
     dependencies:
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
@@ -1704,8 +1704,8 @@ importers:
         specifier: workspace:*
         version: link:../../libs/engine
       hono:
-        specifier: ^4.11.9
-        version: 4.12.12
+        specifier: ^5.0.7
+        version: 5.0.7
       zod:
         specifier: ^4.3.6
         version: 4.3.6
@@ -6146,6 +6146,10 @@ packages:
   hono@4.12.12:
     resolution: {integrity: sha512-p1JfQMKaceuCbpJKAPKVqyqviZdS0eUxH9v82oWo1kb9xjQ5wA6iP3FNVAPDFlz5/p7d45lO+BpSk1tuSZMF4Q==}
     engines: {node: '>=16.9.0'}
+
+  hono@5.0.7:
+    resolution: {integrity: sha512-YZ0M/t5liB3gN9ik2qzVucEixBVRT/Yv3RL4WrQH+LHD1Bkxk3GKaHJ+eAj+4LtLq+2rA1Ce2tsaO2pNW3e5nQ==}
+    engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -12002,6 +12006,8 @@ snapshots:
 
   hono@4.12.12: {}
 
+  hono@5.0.7: {}
+
   hookified@1.15.1: {}
 
   hookified@3.3.1: {}
@@ -13591,6 +13597,19 @@ snapshots:
       has-flag: 4.0.0
 
   supports-preserve-symlinks-flag@1.0.0: {}
+
+  svelte-check@4.8.2(picomatch@4.0.4)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@sveltejs/load-config': 0.2.4
+      chokidar: 4.0.3
+      fdir: 6.5.0(picomatch@4.0.4)
+      picocolors: 1.1.1
+      sade: 1.8.1
+      svelte: 5.63.0(@typescript-eslint/types@8.79.0)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - picomatch
 
   svelte-check@4.8.2(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3):
     dependencies:
