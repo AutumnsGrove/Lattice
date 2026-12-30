@@ -42,14 +42,17 @@ export function createPulseErrorHook(options: PulseErrorHookOptions): HandleServ
 		const rawStack = err?.stack?.split("\n").slice(0, MAX_STACK_LINES).join("\n");
 
 		// Kit 3 hands handleError a discriminated CaughtError: framework and
-		// validation errors carry a status and message; app errors carry the
-		// App.Error body; anything else is whatever was thrown.
-		const status =
-			kind === "framework" || kind === "validation"
-				? error.status
-				: err?.name === "HttpError"
-					? 500
-					: 500;
+		// validation errors carry a status and message; app errors (thrown with
+		// error()) carry the App.Error body, which includes the status the route
+		// chose; anything else is whatever was thrown.
+		const appStatus =
+			kind === "app" &&
+			typeof error === "object" &&
+			error !== null &&
+			typeof (error as { status?: unknown }).status === "number"
+				? (error as { status: number }).status
+				: 500;
+		const status = kind === "framework" || kind === "validation" ? error.status : appStatus;
 		const message =
 			kind === "framework" || kind === "validation"
 				? error.message
