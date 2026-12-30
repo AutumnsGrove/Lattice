@@ -7,13 +7,14 @@
  * for the monitor cron triggers.
  *
  * Build pipeline:
- * 1. vite build        → .svelte-kit/cloudflare/_worker.js (SvelteKit)
- * 2. esbuild this file → .svelte-kit/cloudflare/_entry.js  (this + monitor code)
- * 3. wrangler deploy   → deploys _entry.js + _worker.js + static assets
+ * 1. vite build          → .cloudflare/output/v1/workers/<env>/bundle/index.js (SvelteKit)
+ * 2. scripts/build-entry.mjs bundles this file → index.js (this + monitor code),
+ *    with the adapter's entry renamed to sveltekit.js
+ * 3. cf deploy --prebuilt → deploys index.js + sveltekit.js + static assets
  */
 
 // @ts-expect-error — runtime import of SvelteKit build output (exists after vite build)
-import svelteKitWorker from "./_worker.js";
+import svelteKitWorker from "./sveltekit.js";
 import { COMPONENTS } from "./lib/server/monitor/config";
 import { checkAllComponents } from "./lib/server/monitor/health-checks";
 import { processAllResults, closeStaleIncidents } from "./lib/server/monitor/incident-manager";
