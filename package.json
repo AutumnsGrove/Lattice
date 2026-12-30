@@ -165,6 +165,6 @@
 	"dependencies": {
 		"alea": "^1.0.1",
 		"simplex-noise": "^4.0.3",
-		"vitest": "^4.1.0"
+		"vitest": "^5.1.2"
 	}
 }
