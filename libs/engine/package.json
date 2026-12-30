@@ -53,7 +53,7 @@
 		"@types/react-dom": "^19.2.3",
 		"@types/sanitize-html": "^2.16.0",
 		"@vitest/coverage-v8": "^5.1.2",
-		"@vitest/ui": "^4.1.0",
+		"@vitest/ui": "^5.1.2",
 		"bits-ui": "^1.8.0",
 		"cf": "^1.4.0",
 		"drizzle-kit": "0.31.9",
