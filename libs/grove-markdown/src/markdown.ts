@@ -218,6 +218,8 @@ export interface ContentLoaderConfig {
 // must pass through rendering for processAnchorTags() to work.
 // Security is handled by sanitizeMarkdown() which strips dangerous elements.
 const md = new MarkdownIt({ html: true, linkify: true, breaks: false });
+// markdown-it 15 defaults fuzzyLink off; keep bare domains linking as before.
+md.linkify.set({ fuzzyLink: true });
 
 // Footnotes: [^1] inline references with [^1]: definitions at the end.
 // @types/markdown-it-footnote still describes the old markdown-it types.

@@ -77,6 +77,8 @@ function generateHeadingId(text: string): string {
 }
 
 const md = new MarkdownIt({ html: false, linkify: true });
+// markdown-it 15 defaults fuzzyLink off; keep bare domains linking as before.
+md.linkify.set({ fuzzyLink: true });
 
 // GroveTerm plugin — replaces [[term]] with <abbr> tags
 let groveTermManifest: Record<string, Record<string, unknown>> = {};

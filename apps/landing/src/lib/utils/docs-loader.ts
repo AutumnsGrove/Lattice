@@ -21,6 +21,8 @@ function generateHeadingId(text: string): string {
 
 // Create markdown-it instance with custom renderers and GroveTerm plugin
 const md = new MarkdownIt({ html: false, linkify: true });
+// markdown-it 15 defaults fuzzyLink off; keep bare domains linking as before.
+md.linkify.set({ fuzzyLink: true });
 md.use(groveTermPlugin);
 
 // Heading renderer - adds IDs for TOC navigation
