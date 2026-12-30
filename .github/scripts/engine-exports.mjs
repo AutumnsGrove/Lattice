@@ -73,7 +73,23 @@ const CONSUMER_RE =
  * every file under `ui/` instead of only the components.
  */
 function barePath(path) {
-	return path.replace(/\.d\.ts$/, "").replace(/\.(?:js|jsx|mjs|cjs)$/, "");
+	return path
+		.replace(/\.d\.svelte\.ts$/, ".svelte")
+		.replace(/\.d\.ts$/, "")
+		.replace(/\.(?:js|jsx|mjs|cjs)$/, "");
+}
+
+/**
+ * The source-tree-relative path a `dist` target names, or null.
+ *
+ * svelte-package 4 splits its output in two: runtime under `./dist/src/`,
+ * declarations under `./dist/types/`. Both describe the same tree, `src/lib`.
+ */
+function distRelative(target) {
+	for (const prefix of ["./dist/src/", "./dist/types/"]) {
+		if (target.startsWith(prefix)) return barePath(target.slice(prefix.length));
+	}
+	return null;
 }
 
 /** Every string inside an `exports` value, however the conditions are nested. */
@@ -86,12 +102,12 @@ function targetsOf(value) {
 
 /**
  * A `dist` target as a pattern over a source file's path, relative to `src/lib`.
- * `./dist/platform/config/*.js` → `/^platform\/config\/.+$/`.
+ * `./dist/src/platform/config/*.js` → `/^platform\/config\/.+$/`.
  * Targets outside `dist` cannot describe this source tree, so they match nothing.
  */
 function targetPattern(target) {
-	if (!target.startsWith("./dist/")) return null;
-	const rel = barePath(target.slice("./dist/".length));
+	const rel = distRelative(target);
+	if (rel === null) return null;
 	const body = rel
 		.split("*")
 		.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
@@ -105,8 +121,8 @@ function targetPattern(target) {
  */
 function sourceEntryFor(root, targets) {
 	for (const target of targets) {
-		if (!target.startsWith("./dist/")) continue;
-		const bare = barePath(target.slice("./dist/".length));
+		const bare = distRelative(target);
+		if (bare === null) continue;
 		const base = join(root, ENGINE_DIR, LIB_DIR, bare);
 		// The entry can be the file itself rather than a barrel under it: a
 		// stylesheet (`./styles/tokens.css`) or a component (`./ui/Foo.svelte`).
@@ -159,10 +175,15 @@ function resolveSpecifier(root, fromRepoPath, specifier) {
 	let target;
 	if (specifier.startsWith(".")) {
 		target = posix.normalize(posix.join(posix.dirname(fromRepoPath), specifier));
+	} else if (specifier === "#lib" || specifier.startsWith("#lib/")) {
+		// The engine's package.json `imports` alias (`#lib/*` → `./src/lib/*`),
+		// which points at the very tree being walked. `server/petal/types.ts`
+		// re-exports `#lib/types/petal`, so without this those types look internal
+		// when they are on a public subpath.
+		target = `${ENGINE_DIR}/${LIB_DIR}${specifier.slice("#lib".length)}`;
 	} else if (specifier === "$lib" || specifier.startsWith("$lib/")) {
-		// SvelteKit's built-in `$lib` alias, which points at the very tree being
-		// walked. `server/petal/types.ts` re-exports `$lib/types/petal`, so without
-		// this those types look internal when they are on a public subpath.
+		// SvelteKit's old built-in `$lib` alias. The engine moved to `#lib`, but
+		// keep resolving the old spelling so historical re-exports still count.
 		target = `${ENGINE_DIR}/${LIB_DIR}${specifier.slice("$lib".length)}`;
 	} else {
 		return undefined;
