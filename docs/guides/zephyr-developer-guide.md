@@ -414,7 +414,7 @@ If `ZephyrClient.send()` returns `errorCode: "INTERNAL_ERROR"` with a message st
 ### Deploying Zephyr Changes
 
 - [ ] Run tests: `cd services/zephyr && pnpm test:run`
-- [ ] Apply any new D1 migrations: the main deploy runs them; by hand, `pnpm exec cf d1 migrations apply <database-id> --dir <dir>`
+- [ ] Apply any new D1 migrations by hand — `deploy-zephyr.yml` does not run them: `pnpm exec cf d1 migrations apply a7038f4d-4850-428c-b816-f2636668852d --dir migrations` from `services/zephyr/`
 - [ ] Deploy: push to main, or `pnpm run deploy` from `services/zephyr/`
 - [ ] Verify health: `curl https://grove-zephyr.m7jv4v7npb.workers.dev/health`
 - [ ] If adding secrets: `gw secret apply SECRET_NAME -w grove-zephyr --write`
