@@ -6,6 +6,9 @@
  * merge behaviour is exercised against the real implementation.
  */
 
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, it, expect, vi } from "vitest";
 import type { UserConfig } from "vite";
 
@@ -14,7 +17,7 @@ vi.mock("@sveltejs/kit/vite", () => ({
 }));
 
 // Import after the mock is registered
-const { createGroveViteConfig } = await import("./grove-vite-config.js");
+const { createGroveViteConfig, loadAppDevVars } = await import("./grove-vite-config.js");
 
 // =============================================================================
 // Default config baseline
@@ -148,6 +151,73 @@ describe("primitive replacement: scalar overrides replace base values", () => {
 
 		// base has no optimizeDeps — include is new, should be set directly
 		expect((config.optimizeDeps as { include?: string[] })?.include).toEqual(["dep-a"]);
+	});
+});
+
+// =============================================================================
+// .dev.vars loading (adapter-cloudflare 10's dev platform proxy)
+// =============================================================================
+
+describe("loadAppDevVars", () => {
+	it("loads the app's .dev.vars into process.env", () => {
+		const dir = mkdtempSync(path.join(os.tmpdir(), "grove-dev-vars-"));
+		try {
+			writeFileSync(path.join(dir, ".dev.vars"), "GROVE_TEST_DEV_SECRET=from-dev-vars\n");
+
+			expect(loadAppDevVars(dir)).toBe(true);
+			expect(process.env.GROVE_TEST_DEV_SECRET).toBe("from-dev-vars");
+		} finally {
+			delete process.env.GROVE_TEST_DEV_SECRET;
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it("returns false when the app has no .dev.vars", () => {
+		const dir = mkdtempSync(path.join(os.tmpdir(), "grove-dev-vars-"));
+		try {
+			expect(loadAppDevVars(dir)).toBe(false);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe("createGroveViteConfig wires the app's .dev.vars in", () => {
+	const originalCwd = process.cwd();
+
+	it("loads the cwd's .dev.vars when not under vitest", () => {
+		const dir = mkdtempSync(path.join(os.tmpdir(), "grove-dev-vars-"));
+		writeFileSync(path.join(dir, ".dev.vars"), "GROVE_TEST_WIRED_SECRET=wired\n");
+		const vitest = process.env.VITEST;
+		delete process.env.VITEST;
+		try {
+			process.chdir(dir);
+			createGroveViteConfig();
+			expect(process.env.GROVE_TEST_WIRED_SECRET).toBe("wired");
+		} finally {
+			process.chdir(originalCwd);
+			if (vitest !== undefined) process.env.VITEST = vitest;
+			delete process.env.GROVE_TEST_WIRED_SECRET;
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it("leaves .dev.vars alone when VITEST is set", () => {
+		const dir = mkdtempSync(path.join(os.tmpdir(), "grove-dev-vars-"));
+		writeFileSync(path.join(dir, ".dev.vars"), "GROVE_TEST_SKIPPED_SECRET=skipped\n");
+		const vitest = process.env.VITEST;
+		process.env.VITEST = "true";
+		try {
+			process.chdir(dir);
+			createGroveViteConfig();
+			expect(process.env.GROVE_TEST_SKIPPED_SECRET).toBeUndefined();
+		} finally {
+			process.chdir(originalCwd);
+			if (vitest === undefined) delete process.env.VITEST;
+			else process.env.VITEST = vitest;
+			delete process.env.GROVE_TEST_SKIPPED_SECRET;
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
 

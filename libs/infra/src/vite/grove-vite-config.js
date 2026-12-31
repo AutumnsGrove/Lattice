@@ -1,5 +1,28 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sveltekit } from "@sveltejs/kit/vite";
+
+/**
+ * Load an app's `.dev.vars` into `process.env` for `vite dev`.
+ *
+ * adapter-cloudflare 10's dev platform proxy runs wrangler against a generated
+ * `.svelte-kit/cloudflare/wrangler.json`, and wrangler only reads `.dev.vars`
+ * from beside its config — never from the app root. Without this, every
+ * declared secret comes back missing in local dev: no demo login, no sessions,
+ * just a wall of `Missing required secrets`. Wrangler falls back to
+ * `process.env` when its generated config has no `.dev.vars` beside it, so
+ * loading the app's own file (from the Vite process cwd) restores them.
+ *
+ * @param {string} [dir] the app root; defaults to the Vite process cwd
+ * @returns {boolean} whether a `.dev.vars` was found and loaded
+ */
+export function loadAppDevVars(dir = process.cwd()) {
+	const file = path.resolve(dir, ".dev.vars");
+	if (!existsSync(file)) return false;
+	process.loadEnvFile(file);
+	return true;
+}
 
 /**
  * Creates a base Vite config for Grove SvelteKit apps.
@@ -19,6 +42,9 @@ import { sveltekit } from "@sveltejs/kit/vite";
  * @returns {import('vite').UserConfig}
  */
 export function createGroveViteConfig(overrides = {}, sveltekitConfig) {
+	// Not under vitest: a package test must not pick up a sibling .dev.vars.
+	if (!process.env.VITEST) loadAppDevVars();
+
 	// Under vitest there is no workerd: the Cloudflare Vite plugin rejects
 	// SvelteKit's node ssr externals, so drop the adapter and let the kit
 	// plugin run alone (cloudflare:workers is aliased to a mock below).
