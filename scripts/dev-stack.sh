@@ -23,7 +23,9 @@
 
 set -euo pipefail
 
-GROVE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Physical path (`pwd -P`): lsof reports the resolved cwd, so a checkout
+# reached through a symlink would otherwise not match its own processes.
+GROVE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$GROVE_ROOT"
 
 # ── Colors ────────────────────────────────────────────────────────────
