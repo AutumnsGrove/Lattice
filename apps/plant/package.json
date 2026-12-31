@@ -15,7 +15,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest",
 		"test:run": "vitest run",
-		"deploy": "pnpm run build && cf deploy --prebuilt"
+		"deploy": "GROVE_DEPLOY=1 pnpm run build && cf deploy --prebuilt"
 	},
 	"devDependencies": {
 		"@autumnsgrove/infra": "workspace:*",

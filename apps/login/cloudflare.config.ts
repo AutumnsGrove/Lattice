@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
+import { localOnly } from "../../scripts/cloudflare/local-only.ts";
 
 export default defineConfig({
 	worker: {
@@ -11,7 +12,10 @@ export default defineConfig({
 			// Pulse Collector Service Binding (product observability)
 			PULSE_COLLECTOR: bindings.worker({ worker: "grove-pulse-collector" }),
 			// Set in the Cloudflare dashboard (and .dev.vars locally)
-			GROVEAUTH_URL: bindings.secret(),
+			// Optional: the Worker runs without these (see local-only.ts)
+			...localOnly({
+				GROVEAUTH_URL: bindings.secret(),
+			}),
 		},
 	},
 });

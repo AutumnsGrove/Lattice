@@ -13,7 +13,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "deploy": "pnpm run build && cf deploy --prebuilt",
+    "deploy": "GROVE_DEPLOY=1 pnpm run build && cf deploy --prebuilt",
     "test": "vitest run",
     "test:run": "vitest run",
     "test:watch": "vitest"

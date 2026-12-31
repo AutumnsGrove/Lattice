@@ -17,6 +17,8 @@ on:
       - "libs/infra/**"
       - "libs/prism/**"
       - "libs/foliage/**"
+      # cloudflare.config.ts imports the shared deploy-mode secret helper.
+      - "scripts/cloudflare/**"
   workflow_dispatch:
 
 permissions:

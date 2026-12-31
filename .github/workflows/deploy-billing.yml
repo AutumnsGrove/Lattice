@@ -13,6 +13,8 @@ on:
       # Tokens and the Tailwind preset both live in prism, and this app imports
       # @autumnsgrove/prism/css. Without this a token change never reaches it.
       - "libs/prism/**"
+      # cloudflare.config.ts imports the shared deploy-mode secret helper.
+      - "scripts/cloudflare/**"
   workflow_dispatch:
 
 permissions:

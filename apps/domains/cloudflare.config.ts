@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
+import { localOnly } from "../../scripts/cloudflare/local-only.ts";
 
 export default defineConfig({
 	worker: {
@@ -22,13 +23,16 @@ export default defineConfig({
 			PULSE_COLLECTOR: bindings.worker({ worker: "grove-pulse-collector" }),
 
 			// Dashboard secrets / .dev.vars
-			RESEND_API_KEY: bindings.secret(),
 			WAYFINDER_EMAILS: bindings.secret(),
-			ANTHROPIC_API_KEY: bindings.secret(),
 			DOMAIN_WORKER_URL: bindings.secret(),
 			GROVEAUTH_CLIENT_ID: bindings.secret(),
 			GROVEAUTH_CLIENT_SECRET: bindings.secret(),
-			GROVEAUTH_REDIRECT_URI: bindings.secret(),
+			// Optional: the Worker runs without these (see local-only.ts)
+			...localOnly({
+				ANTHROPIC_API_KEY: bindings.secret(),
+				GROVEAUTH_REDIRECT_URI: bindings.secret(),
+				RESEND_API_KEY: bindings.secret(),
+			}),
 		},
 	},
 });

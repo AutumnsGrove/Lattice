@@ -1,4 +1,5 @@
 import { bindings, defineConfig, triggers } from "cf/config";
+import { localOnly } from "../../scripts/cloudflare/local-only.ts";
 
 export default defineConfig({
 	worker: {
@@ -41,8 +42,11 @@ export default defineConfig({
 			ASPEN: bindings.worker({ worker: "grove-aspen" }),
 			BILLING: bindings.worker({ worker: "grove-billing" }),
 
-			SENTINEL_API_KEY: bindings.secret(),
 			ZEPHYR_API_KEY: bindings.secret(),
+			// Optional: the Worker runs without these (see local-only.ts)
+			...localOnly({
+				SENTINEL_API_KEY: bindings.secret(),
+			}),
 		},
 	},
 });

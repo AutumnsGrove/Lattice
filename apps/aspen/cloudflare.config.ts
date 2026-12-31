@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
+import { localOnly } from "../../scripts/cloudflare/local-only.ts";
 
 // One config serves both deployments: `--mode beta` builds/deploys
 // grove-aspen-beta, anything else grove-aspen. Both share the same D1 / KV /
@@ -102,28 +103,31 @@ export default defineConfig((ctx) => {
 				}),
 
 				// Secrets and dashboard-configured values
-				GITHUB_TOKEN: bindings.secret(),
-				ANTHROPIC_API_KEY: bindings.secret(),
 				ZEPHYR_API_KEY: bindings.secret(),
-				CF_API_TOKEN: bindings.secret(),
-				CF_ZONE_ID: bindings.secret(),
-				TENANT_DOMAIN: bindings.secret(),
 				OPENROUTER_API_KEY: bindings.secret(),
 				LUMEN_API_KEY: bindings.secret(),
-				CLEARING_API_KEY: bindings.secret(),
-				GROVEAUTH_API_URL: bindings.secret(),
-				CDN_BASE_URL: bindings.secret(),
 				CSRF_SECRET: bindings.secret(),
-				DEMO_MODE_SECRET: bindings.secret(),
 				INTERNAL_SERVICE_KEY: bindings.secret(),
-				DEV_AUTH_ENABLED: bindings.secret(),
-				SESSION_SECRET: bindings.secret(),
 				WAYFINDER_EMAILS: bindings.secret(),
 				RESEND_API_KEY: bindings.secret(),
 				TURNSTILE_SECRET_KEY: bindings.secret(),
-				GROVEAUTH_CLIENT_ID: bindings.secret(),
 				GROVEAUTH_CLIENT_SECRET: bindings.secret(),
 				GROVE_KEK: bindings.secret(),
+				// Optional: the Worker runs without these (see local-only.ts)
+				...localOnly({
+					ANTHROPIC_API_KEY: bindings.secret(),
+					CDN_BASE_URL: bindings.secret(),
+					CF_API_TOKEN: bindings.secret(),
+					CF_ZONE_ID: bindings.secret(),
+					CLEARING_API_KEY: bindings.secret(),
+					DEMO_MODE_SECRET: bindings.secret(),
+					DEV_AUTH_ENABLED: bindings.secret(),
+					GITHUB_TOKEN: bindings.secret(),
+					GROVEAUTH_API_URL: bindings.secret(),
+					GROVEAUTH_CLIENT_ID: bindings.secret(),
+					SESSION_SECRET: bindings.secret(),
+					TENANT_DOMAIN: bindings.secret(),
+				}),
 			},
 		},
 	};

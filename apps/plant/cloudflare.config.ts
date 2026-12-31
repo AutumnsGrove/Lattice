@@ -1,4 +1,5 @@
 import { bindings, defineConfig, triggers } from "cf/config";
+import { localOnly } from "../../scripts/cloudflare/local-only.ts";
 
 export default defineConfig({
 	worker: {
@@ -43,10 +44,13 @@ export default defineConfig({
 
 			GROVEAUTH_CLIENT_SECRET: bindings.secret(),
 			RESEND_API_KEY: bindings.secret(),
-			PUBLIC_APP_URL: bindings.secret(),
-			DEMO_MODE_SECRET: bindings.secret(),
 			TURNSTILE_SECRET_KEY: bindings.secret(),
 			ZEPHYR_API_KEY: bindings.secret(),
+			// Optional: the Worker runs without these (see local-only.ts)
+			...localOnly({
+				DEMO_MODE_SECRET: bindings.secret(),
+				PUBLIC_APP_URL: bindings.secret(),
+			}),
 		},
 	},
 });
