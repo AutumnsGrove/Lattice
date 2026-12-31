@@ -244,7 +244,7 @@ pnpm install                 # workspace deps, once
 
 **Local durable objects:** `services/durable-objects/cloudflare.config.ts` declares every live class in `exports` with `storage: "sqlite"` (the old migration history was reset 2026-06-27; the classes already exist in Cloudflare — don't re-add a Wrangler migration, re-applying `v1` breaks deploys). Those `exports` replace the old throwaway `wrangler.local.toml` migration and enable SQLite locally for every Loom DO.
 
-`dev-stack.sh stop` kills `cf dev`/Wrangler processes and any `vite dev|preview --strictPort` servers it started — a leftover one blocks the next start.
+`dev-stack.sh stop` kills `cf dev`/Wrangler processes and any `vite dev|preview --strictPort` servers it started — a leftover one blocks the next start. It matches them by working directory, so another project's dev server is left alone, and the startup readiness check only accepts a listener owned by this checkout (a foreign server on 5173 no longer reads as "ready").
 
 **Logging in locally:** use Demo Mode, not Google OAuth — `dev-stack.sh` reads `DEMO_MODE_SECRET` from `apps/aspen/.dev.vars` and prints the exact `?demo=<secret>` URL to visit once the stack is up. If you don't see it, the secret or `.dev.vars` file is missing (script warns instead of failing). Full details: `docs/LOCAL_DEV.md`.
 

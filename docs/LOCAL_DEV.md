@@ -232,7 +232,7 @@ Aspen and the workers consume the engine's *built* `libs/engine/dist`, not its s
 The durable-objects worker watches `libs/engine/dist`. While `pnpm run package` rewrites it the worker rebundles, and any request in flight at that moment is aborted. It recovers by itself ("Local server updated and ready"); just retry.
 
 **Port already in use**
-A stale `cf dev` / Wrangler process is probably running. Kill it with `./scripts/dev-stack.sh stop` (or `pkill -f "cf-wrangler|cf dev"`).
+A stale `cf dev` / Wrangler process is probably running. Kill it with `./scripts/dev-stack.sh stop` (or `pkill -f "cf-wrangler|cf dev"`). It only kills processes rooted in this repo — check `lsof -nP -iTCP:5173 -sTCP:LISTEN` first, because another project's dev server can hold the port just as easily, and the stack's own readiness check will now say Aspen failed to start within 30 seconds rather than borrowing that server.
 
 **Auth not working / Google redirect fails**
 Check that `services/heartwood/.dev.vars` exists and has real (not placeholder) `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` values. Also verify the redirect URI in Google Cloud Console matches exactly: `http://localhost:8787/api/auth/callback/google`.
