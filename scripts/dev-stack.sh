@@ -67,6 +67,39 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+# ── Ownership ────────────────────────────────────────────────────────────
+# This script shares the machine with other repos. `vite dev --strictPort`
+# and `cf dev` are generic process names, so both stopping and the readiness
+# check have to be scoped to this checkout. On 2026-12-31 an unscoped
+# `vite.*--strictPort` kill took down another project's dev server that
+# happened to be on 5173, and a bare curl to 5173 called the stack "ready"
+# while aspen had died on the port that other server was holding.
+#
+# cwd is the one reliably repo-specific fact: everything the stack spawns
+# runs from inside this tree.
+use_lsof() { command -v lsof >/dev/null 2>&1; }
+
+in_repo() {
+    local pid=$1 cwd
+    cwd=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+    case "$cwd" in
+        "$GROVE_ROOT"|"$GROVE_ROOT"/*) return 0 ;;
+    esac
+    return 1
+}
+
+# True when a process rooted in this checkout is listening on the port.
+# Without lsof there is nothing to check against, so callers fall back to the
+# old behaviour rather than never becoming ready.
+port_owned_by_repo() {
+    local port=$1 pid
+    use_lsof || return 0
+    for pid in $(lsof -nP -iTCP:"$port" -sTCP:LISTEN -t 2>/dev/null); do
+        in_repo "$pid" && return 0
+    done
+    return 1
+}
+
 # ── Stop (clean up behind us) ────────────────────────────────────────────
 # `cleanup()` above only runs when THIS script's own process exits — it's
 # useless if the stack was launched backgrounded (`&`) and the launching
@@ -81,8 +114,15 @@ stop_stack() {
     # itself — cf dev spawns `.../wrangler/bin/cf-wrangler.js dev`, so a
     # literal "wrangler dev" match misses it and only ever kills the
     # disposable child, which just comes back.
-    local pids
-    pids=$(ps aux | grep -E "cf-wrangler.js dev|bin/cf dev|workerd serve|vite.*--strictPort" | grep -v grep | awk '{print $2}')
+    local pids="" pid
+    for pid in $(ps ax -o pid=,command= |
+        grep -E "cf-wrangler.js dev|bin/cf dev|workerd serve|vite.*--strictPort" |
+        grep -v grep | awk '{print $1}'); do
+        if ! use_lsof || in_repo "$pid"; then
+            pids="$pids $pid"
+        fi
+    done
+    pids=$(echo $pids)
 
     if [ -z "$pids" ]; then
         log "Nothing running — dev stack already stopped."
@@ -396,7 +436,8 @@ wait_for_port() {
     local name=$2
     local attempts=0
     while [ $attempts -lt 30 ]; do
-        if curl -s "http://localhost:$port/" >/dev/null 2>&1; then
+        # Both: something that is ours is listening, and it answers HTTP.
+        if port_owned_by_repo "$port" && curl -s "http://localhost:$port/" >/dev/null 2>&1; then
             return 0
         fi
         sleep 1
