@@ -1134,3 +1134,14 @@ describe("Inline elements in headings (regression: commit 8264e99)", () => {
 		expect(headers[1].text).toContain("Link");
 	});
 });
+
+// ============================================================================
+// Bare domain linkification
+// ============================================================================
+
+describe("renderMarkdown() bare domains", () => {
+	it("linkifies a bare domain (markdown-it 15 fuzzyLink)", () => {
+		const html = renderMarkdown("Visit example.com for details");
+		expect(html).toContain('href="http://example.com"');
+	});
+});

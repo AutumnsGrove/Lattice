@@ -10,8 +10,8 @@
  * html_block token containing the hum placeholder div.
  */
 
-import type MarkdownIt from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type { MarkdownIt } from "markdown-it";
+import type { Token } from "markdown-it";
 import { detectProvider, isMusicUrl } from "./hum/detect.js";
 
 /**
@@ -52,7 +52,8 @@ function isStandaloneMusicLink(
 	const openToken = tokens[openIdx];
 	if (openToken.type !== "link_open") return null;
 
-	const href = openToken.attrGet("href");
+	const hrefAttr = openToken.attrGet("href");
+	const href = typeof hrefAttr === "string" ? hrefAttr : null;
 	if (!href || !isMusicUrl(href)) return null;
 
 	// Find the matching link_close

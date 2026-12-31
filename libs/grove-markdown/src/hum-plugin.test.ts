@@ -10,7 +10,7 @@ import MarkdownIt from "markdown-it";
 import { humPlugin } from "./hum-plugin";
 
 // Create a fresh markdown-it instance with the hum plugin
-function createMd(): MarkdownIt {
+function createMd() {
 	const md = new MarkdownIt({ html: true, linkify: true, breaks: false });
 	md.use(humPlugin);
 	return md;

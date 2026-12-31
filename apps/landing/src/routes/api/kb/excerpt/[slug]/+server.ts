@@ -21,6 +21,8 @@ export const prerender = true;
 
 // Markdown renderer for excerpts with GroveTerm support
 const md = new MarkdownIt({ html: false, linkify: true });
+// markdown-it 15 defaults fuzzyLink off; keep bare domains linking as before.
+md.linkify.set({ fuzzyLink: true });
 md.use(groveTermPlugin);
 
 /**
