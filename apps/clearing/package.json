@@ -21,13 +21,13 @@
 	"devDependencies": {
 		"@autumnsgrove/infra": "workspace:*",
 		"@autumnsgrove/prism": "workspace:*",
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "^4.20260702.1",
 		"@sveltejs/adapter-cloudflare": "^10.1.0",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"cf": "^1.4.0",
-		"esbuild": "^0.27.3",
+		"esbuild": "^0.28.2",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
 		"tailwindcss": "^4.3.5",
@@ -38,6 +38,6 @@
 	},
 	"dependencies": {
 		"@autumnsgrove/lattice": "workspace:*",
-		"@lucide/svelte": "^1.33.0"
+		"@lucide/svelte": "^1.96.0"
 	}
 }

@@ -13,11 +13,11 @@
 	"dependencies": {
 		"@react-email/components": "^1.0.12",
 		"@react-email/render": "^2.3.2",
-		"react": "^19.2.4"
+		"react": "^19.3.1"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1",
-		"@types/react": "^19.2.14",
+		"@cloudflare/workers-types": "^4.20260702.1",
+		"@types/react": "^19.3.4",
 		"cf": "^1.4.0",
 		"typescript": "~6.0.3",
 		"wrangler": "^4.177.0"

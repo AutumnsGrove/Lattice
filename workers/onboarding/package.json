@@ -18,7 +18,7 @@
 		"hono": "^5.0.7"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "^4.20260702.1",
 		"cf": "^1.4.0",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2",

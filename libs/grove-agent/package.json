@@ -28,11 +28,11 @@
 	},
 	"dependencies": {
 		"@autumnsgrove/lattice": "workspace:*",
-		"agents": "^0.6.0",
-		"@cloudflare/ai-chat": "^0.1.5"
+		"agents": "^0.38.1",
+		"@cloudflare/ai-chat": "^0.13.0"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "^4.20260702.1",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2"
 	},
