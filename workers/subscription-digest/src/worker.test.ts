@@ -445,23 +445,19 @@ describe("one-click unsubscribe", () => {
 });
 
 /** Vitest runs from this package's root, so the config is a plain relative path. */
-const WRANGLER_CONFIG = "wrangler.toml";
+const CONFIG = "cloudflare.config.ts";
 
-describe("wrangler config", () => {
+describe("cloudflare config", () => {
 	/**
-	 * The custom domain is the only thing serving the one-click endpoint, and in
-	 * TOML a key written after a `[[table]]` header belongs to that table. A
-	 * `routes` line under `[[d1_databases]]` is accepted by every parser and read
-	 * by none, so the worker would deploy without the hostname while every digest
-	 * pointed at it (#1861).
+	 * The one-click endpoint needs the route declared on the worker so the deploy
+	 * keeps serving it (#1861).
 	 */
-	it("declares the unsubscribe route above the first table header", () => {
-		const config = readFileSync(WRANGLER_CONFIG, "utf8");
-		const firstTableHeader = config.search(/^\s*\[/m);
-		const routeLine = config.indexOf("routes =");
+	it("declares the unsubscribe route on the worker", () => {
+		const config = readFileSync(CONFIG, "utf8");
 
-		expect(routeLine).toBeGreaterThan(-1);
-		expect(routeLine).toBeLessThan(firstTableHeader);
+		expect(config).toContain("triggers.fetch(");
+		expect(config).toContain('pattern: "email.grove.place/*"');
+		expect(config).toContain('zone: "grove.place"');
 	});
 
 	/**
@@ -471,16 +467,17 @@ describe("wrangler config", () => {
 	 * attached. A more specific route wins, which is how amber-api works.
 	 */
 	it("declares a more specific zone route than grove-router's wildcard", () => {
-		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+		const config = readFileSync(CONFIG, "utf8");
 
-		expect(config).toContain('pattern = "email.grove.place/*", zone_name = "grove.place"');
-		expect(config).not.toContain("custom_domain = true");
+		expect(config).not.toMatch(/\bdomains:/);
 	});
 
 	it("points the mail headers at that hostname", () => {
-		const config = readFileSync(WRANGLER_CONFIG, "utf8");
+		const config = readFileSync(CONFIG, "utf8");
 
-		expect(config).toContain('UNSUBSCRIBE_ONE_CLICK_URL = "https://email.grove.place/unsubscribe"');
+		expect(config).toContain(
+			'UNSUBSCRIBE_ONE_CLICK_URL: bindings.text("https://email.grove.place/unsubscribe")',
+		);
 	});
 });
 

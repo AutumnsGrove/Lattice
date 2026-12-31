@@ -3,7 +3,7 @@
 # Grove Dev Stack — Local Development Environment
 #
 # Runs the real Grove stack locally: real workers, real DOs, real D1/KV/R2.
-# No mocks. Real workerd via wrangler dev (services) and the Cloudflare Vite plugin (apps).
+# No mocks. Real workerd via cf dev (Workers) and the Cloudflare Vite plugin (apps).
 #
 # Usage:
 #   ./scripts/dev-stack.sh                Full stack (workers + aspen)
@@ -78,12 +78,11 @@ trap cleanup EXIT INT TERM
 stop_stack() {
     # Pattern must match the CLI parent (which respawns a fresh `workerd
     # serve` child the instant the old one dies) as well as the child
-    # itself — the parent's real command line is
-    # `.../wrangler-dist/cli.js dev -c ...`, where "wrangler" and "dev"
-    # aren't adjacent, so a literal "wrangler dev" match misses it and
-    # only ever kills the disposable child, which just comes back.
+    # itself — cf dev spawns `.../wrangler/bin/cf-wrangler.js dev`, so a
+    # literal "wrangler dev" match misses it and only ever kills the
+    # disposable child, which just comes back.
     local pids
-    pids=$(ps aux | grep -E "wrangler.*dev -c|workerd serve|vite.*--strictPort" | grep -v grep | awk '{print $2}')
+    pids=$(ps aux | grep -E "cf-wrangler.js dev|bin/cf dev|workerd serve|vite.*--strictPort" | grep -v grep | awk '{print $2}')
 
     if [ -z "$pids" ]; then
         log "Nothing running — dev stack already stopped."
@@ -102,10 +101,6 @@ stop_stack() {
 preflight() {
     local missing=0
 
-    if ! command -v wrangler &>/dev/null; then
-        err "wrangler not found on PATH. Install it globally: npm i -g wrangler"
-        missing=1
-    fi
     if ! pnpm exec cf --version &>/dev/null; then
         err "cf CLI not available via pnpm exec — run pnpm install"
         missing=1
@@ -154,6 +149,9 @@ preflight() {
 }
 
 # ── Database seeding ──────────────────────────────────────────────────
+HEARTWOOD_DB_ID="45eae4c7-8ae7-4078-9218-8e1677a4360f"
+HEARTWOOD_STATE="services/heartwood/.wrangler/state"
+
 apply_migrations() {
     log "Applying D1 migrations..."
 
@@ -177,18 +175,17 @@ apply_migrations() {
     fi
 
     # Heartwood DB
-    # Heartwood's SQL lives in src/db/migrations (no migrations_dir configured, so
-    # `wrangler d1 migrations apply` finds nothing and used to fail silently,
-    # leaving the local auth DB empty). Apply just the files Better Auth needs
-    # locally — the older numbered files assume legacy tables and aren't replayable.
-    # All three are safe to re-run except the ALTER in 0011, whose "duplicate
-    # column" error on a second run is expected and ignored.
+    # Heartwood's SQL lives in src/db/migrations (not a D1 migrations dir, so
+    # `cf d1 migrations apply` finds nothing). Apply just the files Better Auth
+    # needs locally — the older numbered files assume legacy tables and aren't
+    # replayable. All three are safe to re-run except the ALTER in 0011, whose
+    # "duplicate column" error on a second run is expected and ignored.
     dim "  → heartwood (groveauth)"
     for m in 0001_better_auth 0011_ba_user_two_factor_enabled 0015_rate_limits_table; do
-        if ! out=$(wrangler d1 execute groveauth \
+        if ! out=$(pnpm exec cf d1 raw "$HEARTWOOD_DB_ID" \
             --local \
-            -c services/heartwood/wrangler.toml \
-            --file "services/heartwood/src/db/migrations/$m.sql" 2>&1); then
+            --persist-to "$GROVE_ROOT/$HEARTWOOD_STATE" \
+            "--sql=$(cat "services/heartwood/src/db/migrations/$m.sql")" 2>&1); then
             # A re-run of 0011's ALTER is expected to fail; anything else is real.
             if ! grep -qi "duplicate column" <<<"$out"; then
                 warn "Heartwood migration $m failed — email-code sign-in may not work locally"
@@ -405,15 +402,24 @@ wait_for_port() {
     return 1
 }
 
-# ── Local DO config ──────────────────────────────────────────────────
-# Written by a shared script so Aspen's e2e fixture — which runs on a cold CI
-# runner — generates the same file from the same rule.
-write_local_do_config() {
-    bash scripts/repo/write-local-do-config.sh
+# ── Auxiliary workers ────────────────────────────────────────────────
+# DOs, Zephyr and Export are service-binding-only and run as separate cf dev
+# processes; Wrangler's dev registry lets the apps and each other find their
+# service bindings. They share Aspen's local state via --persist-to so the
+# same D1/KV/R2 data is visible to every process.
+start_aux_workers() {
+    (cd services/durable-objects && exec pnpm exec cf dev -- --persist-to "$GROVE_ROOT/$SHARED_STATE" --port 8790 --inspector-port 9233) \
+        2>&1 | sed "s/^/  ${DIM}[do]${RESET} /" &
+    PIDS+=("$!")
+    (cd services/zephyr && exec pnpm exec cf dev -- --persist-to "$GROVE_ROOT/$SHARED_STATE" --port 8792 --inspector-port 9234) \
+        2>&1 | sed "s/^/  ${DIM}[zephyr]${RESET} /" &
+    PIDS+=("$!")
+    (cd workers/export && exec pnpm exec cf dev -- --persist-to "$GROVE_ROOT/$SHARED_STATE" --port 8793 --inspector-port 9235) \
+        2>&1 | sed "s/^/  ${DIM}[export]${RESET} /" &
+    PIDS+=("$!")
 }
 
 start_workers() {
-    write_local_do_config
     log "Starting workers..."
     echo ""
     dim "  Heartwood: groveauth (port 8787) — separate process"
@@ -424,25 +430,13 @@ start_workers() {
     dim "  Login:     grove-login (port 5176) — vite dev, separate process"
     echo ""
 
-    # Shared local state directory. Only wrangler dev invocations that point
-    # here (via --persist-to) or that run inside the same multi-config group
-    # as this path's owner see the same D1/KV/R2 data. Each config directory
-    # gets its OWN separate .wrangler/state by default otherwise — a config
-    # bundled into a multi-config -c list still only gets its own listening
-    # port if it's the FIRST (primary) config; auxiliary configs (durable
-    # objects, zephyr here) are service-binding-only, not browsable. Plant
-    # and Landing are full apps that need their own port, so they run as
-    # separate processes with --persist-to pointed at aspen's state — same
-    # trick as Heartwood already uses for ENGINE_DB.
-    local shared_state="apps/aspen/.wrangler/state"
-
-    # Start heartwood first (separate process on port 8787)
-    # Runs independently so its [[routes]] custom_domain doesn't
-    # pollute the primary worker's Host header in multi-config.
-    # Service bindings discover it via wrangler's dev registry.
-    wrangler dev \
-        -c services/heartwood/wrangler.toml \
-        --inspector-port 9229 \
+    # Shared local state directory. Every cf dev process points here via
+    # --persist-to so all Workers and apps share one D1/KV/R2 store. Heartwood
+    # keeps its old own state directory (reset_db lists it separately).
+    # Service bindings discover each other through Wrangler's dev registry.
+    #
+    # Start heartwood first (separate process on port 8787).
+    (cd services/heartwood && exec pnpm exec cf dev -- --inspector-port 9229 --persist-to "$GROVE_ROOT/$HEARTWOOD_STATE") \
         2>&1 | sed "s/^/  ${DIM}[heartwood]${RESET} /" &
     HEARTWOOD_PID=$!
     PIDS+=("$HEARTWOOD_PID")
@@ -459,11 +453,7 @@ start_workers() {
     # apps read. It binds `grove-warden`, which the stack does not run: the service
     # binding simply fails to resolve, and Lumen falls back to
     # DEV_OPENROUTER_API_KEY from its .dev.vars (src/lib/client-factory.ts).
-    wrangler dev \
-        -c workers/lumen/wrangler.toml \
-        --port 8788 \
-        --inspector-port 9230 \
-        --persist-to apps/aspen/.wrangler/state \
+    (cd workers/lumen && exec pnpm exec cf dev -- --port 8788 --inspector-port 9230 --persist-to "$GROVE_ROOT/$SHARED_STATE") \
         2>&1 | sed "s/^/  ${DIM}[lumen]${RESET} /" &
     LUMEN_PID=$!
     PIDS+=("$LUMEN_PID")
@@ -528,21 +518,11 @@ start_workers() {
     if [ "$FAST_MODE" -eq 1 ]; then
         # Fast mode: Aspen runs under `vite dev` (HMR, no build). Its platform
         # bindings (cloudflare.config.ts) reach the DO, zephyr and export workers
-        # through wrangler's dev registry, so those still run here. --persist-to
-        # keeps their state in aspen's shared dir. --port avoids Heartwood's
-        # 8787 — the first config in a multi-config list claims the port.
+        # through Wrangler's dev registry, so those still run here.
         #
         # grove-export runs its Workflow in-process; miniflare executes it the
         # same way production does, so an export can be run end to end locally.
-        wrangler dev \
-            -c services/durable-objects/wrangler.local.toml \
-            -c services/zephyr/wrangler.toml \
-            -c workers/export/wrangler.toml \
-            --persist-to "$shared_state" \
-            --port 8790 \
-            --inspector-port 9233 \
-            2>&1 | sed "s/^/  ${DIM}[workers]${RESET} /" &
-        PIDS+=("$!")
+        start_aux_workers
 
         (cd apps/aspen && pnpm exec vite dev --port 5173 --strictPort) \
             2>&1 | sed "s/^/  ${DIM}[aspen]${RESET} /" &
@@ -575,31 +555,20 @@ start_workers() {
         return 0
     fi
 
-    # Auxiliary workers — DOs, Zephyr, Export: service-binding-only, no page
-    # port of their own. adapter-cloudflare 10 apps reach them through the dev
-    # registry (the Cloudflare Vite plugin proxies bindings to these running
-    # `wrangler dev` processes). Explicit --inspector-port per process — each
-    # `wrangler dev` process independently tries to claim the default inspector
-    # port and doesn't reliably auto-increment past a collision when several
-    # start close together, so a bare default risks one process failing to bind.
+    # Auxiliary workers — DOs, Zephyr, Export: service-binding-only. Each runs
+    # its own cf dev process with explicit ports so none collide with the
+    # primary worker ports; the Cloudflare Vite plugin reaches them through
+    # Wrangler's dev registry.
     # The map is
-    #   heartwood 9229 · lumen 9230 · plant 9231 · landing 9232
-    #   aux workers group 9233
-    wrangler dev \
-        -c services/durable-objects/wrangler.local.toml \
-        -c services/zephyr/wrangler.toml \
-        -c workers/export/wrangler.toml \
-        --persist-to "$shared_state" \
-        --port 8790 \
-        --inspector-port 9233 \
-        2>&1 | sed "s/^/  ${DIM}[aux workers]${RESET} /" &
-    PIDS+=("$!")
+    #   heartwood 8787/9229 · lumen 8788/9230 · plant 9231 · landing 9232
+    #   do 8790/9233 · zephyr 8792/9234 · export 8793/9235
+    start_aux_workers
 
     # adapter-cloudflare 10 serves the built worker through `vite preview`
     # (workerd via the Cloudflare Vite plugin), reading bindings from
     # cloudflare.config.ts. persistState in each app's vite.config.ts points at
     # the shared state dir.
-    (cd apps/aspen && ASPEN_STATE_DIR="$GROVE_ROOT/$shared_state" pnpm exec vite preview --port 5173 --strictPort) \
+    (cd apps/aspen && ASPEN_STATE_DIR="$GROVE_ROOT/$SHARED_STATE" pnpm exec vite preview --port 5173 --strictPort) \
         2>&1 | sed "s/^/  ${DIM}[aspen]${RESET} /" &
     ASPEN_PID=$!
     PIDS+=("$ASPEN_PID")

@@ -31,20 +31,9 @@ writeFileSync(
 const children = [];
 
 const doWorker = spawn(
-	"npx",
-	[
-		"wrangler",
-		"dev",
-		"-c",
-		"services/durable-objects/wrangler.local.toml",
-		"--port",
-		"8791",
-		"--inspector-port",
-		"9231",
-		"--persist-to",
-		state,
-	],
-	{ cwd: repo, stdio: "inherit" },
+	"pnpm",
+	["exec", "cf", "dev", "--", "--port", "8791", "--inspector-port", "9231", "--persist-to", state],
+	{ cwd: path.join(repo, "services/durable-objects"), stdio: "inherit" },
 );
 children.push(doWorker);
 

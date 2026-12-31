@@ -46,12 +46,6 @@ function cf(args) {
 	run("pnpm", ["exec", "cf", ...args]);
 }
 
-// The Durable Objects worker needs its local config (a throwaway migration that
-// enables SQLite storage). dev-stack generates the same file; on a cold runner
-// nothing has, so the shared script is called here too.
-console.log("[e2e] writing local durable-objects config");
-run("bash", [path.join(repo, "scripts/repo/write-local-do-config.sh")]);
-
 // adapter-cloudflare builds the worker into .cloudflare/output; vite preview
 // then serves that output in workerd.
 console.log("[e2e] building aspen");

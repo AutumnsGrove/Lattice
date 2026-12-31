@@ -1,6 +1,6 @@
 # Local Development Guide
 
-Running Grove locally means running the *actual* stack — real Workers, real Durable Objects, real D1/KV/R2. No mocks, no stubs, no "close enough." Miniflare handles the local infrastructure; wrangler handles the orchestration. It should feel like production, just quieter.
+Running Grove locally means running the *actual* stack — real Workers, real Durable Objects, real D1/KV/R2. No mocks, no stubs, no "close enough." Miniflare handles the local infrastructure; `cf dev` (on Wrangler) handles the orchestration. It should feel like production, just quieter.
 
 ---
 
@@ -31,21 +31,22 @@ Everything else (D1 databases, KV namespaces, R2 buckets) is created locally by 
 ## Architecture
 
 ```
-Heartwood (port 8787)  ←  separate wrangler dev process
+Heartwood (port 8787)  ←  separate cf dev process
        ↕
-   dev registry  (wrangler's local service discovery)
+   dev registry  (Wrangler's local service discovery)
        ↕
-Aspen in `vite preview` on port 5173 (adapter-cloudflare 10 serves the built Worker in workerd), plus a wrangler dev group for the auxiliary workers (DOs, Zephyr, Export on port 8790):
+Aspen in `vite preview` on port 5173 (adapter-cloudflare 10 serves the built Worker in workerd), plus separate cf dev processes for the auxiliary workers:
 ├── grove-aspen             (primary — serves HTTP, owns port 5173)
-├── grove-durable-objects   (auxiliary — Loom DOs)
-└── grove-zephyr            (auxiliary — email gateway)
+├── grove-durable-objects   (auxiliary — Loom DOs, port 8790)
+├── grove-zephyr            (auxiliary — email gateway, port 8792)
+└── grove-export            (auxiliary — export workflow, port 8793)
 
-Lumen (port 8788)      ←  separate wrangler dev process, shares Aspen's state
+Lumen (port 8788)      ←  separate cf dev process, shares Aspen's state
 ```
 
-**Why Lumen is separate:** it is a worker with its own `wrangler.toml`, and it answers on its own port so a caller can reach it before any app does. It shares Aspen's local D1 (`--persist-to apps/aspen/.wrangler/state`), so its quota table is the same engine database the apps read. Its `grove-warden` binding does not resolve — the stack runs no Warden — and it does not need to: it reads `DEV_OPENROUTER_API_KEY` from `workers/lumen/.dev.vars` instead. Without that key it fails closed, which is what production wants and what an empty `.dev.vars` will do locally.
+**Why Lumen is separate:** it is a Worker with its own `cloudflare.config.ts`, and it answers on its own port so a caller can reach it before any app does. It shares Aspen's local D1 (`--persist-to apps/aspen/.wrangler/state`), so its quota table is the same engine database the apps read. Its `grove-warden` binding does not resolve — the stack runs no Warden — and it does not need to: it reads `DEV_OPENROUTER_API_KEY` from `workers/lumen/.dev.vars` instead. Without that key it fails closed, which is what production wants and what an empty `.dev.vars` will do locally.
 
-**Why Heartwood is separate:** Heartwood has a `[[routes]]` `custom_domain` in its `wrangler.toml`. If it ran inside the multi-config group, wrangler would use its hostname as the primary `Host` header, breaking Aspen's routing. Running it as a separate process fixes this — wrangler's dev registry still lets service bindings find each other automatically.
+**Why Heartwood is separate:** Heartwood declares `auth-api.grove.place` as a custom domain in `cloudflare.config.ts`. Running it as a separate process keeps its hostname out of the primary Worker's routing — Wrangler's dev registry still lets service bindings find each other automatically.
 
 **What's local:** D1, KV, and R2 all use real SQLite files on disk (`.wrangler/state/v3/`). DOs run real instances, not mocked. State persists between restarts unless you `reset`.
 
@@ -231,10 +232,7 @@ Aspen and the workers consume the engine's *built* `libs/engine/dist`, not its s
 The durable-objects worker watches `libs/engine/dist`. While `pnpm run package` rewrites it the worker rebundles, and any request in flight at that moment is aborted. It recovers by itself ("Local server updated and ready"); just retry.
 
 **Port already in use**
-A stale wrangler process is probably running. Kill it:
-```bash
-pkill -f wrangler
-```
+A stale `cf dev` / Wrangler process is probably running. Kill it with `./scripts/dev-stack.sh stop` (or `pkill -f "cf-wrangler|cf dev"`).
 
 **Auth not working / Google redirect fails**
 Check that `services/heartwood/.dev.vars` exists and has real (not placeholder) `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` values. Also verify the redirect URI in Google Cloud Console matches exactly: `http://localhost:8787/api/auth/callback/google`.
