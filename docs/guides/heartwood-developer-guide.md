@@ -129,11 +129,13 @@ const groveSession = getCookie(cookieHeader, "grove_session");
 const betterAuthSession =
   getCookie(cookieHeader, "__Secure-better-auth.session_token") ||
   getCookie(cookieHeader, "better-auth.session_token");
+import { env as cloudflareEnv } from "cloudflare:workers";
+
 const sessionCookie = groveSession || betterAuthSession;
 
-if (sessionCookie && event.platform?.env?.AUTH) {
+if (sessionCookie && cloudflareEnv.AUTH) {
   try {
-    const response = await event.platform.env.AUTH.fetch(
+    const response = await cloudflareEnv.AUTH.fetch(
       "https://login.grove.place/session/validate",
       {
         method: "POST",
@@ -184,17 +186,15 @@ VALUES (
 
 ### 2. Add the AUTH service binding
 
-In your app's `wrangler.toml`:
+In your app's `cloudflare.config.ts`:
 
-```toml
-[[services]]
-binding = "AUTH"
-service = "groveauth"
+```typescript
+AUTH: bindings.worker({ worker: "groveauth" }),
 ```
 
 ### 3. Add environment secrets
 
-Set these via the Cloudflare Dashboard (Pages > Settings > Bindings) or `wrangler secret put`:
+Set these in the Warden vault and deploy them with `gw secret apply <name...> -w <worker> --write`:
 
 - `GROVEAUTH_CLIENT_ID` - your registered client ID
 - `GROVEAUTH_CLIENT_SECRET` - your client secret
@@ -270,7 +270,7 @@ The login app itself sets CORS headers for API routes (`/api/auth/*` and `/sessi
 
 The user gets bounced between your app and `login.grove.place` endlessly. This happens when session validation fails on every request, so the app keeps redirecting to login, which redirects back (because the user is already authenticated at Heartwood's level).
 
-Check: Is the `AUTH` service binding configured in `wrangler.toml`? Is the service name `groveauth` spelled correctly? Without the binding, `event.platform.env.AUTH` is `undefined` and session validation is silently skipped.
+Check: Is the `AUTH` service binding configured in `cloudflare.config.ts`? Is the worker name `groveauth` spelled correctly? Without the binding, `cloudflareEnv.AUTH` is `undefined` and session validation is silently skipped.
 
 ### Session cookie not visible
 
@@ -313,7 +313,7 @@ The `state` parameter returned from OAuth does not match what was stored. This i
 | `src/lib/proxy.ts` | Shared proxy utility with cookie filtering and header allowlists |
 | `src/lib/redirect.ts` | Redirect URL validation (only `*.grove.place` allowed) |
 | `src/hooks.server.ts` | CORS headers for cross-origin auth, security headers |
-| `wrangler.toml` | Service binding: `AUTH = groveauth` |
+| `cloudflare.config.ts` | Service binding: `AUTH` → `groveauth` |
 
 ### Client Library (`libs/engine/src/lib/heartwood/`)
 
@@ -345,22 +345,20 @@ The `state` parameter returned from OAuth does not match what was stored. This i
 
 ### Service Binding Configuration
 
-All apps that validate sessions need the `AUTH` service binding in their `wrangler.toml`:
+All apps that validate sessions need the `AUTH` service binding in their `cloudflare.config.ts`:
 
-```toml
-[[services]]
-binding = "AUTH"
-service = "groveauth"
+```typescript
+AUTH: bindings.worker({ worker: "groveauth" }),
 ```
 
-Apps with this binding: landing, meadow, domains, login, plant, amber, ivy, and the engine itself.
+Apps with this binding: landing, aspen, domains, login, plant, billing, amber and forage.
 
 ## Quick Checklist
 
 When adding Heartwood auth to a new Grove app:
 
 - [ ] Register client in Heartwood's `clients` table (client_id, secret, redirect_uris, origins)
-- [ ] Add `[[services]]` binding in `wrangler.toml` (binding = "AUTH", service = "groveauth")
+- [ ] Add the `AUTH` worker binding in `cloudflare.config.ts` (`AUTH: bindings.worker({ worker: "groveauth" })`)
 - [ ] Set `GROVEAUTH_CLIENT_ID` and `GROVEAUTH_CLIENT_SECRET` secrets
 - [ ] Create `hooks.server.ts` with the session validation pattern
 - [ ] Declare `App.Locals` and `App.Platform` types in `app.d.ts`

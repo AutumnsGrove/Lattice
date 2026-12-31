@@ -53,13 +53,15 @@ Public comments pass through three layers before reaching readers.
 **Layer 2: Thorn content moderation.** After the comment is created, the route fires an async Thorn check using `waitUntil`. This is non-blocking. The comment gets saved to the database first, then Thorn analyzes it in the background:
 
 ```typescript
-if (isPublic && platform?.env?.AI && platform.context) {
-  platform.context.waitUntil(
+import { env, waitUntil } from "cloudflare:workers";
+
+if (isPublic && env.AI) {
+  waitUntil(
     moderatePublishedContent({
       content: data.content,
-      ai: platform.env.AI,
-      db: platform.env.DB,
-      openrouterApiKey: platform.env.OPENROUTER_API_KEY,
+      ai: env.AI,
+      db: env.DB,
+      openrouterApiKey: env.OPENROUTER_API_KEY,
       tenantId: locals.tenantId,
       userId: locals.user.id,
       contentType: "comment",
@@ -115,7 +117,7 @@ The D1 rate check uses an atomic upsert pattern. The `INSERT ... ON CONFLICT DO 
 
 ```typescript
 const rateCheck = await checkCommentRateLimit(
-  platform.env.DB,
+  env.DB,
   locals.user.id,
   limitType,  // "public_comment" or "private_reply"
   limit,      // 20 or 50

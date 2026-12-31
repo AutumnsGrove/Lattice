@@ -22,7 +22,7 @@ The system ships as a component family in the engine. You pass configuration (na
 
 Two consumers use Arbor today:
 
-- **Engine Arbor** at `libs/engine/src/routes/arbor/` serves tenant admin panels (Dashboard, Garden, Pages, Images, Comments, and more)
+- **Aspen Arbor** at `apps/aspen/src/routes/arbor/` serves tenant admin panels (Dashboard, Garden, Pages, Images, Comments, and more)
 - **Landing Arbor** at `apps/landing/src/routes/arbor/` serves the Grove platform admin (Feedback, Subscribers, CDN, plus Wayfinder-only tools)
 
 Both use the same `<ArborPanel>` component. They differ only in what nav items they pass and how they handle logout.
@@ -74,7 +74,7 @@ This is the most common Arbor task. Here's the full process.
 Add a directory under the Arbor routes with a `+page.svelte` and optionally a `+page.server.ts`:
 
 ```
-libs/engine/src/routes/arbor/my-section/
+apps/aspen/src/routes/arbor/my-section/
   +page.svelte
   +page.server.ts   (if you need server data)
 ```
@@ -85,8 +85,8 @@ Use `ArborSection` for consistent structure. Import `GlassCard` for content cont
 
 ```svelte
 <script>
-  import { ArborSection } from "$lib/ui/components/arbor";
-  import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
+  import { ArborSection } from "@autumnsgrove/lattice/ui/components/arbor";
+  import GlassCard from "@autumnsgrove/lattice/ui/components/ui/GlassCard.svelte";
   import { Leaf } from "@lucide/svelte";
 
   let { data } = $props();
@@ -113,7 +113,7 @@ Use `ArborSection` for consistent structure. Import `GlassCard` for content cont
 Open the layout file for your consumer (`+layout.svelte`) and add your item to the `navItems` array:
 
 ```typescript
-// In libs/engine/src/routes/arbor/+layout.svelte
+// In apps/aspen/src/routes/arbor/+layout.svelte
 let navItems = $derived([
   // ...existing items...
   { href: "/arbor/my-section", label: "My Section", icon: Leaf },
@@ -129,7 +129,7 @@ That's it. ArborPanel handles the active state highlighting, collapse behavior, 
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
-  const db = platform?.env?.DB;
+  const db = env.DB; // env from "cloudflare:workers"
   // query your data
   return { items: [] };
 };
@@ -174,7 +174,7 @@ Many settings cards use SvelteKit form actions with `enhance`:
 
 ### Stacking cards
 
-Arbor pages typically stack multiple GlassCards vertically. The dashboard page (`libs/engine/src/routes/arbor/+page.svelte`) is a good reference. It uses cards for quick actions, stats, recent activity, and roadmap progress. The settings page (`libs/engine/src/routes/arbor/settings/+page.svelte`) stacks cards for profile photo, grove address, font, accent color, season preference, header branding, and more.
+Arbor pages typically stack multiple GlassCards vertically. The dashboard page (`apps/aspen/src/routes/arbor/+page.svelte`) is a good reference. It uses cards for quick actions, stats, recent activity, and roadmap progress. The settings page (`apps/aspen/src/routes/arbor/settings/+page.svelte`) stacks cards for profile photo, grove address, font, accent color, season preference, header branding, and more.
 
 ## Navigation Configuration
 
@@ -217,7 +217,7 @@ ArborNav determines active state by path matching. The dashboard (`/arbor`) uses
 Engine Arbor resolves icons from the canonical service manifest:
 
 ```typescript
-import { defaultSuite, resolveIcon } from "$lib/ui/components/ui/groveicon";
+import { defaultSuite, resolveIcon } from "@autumnsgrove/lattice/ui/components/ui/groveicon";
 
 const gardenIcon = resolveIcon(defaultSuite.garden.icon);
 const reedsIcon = resolveIcon(defaultSuite.reeds.icon);
@@ -440,8 +440,8 @@ When you provide a custom snippet, the default footer (user email, footer links,
 
 | File | Purpose |
 |------|---------|
-| `libs/engine/src/routes/arbor/+layout.svelte` | Engine tenant admin layout |
-| `libs/engine/src/routes/arbor/+layout.server.ts` | Auth, tenant, grafts, messages loading |
+| `apps/aspen/src/routes/arbor/+layout.svelte` | Aspen tenant admin layout |
+| `apps/aspen/src/routes/arbor/+layout.server.ts` | Auth, tenant, grafts, messages loading |
 | `apps/landing/src/routes/arbor/+layout.svelte` | Landing platform admin layout |
 
 ### Store
@@ -460,7 +460,7 @@ import type { ArborNavEntry, ArborNavItem, ArborFooterLink } from "@autumnsgrove
 // Sidebar store
 import { sidebarStore } from "@autumnsgrove/lattice/ui/arbor";
 
-// Within the engine (dollar-sign paths)
+// Inside the engine itself, the internal alias still works:
 import { ArborPanel } from "$lib/ui/components/arbor";
 ```
 
@@ -468,7 +468,7 @@ import { ArborPanel } from "$lib/ui/components/arbor";
 
 When adding a new Arbor section:
 
-- [ ] Create `libs/engine/src/routes/arbor/my-section/+page.svelte`
+- [ ] Create `apps/aspen/src/routes/arbor/my-section/+page.svelte`
 - [ ] Use `ArborSection` for the page wrapper
 - [ ] Use `GlassCard variant="frosted"` for content containers
 - [ ] Add the nav item to `navItems` in `+layout.svelte`

@@ -50,11 +50,12 @@ Both paths work in the same file. No route needs to choose one or the other.
 Each D1 binding gets its own client. Pass the raw binding, get back a typed query builder.
 
 ```typescript
+import { env } from "cloudflare:workers";
 import { createDb, createCurioDb, createObsDb } from "@autumnsgrove/lattice/db";
 
-const db = createDb(platform.env.DB);           // Engine: tenants, posts, users, billing
-const curioDb = createCurioDb(platform.env.CURIO_DB);  // Curios: timeline, gallery, guestbook
-const obsDb = createObsDb(platform.env.OBS_DB);        // Observability: sentinel, vista
+const db = createDb(env.DB);           // Engine: tenants, posts, users, billing
+const curioDb = createCurioDb(env.CURIO_DB);  // Curios: timeline, gallery, guestbook
+const obsDb = createObsDb(env.OBS_DB);        // Observability: sentinel, vista
 ```
 
 Drizzle clients are lightweight. Creating one per request is fine. No connection pooling needed for D1.
@@ -66,7 +67,7 @@ Most routes work with a single tenant. `scopedDb()` wraps the Drizzle client so 
 ```typescript
 import { createDb, scopedDb } from "@autumnsgrove/lattice/db";
 
-const db = createDb(platform.env.DB);
+const db = createDb(env.DB);
 const tenant = scopedDb(db, locals.tenantId);
 
 // Every method here filters by tenant_id automatically
@@ -93,7 +94,7 @@ For platform-wide operations (admin dashboards, migrations, cron jobs), use the 
 import { createDb, eq, desc } from "@autumnsgrove/lattice/db";
 import { posts, tenants } from "@autumnsgrove/lattice/db/schema";
 
-const db = createDb(platform.env.DB);
+const db = createDb(env.DB);
 
 // Direct query (no tenant scoping, use intentionally)
 const recentPosts = await db
@@ -181,7 +182,7 @@ Both patterns work side by side. A single file can use both.
 const post = await tenant.posts.findBySlug(slug);
 
 // Old code still works with TenantDb
-const tenantDb = getTenantDb(platform.env.DB, { tenantId: locals.tenantId });
+const tenantDb = getTenantDb(env.DB, { tenantId: locals.tenantId });
 const oldPost = await tenantDb.queryOne<PostRecord>("posts", "slug = ?", [slug]);
 ```
 

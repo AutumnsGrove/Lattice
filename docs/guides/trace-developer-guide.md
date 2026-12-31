@@ -123,7 +123,7 @@ To add a second channel (Slack webhook, push notification), hook into the same `
 
 ## Why It Breaks
 
-**"Database not configured"**: The endpoint checks `platform?.env?.DB` before anything else. If D1 isn't bound in `wrangler.toml` for the target environment, every submission fails with a 500.
+**"Database not configured"**: The endpoint checks the `cloudflare:workers` env for `DB` before anything else. If D1 isn't bound in `cloudflare.config.ts` for the target environment, every submission fails with a 500.
 
 **Silent email failures**: Zephyr notifications are wrapped in `.catch()` inside `waitUntil`. If `ZEPHYR_API_KEY` or `ZEPHYR_URL` is missing, or if the first admin email in `ALLOWED_ADMIN_EMAILS` (engine) / `ADMIN_EMAILS` (landing) is empty, the email silently skips. Traces still save to the database.
 

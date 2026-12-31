@@ -116,7 +116,7 @@ The timestamp is `Date.now()` at creation time. The signature is an HMAC-SHA256 
 import {
   validateVerificationCookie,
   TURNSTILE_COOKIE_NAME,
-} from "$lib/server/services/turnstile";
+} from "@autumnsgrove/lattice/server/services/turnstile";
 
 const cookie = getCookie(cookieHeader, TURNSTILE_COOKIE_NAME);
 const isVerified = await validateVerificationCookie(
@@ -200,8 +200,10 @@ These are managed in the Cloudflare dashboard under Security > WAF > Rate Limiti
 API routes have an additional rate limit enforced by the Threshold SDK in `hooks.server.ts`. This layer provides per-user isolation and graduated response:
 
 ```typescript
+import { env as cloudflareEnv } from "cloudflare:workers";
+
 if (event.url.pathname.startsWith("/api/")) {
-  const threshold = createThreshold(event.platform?.env, { identifier });
+  const threshold = createThreshold(cloudflareEnv, { identifier });
   if (threshold) {
     const isWrite = ["POST", "PUT", "PATCH", "DELETE"].includes(event.request.method);
     const denied = await thresholdCheck(threshold, {
@@ -297,6 +299,6 @@ When working on Shade-related code:
 - [ ] New public route? Check if it needs to be added to `TURNSTILE_EXCLUDED_PATHS`
 - [ ] Modifying CSP? Keep `challenges.cloudflare.com` in script-src, connect-src, and frame-src
 - [ ] New AI crawler reported? Add its user agent to `libs/engine/static/robots.txt`
-- [ ] Changing cookie logic? Verify HMAC signing still uses `TURNSTILE_SECRET_KEY` from `platform.env`
+- [ ] Changing cookie logic? Verify HMAC signing still uses `TURNSTILE_SECRET_KEY` from the `cloudflare:workers` env
 - [ ] Touching response headers? Confirm `X-Robots-Tag` and `TDM-Reservation` headers survive your changes
 - [ ] Testing locally? Turnstile enforcement is skipped when `TURNSTILE_SECRET_KEY` is absent. Set it in `.dev.vars` if you need to test the full flow

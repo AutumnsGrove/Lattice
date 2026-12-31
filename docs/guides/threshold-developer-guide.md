@@ -39,11 +39,12 @@ These layers are independent. A request can pass tenant limits and still be bloc
 The `Threshold` class is the central API. It wraps a storage backend and provides four levels of rate limit checks.
 
 ```typescript
+import { env } from "cloudflare:workers";
 import { Threshold, ThresholdKVStore } from "@autumnsgrove/lattice/platform/threshold";
 
 const threshold = new Threshold({
-  store: new ThresholdKVStore(platform.env.CACHE_KV),
-  abuseKV: platform.env.CACHE_KV, // optional, for graduated response
+  store: new ThresholdKVStore(env.CACHE_KV),
+  abuseKV: env.CACHE_KV, // optional, for graduated response
 });
 ```
 
@@ -87,9 +88,10 @@ Threshold has three framework adapters. Pick the one that matches your service.
 Use the factory helper. It picks the best available storage backend automatically (DO if available with an identifier, KV as fallback).
 
 ```typescript
-import { createThreshold } from "$lib/platform/threshold/factory.js";
+import { env } from "cloudflare:workers";
+import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 
-const threshold = createThreshold(platform?.env, {
+const threshold = createThreshold(env, {
   identifier: locals.user?.id,
 });
 ```
@@ -98,14 +100,15 @@ If neither `THRESHOLD` (DO binding) nor `CACHE_KV` is available, `createThreshol
 
 ### Step 3: Add the check
 
-**SvelteKit pattern** (most common in the engine):
+**SvelteKit pattern** (most common in the apps):
 
 ```typescript
-import { createThreshold } from "$lib/platform/threshold/factory.js";
-import { thresholdCheck } from "$lib/platform/threshold/adapters/sveltekit.js";
+import { env } from "cloudflare:workers";
+import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
+import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 
-export const POST: RequestHandler = async ({ platform, locals }) => {
-  const threshold = createThreshold(platform?.env, {
+export const POST: RequestHandler = async ({ locals }) => {
+  const threshold = createThreshold(env, {
     identifier: locals.user?.id,
   });
 
@@ -187,7 +190,7 @@ Two helpers are available:
 - `thresholdCheckWithResult(threshold, options)` returns `{ result, response? }`. Use this when you need the `ThresholdResult` to attach rate limit headers to success responses too.
 
 ```typescript
-import { thresholdCheckWithResult, thresholdHeaders } from "$lib/platform/threshold/adapters/sveltekit.js";
+import { thresholdCheckWithResult, thresholdHeaders } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
 
 const { result, response } = await thresholdCheckWithResult(threshold, {
   key: `upload/image:${locals.user.id}`,
@@ -398,7 +401,7 @@ const denied = await thresholdCheck(threshold, {
 If `createThreshold` returns `null` and you need fail-closed behavior, reject the request yourself:
 
 ```typescript
-const threshold = createThreshold(platform?.env, { identifier: locals.user?.id });
+const threshold = createThreshold(env, { identifier: locals.user?.id }); // env from "cloudflare:workers"
 if (!threshold) {
   return json({ error: "Service temporarily unavailable" }, { status: 503 });
 }
@@ -558,7 +561,7 @@ expect(result.remaining).toBe(4);
 
 1. Decide whether to limit by user ID, tenant ID, IP, or some combination.
 2. Pick `failMode`: `"closed"` for auth, AI, and billing. `"open"` for everything else.
-3. Create the Threshold instance with `createThreshold(platform?.env, { identifier })`.
+3. Create the Threshold instance with `createThreshold(env, { identifier })` (`env` from `cloudflare:workers`).
 4. Handle the `null` case (no storage available).
 5. Import the right adapter (`sveltekit`, `hono`, or `worker`).
 6. Call `thresholdCheck` (or `thresholdMiddleware` for Hono) with a descriptive key, limit, and window.

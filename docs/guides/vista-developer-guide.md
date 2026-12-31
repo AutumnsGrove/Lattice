@@ -64,7 +64,7 @@ The dashboard routes live at `apps/landing/src/routes/arbor/vista/`. A layout se
 Each page's `+page.server.ts` follows the same pattern:
 
 1. Call `await parent()` to ensure the Wayfinder gate ran
-2. Get the `OBS_DB` (or `DB` for aggregator pages) from `platform?.env`
+2. Get the `OBS_DB` (or `DB` for aggregator pages) from the `cloudflare:workers` env
 3. If the database binding is missing, return empty data with `dbAvailable: false`
 4. Query using the exported functions from `@autumnsgrove/lattice/server/observability`
 5. Wrap queries in `Promise.allSettled` so one failure never blocks the page
@@ -105,7 +105,7 @@ Vista has 12 pages organized into two groups.
 
 ### Database binding difference
 
-Infrastructure pages use `platform?.env?.OBS_DB` (the dedicated observability database). Service-specific pages use `platform?.env?.DB` (the main engine database), because their aggregators query application tables like `lumen_usage` and `thorn_moderation_log` directly.
+Infrastructure pages use `env.OBS_DB` (the dedicated observability database). Service-specific pages use `env.DB` (the main engine database), because their aggregators query application tables like `lumen_usage` and `thorn_moderation_log` directly.
 
 ## Adding a New Monitoring Target
 
@@ -193,7 +193,7 @@ When Cloudflare updates pricing, update the constants in `costs.ts` and bump `PR
 
 **"Awaiting first collection run" banner won't go away.** The `grove-vista-collector` worker either isn't deployed, its cron trigger isn't configured, or `CF_OBSERVABILITY_TOKEN` is missing. Check the token banner first, since that one takes priority in the UI.
 
-**Service-specific pages show no data but infrastructure pages work.** Service pages query `DB` (the main engine database), not `OBS_DB`. If `DB` isn't bound in the landing app's `wrangler.toml`, these pages return null. Check that both bindings exist.
+**Service-specific pages show no data but infrastructure pages work.** Service pages query `DB` (the main engine database), not `OBS_DB`. If `DB` isn't bound in the landing app's `cloudflare.config.ts`, these pages return null. Check that both bindings exist.
 
 **Worker appears in health checks but shows zero requests.** The Cloudflare Analytics GraphQL API returns data with a delay (typically a few minutes). Zero-traffic workers also get explicit zero rows written by the collector so you can distinguish "no traffic" from "no data."
 
@@ -203,7 +203,7 @@ When Cloudflare updates pricing, update the constants in `costs.ts` and bump `PR
 
 **New worker/database/bucket doesn't appear.** You added it to `SERVICE_REGISTRY` in `types.ts` but the engine library hasn't been rebuilt. Run `svelte-package` in `libs/engine/` so the `dist/` output includes the updated registry.
 
-**Manual collection button returns 501.** The `VISTA_COLLECTOR` service binding isn't configured in the landing app's `wrangler.toml`. The collector worker needs to be bound as a service binding for the landing app to call it.
+**Manual collection button returns 501.** The `VISTA_COLLECTOR` service binding isn't configured in the landing app's `cloudflare.config.ts`. The collector worker needs to be bound as a service binding for the landing app to call it.
 
 ## Architecture Notes
 

@@ -29,7 +29,7 @@ libs/engine/          @autumnsgrove/lattice
 ├── src/routes/       291 route files (why is this in a library?)
 ├── src/hooks.server.ts   837 lines of auth/routing
 ├── src/app.html      HTML shell
-└── wrangler.toml     Cloudflare deployment
+└── cloudflare.config.ts  Cloudflare deployment
 ```
 
 ### After
@@ -47,7 +47,7 @@ apps/aspen/           grove-aspen  (Cloudflare Worker)
 ├── src/app.html      Grove Entrance overlay, theme detection
 ├── src/app.d.ts      Same types as engine (both need them)
 ├── src/app.css        Global styles
-├── wrangler.toml     All Cloudflare bindings
+├── cloudflare.config.ts  All Cloudflare bindings
 └── svelte.config.js  adapter-cloudflare (Worker mode)
 ```
 
@@ -88,7 +88,7 @@ Aspen handles everything a tenant interacts with: the public site, the admin pan
 
 ### Bindings
 
-Aspen connects to the same infrastructure the engine used. All bindings are in `apps/aspen/wrangler.toml`:
+Aspen connects to the same infrastructure the engine used. All bindings are in `apps/aspen/cloudflare.config.ts`:
 
 - **D1:** `DB` (grove-engine-db), `CURIO_DB` (grove-curios-db)
 - **R2:** `IMAGES`, `EXPORTS_BUCKET`, `IMAGES_SOURCE`
@@ -188,7 +188,7 @@ gw ci
 - No `hooks.server.ts`
 - No `app.css`
 - No Cloudflare adapter in `svelte.config.js`
-- No `wrangler.toml` deployment config (the existing one is for local dev bindings only)
+- No separate deployment config (bindings live in `cloudflare.config.ts`)
 
 The engine still has `src/app.html` (a minimal stub that `svelte-package` requires) and `src/app.d.ts` (type definitions for `App.Locals` and `App.Platform` that library code references).
 

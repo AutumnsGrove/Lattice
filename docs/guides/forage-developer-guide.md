@@ -163,7 +163,7 @@ The `diverseTlds` flag (set automatically for vibe searches) adds instructions t
 
 **"FORAGE-001: Provider API key not configured"**: The provider constructor throws immediately if the API key env var is missing. Check that `OPENROUTER_API_KEY` (or `DEEPSEEK_API_KEY`) is set via `wrangler secret put`.
 
-**Jobs stuck in "running" forever**: The alarm chain breaks if an unhandled exception occurs outside the try/catch in `onAlarm()`. Check the DO logs in the Cloudflare dashboard (observability is enabled in wrangler.toml). A stuck job can be force-cancelled via `POST /api/cancel?job_id=xxx`.
+**Jobs stuck in "running" forever**: The alarm chain breaks if an unhandled exception occurs outside the try/catch in `onAlarm()`. Check the DO logs in the Cloudflare dashboard (observability is enabled in cloudflare.config.ts). A stuck job can be force-cancelled via `POST /api/cancel?job_id=xxx`.
 
 **RDAP rate limiting**: Some TLD servers are aggressive about 429 responses. If a batch returns many "unknown" results with rate limit errors, the domains just get skipped. There is no automatic backoff per RDAP server. Consider increasing the delay between batches or reducing concurrency.
 
@@ -222,7 +222,7 @@ Every error has a `userMessage` (safe to show Wanderers) and an `adminMessage` (
 | `src/job-index.ts` | D1 job index CRUD operations |
 | `src/errors.ts` | Error catalog (FORAGE-001 through FORAGE-099) |
 | `src/types.ts` | All TypeScript type definitions |
-| `wrangler.toml` | Worker config, bindings, env vars |
+| `cloudflare.config.ts` | Worker config, bindings, env vars |
 | `migrations/` | D1 schema migrations for job index |
 
 ## API Reference

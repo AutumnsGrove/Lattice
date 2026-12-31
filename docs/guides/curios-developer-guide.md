@@ -15,16 +15,16 @@ tags:
 
 # Curios Developer Guide
 
-Curios are standalone feature modules that bring personality to a Grove site. Hit counters, guestbooks, mood rings, polls, badges, ambient sounds. Each one is self-contained: its own types, constants, sanitization, utility functions, and tests, all living in a single directory under `libs/engine/src/lib/curios/`.
+Curios are standalone feature modules that bring personality to a Grove site. The gallery, the guestbook, polls and the timeline. Each one is self-contained: its own types, constants, sanitization, utility functions, and tests, all living in a single directory under `libs/curios/src/`.
 
-There are 21 curio modules today. Some are visitor-facing (guestbook, polls), some are developer-focused (timeline, pulse), and some are purely decorative (clipart, cursors, ambient). They all follow the same structural pattern.
+Four curio modules ship today: `gallery`, `guestbook`, `polls` and `timeline`. Each is visitor-facing and follows the same structural pattern.
 
 ## How Curios Work
 
 A curio has three layers:
 
-1. **Module** (`libs/engine/src/lib/curios/<name>/index.ts`): Types, constants, validation, and utility functions. This is the core logic, shared between server and client.
-2. **Admin route** (`libs/engine/src/routes/arbor/curios/<name>/`): SvelteKit pages where site owners configure the curio. Typically a `+page.server.ts` for data loading and form actions, plus a `+page.svelte` for the UI.
+1. **Module** (`libs/curios/src/<name>/index.ts`): Types, constants, validation, and utility functions. This is the core logic, shared between server and client.
+2. **Admin route** (`apps/aspen/src/routes/arbor/curios/<name>/`): SvelteKit pages where site owners configure the curio. Typically a `+page.server.ts` for data loading and form actions, plus a `+page.svelte` for the UI.
 3. **Public rendering**: Svelte components (sometimes in the module itself, sometimes in route pages) that display the curio on a visitor's site.
 
 The curios hub page at `/arbor/curios` lists every curio with its status, description, and a link to its admin page. Each curio card shows feature highlights and a "Configure" button.
@@ -176,12 +176,12 @@ This pattern keeps the module as the single source of truth for what values are 
 
 ## Admin Route Structure
 
-Admin routes live at `libs/engine/src/routes/arbor/curios/<name>/`. A typical route has:
+Admin routes live at `apps/aspen/src/routes/arbor/curios/<name>/`. A typical route has:
 
 - `+page.server.ts`: `load` function to fetch config from D1, `actions` object with form handlers (usually `save`, sometimes `reset` or `delete`)
 - `+page.svelte`: Admin UI for configuring the curio
 
-The server load function accesses `platform.env.CURIO_DB` for the D1 database and `locals.tenantId` for tenant scoping. All queries are tenant-scoped. The upsert pattern (INSERT ... ON CONFLICT DO UPDATE) is standard for config saves.
+The server load function accesses `env.CURIO_DB` (from `cloudflare:workers`) for the D1 database and `locals.tenantId` for tenant scoping. All queries are tenant-scoped. The upsert pattern (INSERT ... ON CONFLICT DO UPDATE) is standard for config saves.
 
 Form validation uses Zod schemas with `parseFormData`:
 
@@ -239,7 +239,7 @@ Here's the end-to-end process for adding a new curio type.
 
 ### 1. Create the Module
 
-Create a directory at `libs/engine/src/lib/curios/<yourname>/` with two files:
+Create a directory at `libs/curios/src/<yourname>/` with two files:
 
 **`index.ts`** following the established structure:
 
@@ -337,7 +337,7 @@ describe("sanitizeYourText", () => {
 
 ### 2. Add to the Barrel
 
-Export your module from `libs/engine/src/lib/curios/index.ts`. If your module has exports that collide with another module's names, use selective re-exports instead of `export *`:
+Export your module from `libs/curios/src/index.ts`. If your module has exports that collide with another module's names, use selective re-exports instead of `export *`:
 
 ```typescript
 export {
@@ -357,61 +357,56 @@ Add a migration in `libs/engine/migrations/` for your curio's table. Follow exis
 
 ### 4. Create the Admin Route
 
-Add a route at `libs/engine/src/routes/arbor/curios/<yourname>/`:
+Add a route at `apps/aspen/src/routes/arbor/curios/<yourname>/`:
 
 - `+page.server.ts`: Load config from CURIO_DB, define Zod schema, implement save action
 - `+page.svelte`: Build the admin UI using GlassCard, GlassButton, and other existing UI components
 
 ### 5. Register in the Hub
 
-Add your curio to the `curios` array in `libs/engine/src/routes/arbor/curios/+page.svelte`. Each entry needs: id, name, description, icon (Lucide), status, href, and a features array (4 items).
+Add your curio to the `curios` array in `apps/aspen/src/routes/arbor/curios/+page.svelte`. Each entry needs: id, name, description, icon (Lucide), status, href, and a features array (4 items).
 
 ### 6. Run Tests
 
 ```bash
-cd libs/engine && npx vitest run src/lib/curios/yourname/
+cd libs/curios && npx vitest run src/<yourname>/
 ```
 
 ## Import Safety
 
 Curios follow the barrel import safety rules that apply across the engine. Direct imports are always safer than barrel imports for Svelte files.
 
-When importing curio utilities in server-side code (like `+page.server.ts`), use the `$lib/curios/<name>` alias:
+Apps import curios from the workspace package by subpath (`@autumnsgrove/curios/<name>`), not through a local `$lib/curios` alias:
 
 ```typescript
-import { generateHitCounterId, sanitizeLabel, DEFAULT_HIT_COUNTER_CONFIG } from "$lib/curios/hitcounter";
+import { encryptToken } from "@autumnsgrove/curios/timeline/secrets.server";
+import { sanitizeLabel } from "@autumnsgrove/curios/sanitize";
 ```
 
-For server-only modules (like timeline's envelope encryption), import the `.server.ts` file directly rather than through the barrel:
+For server-only modules (like timeline's envelope encryption), import the `.server.ts` subpath directly rather than through the barrel:
 
 ```typescript
 // Correct: server-only import stays out of client bundles
-import { encryptToken } from "$lib/curios/timeline/secrets.server";
-
-// Wrong: re-exporting through the barrel would leak server code to clients
+import { encryptToken } from "@autumnsgrove/curios/timeline/secrets.server";
 ```
 
-Components exported from curio modules (Timeline, etc.) should be imported directly when used in Svelte files to avoid barrel cascade issues:
+Components exported from curio modules should be imported from their own subpath when used in Svelte files:
 
 ```typescript
-// Prefer direct import
-import Timeline from "$lib/curios/timeline/Timeline.svelte";
-
-// Avoid barrel import in Svelte files
-// import { Timeline } from "$lib/curios"; // barrel-ok if you've verified it
+import { Timeline } from "@autumnsgrove/curios/timeline";
 ```
 
 ## Key Files
 
 | Path | What It Is |
 |------|-----------|
-| `libs/engine/src/lib/curios/index.ts` | Barrel re-export for all curio modules |
-| `libs/engine/src/lib/curios/sanitize.ts` | Shared `stripHtml()` used by all modules |
-| `libs/engine/src/lib/curios/<name>/index.ts` | Core module: types, constants, utilities |
-| `libs/engine/src/lib/curios/<name>/index.test.ts` | Unit tests for the module |
-| `libs/engine/src/routes/arbor/curios/+page.svelte` | Hub page listing all curios |
-| `libs/engine/src/routes/arbor/curios/<name>/+page.server.ts` | Admin data loading and form actions |
-| `libs/engine/src/routes/arbor/curios/<name>/+page.svelte` | Admin configuration UI |
+| `libs/curios/src/index.ts` | Barrel re-export for all curio modules |
+| `libs/curios/src/sanitize.ts` | Shared `stripHtml()` used by all modules |
+| `libs/curios/src/<name>/index.ts` | Core module: types, constants, utilities |
+| `libs/curios/src/<name>/index.test.ts` | Unit tests for the module |
+| `apps/aspen/src/routes/arbor/curios/+page.svelte` | Hub page listing all curios |
+| `apps/aspen/src/routes/arbor/curios/<name>/+page.server.ts` | Admin data loading and form actions |
+| `apps/aspen/src/routes/arbor/curios/<name>/+page.svelte` | Admin configuration UI |
 | `docs/specs/curios-spec.md` | Full spec with DB schemas and tier access |
 
 ## Quick Checklist
@@ -425,8 +420,8 @@ When adding a new curio:
 - [ ] ID generator with a unique prefix
 - [ ] `toDisplay*()` transform function
 - [ ] Tests for ID generation, validation, sanitization, and transform
-- [ ] Barrel export in `libs/engine/src/lib/curios/index.ts`
+- [ ] Barrel export in `libs/curios/src/index.ts`
 - [ ] Database migration
 - [ ] Admin route with `+page.server.ts` and `+page.svelte`
 - [ ] Entry in the curios hub page array
-- [ ] Import safety: direct imports in Svelte files, `$lib/curios/<name>` in server code
+- [ ] Import safety: direct subpath imports (`@autumnsgrove/curios/<name>`) in Svelte files and server code

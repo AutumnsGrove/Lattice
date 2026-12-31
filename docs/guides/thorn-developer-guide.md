@@ -150,8 +150,8 @@ platform.context.waitUntil(
     hookPoint: "on_publish",
     contentRef: postSlug,
     // AI bindings
-    ai: platform.env.AI,
-    openrouterApiKey: platform.env.OPENROUTER_API_KEY,
+    ai: env.AI,
+    openrouterApiKey: env.OPENROUTER_API_KEY,
     // User identity (required for behavioral rules)
     userId: session.userId,
   })
@@ -172,11 +172,11 @@ platform.context.waitUntil(
     contentType: "comment",
     hookPoint: "on_comment",
     contentRef: `post/${postSlug}/comment/${commentId}`,
-    ai: platform.env.AI,
-    openrouterApiKey: platform.env.OPENROUTER_API_KEY,
+    ai: env.AI,
+    openrouterApiKey: env.OPENROUTER_API_KEY,
     // Behavioral layer options
     threshold,                          // Threshold SDK instance
-    abuseKV: platform.env.ABUSE_KV,    // KV namespace for abuse tracking
+    abuseKV: env.ABUSE_KV,    // KV namespace for abuse tracking
     accountCreatedAt: user.createdAt,   // ISO string, for account-age rules
   })
 );

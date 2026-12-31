@@ -151,24 +151,31 @@ export default {
 };
 ```
 
-### 4. Configure wrangler.toml
+### 4. Configure `cloudflare.config.ts`
 
-```toml
-name = "grove-onboarding"
-main = "src/index.ts"
-compatibility_date = "2025-12-01"
+```typescript
+import { bindings, defineConfig, exports } from "cf/config";
 
-[durable_objects]
-bindings = [
-  { name = "ONBOARDING_AGENT", class_name = "OnboardingAgent" }
-]
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["OnboardingAgent"]
+export default defineConfig({
+  worker: {
+    name: "grove-onboarding",
+    compatibilityDate: "2025-12-01",
+    compatibilityFlags: ["nodejs_compat"],
+    entrypoint: "src/index.ts",
+    env: {
+      ONBOARDING_AGENT: bindings.durableObject({
+        worker: "grove-onboarding",
+        exportName: "OnboardingAgent",
+      }),
+    },
+    exports: {
+      OnboardingAgent: exports.durableObject({ storage: "sqlite" }),
+    },
+  },
+});
 ```
 
-Every agent needs a `new_sqlite_classes` migration entry. The SDK uses SQLite for internal state persistence, scheduling, and queue management.
+Every agent is declared in `exports` with SQLite storage — the SDK uses SQLite for internal state persistence, scheduling, and queue management.
 
 ## Building a Chat Agent
 
@@ -468,7 +475,7 @@ GroveAgent extends, it does not encapsulate. All of these remain available on yo
 - [ ] Add `@callable()` methods for RPC endpoints
 - [ ] Use `this.observe()` for business events worth tracking
 - [ ] Wire up `routeAgentRequest()` in the worker's fetch handler
-- [ ] Configure `wrangler.toml` with DO bindings and `new_sqlite_classes` migration
+- [ ] Declare the agent in `cloudflare.config.ts` (`exports` + `bindings.durableObject`)
 - [ ] If overriding `onStart()`, decide whether to call `super.onStart()` for the startup log
 - [ ] If overriding `onError()`, preserve the dual-signature pattern (connection + error vs error only)
 - [ ] Run `pnpm install` and verify workspace resolution

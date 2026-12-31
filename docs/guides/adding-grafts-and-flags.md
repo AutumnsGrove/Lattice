@@ -119,7 +119,7 @@ export type KnownFlagId =
 import { isFlagEnabled } from "@autumnsgrove/lattice/platform/feature-flags";
 
 // In a +page.server.ts or +layout.server.ts
-export const load: PageServerLoad = async ({ parent, platform }) => {
+export const load: PageServerLoad = async ({ parent, locals }) => {
 	const parentData = await parent();
 
 	// Option A: Check from cascaded flags (preferred - no extra DB call)
@@ -129,7 +129,7 @@ export const load: PageServerLoad = async ({ parent, platform }) => {
 	const myFeatureEnabled = await isFlagEnabled(
 		"my_feature",
 		{ tenantId: locals.tenantId, inGreenhouse: parentData.inGreenhouse },
-		{ DB: platform.env.DB, FLAGS_KV: platform.env.FLAGS_KV },
+		{ DB: env.DB, FLAGS_KV: env.FLAGS_KV }, // env from "cloudflare:workers"
 	);
 
 	return { myFeatureEnabled };

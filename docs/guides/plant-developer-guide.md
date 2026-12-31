@@ -60,7 +60,7 @@ if (!result.profile_completed_at) {
 
 Each page's `+page.server.ts` also guards itself. The profile page redirects to `/plans` if the profile is already done. The plans page redirects to `/profile` if it isn't. The checkout page redirects to `/success` for the free Wanderer tier. This means the state machine runs twice on every navigation: once in the layout, once in the page loader. Both must agree, or you get redirect loops.
 
-The Wanderer (free tier) path is worth noting. When `plan_selected === "wanderer"`, the checkout step is skipped entirely. The `shouldSkipCheckout()` helper in `$lib/server/onboarding-helper.ts` handles this check. The user goes straight from plan selection to the success page.
+The Wanderer (free tier) path is worth noting. When `plan_selected === "wanderer"`, the checkout step is skipped entirely. The `shouldSkipCheckout()` helper in `#lib/server/onboarding-helper.ts` handles this check. The user goes straight from plan selection to the success page.
 
 ### Key Database Columns
 
@@ -120,7 +120,7 @@ The profile form action in `/profile/+page.server.ts` re-validates the username 
 
 ## Email Verification
 
-After profile completion, Plant sends a 6-digit verification code via Zephyr (the email service). The verification system lives in `$lib/server/email-verification.ts`.
+After profile completion, Plant sends a 6-digit verification code via Zephyr (the email service). The verification system lives in `#lib/server/email-verification.ts`.
 
 The flow:
 1. Page load at `/verify-email` checks for an existing unexpired code
@@ -200,7 +200,7 @@ The check endpoint joins `user_onboarding` with `tenants` to see if `tenant_id` 
 
 ## Error System
 
-Plant uses structured error codes in the `PLANT-XXX` format, defined in `$lib/errors.ts`. The ranges are:
+Plant uses structured error codes in the `PLANT-XXX` format, defined in `#lib/errors.ts`. The ranges are:
 
 | Range | Category |
 |-------|----------|

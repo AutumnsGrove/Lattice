@@ -81,20 +81,21 @@ if (!result.success) {
 
 The default `zephyr` singleton reads its URL and API key from environment variables (`VITE_ZEPHYR_URL`, `VITE_ZEPHYR_API_KEY`, or their `PUBLIC_` / non-prefixed equivalents).
 
-### From Server Routes (with platform.env)
+### From Server Routes (with the Worker env)
 
 When you need the Service Binding for direct Worker-to-Worker calls, use the factory:
 
 ```typescript
+import { env } from "cloudflare:workers";
 import { createZephyrClient } from "@autumnsgrove/lattice/zephyr";
 
-export const POST: RequestHandler = async ({ platform }) => {
-  const zephyr = createZephyrClient(platform.env);
+export const POST: RequestHandler = async () => {
+  const zephyr = createZephyrClient(env);
   const result = await zephyr.send({ ... });
 };
 ```
 
-The factory checks for a `ZEPHYR` Service Binding on `platform.env`. If present, requests route through Cloudflare's internal networking.
+The factory checks for a `ZEPHYR` service binding on the Worker env. If present, requests route through Cloudflare's internal networking.
 
 ### Sending Raw HTML
 
@@ -288,7 +289,7 @@ Logged fields include: recipient, subject, template name, error details, latency
 The engine-side client lives at `libs/engine/src/lib/zephyr/`. It provides:
 
 - `ZephyrClient` class with `send()`, `sendRaw()`, `broadcast()`, and `health()` methods
-- `createZephyrClient()` factory for creating instances from `platform.env`
+- `createZephyrClient()` factory for creating instances from the Worker env
 - A default `zephyr` singleton configured from environment variables
 - All shared types (`ZephyrRequest`, `ZephyrResponse`, `EmailType`, etc.)
 
@@ -355,7 +356,7 @@ If `ZephyrClient.send()` returns `errorCode: "INTERNAL_ERROR"` with a message st
 | `src/providers/resend.ts` | Resend provider with retry and circuit breaker |
 | `src/templates/index.ts` | Template registry and rendering dispatch |
 | `src/logging/d1.ts` | D1 log writer and query helpers |
-| `wrangler.toml` | Worker config, D1 binding, service binding |
+| `cloudflare.config.ts` | Worker config, D1 binding, service binding |
 
 ### Engine Integration (libs/engine/src/lib/zephyr/)
 
@@ -363,7 +364,7 @@ If `ZephyrClient.send()` returns `errorCode: "INTERNAL_ERROR"` with a message st
 |------|---------|
 | `index.ts` | Public exports |
 | `client.ts` | ZephyrClient class and default singleton |
-| `factory.ts` | `createZephyrClient()` for platform.env usage |
+| `factory.ts` | `createZephyrClient()` for Worker env usage |
 | `types.ts` | Client-side type definitions |
 | `client.test.ts` | Unit tests for the client |
 
@@ -404,7 +405,7 @@ If `ZephyrClient.send()` returns `errorCode: "INTERNAL_ERROR"` with a message st
 ### Adding a New Email to an Existing Feature
 
 - [ ] Pick the correct email type (transactional, notification, verification, sequence, lifecycle, broadcast)
-- [ ] Call `zephyr.send()` or `createZephyrClient(platform.env).send()`
+- [ ] Call `zephyr.send()` or `createZephyrClient(env).send()`
 - [ ] Check `result.success` and handle failures visibly (return error to user, log, etc.)
 - [ ] Include `tenant`, `source`, and `correlationId` for traceability
 - [ ] Use `idempotencyKey` if the send could be retried by your code

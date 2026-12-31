@@ -75,15 +75,12 @@ Patina sends email alerts through the Zephyr email gateway. Two environment flag
 
 When a new D1 database is added to the Grove infrastructure, Patina needs three changes.
 
-### 1. Add the wrangler binding
+### 1. Add the Cloudflare binding
 
-In `workers/patina/wrangler.toml`, add a new `[[d1_databases]]` block:
+In `workers/patina/cloudflare.config.ts`, add a new `bindings.d1()` entry to `worker.env`:
 
-```toml
-[[d1_databases]]
-binding = "NEW_DB"
-database_name = "new-db"
-database_id = "your-database-uuid"
+```typescript
+NEW_DB: bindings.d1({ name: "new-db", id: "your-database-uuid" }),
 ```
 
 ### 2. Update the Env type
@@ -157,7 +154,7 @@ To actually back up specific databases via manual trigger, you'd need to modify 
 
 ### Alert emails aren't arriving
 
-Check in order: `ZEPHYR_API_KEY` is set as a wrangler secret, `ZEPHYR_URL` is correct in `wrangler.toml` vars, `ALERT_EMAIL` is set, and `ALERT_ON_FAILURE` is `"true"`. The alerting code catches its own errors and logs them, so a Zephyr outage won't crash the backup job.
+Check in order: `ZEPHYR_API_KEY` is set as a Worker secret, `ZEPHYR_URL` is correct in `cloudflare.config.ts` env, `ALERT_EMAIL` is set, and `ALERT_ON_FAILURE` is `"true"`. The alerting code catches its own errors and logs them, so a Zephyr outage won't crash the backup job.
 
 ### Export fails on large tables
 
@@ -185,7 +182,7 @@ Backup files in R2 are plain SQL. R2 provides server-side encryption by default,
 
 ### Worker name mismatch
 
-The `wrangler.toml` sets `name = "grove-backups"` and the `package.json` uses `name: "grove-patina"`. The deployed worker name is `grove-backups`. The hardcoded download URLs in `list.ts` and `restore-guide.ts` reference `grove-backups.m7jv4v7npb.workers.dev`.
+The `cloudflare.config.ts` sets `name: "grove-backups"` and the `package.json` uses `name: "grove-patina"`. The deployed worker name is `grove-backups`. The hardcoded download URLs in `list.ts` and `restore-guide.ts` reference `grove-backups.m7jv4v7npb.workers.dev`.
 
 ## Key Files
 
@@ -207,7 +204,7 @@ The `wrangler.toml` sets `name = "grove-backups"` and the `package.json` uses `n
 | `workers/patina/src/routes/download.ts` | R2 file download as `.sql` attachment |
 | `workers/patina/src/routes/restore-guide.ts` | Per-database restore instructions (wrangler CLI + D1 Time Travel) |
 | `workers/patina/migrations/001_backup_metadata.sql` | Metadata schema: backup_jobs, backup_results, backup_inventory, alert_config |
-| `workers/patina/wrangler.toml` | Worker config, cron triggers, D1/R2 bindings, env vars |
+| `workers/patina/cloudflare.config.ts` | Worker config, cron triggers, D1/R2 bindings, env vars |
 | `docs/specs/patina-spec.md` | Original spec (note: several spec features like weekly compression are not yet implemented) |
 
 ## Restoring a Database
@@ -242,7 +239,7 @@ The `/restore-guide/:db` endpoint generates these instructions with the correct 
 
 Adding a new database to Patina?
 
-- [ ] D1 binding added to `wrangler.toml`
+- [ ] D1 binding added to `cloudflare.config.ts`
 - [ ] Binding type added to `Env` interface in `types.ts`
 - [ ] Binding name added to `DatabaseConfig.binding` union in `types.ts`
 - [ ] Database entry added to `DATABASES` array in `databases.ts`
