@@ -18,6 +18,8 @@ on:
       - "docs/philosophy/**"
       - "docs/design-system/**"
       - "docs/museum/**"
+      # cloudflare.config.ts imports the shared deploy-mode secret helper.
+      - "scripts/cloudflare/**"
   workflow_run:
     # The snapshot job commits `apps/landing/static/data/` with GITHUB_TOKEN, and
     # a push made with that token does not trigger workflows — so the deploy has

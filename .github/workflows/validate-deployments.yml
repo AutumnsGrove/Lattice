@@ -99,6 +99,10 @@ jobs:
 
       - name: Build (SvelteKit)
         if: matrix.run-build || matrix.kind == 'pages'  # yamllint disable-line rule:line-length
+        env:
+          # Match the build the deploy runs, so the config branch validated here
+          # is the one that ships (see scripts/cloudflare/local-only.ts).
+          GROVE_DEPLOY: "1"
         run: pnpm run build
         working-directory: ${{ matrix.path }}
 
