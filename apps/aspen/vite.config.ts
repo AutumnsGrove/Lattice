@@ -8,12 +8,6 @@ import tailwindcss from "@tailwindcss/vite";
 const adapterSpecifier = "@sveltejs/adapter-cloudflare";
 const { default: adapter } = await import(adapterSpecifier);
 
-// In CI builds, we don't have wrangler authentication.
-// The AI binding (added for Petal) requires remote Cloudflare access -
-// it can't be emulated locally and wrangler will error without auth.
-// We skip prerendering in CI since it tries to emulate all bindings.
-const isCI = process.env.CI === "true";
-
 // Baked in at build time — workerd can't shell out to git at request time
 // (no real process spawning in that sandbox), so this has to happen here,
 // in the Node context Vite's config file runs in. Only meaningful for local
@@ -71,11 +65,14 @@ export default createGroveViteConfig(
 			trustedOrigins: ["*"],
 		},
 		prerender: {
-			// In CI, skip prerendering - the AI binding requires remote auth
-			// that's not available in GitHub Actions. At runtime on Cloudflare,
-			// all bindings are available. Prerendering would only help with
-			// static routes which are already fast server-rendered.
-			entries: isCI ? [] : ["*"],
+			// Never prerender, locally or in CI. Deploys already skipped it (GitHub
+			// Actions sets CI=true, and the AI binding needs remote auth there), so
+			// /contact and /rss.xml are rendered on demand in production too. Under
+			// adapter-cloudflare 10 prerendering stubs `cloudflare:workers`, and
+			// aspen's hooks read env on every request, so `entries: ["*"]` locally
+			// only ever produced a 500 for those two routes. Keeping local builds on
+			// the same path as deploys means `pnpm run build` actually succeeds.
+			entries: [],
 			handleHttpError: ({ path, referrer, message }) => {
 				// Ignore 404s for content pages - content is provided by consuming sites
 				if (message.includes("404")) {
@@ -85,9 +82,8 @@ export default createGroveViteConfig(
 				// Throw other errors
 				throw new Error(message);
 			},
-			// In CI, ignore routes with `prerender = true` that weren't crawled
-			// (since we use entries: [] to skip prerendering entirely)
-			handleUnseenRoutes: isCI ? "ignore" : "fail",
+			// Routes marked `prerender = true` are served on demand instead
+			handleUnseenRoutes: "ignore",
 		},
 	},
 );
