@@ -164,8 +164,13 @@ jobs:
       # Worker build & deploy
       - name: SvelteKit sync
         if: inputs.run-build
-        run: pnpm exec svelte-kit sync
         working-directory: ${{ inputs.worker-dir }}
+        run: |
+          if grep -q '"@sveltejs/kit"' package.json; then
+            pnpm exec svelte-kit sync
+          else
+            echo "Not a SvelteKit app — skipping sync"
+          fi
 
       - name: Type check
         if: inputs.run-typecheck
