@@ -412,6 +412,12 @@ labels:
     description: Applied when a linked PR is ready for review
     when: Machine only. See .github/workflows/link-pr-to-issue.yml
 
+  - name: dependencies
+    group: machine
+    color: "0366d6"
+    description: Dependency and action bumps — opened by Dependabot
+    when: Machine only. See .github/dependabot.yml
+
   - name: maintenance
     group: machine
     color: "ededed"
