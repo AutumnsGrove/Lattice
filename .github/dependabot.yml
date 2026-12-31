@@ -104,12 +104,12 @@ updates:
       - dependency-name: "@cloudflare/workers-types"
         update-types: ["version-update:semver-major"]
 
-      # drizzle-orm and drizzle-kit are pinned exact and generate migrations —
-      # a major is a schema compatibility check, not a patch bump.
+      # drizzle-orm (0.44.x) and drizzle-kit (0.31.x) are 0.x — Dependabot
+      # counts 0.44 -> 0.45 as a *minor* bump, and that is where drizzle breaks
+      # things. They are pinned exact and generate migrations, so hold every
+      # update and bump the pair by hand.
       - dependency-name: "drizzle-orm"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "drizzle-kit"
-        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -129,6 +129,29 @@ updates:
     # one PR. CI runs the workflows that changed.
     groups:
       github-actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
+
+  # `directory: "/"` only scans .github/workflows and a root action.yml — a
+  # nested composite action is not picked up from there. grove-setup carries
+  # its own pins (actions/cache among them, which appears nowhere else), so it
+  # gets its own entry or those four would never move.
+  - package-ecosystem: "github-actions"
+    directory: "/.github/actions/grove-setup"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    groups:
+      github-actions-grove-setup:
         applies-to: version-updates
         patterns:
           - "*"
