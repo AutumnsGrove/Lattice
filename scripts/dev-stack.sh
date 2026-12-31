@@ -182,10 +182,13 @@ apply_migrations() {
     # "duplicate column" error on a second run is expected and ignored.
     dim "  → heartwood (groveauth)"
     for m in 0001_better_auth 0011_ba_user_two_factor_enabled 0015_rate_limits_table; do
+        # cf d1 raw --local rejects payloads whose last statement is a comment
+        # (0001 ends in a NOTES block), so finish with a harmless statement.
         if ! out=$(pnpm exec cf d1 raw "$HEARTWOOD_DB_ID" \
             --local \
             --persist-to "$GROVE_ROOT/$HEARTWOOD_STATE" \
-            "--sql=$(cat "services/heartwood/src/db/migrations/$m.sql")" 2>&1); then
+            "--sql=$(cat "services/heartwood/src/db/migrations/$m.sql")
+SELECT 1;" 2>&1); then
             # A re-run of 0011's ALTER is expected to fail; anything else is real.
             if ! grep -qi "duplicate column" <<<"$out"; then
                 warn "Heartwood migration $m failed — email-code sign-in may not work locally"
