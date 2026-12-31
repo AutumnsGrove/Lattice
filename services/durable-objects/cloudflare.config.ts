@@ -1,5 +1,9 @@
 import { bindings, defineConfig, exports, triggers } from "cf/config";
 
+// Local dev/e2e point the post-removal probe at Aspen's dev server instead of
+// the public origin (#1762). Production leaves this unset.
+const localSiteOrigin = process.env.GROVE_LOCAL_SITE_ORIGIN;
+
 export default defineConfig({
 	worker: {
 		name: "grove-durable-objects",
@@ -15,6 +19,7 @@ export default defineConfig({
 			}),
 		],
 		env: {
+			SITE_ORIGIN: localSiteOrigin ? bindings.text(localSiteOrigin) : undefined,
 			DB: bindings.d1({
 				name: "grove-engine-db",
 				id: "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68",

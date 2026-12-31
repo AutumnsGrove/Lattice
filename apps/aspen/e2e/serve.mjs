@@ -33,7 +33,14 @@ const children = [];
 const doWorker = spawn(
 	"pnpm",
 	["exec", "cf", "dev", "--", "--port", "8791", "--inspector-port", "9231", "--persist-to", state],
-	{ cwd: path.join(repo, "services/durable-objects"), stdio: "inherit" },
+	{
+		cwd: path.join(repo, "services/durable-objects"),
+		stdio: "inherit",
+		env: {
+			...process.env,
+			GROVE_LOCAL_SITE_ORIGIN: "http://localhost:5173/?subdomain={subdomain}",
+		},
+	},
 );
 children.push(doWorker);
 

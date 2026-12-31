@@ -408,7 +408,7 @@ wait_for_port() {
 # service bindings. They share Aspen's local state via --persist-to so the
 # same D1/KV/R2 data is visible to every process.
 start_aux_workers() {
-    (cd services/durable-objects && exec pnpm exec cf dev -- --persist-to "$GROVE_ROOT/$SHARED_STATE" --port 8790 --inspector-port 9233) \
+    (cd services/durable-objects && GROVE_LOCAL_SITE_ORIGIN='http://localhost:5173/?subdomain={subdomain}' exec pnpm exec cf dev -- --persist-to "$GROVE_ROOT/$SHARED_STATE" --port 8790 --inspector-port 9233) \
         2>&1 | sed "s/^/  ${DIM}[do]${RESET} /" &
     PIDS+=("$!")
     (cd services/zephyr && exec pnpm exec cf dev -- --persist-to "$GROVE_ROOT/$SHARED_STATE" --port 8792 --inspector-port 9234) \
