@@ -182,6 +182,45 @@ describe("loadAppDevVars", () => {
 	});
 });
 
+describe("createGroveViteConfig wires the app's .dev.vars in", () => {
+	const originalCwd = process.cwd();
+
+	it("loads the cwd's .dev.vars when not under vitest", () => {
+		const dir = mkdtempSync(path.join(os.tmpdir(), "grove-dev-vars-"));
+		writeFileSync(path.join(dir, ".dev.vars"), "GROVE_TEST_WIRED_SECRET=wired\n");
+		const vitest = process.env.VITEST;
+		delete process.env.VITEST;
+		try {
+			process.chdir(dir);
+			createGroveViteConfig();
+			expect(process.env.GROVE_TEST_WIRED_SECRET).toBe("wired");
+		} finally {
+			process.chdir(originalCwd);
+			if (vitest !== undefined) process.env.VITEST = vitest;
+			delete process.env.GROVE_TEST_WIRED_SECRET;
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it("leaves .dev.vars alone when VITEST is set", () => {
+		const dir = mkdtempSync(path.join(os.tmpdir(), "grove-dev-vars-"));
+		writeFileSync(path.join(dir, ".dev.vars"), "GROVE_TEST_SKIPPED_SECRET=skipped\n");
+		const vitest = process.env.VITEST;
+		process.env.VITEST = "true";
+		try {
+			process.chdir(dir);
+			createGroveViteConfig();
+			expect(process.env.GROVE_TEST_SKIPPED_SECRET).toBeUndefined();
+		} finally {
+			process.chdir(originalCwd);
+			if (vitest === undefined) delete process.env.VITEST;
+			else process.env.VITEST = vitest;
+			delete process.env.GROVE_TEST_SKIPPED_SECRET;
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});
+
 // =============================================================================
 // No mutation of inputs
 // =============================================================================
