@@ -25,6 +25,7 @@ jobs:
     uses: ./.github/workflows/_deploy-worker.yml
     with:
       worker-dir: services/zephyr
+      run-build: true
       # needs-engine rebuilds libs/engine (and gossamer) so that
       # `@autumnsgrove/lattice/errors` resolves during typecheck.
       needs-engine: true

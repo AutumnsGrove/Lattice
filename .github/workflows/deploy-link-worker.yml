@@ -25,6 +25,7 @@ jobs:
     uses: ./.github/workflows/_deploy-worker.yml
     with:
       worker-dir: services/link-worker
+      run-build: true
       needs-engine: true
       run-tests: true
     secrets: inherit

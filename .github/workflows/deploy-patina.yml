@@ -18,4 +18,5 @@ jobs:
     uses: ./.github/workflows/_deploy-worker.yml
     with:
       worker-dir: workers/patina
+      run-build: true
     secrets: inherit

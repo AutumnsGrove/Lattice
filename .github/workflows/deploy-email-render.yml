@@ -22,6 +22,7 @@ jobs:
     uses: ./.github/workflows/_deploy-worker.yml
     with:
       worker-dir: services/email-render
+      run-build: true
       needs-engine: true
       typecheck-command: node scripts/sync-templates.mjs && pnpm exec tsc --noEmit
     secrets: inherit

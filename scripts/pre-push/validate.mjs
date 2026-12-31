@@ -15,7 +15,7 @@
  *                          merely declare a changed shared lib as a path
  *                          trigger. One check per package, not two.)
  *   4. Svelte-check       (the same packages, once)
- *   5. Direct dry-run     (wrangler deploy --dry-run — only if CF token present)
+ *   5. Direct dry-run     (cf/wrangler deploy --dry-run — only if CF token present)
  *
  * Shared libs (foliage, gossamer, engine) are built only when their sources
  * changed or their dist is older than their sources. Rebuilding them on every
@@ -33,7 +33,7 @@
  *   PRE_PUSH_BASE              Git ref to diff against (default: origin/main)
  *   PRE_PUSH_SKIP_LOCKFILE=1   Skip the pnpm-lock.yaml sync check
  *   PRE_PUSH_FORCE_BUILD=1     Rebuild the shared libs even if they look fresh
- *   CLOUDFLARE_API_TOKEN       If set, wrangler dry-run runs; else skipped with a note
+ *   CLOUDFLARE_API_TOKEN       If set, the direct dry-run runs; else skipped with a note
  *   CLOUDFLARE_ACCOUNT_ID      Required alongside the token for dry-run
  */
 
@@ -205,7 +205,7 @@ const shims = parseAllShims();
 const wranglers = findWranglerConfigs();
 const drift = detectDrift(shims, wranglers);
 if (drift.missingWrangler.length === 0 && drift.orphanedWrangler.length === 0) {
-	ok(`${shims.length} shims match ${wranglers.length} wrangler.toml files`);
+	ok(`${shims.length} shims match ${wranglers.length} deploy configs`);
 } else {
 	for (const m of drift.missingWrangler) bad(`${m.shim} → expects ${m.expected}`);
 	for (const o of drift.orphanedWrangler)
@@ -354,11 +354,11 @@ if (affected.length === 0) {
 		}
 	}
 
-	// ─── 5. Direct shims — wrangler dry-run ─────────────────────────
+	// ─── 5. Direct shims — deploy dry-run ───────────────────────────
 	const hasToken = Boolean(process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID);
 	console.log();
 	if (!hasToken) {
-		skip("wrangler dry-run (CLOUDFLARE_API_TOKEN/ACCOUNT_ID not set — CI will still run it)");
+		skip("deploy dry-run (CLOUDFLARE_API_TOKEN/ACCOUNT_ID not set — CI will still run it)");
 	} else {
 		for (const shim of direct) {
 			// Skip kind!=worker and library-only shims (run-deploy: false),
@@ -366,8 +366,13 @@ if (affected.length === 0) {
 			// in validate-deployments.yml. libs/engine is the only shim that
 			// currently sets run-deploy: false.
 			if (shim.kind !== "worker" || !shim.path || shim.with["run-deploy"] === false) continue;
-			process.stdout.write(`  ${DIM}${shim.service.padEnd(20)} wrangler dry-run ...${RESET}`);
-			const r = run("pnpm exec wrangler deploy --dry-run", resolve(REPO_ROOT, shim.path));
+			const cfConfig = existsSync(resolve(REPO_ROOT, shim.path, "cloudflare.config.ts"));
+			const label = cfConfig ? "cf dry-run" : "wrangler dry-run";
+			process.stdout.write(`  ${DIM}${shim.service.padEnd(20)} ${label} ...${RESET}`);
+			const command = cfConfig
+				? "pnpm exec cf deploy --dry-run"
+				: "pnpm exec wrangler deploy --dry-run";
+			const r = run(command, resolve(REPO_ROOT, shim.path));
 			if (r.ok) console.log(` ${GREEN}✓${RESET}`);
 			else {
 				console.log(` ${RED}✗${RESET}`);

@@ -22,5 +22,6 @@ jobs:
     uses: ./.github/workflows/_deploy-worker.yml
     with:
       worker-dir: services/og-worker
+      run-build: true
       needs-engine: true
     secrets: inherit

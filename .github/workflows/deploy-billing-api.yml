@@ -18,5 +18,6 @@ jobs:
     uses: ./.github/workflows/_deploy-worker.yml
     with:
       worker-dir: services/billing-api
+      run-build: true
       run-tests: true
     secrets: inherit

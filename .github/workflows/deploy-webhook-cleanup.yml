@@ -22,6 +22,7 @@ jobs:
     uses: ./.github/workflows/_deploy-worker.yml
     with:
       worker-dir: workers/webhook-cleanup
+      run-build: true
       needs-engine: true
       run-tests: true
     secrets: inherit
