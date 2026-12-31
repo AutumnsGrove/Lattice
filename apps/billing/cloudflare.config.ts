@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
+import { localOnly } from "../../scripts/cloudflare/local-only.ts";
 
 export default defineConfig({
 	worker: {
@@ -28,7 +29,10 @@ export default defineConfig({
 
 			STRIPE_WEBHOOK_SECRET: bindings.secret(),
 			// Optional "true" enables greenhouse mode outside dev
-			GREENHOUSE_ENABLED: bindings.secret(),
+			// Optional: the Worker runs without these (see local-only.ts)
+			...localOnly({
+				GREENHOUSE_ENABLED: bindings.secret(),
+			}),
 		},
 	},
 });

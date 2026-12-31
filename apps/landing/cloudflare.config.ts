@@ -1,4 +1,5 @@
 import { bindings, defineConfig, triggers } from "cf/config";
+import { localOnly } from "../../scripts/cloudflare/local-only.ts";
 
 export default defineConfig({
 	worker: {
@@ -52,16 +53,19 @@ export default defineConfig({
 			CACHE_KV: bindings.kv({ id: "514e91e81cc44d128a82ec6f668303e4" }),
 
 			// Secrets / dashboard-configured values
-			RESEND_API_KEY: bindings.secret(),
 			WAYFINDER_EMAILS: bindings.secret(),
-			GROVEAUTH_URL: bindings.secret(),
-			GROVEAUTH_CLIENT_ID: bindings.secret(),
 			CF_OBSERVABILITY_TOKEN: bindings.secret(),
 			ZEPHYR_API_KEY: bindings.secret(),
 			TURNSTILE_SECRET_KEY: bindings.secret(),
 			UNSUBSCRIBE_SECRET: bindings.secret(),
 			GROVEAUTH_CLIENT_SECRET: bindings.secret(),
-			DEMO_MODE_SECRET: bindings.secret(),
+			// Optional: the Worker runs without these (see local-only.ts)
+			...localOnly({
+				DEMO_MODE_SECRET: bindings.secret(),
+				GROVEAUTH_CLIENT_ID: bindings.secret(),
+				GROVEAUTH_URL: bindings.secret(),
+				RESEND_API_KEY: bindings.secret(),
+			}),
 		},
 	},
 });

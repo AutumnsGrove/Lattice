@@ -182,6 +182,9 @@ jobs:
         working-directory: ${{ inputs.worker-dir }}
         env:
           DEPLOY_ENV: ${{ inputs.deploy-env }}
+          # Leaves optional secrets out of the config the build bakes, so
+          # `cf deploy` only insists on the required ones.
+          GROVE_DEPLOY: "1"
         # `deploy-env` selects a named environment in cloudflare.config.ts
         # (beta → grove-aspen-beta); the adapter bakes the worker name into the
         # build output, so the build runs with the same mode as the deploy.
