@@ -5,11 +5,12 @@
 	"description": "Email onboarding agent — one Durable Object per user, scheduled sequences without cron",
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
-		"deploy": "wrangler deploy",
-		"tail": "wrangler tail",
+		"dev": "cf dev",
+		"deploy": "cf deploy",
+		"tail": "wrangler tail --name grove-onboarding",
 		"test": "vitest",
-		"test:run": "vitest run"
+		"test:run": "vitest run",
+		"build": "cf build"
 	},
 	"dependencies": {
 		"@autumnsgrove/grove-agent": "workspace:*",
@@ -18,6 +19,7 @@
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
+		"cf": "^1.4.0",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.177.0"

@@ -5,11 +5,12 @@
 	"description": "AI inference gateway — unified pipeline with PII scrubbing, quota, and fallback chains",
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
-		"deploy": "wrangler deploy",
-		"tail": "wrangler tail",
+		"dev": "cf dev",
+		"deploy": "cf deploy",
+		"tail": "wrangler tail --name grove-lumen",
 		"test": "vitest",
-		"test:run": "vitest run"
+		"test:run": "vitest run",
+		"build": "cf build"
 	},
 	"dependencies": {
 		"@autumnsgrove/infra": "workspace:*",
@@ -22,6 +23,7 @@
 		"@autumnsgrove/lyra-lumen": "workspace:*",
 		"@cloudflare/vitest-plugin": "^1.13.2",
 		"@cloudflare/workers-types": "^4.20260317.1",
+		"cf": "^1.4.0",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.177.0",

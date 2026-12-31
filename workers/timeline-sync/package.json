@@ -2,15 +2,17 @@
 	"name": "grove-timeline-sync",
 	"version": "1.0.0",
 	"private": true,
+	"type": "module",
 	"description": "Automated nightly timeline summary generation for all enabled tenants",
 	"scripts": {
-		"dev": "wrangler dev",
-		"deploy": "wrangler deploy",
-		"tail": "wrangler tail",
+		"dev": "cf dev",
+		"deploy": "cf deploy",
+		"tail": "wrangler tail --name grove-timeline-sync",
 		"test": "vitest run",
 		"test:run": "vitest run",
 		"test:watch": "vitest",
-		"check": "tsc --noEmit"
+		"check": "tsc --noEmit",
+		"build": "cf build"
 	},
 	"dependencies": {
 		"@autumnsgrove/curios": "workspace:*",
@@ -23,6 +25,7 @@
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
+		"cf": "^1.4.0",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.177.0"

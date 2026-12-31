@@ -5,11 +5,13 @@
 	"description": "Placeholder worker for paused/retired Grove features",
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
-		"deploy": "wrangler deploy"
+		"dev": "cf dev",
+		"deploy": "cf deploy",
+		"build": "cf build"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
+		"cf": "^1.4.0",
 		"wrangler": "^4.177.0"
 	}
 }
