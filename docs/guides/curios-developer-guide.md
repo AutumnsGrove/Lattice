@@ -379,15 +379,15 @@ Curios follow the barrel import safety rules that apply across the engine. Direc
 Apps import curios from the workspace package by subpath (`@autumnsgrove/curios/<name>`), not through a local `$lib/curios` alias:
 
 ```typescript
-import { encryptToken } from "@autumnsgrove/curios/timeline/secrets.server";
-import { sanitizeLabel } from "@autumnsgrove/curios/sanitize";
+import { hasTimelineToken, setTimelineToken } from "@autumnsgrove/curios/timeline/secrets.server";
+import { stripHtml } from "@autumnsgrove/curios/sanitize";
 ```
 
 For server-only modules (like timeline's envelope encryption), import the `.server.ts` subpath directly rather than through the barrel:
 
 ```typescript
 // Correct: server-only import stays out of client bundles
-import { encryptToken } from "@autumnsgrove/curios/timeline/secrets.server";
+import { getTimelineToken } from "@autumnsgrove/curios/timeline/secrets.server";
 ```
 
 Components exported from curio modules should be imported from their own subpath when used in Svelte files:

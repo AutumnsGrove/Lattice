@@ -241,7 +241,7 @@ The build runs in two stages:
 1. `vite build` produces the SvelteKit output in `.svelte-kit/cloudflare/`
 2. `node scripts/build-entry.mjs` renames the adapter output and bundles the custom worker entry
 
-The `package.json` build script chains these: `vite build && node scripts/build-entry.mjs`. Deployment runs `pnpm run build && wrangler deploy`.
+The `package.json` build script chains these: `vite build && node scripts/build-entry.mjs`. Deployment runs `pnpm run build && cf deploy --prebuilt` (see `.github/workflows/deploy-clearing.yml`).
 
 ## Key Files
 

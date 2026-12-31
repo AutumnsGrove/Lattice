@@ -224,5 +224,5 @@ When adding a new routed subdomain:
 - [ ] If it's a Worker, add the `bindings.worker()` entry in `cloudflare.config.ts`
 - [ ] Add entry to `RESERVED_SUBDOMAINS` in `libs/engine/src/hooks.server.ts` if Lattice needs to know about it
 - [ ] Write a routing test in `services/grove-router/tests/router.test.ts`
-- [ ] Deploy the Worker (`wrangler deploy` from `services/grove-router/`)
+- [ ] Deploy the Worker (push to main, or `pnpm run deploy` from `services/grove-router/`)
 - [ ] Verify the subdomain resolves correctly in production

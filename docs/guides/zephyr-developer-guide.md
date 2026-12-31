@@ -414,10 +414,10 @@ If `ZephyrClient.send()` returns `errorCode: "INTERNAL_ERROR"` with a message st
 ### Deploying Zephyr Changes
 
 - [ ] Run tests: `cd services/zephyr && pnpm test:run`
-- [ ] Apply any new D1 migrations: `wrangler d1 migrations apply zephyr-logs`
-- [ ] Deploy: `wrangler deploy` from `services/zephyr/`
+- [ ] Apply any new D1 migrations: the main deploy runs them; by hand, `pnpm exec cf d1 migrations apply <database-id> --dir <dir>`
+- [ ] Deploy: push to main, or `pnpm run deploy` from `services/zephyr/`
 - [ ] Verify health: `curl https://grove-zephyr.m7jv4v7npb.workers.dev/health`
-- [ ] If adding secrets: `wrangler secret put SECRET_NAME`
+- [ ] If adding secrets: `gw secret apply SECRET_NAME -w grove-zephyr --write`
 
 ### Debugging a Failed Email
 

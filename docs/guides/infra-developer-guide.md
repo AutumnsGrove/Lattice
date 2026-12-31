@@ -439,7 +439,7 @@ The conformance tests in `src/testing/conformance/` validate that an adapter imp
 
 ## Why It Breaks
 
-**"SRV-001/002/003 binding not available"**: The binding was not passed to `createCloudflareContext()`. Check your `cloudflare.config.ts` for the correct binding name and make sure you are passing it in the options. For Hono, verify your `configure` callback maps the right `env` property. For SvelteKit, make sure you are running through `wrangler pages dev` (not bare `vite dev`).
+**"SRV-001/002/003 binding not available"**: The binding was not passed to `createCloudflareContext()`. Check your `cloudflare.config.ts` for the correct binding name and make sure you are passing it in the options. For Hono, verify your `configure` callback maps the right `env` property. For SvelteKit, run through `./scripts/dev-stack.sh fast` — it supplies bindings via the Cloudflare Vite plugin, where a bare `vite dev` has none.
 
 **"Interactive transactions not supported"**: D1 does not support `BEGIN`/`COMMIT` style transactions through the Worker binding. Use `batch()` for atomic multi-statement work. For truly interactive transactions, route the work through a Loom Durable Object.
 
@@ -495,7 +495,7 @@ When wiring a new worker or consumer:
 - [ ] Pass only the bindings you need to `createCloudflareContext()` (omit the rest)
 - [ ] Import types from `@autumnsgrove/infra`, adapters from `@autumnsgrove/infra/cloudflare`
 - [ ] Cast `groveInfraMiddleware()` as `MiddlewareHandler` in Hono apps
-- [ ] Use `wrangler pages dev` for local SvelteKit testing with real bindings
+- [ ] Use `./scripts/dev-stack.sh fast` for local SvelteKit testing with real bindings
 - [ ] Use `batch()` for atomic multi-statement operations (not `transaction()`)
 - [ ] Validate storage keys: no leading `/`, no `..`, no empty strings
 - [ ] Use `createMockContext()` in tests, call `reset()` between test cases

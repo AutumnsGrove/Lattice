@@ -288,7 +288,7 @@ Check: The login hub allows any single-level `*.grove.place` subdomain and local
 
 The `AUTH` service binding is not connected. This usually means the `groveauth` worker is not deployed or the binding is misconfigured.
 
-Check: Run `wrangler pages deployment list` to verify the Pages project has the binding. For Workers, check `wrangler deployments list`. The binding name must be `AUTH` and the service must be `groveauth`.
+Check: the binding is declared in the consuming app's `cloudflare.config.ts` (`bindings.worker({ worker: "groveauth" })`); `gh run list --workflow=deploy-heartwood.yml` and the app's own deploy workflow show whether the last deploy went out.
 
 ### Token exchange failures (HW-AUTH-023)
 

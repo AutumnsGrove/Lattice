@@ -114,7 +114,7 @@ In `src/lib/databases.ts`, add an entry to the `DATABASES` array:
 
 If you set `dailyBackup: true`, the database will be included in the 3 AM daily run. The `DAILY_DATABASES` list is derived automatically by filtering on this flag.
 
-Deploy with `wrangler deploy` from `workers/patina/`.
+Deploy with `pnpm run deploy` (`cf deploy`) from `workers/patina/`.
 
 ## Modifying the Backup Format
 
@@ -244,7 +244,7 @@ Adding a new database to Patina?
 - [ ] Binding name added to `DatabaseConfig.binding` union in `types.ts`
 - [ ] Database entry added to `DATABASES` array in `databases.ts`
 - [ ] `dailyBackup` flag set appropriately
-- [ ] Deploy with `wrangler deploy` from `workers/patina/`
+- [ ] Deploy with `pnpm run deploy` from `workers/patina/`
 - [ ] Verify next backup run includes the new database via `GET /status`
 
 Debugging a failed backup?
