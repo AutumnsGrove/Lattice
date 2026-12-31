@@ -4,7 +4,6 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"prebuild": "bun run sync-templates",
 		"sync-templates": "node scripts/sync-templates.mjs",
 		"dev": "cf dev",
 		"build": "cf build",
