@@ -1,0 +1,134 @@
+---
+# Dependabot — the weekly bump PRs.
+#
+# Last item of the dependency modernization plan: the chained majors (SvelteKit
+# 3, the test stack, the lint stack, the small bumps) have all landed, so a bot
+# can propose updates again without racing a migration.
+#
+# Both ecosystems run from the repo root — pnpm reads the workspace from
+# pnpm-workspace.yaml, and every workflow and composite action lives under
+# .github/.
+#
+# What it opens:
+#   - One grouped PR a week per ecosystem for routine (minor and patch) bumps,
+#     so a week of drift is one reviewable change instead of twenty.
+#   - Majors for the chained toolchains are held (see `ignore`): those are
+#     migrations with their own plan, never a weekly PR. The advisory still
+#     shows under Dependabot alerts; a fix that only lands in a major is a
+#     hand bump.
+#
+# Tuesday morning, not Monday — Monday already carries the drift checks (ci,
+# codeql, migration-drift, model-catalog-drift).
+version: 2
+
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "build"
+      prefix-development: "build"
+      include: "scope"
+    groups:
+      npm-routine:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Svelte / SvelteKit / Vite move as one chain; #1979 was a session of
+      # its own. Tailwind 4 (#1967–#1973) and the UI primitives ride along.
+      - dependency-name: "svelte"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@sveltejs/vite-plugin-svelte"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@sveltejs/adapter-cloudflare"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@sveltejs/package"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "svelte-check"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@cloudflare/vite-plugin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "bits-ui"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tailwind-variants"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@tailwindcss/vite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@tailwindcss/typography"
+        update-types: ["version-update:semver-major"]
+
+      # @sveltejs/kit is pinned by patches/@sveltejs__kit@3.7.0.patch — any
+      # bump has to rename the patch file in the same commit. Drop this ignore
+      # when the `return await` fix lands upstream and the patch goes away.
+      - dependency-name: "@sveltejs/kit"
+
+      # Vitest 5, the lint stack, and the Cloudflare toolchain are held at
+      # major on the same reasoning as the Svelte chain.
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/coverage-v8"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/ui"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@cloudflare/vitest-plugin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript-eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-plugin-svelte"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "svelte-eslint-parser"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prettier-plugin-svelte"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "wrangler"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@cloudflare/workers-types"
+        update-types: ["version-update:semver-major"]
+
+      # drizzle-orm and drizzle-kit are pinned exact and generate migrations —
+      # a major is a schema compatibility check, not a patch bump.
+      - dependency-name: "drizzle-orm"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "drizzle-kit"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    # Actions are pinned by major tag (actions/checkout@v7), so a bump is
+    # always a "major" — no ignores here, and the whole week's pins move in
+    # one PR. CI runs the workflows that changed.
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
