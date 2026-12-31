@@ -15,9 +15,11 @@ We migrated the authentication hooks and database functions to use D1's Sessions
 ### The Pattern
 
 ```typescript
+import { env as cloudflareEnv } from "cloudflare:workers";
+
 // In hooks.server.ts - create session at request start
-if (event.platform?.env?.DB) {
-  event.locals.dbSession = event.platform.env.DB.withSession();
+if (cloudflareEnv.DB) {
+  event.locals.dbSession = cloudflareEnv.DB.withSession();
 }
 
 // Use dbSession for all queries in this request
@@ -110,10 +112,10 @@ In SvelteKit routes, access the session from locals:
 
 ```typescript
 // +page.server.ts or +server.ts
-export async function load({ locals, platform }) {
+export async function load({ locals }) {
   // Prefer locals.dbSession (has session consistency)
   // Fall back to raw DB if needed (e.g., no auth hook ran)
-  const db = locals.dbSession ?? platform?.env?.DB;
+  const db = locals.dbSession ?? cloudflareEnv.DB;
 
   if (!db) throw error(500, "Database unavailable");
 

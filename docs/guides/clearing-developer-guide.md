@@ -31,7 +31,7 @@ The build pipeline produces two files in `.svelte-kit/cloudflare/`:
 
 The `scripts/build-entry.mjs` script runs after `vite build`. It renames the adapter's output, then uses esbuild to bundle the monitor code into the custom entry. The `_worker.js` import is marked as `external` so esbuild does not re-bundle SvelteKit's output.
 
-The `wrangler.toml` sets `main = ".svelte-kit/cloudflare/_entry.js"` and defines two cron triggers:
+The cron triggers live in `cloudflare.config.ts` (`triggers.scheduled`):
 
 - `*/5 * * * *` runs health checks for all components every 5 minutes
 - `0 0 * * *` runs daily history aggregation at midnight UTC
@@ -241,7 +241,7 @@ The build runs in two stages:
 1. `vite build` produces the SvelteKit output in `.svelte-kit/cloudflare/`
 2. `node scripts/build-entry.mjs` renames the adapter output and bundles the custom worker entry
 
-The `package.json` build script chains these: `vite build && node scripts/build-entry.mjs`. Deployment runs `pnpm run build && wrangler deploy`.
+The `package.json` build script chains these: `vite build && node scripts/build-entry.mjs`. Deployment runs `pnpm run build && cf deploy --prebuilt` (see `.github/workflows/deploy-clearing.yml`).
 
 ## Key Files
 
@@ -260,7 +260,7 @@ The `package.json` build script chains these: `vite build && node scripts/build-
 | `apps/clearing/src/routes/api/status/+server.ts` | Public JSON status API |
 | `apps/clearing/src/routes/feed/+server.ts` | RSS 2.0 feed generator |
 | `apps/clearing/scripts/build-entry.mjs` | Post-build esbuild script |
-| `apps/clearing/wrangler.toml` | Worker config with cron triggers and bindings |
+| `apps/clearing/cloudflare.config.ts` | Worker config with cron triggers and bindings |
 | `apps/clearing/migrations/0001_status_tables.sql` | Schema migration with seed data |
 
 ## Checklist

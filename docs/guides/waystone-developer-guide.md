@@ -79,7 +79,7 @@ If you skip this step, SvelteKit never creates the JSON file and the CDN has not
 
 ```svelte
 <script>
-  import Waystone from '$lib/ui/components/ui/waystone/Waystone.svelte';
+  import { Waystone } from '@autumnsgrove/lattice/ui';
 </script>
 
 <!-- Standalone -->

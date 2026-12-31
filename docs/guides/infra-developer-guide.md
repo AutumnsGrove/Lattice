@@ -114,7 +114,7 @@ export const handle = createGroveHandle((env) => ({
 }));
 ```
 
-The handle reads `event.platform?.env` to get bindings. When running local dev without the Cloudflare adapter, `event.locals.ctx` will not be set. A warning is logged (throttled to once per 60 seconds). Use `wrangler pages dev` for local testing with real bindings.
+The handle reads bindings from `cloudflare:workers` (`env`). When that has no bindings (a `vite dev` running outside the Cloudflare plugin), `event.locals.ctx` will not be set. A warning is logged (throttled to once per 60 seconds). Run `./scripts/dev-stack.sh fast` for local testing with real bindings.
 
 ## Partial Bindings and Unavailable Proxies
 
@@ -439,7 +439,7 @@ The conformance tests in `src/testing/conformance/` validate that an adapter imp
 
 ## Why It Breaks
 
-**"SRV-001/002/003 binding not available"**: The binding was not passed to `createCloudflareContext()`. Check your `wrangler.toml` for the correct binding name and make sure you are passing it in the options. For Hono, verify your `configure` callback maps the right `env` property. For SvelteKit, make sure you are running through `wrangler pages dev` (not bare `vite dev`).
+**"SRV-001/002/003 binding not available"**: The binding was not passed to `createCloudflareContext()`. Check your `cloudflare.config.ts` for the correct binding name and make sure you are passing it in the options. For Hono, verify your `configure` callback maps the right `env` property. For SvelteKit, run through `./scripts/dev-stack.sh fast` — it supplies bindings via the Cloudflare Vite plugin, where a bare `vite dev` has none.
 
 **"Interactive transactions not supported"**: D1 does not support `BEGIN`/`COMMIT` style transactions through the Worker binding. Use `batch()` for atomic multi-statement work. For truly interactive transactions, route the work through a Loom Durable Object.
 
@@ -451,7 +451,7 @@ The conformance tests in `src/testing/conformance/` validate that an adapter imp
 
 **Hono middleware type mismatch**: The SDK defines a minimal `MiddlewareHandler` type to avoid a hard Hono dependency. Cast the return value of `groveInfraMiddleware()` as `MiddlewareHandler` from Hono.
 
-**SvelteKit: `ctx` is undefined in local dev**: The `createGroveHandle` hook checks for `event.platform?.env`. Plain `vite dev` does not set `event.platform`. Use `wrangler pages dev` or guard `ctx` access in your routes.
+**SvelteKit: `ctx` is undefined in local dev**: The `createGroveHandle` hook reads `cloudflare:workers` `env`; a plain `vite dev` outside the Cloudflare plugin has no bindings. Run `./scripts/dev-stack.sh fast`, or guard `ctx` access in your routes.
 
 **Dual-binding workers (like Warden)**: Some workers need the primary DB through `GroveContext` and additional bindings (secondary D1, dual KV namespaces) through `c.env` directly. Pass your primary DB to `createCloudflareContext` and access secondary bindings via `c.env.TENANT_DB` in your handlers.
 
@@ -495,7 +495,7 @@ When wiring a new worker or consumer:
 - [ ] Pass only the bindings you need to `createCloudflareContext()` (omit the rest)
 - [ ] Import types from `@autumnsgrove/infra`, adapters from `@autumnsgrove/infra/cloudflare`
 - [ ] Cast `groveInfraMiddleware()` as `MiddlewareHandler` in Hono apps
-- [ ] Use `wrangler pages dev` for local SvelteKit testing with real bindings
+- [ ] Use `./scripts/dev-stack.sh fast` for local SvelteKit testing with real bindings
 - [ ] Use `batch()` for atomic multi-statement operations (not `transaction()`)
 - [ ] Validate storage keys: no leading `/`, no `..`, no empty strings
 - [ ] Use `createMockContext()` in tests, call `reset()` between test cases

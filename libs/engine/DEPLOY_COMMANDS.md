@@ -10,18 +10,13 @@ npx wrangler kv:namespace create FLAGS_KV
 
 # Output will look like:
 # ✨ Successfully created KV namespace "FLAGS_KV"
-# Add the following to your wrangler.toml:
-# [[kv_namespaces]]
-# binding = "FLAGS_KV"
-# id = "abc123def456..."
+# Copy the id it prints.
 ```
 
-Copy the ID from the output and update `libs/engine/wrangler.toml`:
+Copy the ID from the output into each app's `cloudflare.config.ts` (e.g. `apps/aspen/cloudflare.config.ts`):
 
-```toml
-[[kv_namespaces]]
-binding = "FLAGS_KV"
-id = "YOUR_ACTUAL_ID_HERE"  # Replace PLACEHOLDER_CREATE_WITH_WRANGLER
+```typescript
+FLAGS_KV: bindings.kv({ id: "YOUR_ACTUAL_ID_HERE" }),
 ```
 
 ## 2. Run Database Migration

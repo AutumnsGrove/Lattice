@@ -75,7 +75,7 @@ const SUBDOMAIN_ROUTES: Record<string, string | RouteTarget> = {
 };
 ```
 
-For Workers, you also need to add the Service Binding to the `Env` interface and `wrangler.toml`:
+For Workers, you also need to add the service binding to `cloudflare.config.ts` (the generated `Env` type picks it up):
 
 ```typescript
 // In the Env interface
@@ -85,11 +85,9 @@ export interface Env {
 }
 ```
 
-```toml
-# In wrangler.toml
-[[services]]
-binding = "BIRDSONG"
-service = "grove-birdsong"
+```typescript
+// In cloudflare.config.ts, worker.env
+BIRDSONG: bindings.worker({ worker: "grove-birdsong" }),
 ```
 
 Service Bindings are optional at runtime. When present, they route internally (no DNS, no TLS overhead). When absent (local dev), the Worker falls back to a public `fetch()` to the origin URL.
@@ -175,7 +173,7 @@ Check which bucket the file is in. User-uploaded media goes to `grove-media`, bu
 
 ### "502 Proxy error"
 
-The target service is down or unreachable. Check if the Pages project or Worker is deployed. If using Service Bindings, verify the binding name in `wrangler.toml` matches the actual worker name. The Worker logs `"Proxy error:"` with the underlying error to the console.
+The target service is down or unreachable. Check if the Pages project or Worker is deployed. If using Service Bindings, verify the binding name in `cloudflare.config.ts` matches the actual worker name. The Worker logs `"Proxy error:"` with the underlying error to the console.
 
 ### "CORS failures on CDN requests"
 
@@ -212,7 +210,7 @@ The `www` subdomain gets a 301 (permanent) redirect to `grove.place`. Username r
 | File | What it does |
 |------|-------------|
 | `services/grove-router/src/index.ts` | The Passage Worker. Route map, proxy logic, R2 serving, CORS. |
-| `services/grove-router/wrangler.toml` | Worker config: route pattern, R2 bindings, Service Bindings, cron. |
+| `services/grove-router/cloudflare.config.ts` | Worker config: route pattern, R2 bindings, service bindings, cron. |
 | `services/grove-router/tests/router.test.ts` | Worker tests. Pure routing logic with mock R2 and fetch. |
 | `libs/engine/src/hooks.server.ts` | Tenant resolution. Reads `X-Forwarded-Host`, looks up tenant, sets context. |
 | `libs/engine/src/app.d.ts` | Type definitions for `AppContext`, `TenantInfo`, `Locals`. |
@@ -223,8 +221,8 @@ The `www` subdomain gets a 301 (permanent) redirect to `grove.place`. Username r
 When adding a new routed subdomain:
 
 - [ ] Add entry to `SUBDOMAIN_ROUTES` in `services/grove-router/src/index.ts`
-- [ ] If it's a Worker, add `Env` interface binding and `wrangler.toml` `[[services]]` block
+- [ ] If it's a Worker, add the `bindings.worker()` entry in `cloudflare.config.ts`
 - [ ] Add entry to `RESERVED_SUBDOMAINS` in `libs/engine/src/hooks.server.ts` if Lattice needs to know about it
 - [ ] Write a routing test in `services/grove-router/tests/router.test.ts`
-- [ ] Deploy the Worker (`wrangler deploy` from `services/grove-router/`)
+- [ ] Deploy the Worker (push to main, or `pnpm run deploy` from `services/grove-router/`)
 - [ ] Verify the subdomain resolves correctly in production

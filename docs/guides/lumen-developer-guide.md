@@ -47,7 +47,7 @@ The factory function in `factory.ts` checks for these in priority order. Most of
 ```typescript
 import { createLumenClientAuto } from "@autumnsgrove/lattice/lumen";
 
-const lumen = createLumenClientAuto(platform.env);
+const lumen = createLumenClientAuto(env); // env from "cloudflare:workers"
 
 const result = await lumen.run({
   task: "generation",

@@ -74,16 +74,16 @@ These appear in JSON responses from `/api/*` endpoints.
 
 | Code | Key | What Broke | What to Check |
 |------|-----|------------|---------------|
-| `GROVE-API-001` | DB_NOT_CONFIGURED | D1 database binding missing | `wrangler.toml` has `[[d1_databases]]` binding named `DB` |
-| `GROVE-API-002` | R2_NOT_CONFIGURED | R2 bucket binding missing | `wrangler.toml` has `[[r2_buckets]]` binding named `IMAGES` |
-| `GROVE-API-003` | DURABLE_OBJECTS_NOT_CONFIGURED | Durable Object bindings missing | `wrangler.toml` has `[durable_objects]` section |
+| `GROVE-API-001` | DB_NOT_CONFIGURED | D1 database binding missing | `cloudflare.config.ts` declares a `bindings.d1()` named `DB` |
+| `GROVE-API-002` | R2_NOT_CONFIGURED | R2 bucket binding missing | `cloudflare.config.ts` declares a `bindings.r2()` named `IMAGES` |
+| `GROVE-API-003` | DURABLE_OBJECTS_NOT_CONFIGURED | Durable Object bindings missing | `cloudflare.config.ts` declares its `bindings.durableObject()` entries |
 | `GROVE-API-004` | PAYMENT_PROVIDER_NOT_CONFIGURED | Payment provider not set up | LemonSqueezy/Stripe env vars in Worker secrets |
 | `GROVE-API-005` | AI_SERVICE_NOT_CONFIGURED | AI/OpenRouter API key missing | `OPENROUTER_API_KEY` secret set in Worker |
 | `GROVE-API-006` | WEBHOOK_SECRET_NOT_CONFIGURED | Webhook secret missing | Check relevant webhook secret in Worker secrets |
 | `GROVE-API-007` | KEK_NOT_CONFIGURED | Encryption key missing | `GROVE_KEK` secret for envelope encryption |
 | `GROVE-API-008` | TURNSTILE_NOT_CONFIGURED | Turnstile verification unavailable | `TURNSTILE_SECRET_KEY` in Worker secrets |
 | `GROVE-API-009` | GITHUB_TOKEN_NOT_CONFIGURED | GitHub API access unavailable | `GITHUB_TOKEN` secret for git contributions |
-| `GROVE-API-010` | SERVICE_UNAVAILABLE | Generic service binding missing | Check all bindings in `wrangler.toml` |
+| `GROVE-API-010` | SERVICE_UNAVAILABLE | Generic service binding missing | Check all bindings in `cloudflare.config.ts` |
 | `GROVE-API-011` | UPLOAD_SERVICE_UNAVAILABLE | R2 upload not working | R2 bucket binding + any upload config |
 
 > 💡 **Tip:** All 001-019 errors are category `bug`. They mean the Worker started but a binding isn't wired up. Run `gw bindings` to see what's configured.
@@ -143,7 +143,7 @@ These appear in arbor (`/arbor/*`) pages, usually as SvelteKit error pages or fo
 
 | Code | Key | What Broke | What to Check |
 |------|-----|------------|---------------|
-| `GROVE-ARBOR-001` | DB_NOT_AVAILABLE | D1 not reachable from arbor | Same as `GROVE-API-001`. Check `wrangler.toml` DB binding. |
+| `GROVE-ARBOR-001` | DB_NOT_AVAILABLE | D1 not reachable from arbor | Same as `GROVE-API-001`. Check the `DB` binding in `cloudflare.config.ts`. |
 
 ### Auth & Admin Gates (020-039)
 
@@ -182,7 +182,7 @@ These appear on the public-facing site (blog, garden, about, contact). Users see
 
 | Code | Key | What Broke | What to Check |
 |------|-----|------------|---------------|
-| `GROVE-SITE-001` | DB_NOT_CONFIGURED | D1 not available for page load | Check `wrangler.toml` DB binding. |
+| `GROVE-SITE-001` | DB_NOT_CONFIGURED | D1 not available for page load | Check the `DB` binding in `cloudflare.config.ts`. |
 
 ### Auth & CSRF (020-039)
 
@@ -207,7 +207,7 @@ These appear on the public-facing site (blog, garden, about, contact). Users see
 | Code | Key | What Broke | What to Check |
 |------|-----|------------|---------------|
 | `GROVE-SITE-060` | RATE_LIMITED | Too many page loads | Unusual traffic pattern. Check for bots or scrapers. |
-| `GROVE-SITE-061` | RATE_LIMIT_UNAVAILABLE | KV binding missing | Rate limiter can't run because `CACHE_KV` isn't bound. Check `wrangler.toml`. |
+| `GROVE-SITE-061` | RATE_LIMIT_UNAVAILABLE | KV binding missing | Rate limiter can't run because `CACHE_KV` isn't bound. Check `cloudflare.config.ts`. |
 
 ### Internal (080-099)
 
@@ -274,8 +274,8 @@ These appear during the Plant onboarding flow (sign-up, magic link, account setu
 
 | Code | Key | What Broke | What to Check |
 |------|-----|------------|---------------|
-| `PLANT-001` | DB_UNAVAILABLE | D1 binding missing | Check Plant's `wrangler.toml` for the `DB` binding. |
-| `PLANT-002` | AUTH_BINDING_MISSING | Heartwood service binding missing | `platform.env.AUTH` not available. Check `services` in `wrangler.toml`. |
+| `PLANT-001` | DB_UNAVAILABLE | D1 binding missing | Check Plant's `cloudflare.config.ts` for the `DB` binding. |
+| `PLANT-002` | AUTH_BINDING_MISSING | Heartwood service binding missing | `env.AUTH` not available. Check the `AUTH` worker binding in `cloudflare.config.ts`. |
 
 ### Sessions & Auth (020-039)
 
@@ -321,7 +321,7 @@ When you see an error code:
    The admin message tells you exactly what failed. The `cause` field (if present) has the underlying error.
 
 4. **Common patterns:**
-   - All `001-019` codes = a binding is missing. Run `gw bindings` or check `wrangler.toml`.
+   - All `001-019` codes = a binding is missing. Check the bindings declared in `cloudflare.config.ts`.
    - All `020-039` codes = auth or session issue. Check cookies, CSRF config, tenant resolution.
    - All `080-099` codes = something unexpected. Worker logs are your only friend.
 

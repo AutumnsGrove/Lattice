@@ -96,7 +96,7 @@ The schema constrains `sender_type` to `'visitor'` or `'autumn'`. If you need a 
 
 ### Customizing the chat UI
 
-The visit detail view (`/porch/visits/[id]`) uses `GlassChat` with a `createConversationalChatController`. The admin view (`/arbor/porch/[id]`) uses `GlassChat` with `createChatController` in read-only mode (the `hideInput` prop). Both consume the same `toChatMessages()` transform from `$lib/utils/porch`.
+The visit detail view (`/porch/visits/[id]`) uses `GlassChat` with a `createConversationalChatController`. The admin view (`/arbor/porch/[id]`) uses `GlassChat` with `createChatController` in read-only mode (the `hideInput` prop). Both consume the same `toChatMessages()` transform from `#lib/utils/porch`.
 
 The role maps control alignment and styling. `PORCH_VISITOR_ROLES` puts Autumn's messages on the left and the Wanderer's on the right. `PORCH_ADMIN_ROLES` flips this so Autumn's messages appear on the right (since Autumn is the local participant in the admin view).
 
@@ -125,7 +125,7 @@ Zephyr assembles the `Name <address>` header itself.
 
 ### Visits fail to save
 
-If `platform.env.DB` is undefined, the submit action returns a 500 immediately. This happens when the D1 binding is missing from `wrangler.toml` or when running locally without the D1 local database configured. The error message is "Database not available."
+If `env.DB` (from `cloudflare:workers`) is undefined, the submit action returns a 500 immediately. This happens when the D1 binding is missing from `cloudflare.config.ts` or when running locally without the D1 local database configured. The error message is "Database not available."
 
 ### Visit numbers collide or gap
 
@@ -135,13 +135,13 @@ Gaps in numbering are normal. The D1 fallback counts existing rows, so deleted v
 
 ### Emails don't send
 
-Email dispatch is fire-and-forget. If `RESEND_API_KEY` is missing from `platform.env`, the email block is skipped silently. If Resend returns an error, it's logged to `console.error` but the visit is still saved. The Wanderer sees a success message even if no email went out.
+Email dispatch is fire-and-forget. If `RESEND_API_KEY` is missing from the Worker env, the email block is skipped silently. If Resend returns an error, it's logged to `console.error` but the visit is still saved. The Wanderer sees a success message even if no email went out.
 
 Check `RESEND_API_KEY` in the environment bindings. For local development, you need this in your `.dev.vars` file.
 
 ### Guest rate limiting fails open
 
-Rate limiting for guests uses the `CACHE` KV namespace. If `platform.env.CACHE` is undefined, the rate limit check is skipped entirely (the `try/catch` around the KV operations catches the error and continues). This means guests can submit unlimited visits when KV is unavailable.
+Rate limiting for guests uses the `CACHE` KV namespace. If `env.CACHE` is undefined, the rate limit check is skipped entirely (the `try/catch` around the KV operations catches the error and continues). This means guests can submit unlimited visits when KV is unavailable.
 
 ### Admin can't see visits
 
@@ -212,12 +212,12 @@ The spec outlines a future phase where Wanderers with Ivy email accounts can rec
 
 Working on Porch? Run through this:
 
-- [ ] D1 binding (`DB`) is configured in `wrangler.toml` and available in local dev
+- [ ] D1 binding (`DB`) is configured in `cloudflare.config.ts` and available in local dev
 - [ ] `RESEND_API_KEY` is set in `.dev.vars` (or production secrets) for email delivery
 - [ ] `CACHE` KV namespace is bound for guest rate limiting
 - [ ] `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set for guest bot protection
 - [ ] Any new category is added to the schema CHECK constraint, `VALID_CATEGORIES`, the form's `categories` array, and all four `categoryLabels` records
-- [ ] New sender types update the schema CHECK constraint and both role maps in `$lib/utils/porch.ts`
+- [ ] New sender types update the schema CHECK constraint and both role maps in `#lib/utils/porch.ts`
 - [ ] Email changes are tested with both the Autumn notification and Wanderer confirmation paths
 - [ ] Admin routes are tested with a Wayfinder-authorized account
 - [ ] Resolved visits correctly block replies in both the UI and server action
