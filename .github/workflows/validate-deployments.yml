@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # ── Drift check: every wrangler.toml has a deploy-*.yml shim ─────────
+  # ── Drift check: every deploy config has a deploy-*.yml shim ─────────
   drift-check:
     name: Deploy Manifest Drift
     runs-on: ubuntu-latest
@@ -94,10 +94,15 @@ jobs:
 
       - name: SvelteKit sync
         if: matrix.run-build
-        run: pnpm exec svelte-kit sync
         working-directory: ${{ matrix.path }}
+        run: |
+          if grep -q '"@sveltejs/kit"' package.json; then
+            pnpm exec svelte-kit sync
+          else
+            echo "Not a SvelteKit app — skipping sync"
+          fi
 
-      - name: Build (SvelteKit)
+      - name: Build
         if: matrix.run-build || matrix.kind == 'pages'  # yamllint disable-line rule:line-length
         env:
           # Match the build the deploy runs, so the config branch validated here
@@ -114,7 +119,7 @@ jobs:
       # ── Workers: wrangler deploy --dry-run (skip library-only shims) ──
       # `run-deploy: false` means the real deploy workflow skips `wrangler
       # deploy` entirely (e.g. libs/engine, which only runs D1 migrations
-      # and whose wrangler.toml is a Pages config, not a worker config).
+      # and whose config is a Pages config, not a worker config).
       # Validating those with dry-run would fail on config shape alone.
       - name: Validate Worker (wrangler dry-run)
         if: matrix.kind == 'worker' && matrix.run-deploy && !matrix.cf-config
@@ -126,13 +131,14 @@ jobs:
           workingDirectory: ${{ matrix.path }}
           packageManager: pnpm
 
-      # adapter-cloudflare 10 apps build a Build Output under .cloudflare/output
-      # for `cf deploy --prebuilt`; there is no wrangler.toml to dry-run.
-      - name: Validate Worker (adapter-cloudflare build output)
+      # Projects with cloudflare.config.ts build a Build Output under
+      # .cloudflare/output for `cf deploy --prebuilt`; the entry filename
+      # follows the entry module (index.js, worker.js, ...), not a fixed name.
+      - name: Validate Worker (cf build output)
         if: matrix.kind == 'worker' && matrix.run-deploy && matrix.cf-config
         run: |
           OUT="${{ matrix.path }}/.cloudflare/output/v1/workers"
-          COUNT=$(ls -d "$OUT"/*/bundle/index.js 2>/dev/null | wc -l | tr -d ' ')
+          COUNT=$(find "$OUT" -type f -path '*/bundle/*.js' 2>/dev/null | wc -l | tr -d ' ')
           if [ "$COUNT" -lt 1 ]; then
             echo "✗ No Build Output bundle under $OUT"
             ls -la "${{ matrix.path }}/.cloudflare" 2>/dev/null || true
@@ -222,7 +228,7 @@ jobs:
 
             body += '## 🔴 Deploy Validation Failed\n\n';
             if (driftFailed) {
-              body += '⚠️ **Deploy manifest drift detected.** A `wrangler.toml` exists without a matching `deploy-*.yml` shim (or vice versa). See the [drift-check job](' + runUrl + ') for details.\n\n';
+              body += '⚠️ **Deploy manifest drift detected.** A deploy config (`wrangler.toml`/`cloudflare.config.ts`) exists without a matching `deploy-*.yml` shim (or vice versa). See the [drift-check job](' + runUrl + ') for details.\n\n';
             }
             if (failed.length > 0) {
               body += `**${failed.length} of ${rows.length}** affected deploys failed validation.\n\n`;

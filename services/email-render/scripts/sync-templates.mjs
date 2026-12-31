@@ -3,7 +3,7 @@
  * Sync email templates from engine package to worker
  *
  * This copies the necessary files to bundle with the worker.
- * Run automatically during build via `bun run prebuild`.
+ * Run automatically as the Wrangler build command in wrangler.config.ts.
  */
 
 import { cpSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "fs";

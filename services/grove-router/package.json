@@ -1,20 +1,23 @@
 {
-  "name": "grove-router",
-  "version": "1.0.0",
-  "private": true,
-  "license": "AGPL-3.0-only",
-  "author": "AutumnsGrove",
-  "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "tail": "wrangler tail",
-    "test": "vitest watch",
-    "test:run": "vitest run"
-  },
-  "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260317.1",
-    "typescript": "~6.0.3",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
-  }
+	"name": "grove-router",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"license": "AGPL-3.0-only",
+	"author": "AutumnsGrove",
+	"scripts": {
+		"dev": "cf dev",
+		"deploy": "cf deploy",
+		"tail": "wrangler tail --name grove-router",
+		"test": "vitest watch",
+		"test:run": "vitest run",
+		"build": "cf build"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^4.20260317.1",
+		"cf": "^1.4.0",
+		"typescript": "~6.0.3",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.177.0"
+	}
 }

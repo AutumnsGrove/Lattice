@@ -258,6 +258,8 @@ const STRUCTURAL_NAMES = [
 	"tailwind.config.ts",
 	"tailwind.config.js",
 	"wrangler.toml",
+	"cloudflare.config.ts",
+	"wrangler.config.ts",
 ];
 
 /** True when a file can only change data, never a consumer's types. */

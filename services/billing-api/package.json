@@ -4,19 +4,20 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
-		"deploy": "wrangler deploy",
+		"dev": "cf dev",
+		"deploy": "cf deploy",
 		"lint": "echo 'no lint configured'",
 		"check": "tsc --noEmit",
 		"test": "vitest",
 		"test:run": "vitest run",
-		"build": "echo 'wrangler handles build'"
+		"build": "cf build"
 	},
 	"dependencies": {
 		"hono": "^5.0.7"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260317.1",
+		"cf": "^1.4.0",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.177.0"

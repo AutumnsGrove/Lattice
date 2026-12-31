@@ -1207,6 +1207,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1226,6 +1229,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1251,6 +1257,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1279,6 +1288,9 @@ importers:
       '@types/react':
         specifier: ^19.2.14
         version: 19.2.14
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1301,6 +1313,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1316,6 +1331,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1359,6 +1377,9 @@ importers:
       '@types/node':
         specifier: ^25.6.0
         version: 25.6.0
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1377,6 +1398,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1399,6 +1423,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1430,6 +1457,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1465,6 +1495,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1490,6 +1523,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1527,6 +1563,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1555,6 +1594,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1574,6 +1616,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1589,6 +1634,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       wrangler:
         specifier: ^4.177.0
         version: 4.177.0(@types/node@25.6.0)(vitest@5.1.2)
@@ -1598,6 +1646,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1620,6 +1671,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1657,6 +1711,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1676,6 +1733,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1701,6 +1761,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -1723,6 +1786,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260414.1
+      cf:
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@25.6.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3

@@ -164,8 +164,13 @@ jobs:
       # Worker build & deploy
       - name: SvelteKit sync
         if: inputs.run-build
-        run: pnpm exec svelte-kit sync
         working-directory: ${{ inputs.worker-dir }}
+        run: |
+          if grep -q '"@sveltejs/kit"' package.json; then
+            pnpm exec svelte-kit sync
+          else
+            echo "Not a SvelteKit app — skipping sync"
+          fi
 
       - name: Type check
         if: inputs.run-typecheck
@@ -218,9 +223,9 @@ jobs:
           # grove-engine-db and its curios in grove-curios-db — so this takes a
           # list. Accepting one name keeps every existing caller working.
           #
-          # adapter-cloudflare 10 apps carry cloudflare.config.ts instead of a
-          # wrangler.toml: `cf d1 migrations apply` wants the database ID and
-          # the migration directory, so they are mapped here by name.
+          # Projects with cloudflare.config.ts use `cf d1 migrations apply`,
+          # which wants the database ID and migration directory, so they are
+          # mapped here by name.
           cf_mode=""
           if [ -f cloudflare.config.ts ]; then cf_mode=1; fi
 
@@ -292,10 +297,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           DEPLOY_ENV: ${{ inputs.deploy-env }}
         run: |
-          # adapter-cloudflare 10 apps describe their Worker in
-          # cloudflare.config.ts and deploy from the Build Output the build step
-          # wrote under .cloudflare/output. Services still deploy a Wrangler
-          # config from their wrangler.toml.
+          # Projects with cloudflare.config.ts deploy from the Build Output the
+          # build step wrote under .cloudflare/output. Remaining projects deploy
+          # a Wrangler config from their wrangler.toml.
           if [ -f cloudflare.config.ts ]; then
             if [ -n "$DEPLOY_ENV" ]; then
               pnpm exec cf deploy --prebuilt --mode "$DEPLOY_ENV"

@@ -235,16 +235,16 @@ pnpm install                 # workspace deps, once
 
 `dev-stack.sh` builds `libs/engine`'s dist if it's missing, and rebuilds `apps/aspen`'s `.svelte-kit/output` on every full-mode run before starting `wrangler dev` — both are consumed as built output, not live source, so a stale build silently serves old component code with no error. After editing engine source, run `cd libs/engine && pnpm run package` (or use `fast` mode, which rebuilds a stale engine dist itself) before relaunching.
 
-**Fast mode (`fast`):** skips the Aspen/Plant/Landing production builds and serves Aspen (5173), Landing (5174) and Plant (5175) from `vite dev` with hot reload — about 1 min to start versus ~3 min. Heartwood, the durable-objects worker and Zephyr still run under `wrangler dev`; Aspen reaches them through wrangler's dev registry. It skips the engine rebuild when no `libs/engine` source is newer than the last build.
+**Fast mode (`fast`):** skips the Aspen/Plant/Landing production builds and serves Aspen (5173), Landing (5174) and Plant (5175) from `vite dev` with hot reload — about 1 min to start versus ~3 min. Heartwood, the durable-objects worker and Zephyr still run under `cf dev`; Aspen reaches them through Wrangler's dev registry. It skips the engine rebuild when no `libs/engine` source is newer than the last build.
 
 **How `vite dev`/`vite preview` gets bindings:** each app describes its Worker (bindings, vars, secrets) in `cloudflare.config.ts`; adapter-cloudflare 10 and the Cloudflare Vite plugin read it for dev, preview and deploy. Server code reads bindings from `cloudflare:workers` (`env`), never `event.platform`. One setting must stay in sync with the rest of the stack, and it fails silently when wrong:
 
 - The adapter's `persistState.path` in each app's `vite.config.ts` must resolve to `apps/aspen/.wrangler/state` (plant and landing use `../aspen/.wrangler/state`; the adapter appends `/v3`), the same dir `dev-stack.sh` migrates and seeds with `cf d1 --persist-to`. Any other dir silently gets its own stale copy of the D1 file, which looks like a "stale schema" bug (`no such table` for migrated tables). Aspen's `ASPEN_STATE_DIR` env var overrides it for e2e runs.
 - Secrets come from each app's own `.dev.vars` (or `.dev.vars.<mode>`; the e2e run writes `.dev.vars.e2e`). `DEMO_MODE_SECRET` must be in `apps/aspen/.dev.vars` for demo login.
 
-**Local durable objects:** `services/durable-objects/wrangler.toml` deliberately has no `[[migrations]]` (history was reset 2026-06-27; the classes already exist in Cloudflare — don't re-add them, re-applying `v1` breaks deploys). Miniflare only enables SQLite for classes a migration declares, so `dev-stack.sh` generates a gitignored `wrangler.local.toml` with a `new_sqlite_classes` migration appended and runs that instead. Without it every Loom DO fails locally with `SQL is not enabled for this Durable Object class`.
+**Local durable objects:** `services/durable-objects/cloudflare.config.ts` declares every live class in `exports` with `storage: "sqlite"` (the old migration history was reset 2026-06-27; the classes already exist in Cloudflare — don't re-add a Wrangler migration, re-applying `v1` breaks deploys). Those `exports` replace the old throwaway `wrangler.local.toml` migration and enable SQLite locally for every Loom DO.
 
-`dev-stack.sh stop` kills wrangler processes and any `vite dev|preview --strictPort` servers it started — a leftover one blocks the next start.
+`dev-stack.sh stop` kills `cf dev`/Wrangler processes and any `vite dev|preview --strictPort` servers it started — a leftover one blocks the next start.
 
 **Logging in locally:** use Demo Mode, not Google OAuth — `dev-stack.sh` reads `DEMO_MODE_SECRET` from `apps/aspen/.dev.vars` and prints the exact `?demo=<secret>` URL to visit once the stack is up. If you don't see it, the secret or `.dev.vars` file is missing (script warns instead of failing). Full details: `docs/LOCAL_DEV.md`.
 
@@ -254,7 +254,7 @@ Products and prices are managed in Stripe Dashboard. Price IDs are hardcoded in 
 
 ### Production Deployment
 
-Apps auto-deploy via GitHub Actions on push to main with `cf deploy --prebuilt`. Resource IDs are hardcoded in each app's `cloudflare.config.ts`.
+Apps and Workers auto-deploy via GitHub Actions on push to main with `cf deploy --prebuilt`. Resource IDs are hardcoded in each project's `cloudflare.config.ts`.
 
 ### Beta Deployment (Aspen only)
 

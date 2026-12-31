@@ -1,24 +1,25 @@
 {
-  "name": "grove-email-render",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "prebuild": "bun run sync-templates",
-    "sync-templates": "node scripts/sync-templates.mjs",
-    "dev": "wrangler dev",
-    "build": "bun run prebuild && wrangler deploy --dry-run --outdir=dist",
-    "deploy": "bun run prebuild && wrangler deploy",
-    "tail": "wrangler tail"
-  },
-  "dependencies": {
-    "@react-email/components": "^1.0.12",
-    "@react-email/render": "^2.3.2",
-    "react": "^19.2.4"
-  },
-  "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260317.1",
-    "@types/react": "^19.2.14",
-    "typescript": "~6.0.3",
-    "wrangler": "^4.177.0"
-  }
+	"name": "grove-email-render",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"sync-templates": "node scripts/sync-templates.mjs",
+		"dev": "cf dev",
+		"build": "cf build",
+		"deploy": "cf deploy",
+		"tail": "wrangler tail --name grove-email-render"
+	},
+	"dependencies": {
+		"@react-email/components": "^1.0.12",
+		"@react-email/render": "^2.3.2",
+		"react": "^19.2.4"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^4.20260317.1",
+		"@types/react": "^19.2.14",
+		"cf": "^1.4.0",
+		"typescript": "~6.0.3",
+		"wrangler": "^4.177.0"
+	}
 }
