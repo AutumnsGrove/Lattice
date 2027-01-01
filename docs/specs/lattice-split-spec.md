@@ -5,6 +5,7 @@ category: specs
 specCategory: core-infrastructure
 icon: scissors
 lastUpdated: "2026-03-14"
+status: completed
 aliases: []
 date created: Sunday, March 1st 2026
 date modified: Friday, March 14th 2026

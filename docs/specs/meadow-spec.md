@@ -5,6 +5,7 @@ category: specs
 specCategory: content-community
 icon: users
 lastUpdated: "2026-02-15"
+status: historical
 aliases: []
 date created: Friday, November 1st 2025
 date modified: Saturday, February 15th 2026

@@ -5,6 +5,7 @@ category: specs
 specCategory: lattice-module
 icon: projector
 lastUpdated: '2026-02-26'
+status: historical
 aliases: []
 tags:
   - video-sharing

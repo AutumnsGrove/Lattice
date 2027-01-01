@@ -5,6 +5,7 @@ category: specs
 specCategory: platform-services
 icon: network
 lastUpdated: "2026-02-06"
+status: historical
 aliases: []
 tags:
   - cross-property-access

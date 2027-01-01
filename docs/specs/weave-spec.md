@@ -5,6 +5,7 @@ category: specs
 specCategory: platform-services
 icon: splinepointer
 lastUpdated: "2026-01-06"
+status: historical
 aliases: []
 tags:
   - animation

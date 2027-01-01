@@ -13,6 +13,7 @@ tags:
   - auth
 type: tech-spec
 lastUpdated: "2026-02-21"
+status: superseded
 ---
 
 ```
