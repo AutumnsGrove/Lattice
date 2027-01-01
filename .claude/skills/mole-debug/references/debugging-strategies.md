@@ -49,7 +49,7 @@ console.log("[MOLE:SNAPSHOT]", JSON.stringify({
   timestamp: Date.now(),
   locals: { tenant: locals.tenant?.id, user: locals.user?.id },
   headers: Object.fromEntries(request.headers.entries()),
-  env: { D1: !!platform.env.DB, KV: !!platform.env.CACHE },
+  env: { D1: !!env.DB, KV: !!env.CACHE_KV }, // env from "cloudflare:workers"
   url: request.url,
 }, null, 2));
 ```

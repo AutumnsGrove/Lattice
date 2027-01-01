@@ -104,7 +104,7 @@ Add temporary timing to hooks.server.ts to identify which phase is slow:
 ```typescript
 // [MOLE:HOOKS] Temporary profiling — remove before commit
 const t0 = performance.now();
-const tenant = await getTenantConfig(subdomain, event.platform);
+const tenant = await getTenantConfig(subdomain); // reads cloudflare:workers env itself
 console.log(`[perf] tenant lookup: ${(performance.now() - t0).toFixed(1)}ms`);
 
 const t1 = performance.now();
@@ -136,11 +136,12 @@ console.log(`[perf] layout queries: ${(performance.now() - t0).toFixed(1)}ms`);
 ### KV Caching with GroveKV
 
 ```typescript
-import { GroveKV } from "@autumnsgrove/infra";
+import { env } from "cloudflare:workers";
+import { CloudflareKV } from "@autumnsgrove/infra/cloudflare";
 import { safeJsonParse } from "@autumnsgrove/lattice/server";
 
 // Cache expensive computations in KV
-const kv = new GroveKV(platform.env);
+const kv = new CloudflareKV(env.CACHE_KV); // your KV binding name
 const cacheKey = `perf:${tenantId}:popular-posts`;
 
 // Read with validation
@@ -170,8 +171,8 @@ const [settings, posts, config] = await Promise.all([
 
 // Cross-database parallelization (when route needs both DB and CURIO_DB)
 const [coreData, curioData] = await Promise.all([
-	platform.env.DB.prepare("SELECT * FROM tenants WHERE id = ?").bind(tenantId).first(),
-	platform.env.CURIO_DB.prepare("SELECT * FROM timeline_posts WHERE tenant_id = ? ORDER BY posted_at DESC LIMIT 10").bind(tenantId).all(),
+	env.DB.prepare("SELECT * FROM tenants WHERE id = ?").bind(tenantId).first(),
+	env.CURIO_DB.prepare("SELECT * FROM timeline_posts WHERE tenant_id = ? ORDER BY posted_at DESC LIMIT 10").bind(tenantId).all(),
 ]);
 ```
 

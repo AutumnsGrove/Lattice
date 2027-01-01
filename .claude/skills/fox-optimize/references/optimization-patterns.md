@@ -282,16 +282,17 @@ DOs add latency on first request after eviction (~200-500ms). Mitigations:
 
 ### Server SDK Caching Patterns
 
-Use `GroveKV` from Server SDK instead of raw `platform.env.CACHE` for portable caching:
+Read bindings from `cloudflare:workers` (there is no `event.platform.env` under adapter-cloudflare 10). Prefer the infra SDK's KV adapter over raw breaking calls when the code should stay portable:
 
 ```typescript
-import { GroveKV } from "@autumnsgrove/infra";
+import { env } from "cloudflare:workers";
+import { CloudflareKV } from "@autumnsgrove/infra/cloudflare";
 import { safeJsonParse } from "@autumnsgrove/lattice/server";
 
 // Validated cache read with Rootwork
-const kv = new GroveKV(platform.env);
-const raw = await kv.get(cacheKey);
-const data = safeJsonParse(raw, MySchema) ?? defaultValue;
+const kv = new CloudflareKV(env.CACHE_KV); // your KV binding name
+const raw = await kv.get<string>(cacheKey);
+const data = safeJsonParse(raw ?? "", MySchema) ?? defaultValue;
 ```
 
 For repeated cache reads with the same service, use `createTypedCacheReader()`:
@@ -331,9 +332,11 @@ export const GET: RequestHandler = async ({ platform }) => {
 ### Cache Invalidation
 
 ```typescript
+import { env } from "cloudflare:workers";
+
 // When a post is published, invalidate relevant caches
 async function invalidatePostCaches(tenantId: string) {
-	const kv = platform.env.CACHE;
+	const kv = env.CACHE_KV; // your KV binding name
 	await Promise.all([
 		kv.delete(`feed:${tenantId}:chronological`),
 		kv.delete(`feed:${tenantId}:recent`),
