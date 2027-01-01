@@ -74,7 +74,7 @@
 	"devDependencies": {
 		"@sveltejs/package": "^4.0.1",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
-		"@types/node": "^25.6.0",
+		"@types/node": "^26.6.12",
 		"canvas": "^3.2.5",
 		"gif-encoder-2": "^1.0.5",
 		"jsdom": "^31.3.0",
