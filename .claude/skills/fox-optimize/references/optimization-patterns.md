@@ -282,7 +282,7 @@ DOs add latency on first request after eviction (~200-500ms). Mitigations:
 
 ### Server SDK Caching Patterns
 
-Read bindings from `cloudflare:workers` (there is no `event.platform.env` under adapter-cloudflare 10). Prefer the infra SDK's KV adapter over raw breaking calls when the code should stay portable:
+Read bindings from `cloudflare:workers` (there is no `event.platform.env` under adapter-cloudflare 10). Prefer the infra SDK's KV adapter over raw `env.CACHE_KV` calls when the code should stay portable:
 
 ```typescript
 import { env } from "cloudflare:workers";
