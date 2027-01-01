@@ -437,66 +437,57 @@ Signpost errors only: `API_ERRORS.EXPORT_IN_PROGRESS`, `EXPORT_NOT_FOUND`, `VALI
 
 | Route | Change |
 |---|---|
-| `POST /api/export/start` | Keep auth, Threshold (`export/zip-start`), audit log. **Replace the DO call** with `platform.env.EXPORT.fetch("/exports")`, forwarding `mode` and the verified `tenantId`. Keep the D1 insert? **No** — the worker owns the write; aspen only reads. |
+| `POST /api/export/start` | Keep auth, Threshold (`export/zip-start`), audit log. **Replace the DO call** with `env.EXPORT.fetch("/exports")`, forwarding `mode` and the verified `tenantId`. Keep the D1 insert? **No** — the worker owns the write; aspen only reads. |
 | `/arbor/export` page | **No mode selector yet** — there is nothing to select. Switch the progress display to `items_kind` + `items_done` (*Packing images — 312 of 487*). The selector arrives with Amber. |
 | `GET /api/export/[id]/status` | Proxy to `grove-export`. Drop `STALE_THRESHOLD_SECONDS`, drop the "Export timed out" write. |
 | `POST /api/export/[id]/cancel` | Proxy to `grove-export`. Drop the D1-only cancel. |
 | `GET /api/export/[id]/download` | **Unchanged.** Auth, UUID validation, tenant-scoped row, `410` when expired, stream from `EXPORTS_BUCKET`. |
 | `GET /api/export/history` | Optional, same shape as V3's sketch. Not required for V4 to ship. |
 
-## 5.4 `wrangler.toml` sketches
+## 5.4 `cloudflare.config.ts` sketches
 
-```toml
-# workers/export/wrangler.toml
-name = "grove-export"
-main = "src/index.ts"
-compatibility_date = "2025-12-01"
-compatibility_flags = ["nodejs_compat"]
-workers_dev = false
+```typescript
+// workers/export/cloudflare.config.ts
+import { bindings, defineConfig, exports } from "cf/config";
 
-[[workflows]]
-name = "grove-export"
-binding = "EXPORT_WORKFLOW"
-class_name = "ExportWorkflow"
-
-[limits]
-cpu_ms = 300_000        # 5 minutes; store-mode copies are cheap, but prove it, don't hope
-
-[[d1_databases]]
-binding = "DB"
-database_name = "grove-engine-db"
-
-# NOT HERE YET: AMBER_DB (d1 "amber") and STORAGE (r2 "grove-storage").
-# Amber has no handlers, no cron, and no writers, so a binding now would couple
-# this worker's deploys to a service that cannot yet produce a single file.
-# Add both when the appendix's three changes go in.
-
-[[r2_buckets]]
-binding = "IMAGES"
-bucket_name = "grove-media"
-
-[[r2_buckets]]
-binding = "EXPORTS_BUCKET"
-bucket_name = "grove-exports"
-
-[[services]]
-binding = "ZEPHYR"
-service = "grove-zephyr"
+export default defineConfig({
+	worker: {
+		name: "grove-export",
+		compatibilityDate: "2025-12-01",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "src/index.ts",
+		workersDev: false,
+		limits: { cpuMs: 300000 }, // 5 minutes; store-mode copies are cheap, but prove it, don't hope
+		env: {
+			// NOT HERE YET: AMBER_DB (d1 "amber") and STORAGE (r2 "grove-storage").
+			// Amber has no handlers, no cron, and no writers, so a binding now would couple
+			// this worker's deploys to a service that cannot yet produce a single file.
+			// Add both when the appendix's three changes go in.
+			DB: bindings.d1({ name: "grove-engine-db", id: "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68" }),
+			IMAGES: bindings.r2({ name: "grove-media" }),
+			EXPORTS_BUCKET: bindings.r2({ name: "grove-exports" }),
+			ZEPHYR: bindings.worker({ worker: "grove-zephyr" }),
+			EXPORT_WORKFLOW: bindings.workflow({
+				name: "grove-export",
+				worker: "grove-export",
+				exportName: "ExportWorkflow",
+			}),
+		},
+		exports: {
+			ExportWorkflow: exports.workflow({ name: "grove-export" }),
+		},
+	},
+});
 ```
 
-```toml
-# apps/aspen/wrangler.toml — replaces the EXPORTS durable object binding
-[[services]]
-binding = "EXPORT"
-service = "grove-export"
+```typescript
+// apps/aspen/cloudflare.config.ts — replaces the EXPORTS durable object binding
+EXPORT: bindings.worker({ worker: "grove-export" }),
 ```
 
-```toml
-# scripts/dev-stack.sh — add to the wrangler multi-config group, same --persist-to
-wrangler dev -c apps/aspen/wrangler.toml \
-             -c workers/export/wrangler.toml \
-             -c services/durable-objects/wrangler.local.toml \
-             -c services/zephyr/wrangler.toml
+```bash
+# scripts/dev-stack.sh — each worker runs its own cf dev process, same --persist-to
+(cd workers/export && pnpm exec cf dev -- --persist-to "$GROVE_ROOT/$SHARED_STATE" --port 8793 --inspector-port 9235)
 ```
 
 ---
@@ -613,7 +604,7 @@ Per `VERIFICATION.md`: `pnpm install`, `affected-packages.mjs`, then each packag
 
 | Thing | Action |
 |---|---|
-| `services/durable-objects/src/ExportDO.ts` + `ExportDO.test.ts` | **Delete**; remove the `EXPORTS` binding from `services/durable-objects/wrangler.toml`, `apps/aspen/wrangler.toml`, `app.d.ts`, `test/pool-entry.ts`, `vitest.config.ts` |
+| `services/durable-objects/src/ExportDO.ts` + `ExportDO.test.ts` | **Delete**; remove the `EXPORTS` binding from `services/durable-objects/cloudflare.config.ts`, `apps/aspen/cloudflare.config.ts`, `app.d.ts`, `test/pool-entry.ts`, `vitest.config.ts` |
 | `apps/aspen/src/routes/api/export/start/+server.ts` DO call | Replace with the service binding |
 | `apps/aspen/src/routes/api/export/[id]/status` staleness logic | Replace with the proxy |
 | `apps/aspen/src/routes/api/export/export.test.ts` DO-centric cases | Rewrite around the workflow |
@@ -674,7 +665,7 @@ Still genuinely open (not blocking the build):
 Written down so the seam is a checklist rather than an archaeology project. Nothing here belongs in V4.
 
 1. **Bindings**: add `AMBER_DB` (`d1: amber`) and `STORAGE` (r2: `grove-storage`) to
-   `workers/export/wrangler.toml`. Read through `AmberClient.files.list({ userId })` with
+   `workers/export/cloudflare.config.ts`. Read through `AmberClient.files.list({ userId })` with
    `createDb(env.AMBER_DB)` + `createCloudflareContext({ db, storage })` — never a hand-written `SELECT`
    against another service's table.
 2. **Request surface**: widen `mode` to `"blog" | "files" | "all"` in the route validation and the
@@ -686,7 +677,7 @@ Written down so the seam is a checklist rather than an archaeology project. Noth
    reader changes.
 
 And then, because V4 will have taken over its job: retire `ExportJobV2`, its DO binding in
-`services/amber/wrangler.toml`, and the `/api/storage/export` routes nothing calls.
+`services/amber/cloudflare.config.ts`, and the `/api/storage/export` routes nothing calls.
 
 <!--
 Chosen, not inherited: a separate worker over adapter hacks; four steps over per-batch checkpointing;

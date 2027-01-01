@@ -255,7 +255,7 @@ Workers isolate are both slower than nothing.
 A library converts when **any** of these is true:
 
 - its tests import from `cloudflare:workers` or `cloudflare:test`
-- it declares bindings in a `wrangler.toml`
+- it declares Cloudflare bindings (in `cloudflare.config.ts`, or a `wrangler.toml` for a standalone library)
 - it exports code that receives `env` or a `D1Database` / `R2Bucket` / `KVNamespace` type
 
 `libs/thorn`, `libs/curios`, `libs/shutter/cloudflare`, and the `platform/threshold`

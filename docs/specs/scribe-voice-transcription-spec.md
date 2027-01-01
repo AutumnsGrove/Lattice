@@ -1014,7 +1014,7 @@ export class ScribeRecorder {
 
 import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { createLumenClient } from "$lib/lumen";
+import { createLumenClient } from "#lib/lumen";
 
 export const POST: RequestHandler = async ({ request, locals, platform }) => {
   // 1. Auth check
@@ -1083,7 +1083,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 ```svelte
 <!-- components/flow/VoiceInput.svelte -->
 <script lang="ts">
-  import { ScribeRecorder } from '$lib/scribe/recorder';
+  import { ScribeRecorder } from '#lib/scribe/recorder';
   import { onMount, onDestroy } from 'svelte';
 
   export let onTranscription: (text: string) => void;

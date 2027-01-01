@@ -155,14 +155,14 @@ A barrel file may NEVER contain:
 
 ```
 ✅ Allowed:
-  import { createPost } from '$lib/server/db/posts'
+  import { createPost } from '#lib/server/db/posts'
 
 ✅ Allowed (through one barrel):
-  import { createPost } from '$lib/server/db'
+  import { createPost } from '#lib/server/db'
   // where db/index.ts re-exports from db/posts.ts
 
 ❌ Discouraged (barrel chain):
-  import { createPost } from '$lib/server'
+  import { createPost } from '#lib/server'
   // where server/index.ts re-exports from server/db/index.ts
   // which re-exports from server/db/posts.ts
   // (3 files traversed, coupling spreads)
@@ -203,10 +203,10 @@ auth/
 
 ```
 ✅ Correct:
-  import { validateSession } from '$lib/auth'
+  import { validateSession } from '#lib/auth'
 
 ❌ Wrong (reaching past the boundary):
-  import { parseSessionCookie } from '$lib/auth/cookies'
+  import { parseSessionCookie } from '#lib/auth/cookies'
   // cookies.ts is internal to the auth module
 ```
 
@@ -269,17 +269,17 @@ Svelte file. If you need a sub-component, make it a sibling file.
 
 ```
 ✅ Direct (tree-shakeable, no cascade):
-  import Button from '$lib/ui/components/ui/Button.svelte'
+  import Button from '#lib/ui/components/ui/Button.svelte'
 
 ❌ Barrel (pulls in 56 modules):
-  import { Button } from '$lib/ui'
+  import { Button } from '#lib/ui'
 ```
 
 ### Import order (enforced by existing lint rules)
 
 1. Svelte/SvelteKit imports
 2. External packages (`@autumnsgrove/*`, third-party)
-3. `$lib/` imports (alphabetical by path)
+3. `#lib/` imports (alphabetical by path)
 4. Relative imports (`./`, `../`)
 5. Type-only imports last
 

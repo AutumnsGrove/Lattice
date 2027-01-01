@@ -538,7 +538,7 @@ The graft's server handlers shrink from "talk to Stripe directly" to "build a re
 
 ```typescript
 // libs/engine/src/lib/grafts/upgrades/server/api/cultivate.ts (after)
-import { buildCheckoutUrl } from "$lib/config/billing";
+import { buildCheckoutUrl } from "#lib/config/billing";
 
 // ... auth checks, validation ...
 
@@ -554,7 +554,7 @@ return json({ plantingUrl: checkoutUrl });
 
 ```typescript
 // libs/engine/src/lib/grafts/upgrades/server/api/tend.ts (after)
-import { buildPortalUrl } from "$lib/config/billing";
+import { buildPortalUrl } from "#lib/config/billing";
 
 // ... auth checks ...
 
@@ -566,8 +566,9 @@ return json({ shedUrl: portalUrl });
 ```typescript
 // libs/engine/src/lib/grafts/upgrades/server/api/growth.ts (after)
 // This one still needs billing data. It calls billing-api via service binding.
+import { env } from "cloudflare:workers";
 
-const response = await platform.env.BILLING.fetch(
+const response = await env.BILLING.fetch(
   `https://billing.grove.place/status/${verifiedTenantId}`
 );
 const status = await response.json();
@@ -577,81 +578,74 @@ return json(mapToGrowthStatus(status));
 
 ---
 
-## Wrangler Configuration
+## Cloudflare Configuration
 
-### UI Worker (`apps/billing/wrangler.toml`)
+### UI Worker (`apps/billing/cloudflare.config.ts`)
 
-```toml
-name = "grove-billing"
-compatibility_date = "2025-01-01"
-compatibility_flags = ["nodejs_compat"]
+```typescript
+import { bindings, defineConfig } from "cf/config";
 
-# Worker entry point (SvelteKit adapter-cloudflare output)
-main = ".svelte-kit/cloudflare/_worker.js"
+export default defineConfig({
+	worker: {
+		name: "grove-billing",
+		compatibilityDate: "2025-12-01",
+		compatibilityFlags: ["nodejs_compat"],
 
-# Static assets served alongside the Worker
-[assets]
-directory = ".svelte-kit/cloudflare"
-binding = "ASSETS"
+		// Smart Placement — run closer to back-end services (billing-api)
+		placement: { mode: "smart" },
 
-# Smart Placement — run closer to back-end services (billing-api) for lower latency
-[placement]
-mode = "smart"
+		env: {
+			// Billing API service binding (internal, all Stripe logic lives here)
+			BILLING_API: bindings.worker({ worker: "grove-billing-api" }),
+			// GroveAuth service binding (session validation)
+			AUTH: bindings.worker({ worker: "groveauth" }),
 
-# Billing API Service Binding (internal, all Stripe logic lives here)
-[[services]]
-binding = "BILLING_API"
-service = "grove-billing-api"
-
-# Auth Service Binding (session validation)
-[[services]]
-binding = "AUTH"
-service = "groveauth"
-
-# Secrets (deploy via `gw secret apply --write --worker grove-billing`):
-# - STRIPE_WEBHOOK_SECRET (webhook signature verification, belt-and-suspenders with billing-api)
-# D1: none (least privilege)
+			// Secret — value in the Warden vault, deployed with
+			// `gw secret apply STRIPE_WEBHOOK_SECRET -w grove-billing --write`
+			STRIPE_WEBHOOK_SECRET: bindings.secret(),
+		},
+	},
+});
 ```
 
-### API Worker (`services/billing-api/wrangler.toml`)
+No D1 binding here (least privilege).
 
-```toml
-name = "grove-billing-api"
-main = "src/index.ts"
-compatibility_date = "2025-01-01"
-compatibility_flags = ["nodejs_compat"]
+### API Worker (`services/billing-api/cloudflare.config.ts`)
 
-[vars]
-ENVIRONMENT = "production"
-BILLING_HUB_URL = "https://billing.grove.place"
+```typescript
+import { bindings, defineConfig, triggers } from "cf/config";
 
-# D1 Database (platform_billing, webhook_events, tenants)
-[[d1_databases]]
-binding = "DB"
-database_name = "grove-engine-db"
-database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
+export default defineConfig({
+	worker: {
+		name: "grove-billing-api",
+		compatibilityDate: "2025-12-01",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "src/index.ts",
+		// Smart placement (co-locate with D1)
+		placement: { mode: "smart" },
+		// Cron: daily webhook cleanup (expired events)
+		triggers: [triggers.scheduled({ schedule: "0 2 * * *" })],
+		env: {
+			ENVIRONMENT: bindings.text("production"),
+			BILLING_HUB_URL: bindings.text("https://billing.grove.place"),
 
-# KV for rate limiting
-[[kv_namespaces]]
-binding = "CACHE_KV"
-id = "78c2d912764641cc8696cce7e15f23b1"
+			// D1 database (platform_billing, webhook_events, tenants)
+			DB: bindings.d1({
+				name: "grove-engine-db",
+				id: "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68",
+			}),
+			// KV for rate limiting
+			CACHE_KV: bindings.kv({ id: "78c2d912764641cc8696cce7e15f23b1" }),
+			// Zephyr email gateway
+			ZEPHYR: bindings.worker({ worker: "grove-zephyr" }),
 
-# Zephyr email gateway
-[[services]]
-binding = "ZEPHYR"
-service = "grove-zephyr"
-
-# Smart placement (co-locate with D1)
-[placement]
-mode = "smart"
-
-# Cron: daily webhook cleanup (expired events)
-[triggers]
-crons = ["0 2 * * *"]
-
-# Secrets (deploy via `gw secret apply --write --worker grove-billing-api`):
-# - STRIPE_SECRET_KEY
-# - STRIPE_WEBHOOK_SECRET
+			// Secrets — values live in the Warden vault, deploy with
+			// `gw secret apply STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET -w grove-billing-api --write`
+			STRIPE_SECRET_KEY: bindings.secret(),
+			STRIPE_WEBHOOK_SECRET: bindings.secret(),
+		},
+	},
+});
 ```
 
 ### Grove Router Addition
@@ -662,11 +656,9 @@ crons = ["0 2 * * *"]
 billing: { origin: "grove-billing.m7jv4v7npb.workers.dev", binding: "BILLING" },
 ```
 
-```toml
-# services/grove-router/wrangler.toml — service binding
-[[services]]
-binding = "BILLING"
-service = "grove-billing"
+```typescript
+// services/grove-router/cloudflare.config.ts — inside worker.env
+BILLING: bindings.worker({ worker: "grove-billing" }),
 ```
 
 ---
@@ -799,8 +791,8 @@ A clear accounting of code that goes away:
 | `platform_billing` table | D1 migrations 007, 013, 101 | Plan CHECK updated to match canonical tier names (`wanderer` replaces `free`). billing-api reads/writes it. |
 | `webhook_events` table | D1 migration 007 | Idempotency and audit trail. billing-api uses it. |
 | `billing_audit_log` table | D1 migration 101 | New. Billing-api logs all mutations here. Survives tenant deletion (no FK) for compliance. |
-| `$lib/server/billing.ts` | Engine | Feature gating (`checkFeatureAccess`, `isCompedAccount`). Not payment processing. |
-| `$lib/config/tiers.ts` | Engine | Tier definitions are display/feature config, not Stripe config. |
+| `#lib/server/billing.ts` | Engine | Feature gating (`checkFeatureAccess`, `isCompedAccount`). Not payment processing. |
+| `#lib/config/tiers.ts` | Engine | Tier definitions are display/feature config, not Stripe config. |
 | Upgrades graft components | Engine grafts | GardenModal, GrowthCard, etc. UI stays embedded. |
 | Arbor account page | Engine routes | SubscriptionCard, PaymentMethodCard, ChangePlanCard. Buttons redirect to hub. |
 | Warden Stripe service | Workers | Read-only admin queries, separate security boundary. |

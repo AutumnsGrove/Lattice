@@ -314,7 +314,7 @@ Quota enforcement happens at the Engine level. Each upload endpoint checks befor
 
 ```typescript
 // In Engine upload endpoints
-import { TIERS } from "$lib/config/tiers.js";
+import { TIERS } from "#lib/config/tiers.js";
 
 async function enforceQuota(db: D1Database, tenantId: string, tier: TierKey, newFileSize: number) {
 	const tierConfig = TIERS[tier];

@@ -718,7 +718,7 @@ export class WardenClient {
 
 ### Factory Function
 
-Following the Zephyr pattern — auto-configures from `platform.env`:
+Following the Zephyr pattern — auto-configures from `env`:
 
 ````typescript
 // factory.ts
@@ -739,7 +739,7 @@ const DEFAULT_WARDEN_URL = "https://warden.grove.place";
  * import { createWardenClient } from '@autumnsgrove/lattice/warden';
  *
  * // In a SvelteKit server route:
- * const warden = createWardenClient(platform.env);
+ * const warden = createWardenClient(env);
  * const repos = await warden.github.listRepos({ type: 'owner' });
  *
  * // In gw CLI or MCP server (no service binding):
@@ -914,12 +914,13 @@ export type {
 ### Usage Examples
 
 ```typescript
+import { env } from "cloudflare:workers";
 import { createWardenClient } from "@autumnsgrove/lattice/warden";
 
 // ─── In a SvelteKit server route (service binding) ────────────────
 
-export const POST: RequestHandler = async ({ platform }) => {
-	const warden = createWardenClient(platform.env);
+export const POST: RequestHandler = async () => {
+	const warden = createWardenClient(env);
 
 	// Type-safe: full autocomplete on params
 	const issue = await warden.github.createIssue({
@@ -1495,51 +1496,48 @@ workers/warden/
 │       ├── execute.ts        # HTTP execution with credential injection
 │       ├── credentials.ts    # Credential resolution (env + SecretsManager)
 │       └── logging.ts        # Audit logging to D1
-├── wrangler.toml
+├── cloudflare.config.ts
 ├── package.json
 └── tsconfig.json
 ```
 
 ### Cloudflare Resources
 
-```toml
-# wrangler.toml
-name = "grove-warden"
-main = "src/index.ts"
-compatibility_date = "2024-09-23"
+```typescript
+// workers/warden/cloudflare.config.ts
+import { bindings, defineConfig } from "cf/config";
 
-[vars]
-ENVIRONMENT = "production"
+export default defineConfig({
+	worker: {
+		name: "grove-warden",
+		compatibilityDate: "2025-12-01",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "src/index.ts",
+		env: {
+			// Agent records + audit log
+			DB: bindings.d1({
+				name: "grove-warden",
+				id: "85b07f03-f0c2-4b2a-bfb3-b607940e2317",
+			}),
+			// Access to tenant secrets (envelope encryption)
+			TENANT_DB: bindings.d1({
+				name: "grove-engine-db",
+				id: "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68",
+			}),
+			// Nonce storage with TTL
+			NONCES: bindings.kv({ id: "8967d0c659924c9f870d83012bee3ee6" }),
+			// Rate limit counters
+			RATE_LIMITS: bindings.kv({ id: "b780371b9539489dac4c71d965c9f381" }),
+		},
+	},
+});
+```
 
-# Nonce storage with TTL
-[[kv_namespaces]]
-binding = "NONCES"
-id = "xxx"
+Warden makes no outbound service bindings of its own — it calls external APIs.
+The `WARDEN` binding is declared by each *consumer*'s `cloudflare.config.ts`:
 
-# Rate limit counters
-[[kv_namespaces]]
-binding = "RATE_LIMITS"
-id = "xxx"
-
-# Agent records + audit log
-[[d1_databases]]
-binding = "DB"
-database_name = "grove-warden"
-database_id = "xxx"
-
-# Access to tenant secrets (envelope encryption)
-[[d1_databases]]
-binding = "TENANT_DB"
-database_name = "grove-lattice"
-database_id = "xxx"
-
-# Service bindings (consumed BY Warden — not needed, Warden calls external APIs)
-# Service bindings (consumed FROM other Workers TO Warden)
-# Configured in consumer wrangler.toml files:
-#
-# [[services]]
-# binding = "WARDEN"
-# service = "grove-warden"
+```typescript
+WARDEN: bindings.worker({ worker: "grove-warden" }),
 ```
 
 ### D1 Schema
@@ -1701,7 +1699,7 @@ export default app;
 
 ### Phase 8: Consumer Integration
 
-- [ ] Add `WARDEN` service binding to Lattice (`libs/engine/wrangler.toml`)
+- [ ] Add `WARDEN` service binding to the consuming apps' `cloudflare.config.ts` (`bindings.worker({ worker: "grove-warden" })`)
 - [ ] Add `WARDEN` service binding to Queen Firefly
 - [ ] Wire Arbor admin pages to use Warden for GitHub operations
 - [ ] Update MCP server configuration to use Warden SDK

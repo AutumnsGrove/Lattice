@@ -346,8 +346,10 @@ Each Grove site publishes its signing keys at a well-known URL. This follows the
 
 ```typescript
 // In engine: src/routes/.well-known/grove-signing.json/+server.ts
-export const GET: RequestHandler = async ({ locals, platform }) => {
-  const keys = await getSigningKeys(platform.env.DB, locals.tenantId);
+import { env } from "cloudflare:workers";
+
+export const GET: RequestHandler = async ({ locals }) => {
+  const keys = await getSigningKeys(env.DB, locals.tenantId);
 
   return json({
     version: 1,

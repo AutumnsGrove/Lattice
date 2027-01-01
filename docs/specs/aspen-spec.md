@@ -235,7 +235,7 @@ The engine currently deploys as a Cloudflare Pages project (`grove-lattice`). Wo
 
 ## Cloudflare Bindings
 
-Everything the Worker needs to function. Copied from `libs/engine/wrangler.toml`.
+Everything the Worker needs to function. Declared in `apps/aspen/cloudflare.config.ts` (`bindings.d1()`, `bindings.kv()`, `bindings.r2()`, `bindings.worker()`, `bindings.durableObject()`, `bindings.queue()`, `bindings.secret()`).
 
 ### D1 Databases
 
@@ -350,10 +350,10 @@ Change one line in `grove-router` to point back to `grove-lattice.pages.dev`. Th
 This app doesn't exist yet. Creation is Phase 1-2 of `docs/specs/lattice-split-spec.md`.
 
 - [ ] Create `apps/aspen/` directory with SvelteKit + Worker config
-- [ ] Configure `wrangler.toml` with all bindings listed above
+- [ ] Declare the bindings listed above in `cloudflare.config.ts`
 - [ ] Move 291 route files from `libs/engine/src/routes/`
 - [ ] Move app-level files (hooks, app.html, app.d.ts, app.css)
-- [ ] Update route imports: `$lib/` to `@autumnsgrove/lattice/`
+- [ ] Update route imports: `#lib/` to `@autumnsgrove/lattice/`
 - [ ] Deploy secrets via `gw secret apply --worker grove-aspen`
 - [ ] Smoke test all auth paths
 - [ ] Blue-green cutover via grove-router

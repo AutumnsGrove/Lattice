@@ -87,7 +87,7 @@ Vista/
 │       │       ├── types.ts       # TypeScript interfaces
 │       │       ├── utils.ts       # Helpers
 │       │       └── assertions.ts  # Pass/fail logic
-│       ├── wrangler.toml          # Worker config
+│       ├── cloudflare.config.ts   # Worker config (bindings, triggers)
 │       ├── package.json
 │       └── tsconfig.json
 ├── migrations/
@@ -803,9 +803,9 @@ export default app;
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import ScenarioSelector from '$lib/components/loadtest/ScenarioSelector.svelte';
-  import RecentRuns from '$lib/components/loadtest/RecentRuns.svelte';
-  import QuickStats from '$lib/components/loadtest/QuickStats.svelte';
+  import ScenarioSelector from '#lib/components/loadtest/ScenarioSelector.svelte';
+  import RecentRuns from '#lib/components/loadtest/RecentRuns.svelte';
+  import QuickStats from '#lib/components/loadtest/QuickStats.svelte';
 
   let scenarios: Scenario[] = [];
   let recentRuns: TestRun[] = [];
@@ -1009,42 +1009,46 @@ export default app;
 
 ---
 
-## Wrangler Configuration
+## Cloudflare Configuration
 
-```toml
-# packages/loadtest/wrangler.toml
+```typescript
+// cloudflare.config.ts
+import { bindings, defineConfig, triggers } from "cf/config";
 
-name = "grove-loadtest"
-main = "src/index.ts"
-compatibility_date = "2024-01-01"
+export default defineConfig((ctx) => {
+	const staging = ctx.mode === "staging";
 
-# Bindings to test against (staging)
-[env.staging]
-vars = { ENVIRONMENT = "staging" }
+	return {
+		worker: {
+			name: "grove-loadtest",
+			compatibilityDate: "2025-12-01",
+			entrypoint: "src/index.ts",
+			triggers: [
+				triggers.scheduled({ schedule: "0 4 * * *" }), // Run daily at 4 AM UTC
+			],
+			env: {
+				ENVIRONMENT: bindings.text(staging ? "staging" : "production"),
 
-[[env.staging.d1_databases]]
-binding = "DB"
-database_name = "grove-monitor-db"
-database_id = "your-staging-db-id"
+				// Bindings to test against (staging)
+				DB: bindings.d1({
+					name: "grove-monitor-db",
+					id: "your-staging-db-id",
+				}),
+				MONITOR_KV: bindings.kv({ id: "your-staging-kv-id" }),
 
-[[env.staging.kv_namespaces]]
-binding = "MONITOR_KV"
-id = "your-staging-kv-id"
-
-# For testing DOs directly
-[[env.staging.durable_objects.bindings]]
-name = "SESSIONS"
-class_name = "SessionDO"
-script_name = "grove-lattice"
-
-[[env.staging.durable_objects.bindings]]
-name = "TENANTS"
-class_name = "TenantDO"
-script_name = "grove-lattice"
-
-# Cron trigger for scheduled tests
-[triggers]
-crons = ["0 4 * * *"]  # Run daily at 4 AM UTC
+				// For testing DOs directly — SessionDO is exported by groveauth, not grove-durable-objects
+				SESSIONS: bindings.durableObject({
+					worker: "groveauth",
+					exportName: "SessionDO",
+				}),
+				TENANTS: bindings.durableObject({
+					worker: "grove-durable-objects",
+					exportName: "TenantDO",
+				}),
+			},
+		},
+	};
+});
 ```
 
 ---

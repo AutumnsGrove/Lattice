@@ -646,7 +646,7 @@ forage/
 │   │   ├── durable-object.ts   # SearchJob Durable Object
 │   │   ├── types.ts            # TypeScript types
 │   │   └── email.ts            # Resend integration
-│   ├── wrangler.toml           # Worker config
+│   ├── cloudflare.config.ts    # Worker config (bindings, triggers)
 │   └── package.json
 │
 ├── mcp/

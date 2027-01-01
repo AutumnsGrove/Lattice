@@ -63,7 +63,7 @@ _Feature Grafts_ decide which branches grow. _UI Grafts_ are the branches themse
 ## Terminology
 
 - **Feature flag** _(user-facing: "Feature Graft")_: A flag controlling what capabilities are enabled for a tenant. Lives in the `feature_flags` table with rules in `flag_rules`. Code uses `FlagId`, `isFlagEnabled()`, `getEnabledFlags()`.
-- **Domain component** _(user-facing: "UI Graft")_: A reusable Svelte component (e.g., `PricingGraft`) that renders feature UI. After The Big Refactor, these live at domain-specific paths (e.g., `$lib/platform/pricing/`, `$lib/auth/login/`) rather than a shared `grafts/` directory.
+- **Domain component** _(user-facing: "UI Graft")_: A reusable Svelte component (e.g., `PricingGraft`) that renders feature UI. After The Big Refactor, these live at domain-specific paths (e.g., `#lib/platform/pricing/`, `#lib/auth/login/`) rather than a shared `grafts/` directory.
 - **Greenhouse:** The early access program — membership determines who gets experimental features. Tenants are enrolled via the `greenhouse_tenants` table.
 - **Maturity:** The lifecycle stage of a feature flag: `experimental → beta → stable → graduated`. Stored as a column on `feature_flags` (migration 100). Replaces the previous convention of deriving category from flag ID prefixes.
 
@@ -315,6 +315,7 @@ _(User-facing: "Check if a Graft Took")_
 
 ```typescript
 import { isFeatureEnabled } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Is the gallery flag enabled? (user-facing: "did the graft take?")
 
@@ -324,7 +325,7 @@ const galleryEnabled = await isFeatureEnabled(
 		tenantId: locals.tenantId,
 		userId: locals.user?.id,
 	},
-	platform.env,
+	env,
 );
 
 if (galleryEnabled) {
@@ -336,6 +337,7 @@ if (galleryEnabled) {
 
 ```typescript
 import { getFeatureValue } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Get post limit, defaulting to 50
 const maxPosts = await getFeatureValue(
@@ -343,7 +345,7 @@ const maxPosts = await getFeatureValue(
 	{
 		tier: locals.tenant?.tier,
 	},
-	platform.env,
+	env,
 	50,
 );
 ```
@@ -352,6 +354,7 @@ const maxPosts = await getFeatureValue(
 
 ```typescript
 import { getVariant } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Which pricing cultivar?
 const variant = await getVariant(
@@ -359,7 +362,7 @@ const variant = await getVariant(
 	{
 		sessionId: cookies.get("session_id"),
 	},
-	platform.env,
+	env,
 );
 
 // Returns 'control', 'annual_first', or 'comparison_table'
@@ -369,12 +372,13 @@ const variant = await getVariant(
 
 ```typescript
 import { getFlags } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Evaluate multiple flags at once
 const flags = await getFlags(
 	["meadow_access", "dark_mode_default", "new_nav"],
 	{ tenantId, tier, userId },
-	platform.env,
+	env,
 );
 
 return {
@@ -445,6 +449,7 @@ flag:{flag_id}:user:{user_id}            → User-specific
 
 ```typescript
 import { invalidateFlag } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // When admin updates a flag
 await invalidateFlag("photo_gallery", env);
@@ -460,12 +465,12 @@ await invalidateFlag("photo_gallery", env);
 Domain components are reusable, configurable components that can be used in any Grove property. They live in `@autumnsgrove/lattice` under domain-specific subpaths and provide consistent UI for features like pricing, navigation, and footers.
 
 **Domain paths (after The Big Refactor):**
-- Pricing: `$lib/platform/pricing/` → `@autumnsgrove/lattice/platform/pricing`
-- Login: `$lib/auth/login/` → `@autumnsgrove/lattice/auth/login`
-- Greenhouse: `$lib/platform/greenhouse/` → `@autumnsgrove/lattice/platform/greenhouse`
-- Upgrades: `$lib/platform/upgrades/` → `@autumnsgrove/lattice/platform/upgrades`
-- Uploads: `$lib/platform/uploads/` → `@autumnsgrove/lattice/platform/uploads`
-- Feature flags: `$lib/platform/feature-flags/` → `@autumnsgrove/lattice/platform/feature-flags`
+- Pricing: `#lib/platform/pricing/` → `@autumnsgrove/lattice/platform/pricing`
+- Login: `#lib/auth/login/` → `@autumnsgrove/lattice/auth/login`
+- Greenhouse: `#lib/platform/greenhouse/` → `@autumnsgrove/lattice/platform/greenhouse`
+- Upgrades: `#lib/platform/upgrades/` → `@autumnsgrove/lattice/platform/upgrades`
+- Uploads: `#lib/platform/uploads/` → `@autumnsgrove/lattice/platform/uploads`
+- Feature flags: `#lib/platform/feature-flags/` → `@autumnsgrove/lattice/platform/feature-flags`
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -703,7 +708,7 @@ export function load() {
 			seedling: "Start Here",
 		},
 		// When LemonSqueezy is configured:
-		// checkoutUrls: getAllCheckoutUrls(createCheckoutConfigFromEnv(platform.env)),
+		// checkoutUrls: getAllCheckoutUrls(createCheckoutConfigFromEnv(env)),
 	});
 
 	return { tiers };
@@ -1097,9 +1102,9 @@ Greenhouse mode is Grove's approach to internal testing and early access — an 
 │   Layer 1: DOMAIN COMPONENTS (user-facing: "UI Grafts")             │
 │   ┌─────────────────────────────────────────────────────────────┐   │
 │   │  "How do features render?"                                  │   │
-│   │  ├── PricingGraft ($lib/platform/pricing/)                  │   │
-│   │  ├── NavGraft ($lib/platform/nav/, planned)                 │   │
-│   │  └── FooterGraft ($lib/platform/footer/, planned)           │   │
+│   │  ├── PricingGraft (#lib/platform/pricing/)                  │   │
+│   │  ├── NavGraft (#lib/platform/nav/, planned)                 │   │
+│   │  └── FooterGraft (#lib/platform/footer/, planned)           │   │
 │   └─────────────────────────────────────────────────────────────┘   │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
@@ -1233,9 +1238,10 @@ CREATE INDEX idx_flags_greenhouse ON feature_flags(greenhouse_only) WHERE greenh
 
 ```typescript
 import { isInGreenhouse } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Is this tenant part of the greenhouse?
-const inGreenhouse = await isInGreenhouse(locals.tenantId, platform.env);
+const inGreenhouse = await isInGreenhouse(locals.tenantId, env);
 
 if (inGreenhouse) {
 	// Show experimental UI, enable bleeding-edge features
@@ -1247,6 +1253,7 @@ if (inGreenhouse) {
 
 ```typescript
 import { isFeatureEnabled } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Greenhouse context is automatically included
 const useExperimentalEditor = await isFeatureEnabled(
@@ -1255,7 +1262,7 @@ const useExperimentalEditor = await isFeatureEnabled(
 		tenantId: locals.tenantId,
 		// No need to specify greenhouse mode—it's inferred from tenant
 	},
-	platform.env,
+	env,
 );
 
 // For greenhouse tenants, this returns true even if the feature
@@ -1367,17 +1374,14 @@ _Sometimes the best names aren't discovered through careful deliberation—they'
 
 # Part IV: Configuration & Operations
 
-## wrangler.toml Bindings
+## cloudflare.config.ts Bindings
 
-```toml
-[[kv_namespaces]]
-binding = "FLAGS_KV"
-id = "your-kv-namespace-id"
+```typescript
+import { bindings } from "cf/config";
 
-[[d1_databases]]
-binding = "DB"
-database_name = "grove-engine-db"
-database_id = "your-database-id"
+// inside worker.env
+FLAGS_KV: bindings.kv({ id: "your-kv-namespace-id" }),
+DB: bindings.d1({ name: "grove-engine-db", id: "your-database-id" }),
 ```
 
 ## Environment Interface
@@ -1437,10 +1441,10 @@ _(User-facing: "UI Grafts")_
 
 | Component ID | Status  | Path                           | Components                                    |
 | ------------ | ------- | ------------------------------ | --------------------------------------------- |
-| `pricing`    | stable  | `$lib/platform/pricing/`       | PricingGraft, PricingTable, PricingCard, etc. |
-| `nav`        | planned | `$lib/platform/nav/`           | NavGraft, NavItem                             |
-| `footer`     | planned | `$lib/platform/footer/`        | FooterGraft, FooterLinks                      |
-| `hero`       | planned | `$lib/platform/hero/`          | HeroGraft, HeroContent                        |
+| `pricing`    | stable  | `#lib/platform/pricing/`       | PricingGraft, PricingTable, PricingCard, etc. |
+| `nav`        | planned | `#lib/platform/nav/`           | NavGraft, NavItem                             |
+| `footer`     | planned | `#lib/platform/footer/`        | FooterGraft, FooterLinks                      |
+| `hero`       | planned | `#lib/platform/hero/`          | HeroGraft, HeroContent                        |
 
 ---
 
@@ -1540,15 +1544,15 @@ _(Previously: "UI Grafts Infrastructure")_
 - [x] Landing page migration (543 → 82 lines)
 - [x] Unit tests (74 tests)
 - [x] Accessibility improvements
-- [x] Migrated to `$lib/platform/pricing/` (The Big Refactor)
+- [x] Migrated to `#lib/platform/pricing/` (The Big Refactor)
 
 ### Phase 7: Future Domain Components (Planned)
 
 _(User-facing: "Future UI Grafts")_
 
-- [ ] NavGraft (`$lib/platform/nav/`)
-- [ ] FooterGraft (`$lib/platform/footer/`)
-- [ ] HeroGraft (`$lib/platform/hero/`)
+- [ ] NavGraft (`#lib/platform/nav/`)
+- [ ] FooterGraft (`#lib/platform/footer/`)
+- [ ] HeroGraft (`#lib/platform/hero/`)
 - [ ] TestimonialGraft (social proof components)
 
 ### Phase 8: Greenhouse Mode (Planned)

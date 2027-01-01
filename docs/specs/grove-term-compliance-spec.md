@@ -194,10 +194,10 @@ A well-wrapped page looks like this:
 
 ```svelte
 <script lang="ts">
-  import GroveTerm from "$lib/ui/components/ui/groveterm/GroveTerm.svelte";
-  import GroveSwap from "$lib/ui/components/ui/groveterm/GroveSwap.svelte";
-  import GroveIntro from "$lib/ui/components/ui/groveterm/GroveIntro.svelte";
-  import { resolveTerm } from "$lib/ui/utils";
+  import GroveTerm from "#lib/ui/components/ui/groveterm/GroveTerm.svelte";
+  import GroveSwap from "#lib/ui/components/ui/groveterm/GroveSwap.svelte";
+  import GroveIntro from "#lib/ui/components/ui/groveterm/GroveIntro.svelte";
+  import { resolveTerm } from "#lib/ui/utils";
 </script>
 
 <svelte:head>

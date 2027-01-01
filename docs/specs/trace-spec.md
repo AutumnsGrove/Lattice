@@ -335,8 +335,9 @@ interface TraceErrorResponse {
 
 ```typescript
 // routes/api/trace/+server.ts
+import { env } from "cloudflare:workers";
 
-export const POST: RequestHandler = async ({ request, platform, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const { sourcePath, vote, comment } = await request.json();
 
 	// 1. Validate
@@ -358,7 +359,7 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 
 	// 3. Check rate limit (10/day per IP)
 	const todayStart = Math.floor(Date.now() / 1000) - ((Date.now() / 1000) % 86400);
-	const countToday = await platform.env.DB.prepare(
+	const countToday = await env.DB.prepare(
 		`
     SELECT COUNT(*) as count FROM trace_feedback
     WHERE ip_hash = ? AND created_at >= ?
@@ -373,7 +374,7 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 
 	// 4. Insert
 	const id = crypto.randomUUID();
-	await platform.env.DB.prepare(
+	await env.DB.prepare(
 		`
     INSERT INTO trace_feedback (id, source_path, vote, comment, ip_hash, user_agent)
     VALUES (?, ?, ?, ?, ?, ?)
@@ -383,7 +384,7 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 		.run();
 
 	// 5. Send email notification
-	await sendTraceNotification(platform.env.RESEND_API_KEY, {
+	await sendTraceNotification(env.RESEND_API_KEY, {
 		sourcePath,
 		vote,
 		comment,

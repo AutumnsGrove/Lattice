@@ -134,7 +134,7 @@ This tool exists because fighting Wrangler is a daily occurrence. 116 `wrangler 
 | Package Manager      | UV           | Already used in Grove, instant startup   |
 | CLI Framework        | Click        | Battle-tested, good for subcommands      |
 | Terminal UI          | Rich         | Tables, panels, progress bars            |
-| Config               | TOML         | Matches wrangler.toml pattern            |
+| Config               | YAML/TOML    | Matches the cloudflare.config.ts pattern |
 | Wrangler Integration | Subprocess   | Wraps existing commands                  |
 
 ---
@@ -731,7 +731,7 @@ gw status
 gw info db
 gw info db --db groveauth
 
-# Show all bindings from wrangler.toml
+# Show all bindings from cloudflare.config.ts
 gw bindings
 
 # Check wrangler authentication
@@ -785,7 +785,7 @@ gw whoami
 # ├─────────────────────────────────────────────────────────────────┤
 # │ Current Project                                                │
 # │   Directory: /Users/autumn/Documents/Projects/Lattice      │
-# │   Wrangler Config: libs/engine/wrangler.toml                   │
+# │   Cloudflare Config: apps/aspen/cloudflare.config.ts           │
 # │   Default DB: grove-engine-db                                  │
 # ├─────────────────────────────────────────────────────────────────┤
 # │ Secrets Vault                                                  │
@@ -2161,7 +2161,7 @@ tools/grove-wrap/
 - [ ] Wrangler subprocess wrapper
 - [ ] `gw status` - Infrastructure overview (FIRST COMMAND)
 - [ ] `gw health` - Service health checks
-- [ ] `gw bindings` - Show all bindings from wrangler.toml
+- [ ] `gw bindings` - Show all bindings from cloudflare.config.ts
 - [ ] `gw auth check/login` - Authentication helpers
 - [ ] Basic Rich UI patterns established
 

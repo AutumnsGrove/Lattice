@@ -612,27 +612,33 @@ export class FiresideAgent extends GroveChatAgent<Env, FiresideState> {
 
 ---
 
-## Wrangler Configuration
+## Cloudflare Configuration
 
-Every agent worker needs a Durable Object migration in its `wrangler.toml`:
+Every agent worker declares its Durable Object in `cloudflare.config.ts` — the
+`exports` entry replaces the old `[[migrations]]` block, and the binding is a
+`bindings.durableObject()` (there is no `wrangler.toml`):
 
-```toml
-name = "grove-onboarding"
-main = "src/index.ts"
-compatibility_date = "2025-12-01"
+```typescript
+import { bindings, defineConfig, exports } from "cf/config";
 
-[durable_objects]
-bindings = [
-  { name = "ONBOARDING_AGENT", class_name = "OnboardingAgent" }
-]
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["OnboardingAgent"]
-
-# Service bindings
-[services]
-ZEPHYR = { service = "grove-zephyr" }
+export default defineConfig({
+	worker: {
+		name: "grove-onboarding",
+		compatibilityDate: "2025-12-01",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "src/index.ts",
+		env: {
+			ZEPHYR: bindings.worker({ worker: "grove-zephyr" }),
+			ONBOARDING_AGENT: bindings.durableObject({
+				worker: "grove-onboarding",
+				exportName: "OnboardingAgent",
+			}),
+		},
+		exports: {
+			OnboardingAgent: exports.durableObject({ storage: "sqlite" }),
+		},
+	},
+});
 ```
 
 The worker entry point routes requests to the agent:
@@ -687,7 +693,7 @@ export default {
 
 ### Phase 2: First Consumer (OnboardingAgent)
 
-- [ ] Create `workers/onboarding/` with `wrangler.toml`
+- [ ] Create `workers/onboarding/` with `cloudflare.config.ts`
 - [ ] Implement `OnboardingAgent` extending `GroveAgent`
 - [ ] Wire up Zephyr service binding for email sends
 - [ ] Implement `startSequence()` with `schedule()` calls

@@ -676,7 +676,7 @@ workers/zephyr/
 │   ├── VerificationEmail.tsx
 │   ├── PaymentFailedEmail.tsx
 │   └── ... (migrated from engine)
-├── wrangler.toml
+├── cloudflare.config.ts
 └── package.json
 
 libs/engine/src/lib/zephyr/

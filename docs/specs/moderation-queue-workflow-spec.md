@@ -83,7 +83,7 @@ A reliability layer for Grove's existing moderation systems. CF Queues guarantee
 
 ### The Problem
 
-Both Thorn and Petal integrate via `platform.context.waitUntil()`. This works until it doesn't.
+Both Thorn and Petal integrate via `waitUntil()`. This works until it doesn't.
 
 | Problem | Impact |
 |---------|--------|
@@ -201,21 +201,35 @@ User publishes post → API responds 200 → emit("MODERATION_QUEUE", "thorn.sca
 
 One CF Queue handles all moderation events. The consumer routes by `type`.
 
-```toml
-# wrangler.toml (engine worker)
+```typescript
+// cloudflare.config.ts (engine worker)
+import { bindings, defineConfig, triggers } from "cf/config";
 
-[[queues.producers]]
-binding = "MODERATION_QUEUE"
-queue = "grove-moderation"
-
-[[queues.consumers]]
-queue = "grove-moderation"
-max_batch_size = 10
-max_retries = 3
-dead_letter_queue = "grove-moderation-dlq"
-max_batch_timeout = 30
-max_concurrency = 1
-retry_delay = "exponential"
+export default defineConfig({
+	worker: {
+		// ...
+		triggers: [
+			triggers.queue({
+				name: "grove-moderation",
+				maxBatchSize: 10,
+				maxConcurrency: 1,
+				// Cloudflare counts total attempts as maxRetries + 1, so 2 retries
+				// = the 3 attempts REQ-002 / REQ-006 describe. The third failure
+				// exhausts the budget and the message goes to the DLQ.
+				maxRetries: 2,
+				// Cloudflare's retryDelay is a fixed wait. REQ-002 asks for
+				// exponential backoff, so the consumer schedules it per message
+				// with msg.retry({ delaySeconds }) — see Queue Consumer below.
+				retryDelay: 30, // seconds — first retry
+				deadLetterQueue: "grove-moderation-dlq",
+				maxBatchTimeout: 30,
+			}),
+		],
+		env: {
+			MODERATION_QUEUE: bindings.queue({ name: "grove-moderation" }),
+		},
+	},
+});
 ```
 
 ### Event Types
@@ -251,7 +265,11 @@ export default {
         msg.ack();
       } catch (err) {
         console.error(`Moderation failed for ${msg.body.type}:`, err);
-        msg.retry();
+        // REQ-002: exponential backoff — 30s, then 120s. Always call
+        // msg.retry(): a message the handler returns without acking or
+        // retrying is implicitly acked (dropped), and only a retried message
+        // can exhaust maxRetries into the DLQ (REQ-006).
+        msg.retry({ delaySeconds: 30 * 4 ** (msg.attempts - 1) });
       }
     }
   },
@@ -272,11 +290,13 @@ Messages in the DLQ indicate a persistent failure: AI provider down, D1 unreacha
 
 **Before** (`libs/engine/src/routes/api/blooms/+server.ts`):
 ```typescript
-platform.context.waitUntil(
+import { env, waitUntil } from "cloudflare:workers";
+
+waitUntil(
   moderatePublishedContent({
     content: `${title}\n\n${markdownContent}`,
-    ai: platform.env.AI,
-    db: platform.env.DB,
+    ai: env.AI,
+    db: env.DB,
     // ...
   }),
 );
@@ -284,7 +304,9 @@ platform.context.waitUntil(
 
 **After:**
 ```typescript
-await platform.env.MODERATION_QUEUE.send({
+import { env } from "cloudflare:workers";
+
+await env.MODERATION_QUEUE.send({
   type: "thorn.scan",
   payload: {
     tenantId,
@@ -480,8 +502,8 @@ class_name = "NCMECReportWorkflow"
 ### Queue Infrastructure
 
 - [ ] Create CF Queue `grove-moderation` and DLQ `grove-moderation-dlq`
-- [ ] Add producer binding `MODERATION_QUEUE` to engine wrangler.toml
-- [ ] Add consumer binding to engine wrangler.toml (same Worker)
+- [ ] Add producer binding `MODERATION_QUEUE` to engine cloudflare.config.ts (`bindings.queue()`)
+- [ ] Add the consumer trigger to engine cloudflare.config.ts (same Worker, `triggers.queue()`)
 - [ ] Implement queue consumer with type-based routing
 
 ### Thorn Integration
@@ -501,7 +523,7 @@ class_name = "NCMECReportWorkflow"
 
 - [ ] Implement `ModerationReviewWorkflow` (log, notify, wait, enforce)
 - [ ] Implement `NCMECReportWorkflow` (block, preserve, report, confirm)
-- [ ] Add workflow bindings to wrangler.toml
+- [ ] Add workflow bindings to cloudflare.config.ts
 - [ ] Wire queue consumer to trigger review workflow on `flag_review` results
 - [ ] Wire Petal CSAM detection to trigger NCMEC workflow
 

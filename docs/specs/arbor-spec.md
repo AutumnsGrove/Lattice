@@ -82,7 +82,7 @@ The Grove Admin Panel is where bloggers manage their content, customize their si
 
 - **Framework**: SvelteKit 2.0+
 - **Styling**: Tailwind CSS + custom CSS variables
-- **UI Components**: Custom component library (`$lib/ui`)
+- **UI Components**: Custom component library (`#lib/ui`)
 - **API**: RESTful endpoints via Cloudflare Workers
 - **State**: Svelte 5 runes ($state, $effect)
 
@@ -501,7 +501,7 @@ When there are active incidents or upcoming maintenance:
 ### API Client
 
 ```typescript
-// $lib/utils/api.ts
+// #lib/utils/api.ts
 export const api = {
   async get(path: string) { ... },
   async post(path: string, data: object) { ... },

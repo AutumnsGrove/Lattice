@@ -87,7 +87,7 @@ gw secret set CF_OBSERVABILITY_TOKEN
 gw secret apply CF_OBSERVABILITY_TOKEN --worker grove-vista-collector
 ```
 
-The `CF_ACCOUNT_ID` is non-sensitive and hardcoded in `wrangler.toml` as a `[vars]` entry. No vault needed for it.
+The `CF_ACCOUNT_ID` is non-sensitive and declared in `cloudflare.config.ts` as a `bindings.text()` entry. No vault needed for it.
 
 **Required token scopes** (create at dash.cloudflare.com → My Profile → API Tokens):
 

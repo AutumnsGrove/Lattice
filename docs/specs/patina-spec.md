@@ -105,7 +105,7 @@ Every night, Patina runs automated backups of all Grove D1 databases to R2 cold 
 └──────────────────────────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────────────────────────┐
-│                    grove-patina (Worker)                         │
+│                   grove-backups (Worker)                         │
 │                                                                  │
 │  Cron Triggers:                                                  │
 │    • Nightly @ 3:00 AM UTC — individual DB backups               │
@@ -118,8 +118,8 @@ Every night, Patina runs automated backups of all Grove D1 databases to R2 cold 
            │                   │                   │
            ▼                   ▼                   ▼
 ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│   D1 Databases  │  │  grove-patina   │  │  grove-patina   │
-│   (7 total)     │  │     (R2)        │  │     -db (D1)    │
+│   D1 Databases  │  │ grove-backups   │  │grove-backups-db │
+│   (6 total)     │  │     (R2)        │  │     (D1)        │
 │                 │  │                 │  │                 │
 │ • groveauth     │  │ Backup Storage  │  │ Backup metadata │
 │ • grove-engine  │  │                 │  │ Job history     │
@@ -127,17 +127,17 @@ Every night, Patina runs automated backups of all Grove D1 databases to R2 cold 
 │ • grove-domain- │  │   YYYY-MM-DD/   │  │                 │
 │     jobs        │  │   db-name.sql   │  │                 │
 │ • amber         │  │                 │  │                 │
-│ • ivy-db        │  │ /weekly/        │  │                 │
-│ • grove-observ- │  │   YYYY-Www.tar  │  │                 │
-│     ability     │  │                 │  │                 │
+│ • grove-observ- │  │                 │  │                 │
+│     ability     │  │ /weekly/        │  │                 │
+│                 │  │   YYYY-Www.tar  │  │                 │
 └─────────────────┘  └─────────────────┘  └─────────────────┘
 
 Backup Flow (Nightly):
 1. Cron triggers at 3 AM UTC every night
-2. Worker iterates through all 7 databases
+2. Worker iterates through all 6 databases
 3. For each DB: export schema + data to SQL
 4. Upload to R2: /daily/YYYY-MM-DD/db-name.sql
-5. Log results to grove-patina-db
+5. Log results to grove-backups-db
 6. Send alert if any failures (webhook)
 
 Meta-Backup Flow (Weekly, Sunday):
@@ -182,7 +182,7 @@ workers/patina/                  # Lattice monorepo
 │   └── types.ts                 # TypeScript interfaces
 ├── migrations/
 │   └── 001_backup_metadata.sql  # Metadata schema
-├── wrangler.toml
+├── cloudflare.config.ts
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -190,7 +190,7 @@ workers/patina/                  # Lattice monorepo
 
 ---
 
-## 🗄️ Database Schema (grove-patina-db)
+## 🗄️ Database Schema (grove-backups-db)
 
 ```sql
 -- migrations/001_backup_metadata.sql
@@ -327,14 +327,6 @@ export const DATABASES: DatabaseConfig[] = [
     estimatedSize: "86 KB",
   },
   {
-    name: "ivy-db",
-    id: "57738720-bc43-4a7f-ad5b-ceb86b3c0542",
-    binding: "IVY_DB",
-    description: "Ivy application data",
-    priority: "normal",
-    estimatedSize: "147 KB",
-  },
-  {
     name: "grove-observability-db",
     id: "59e70f9e-8f9c-4021-96e5-1e130e753766",
     binding: "GROVE_OBSERVABILITY_DB",
@@ -348,7 +340,7 @@ export const DATABASES: DatabaseConfig[] = [
 // dynamic database registration via the DATABASES array above. When adding
 // new D1 databases to Grove:
 // 1. Add entry to this array with appropriate priority
-// 2. Add D1 binding to wrangler.toml
+// 2. Add the D1 binding to cloudflare.config.ts (`bindings.d1()`)
 // 3. Run a manual backup to verify export works
 // 4. Update backup count references in documentation
 
@@ -367,7 +359,7 @@ export const BACKUP_CONFIG = {
   weeklyRetentionWeeks: 12,
 
   // R2 bucket name
-  bucketName: "grove-patina",
+  bucketName: "grove-backups",
 
   // Max concurrent database exports
   concurrency: 3,
@@ -887,7 +879,7 @@ Get restore instructions for a specific database.
   },
   "failures": [
     { "database": "amber", "error": "Timeout after 30s" },
-    { "database": "ivy-db", "error": "Connection refused" }
+    { "database": "grove-observability-db", "error": "Connection refused" }
   ]
 }
 ```
@@ -1076,87 +1068,51 @@ crons = [
 
 ---
 
-## 📝 wrangler.toml
+## 📝 cloudflare.config.ts
 
-```toml
-name = "grove-patina"
-main = "src/index.ts"
-compatibility_date = "2024-12-01"
-compatibility_flags = ["nodejs_compat"]
+Bindings and triggers are declared in `workers/patina/cloudflare.config.ts`; `cf` generates the deploy config from it (there is no `wrangler.toml`).
 
-# Cron triggers
-[triggers]
-crons = [
-  "0 3 * * *",   # Nightly backup at 3:00 AM UTC
-  "0 4 * * 0"    # Weekly meta-backup at 4:00 AM UTC (Sunday)
-]
+```typescript
+import { bindings, defineConfig, triggers } from "cf/config";
 
-# ============================================
-# Source D1 Databases (7 Grove databases)
-# ============================================
+export default defineConfig({
+	worker: {
+		name: "grove-backups",
+		compatibilityDate: "2025-12-01",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "src/index.ts",
+		triggers: [
+			triggers.scheduled({ schedule: "0 3 * * *" }), // Nightly backup at 3:00 AM UTC
+			triggers.scheduled({ schedule: "0 4 * * SUN" }), // Weekly meta-backup (Sunday)
+		],
+		env: {
+			// Source D1 databases (the 6 source Grove databases it backs up)
+			GROVEAUTH_DB: bindings.d1({ name: "groveauth", id: "45eae4c7-8ae7-4078-9218-8e1677a4360f" }),
+			GROVE_ENGINE_DB: bindings.d1({ name: "grove-engine-db", id: "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68" }),
+			GROVE_DOMAIN_JOBS_DB: bindings.d1({ name: "grove-domain-jobs", id: "cd493112-a901-4f6d-aadf-a5ca78929557" }),
+			AMBER_DB: bindings.d1({ name: "amber", id: "f688021b-a986-495a-94bb-352354768a22" }),
+			GROVE_CURIOS_DB: bindings.d1({ name: "grove-curios-db", id: "b03756ad-30d7-427a-9a1b-ec2f6478fcbd" }),
+			GROVE_OBSERVABILITY_DB: bindings.d1({ name: "grove-observability-db", id: "59e70f9e-8f9c-4021-96e5-1e130e753766" }),
 
-[[d1_databases]]
-binding = "GROVEAUTH_DB"
-database_name = "groveauth"
-database_id = "45eae4c7-8ae7-4078-9218-8e1677a4360f"
+			// Backup-tracking metadata database
+			METADATA_DB: bindings.d1({ name: "grove-backups-db", id: "4ad25abc-f972-4159-ac81-578806709275" }),
 
-[[d1_databases]]
-binding = "GROVE_ENGINE_DB"
-database_name = "grove-engine-db"
-database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
+			// R2 backup storage
+			BACKUPS: bindings.r2({ name: "grove-backups" }),
 
-[[d1_databases]]
-binding = "GROVE_DOMAIN_JOBS_DB"
-database_name = "grove-domain-jobs"
-database_id = "cd493112-a901-4f6d-aadf-a5ca78929557"
-
-[[d1_databases]]
-binding = "AMBER_DB"
-database_name = "amber"
-database_id = "f688021b-a986-495a-94bb-352354768a22"
-
-[[d1_databases]]
-binding = "IVY_DB"
-database_name = "ivy-db"
-database_id = "57738720-bc43-4a7f-ad5b-ceb86b3c0542"
-
-[[d1_databases]]
-binding = "GROVE_CURIOS_DB"
-database_name = "grove-curios-db"
-database_id = "b03756ad-30d7-427a-9a1b-ec2f6478fcbd"
-
-[[d1_databases]]
-binding = "GROVE_OBSERVABILITY_DB"
-database_name = "grove-observability-db"
-database_id = "59e70f9e-8f9c-4021-96e5-1e130e753766"
-
-# ============================================
-# Metadata Database (for backup tracking)
-# ============================================
-
-[[d1_databases]]
-binding = "METADATA_DB"
-database_name = "grove-patina-db"
-database_id = "TODO_CREATE_THIS"
-
-# ============================================
-# R2 Backup Storage
-# ============================================
-
-[[r2_buckets]]
-binding = "BACKUPS"
-bucket_name = "grove-patina"
-
-# ============================================
-# Environment Variables
-# ============================================
-
-[vars]
-RETENTION_WEEKS = "12"
-ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev"
-ALERT_EMAIL = "autumn@autumnsgrove.com"
-ALERT_ON_SUCCESS = "false"
-ALERT_ON_FAILURE = "true"
+			// Environment values
+			RETENTION_WEEKS: bindings.text("12"),
+			ZEPHYR_URL: bindings.text("https://grove-zephyr.m7jv4v7npb.workers.dev"),
+			ALERT_EMAIL: bindings.text("autumn@autumnsgrove.com"),
+			ALERT_ON_SUCCESS: bindings.text("false"),
+			ALERT_ON_FAILURE: bindings.text("true"),
+			// ZEPHYR_API_KEY is deliberately not declared here: cf deploy treats
+			// every bindings.secret() as required, and alerting skips when the
+			// key is unset (workers/patina/src/lib/alerting.ts). It is set as a
+			// Worker secret instead.
+		},
+	},
+});
 ```
 
 ---
@@ -1167,17 +1123,17 @@ ALERT_ON_FAILURE = "true"
 
 ```bash
 # 1. Create the backup R2 bucket
-wrangler r2 bucket create grove-patina
+wrangler r2 bucket create grove-backups
 
 # 2. Create the metadata D1 database
-wrangler d1 create grove-patina-db
-# Note the database_id and update wrangler.toml
+wrangler d1 create grove-backups-db
+# Note the database_id and update cloudflare.config.ts (METADATA_DB)
 
 # 3. Run migrations
-wrangler d1 execute grove-patina-db --file=migrations/001_backup_metadata.sql
+wrangler d1 execute grove-backups-db --file=migrations/001_backup_metadata.sql
 
-# 4. Set Zephyr API key (optional)
-wrangler secret put ZEPHYR_API_KEY
+# 4. Set the optional Zephyr API key as a Worker secret on grove-backups
+#    (alerting skips when it is unset; it is not declared in cloudflare.config.ts)
 ```
 
 ### Deploy
@@ -1192,13 +1148,13 @@ pnpm deploy
 
 ```bash
 # Check status
-curl https://grove-patina.YOUR_SUBDOMAIN.workers.dev/status
+curl https://grove-backups.YOUR_SUBDOMAIN.workers.dev/status
 
 # Trigger manual backup
-curl -X POST https://grove-patina.YOUR_SUBDOMAIN.workers.dev/trigger
+curl -X POST https://grove-backups.YOUR_SUBDOMAIN.workers.dev/trigger
 
 # Tail logs
-wrangler tail grove-patina
+wrangler tail grove-backups
 ```
 
 ---
@@ -1207,8 +1163,8 @@ wrangler tail grove-patina
 
 ### Phase 1: Core Infrastructure
 
-- [ ] Create R2 bucket `grove-patina`
-- [ ] Create D1 database `grove-patina-db`
+- [ ] Create R2 bucket `grove-backups`
+- [ ] Create D1 database `grove-backups-db`
 - [ ] Run migrations
 - [ ] Set up project structure in `workers/patina/`
 
@@ -1325,7 +1281,7 @@ Before beginning recovery, ensure you have:
 
 ```bash
 # Check which databases are affected
-for db in groveauth grove-engine-db grove-domain-jobs amber ivy-db grove-curios-db grove-observability-db; do
+for db in groveauth grove-engine-db grove-domain-jobs amber grove-curios-db grove-observability-db; do
   echo "Checking $db..."
   wrangler d1 execute $db --command="SELECT COUNT(*) FROM sqlite_master" 2>&1
 done
@@ -1338,7 +1294,7 @@ done
 curl -H "X-Patina-Key: $PATINA_KEY" https://patina.grove.place/list
 
 # Or check R2 directly
-wrangler r2 object list grove-patina --prefix="daily/"
+wrangler r2 object list grove-backups --prefix="daily/"
 ```
 
 **Step 3: Restore in priority order**
@@ -1352,8 +1308,7 @@ wrangler r2 object list grove-patina --prefix="daily/"
 | 3     | `grove-curios-db`        | High     | Curio widgets                  |
 | 4     | `grove-domain-jobs`      | Normal   | Transient job data             |
 | 5     | `amber`                  | Normal   | Amber application data         |
-| 6     | `ivy-db`                 | Normal   | Ivy application data           |
-| 7     | `grove-observability-db` | Normal   | Monitoring/telemetry data      |
+| 6     | `grove-observability-db` | Normal   | Monitoring/telemetry data      |
 
 ```bash
 # Restore groveauth FIRST
@@ -1411,7 +1366,7 @@ wrangler d1 execute grove-engine-db --command="PRAGMA foreign_key_check"
 2. **Check weekly archives** in R2:
 
    ```bash
-   wrangler r2 object list grove-patina --prefix="weekly/"
+   wrangler r2 object list grove-backups --prefix="weekly/"
    ```
 
 3. **Contact Cloudflare Support** for D1 recovery assistance
@@ -1491,7 +1446,7 @@ Before deploying Patina to production, verify:
 - [ ] **R2 Bucket Privacy**: Bucket is private (no public access URLs)
   ```bash
   # Verify: should show no public access
-  wrangler r2 bucket info grove-patina
+  wrangler r2 bucket info grove-backups
   ```
 - [ ] **D1 Database Isolation**: Metadata DB only accessible via Worker binding
 - [ ] **Worker Authentication**: Download endpoint requires auth (CF Access or API key)
