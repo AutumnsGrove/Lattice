@@ -199,7 +199,9 @@ export {
 	// Cookie Management
 	TURNSTILE_COOKIE_NAME,
 	TURNSTILE_COOKIE_MAX_AGE,
+	TURNSTILE_COOKIE_DOMAIN,
 	createVerificationCookie,
+	writeVerificationCookie,
 	validateVerificationCookie,
 	getVerificationCookieOptions,
 } from "./turnstile.js";

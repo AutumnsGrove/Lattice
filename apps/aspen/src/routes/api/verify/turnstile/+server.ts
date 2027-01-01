@@ -7,13 +7,11 @@
  * Cookie lasts 30 days, shared across all *.grove.place subdomains.
  */
 
-import { error } from "@sveltejs/kit";
+import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import {
 	verifyTurnstileToken,
-	createVerificationCookie,
-	TURNSTILE_COOKIE_NAME,
-	TURNSTILE_COOKIE_MAX_AGE,
+	writeVerificationCookie,
 } from "@autumnsgrove/lattice/server/services/turnstile";
 import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
 import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
@@ -21,7 +19,7 @@ import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";
 import { API_ERRORS, throwGroveError } from "@autumnsgrove/lattice/errors";
 import { env as cloudflareEnv } from "cloudflare:workers";
 
-export const POST: RequestHandler = async ({ request, platform }) => {
+export const POST: RequestHandler = async ({ request, cookies }) => {
 	// Get the token from the request body
 	let token: string;
 
@@ -74,32 +72,10 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		throwGroveError(403, API_ERRORS.HUMAN_VERIFICATION_FAILED, "API");
 	}
 
-	// Create the verification cookie
-	const cookieValue = await createVerificationCookie(secretKey);
+	// One writer for this cookie, shared with Plant's signup gate. A hand-rolled
+	// Set-Cookie here used to keep `:` verbatim while Plant's percent-encoded it,
+	// and the two readers in Aspen disagreed about what they were looking at (#1997).
+	await writeVerificationCookie(cookies, secretKey);
 
-	// Build Set-Cookie header manually to ensure it's correct
-	// Format: name=value; Path=/; Max-Age=<30 days>; HttpOnly; Secure; SameSite=Lax; Domain=.grove.place
-	const cookieHeader = [
-		`${TURNSTILE_COOKIE_NAME}=${cookieValue}`,
-		"Path=/",
-		`Max-Age=${TURNSTILE_COOKIE_MAX_AGE}`, // 30 days
-		"HttpOnly",
-		"Secure",
-		"SameSite=Lax",
-		"Domain=.grove.place",
-	].join("; ");
-
-	return new Response(
-		JSON.stringify({
-			success: true,
-			message: "Verification successful",
-		}),
-		{
-			status: 200,
-			headers: {
-				"Content-Type": "application/json",
-				"Set-Cookie": cookieHeader,
-			},
-		},
-	);
+	return json({ success: true, message: "Verification successful" });
 };

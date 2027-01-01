@@ -13,8 +13,10 @@ import {
 	createVerificationCookie,
 	validateVerificationCookie,
 	getVerificationCookieOptions,
+	writeVerificationCookie,
 	TURNSTILE_COOKIE_NAME,
 	TURNSTILE_COOKIE_MAX_AGE,
+	TURNSTILE_COOKIE_DOMAIN,
 	type TurnstileVerifyResult,
 } from "./turnstile";
 
@@ -352,6 +354,34 @@ describe("verifyTurnstileToken", () => {
 });
 
 // =============================================================================
+// writeVerificationCookie Tests
+// =============================================================================
+
+describe("writeVerificationCookie", () => {
+	it("writes the shared cookie in the one shape every app agrees on", async () => {
+		const secret = "test-secret-key-for-hmac-signing-32chars!";
+		const set = vi.fn();
+
+		await writeVerificationCookie({ set }, secret);
+
+		expect(set).toHaveBeenCalledTimes(1);
+		const [name, value, options] = set.mock.calls[0];
+		expect(name).toBe(TURNSTILE_COOKIE_NAME);
+		expect(options).toMatchObject({
+			domain: TURNSTILE_COOKIE_DOMAIN,
+			path: "/",
+			httpOnly: true,
+			secure: true,
+			sameSite: "lax",
+		});
+		// Whatever the writer produces, the reader has to accept it — including
+		// after SvelteKit's cookies.set percent-encodes the colon (#1997).
+		expect(await validateVerificationCookie(value, secret)).toBe(true);
+		expect(await validateVerificationCookie(value.replace(":", "%3A"), secret)).toBe(true);
+	});
+});
+
+// =============================================================================
 // getVerificationCookieOptions Tests
 // =============================================================================
 
@@ -500,6 +530,27 @@ describe("Turnstile Cookie Signing Security Tests", () => {
 			const isValid = await validateVerificationCookie(cookie, TEST_SECRET);
 
 			expect(isValid).toBe(true);
+		});
+
+		it("validates the percent-encoded form SvelteKit's cookies.set stores (#1997)", async () => {
+			// Plant writes this cookie through cookies.set, which encodes the colon
+			// as %3A. Aspen's hooks read the raw header, so the two forms have to
+			// validate identically or /verify and the gate bounce forever.
+			const cookie = await createVerificationCookie(TEST_SECRET);
+			const encoded = cookie.replace(":", "%3A");
+
+			expect(encoded).toContain("%3A");
+			expect(await validateVerificationCookie(encoded, TEST_SECRET)).toBe(true);
+		});
+
+		it("rejects a percent-encoded cookie with the wrong signature", async () => {
+			const cookie = (await createVerificationCookie(TEST_SECRET)).replace(":", "%3A");
+
+			expect(await validateVerificationCookie(cookie, "wrong-secret")).toBe(false);
+		});
+
+		it("rejects a malformed percent escape without throwing", async () => {
+			expect(await validateVerificationCookie("100%ZZ:abc%", TEST_SECRET)).toBe(false);
 		});
 
 		it("rejects cookie with wrong secret", async () => {

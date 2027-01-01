@@ -99,6 +99,12 @@ export async function verifyTurnstileToken(
 export const TURNSTILE_COOKIE_NAME = "grove_verified";
 
 /**
+ * Where the shared verification cookie lives, so a human who solves one
+ * challenge is trusted by every Grove app (plant, login, aspen).
+ */
+export const TURNSTILE_COOKIE_DOMAIN = ".grove.place";
+
+/**
  * Cookie max age (30 days in seconds)
  */
 export const TURNSTILE_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
@@ -117,6 +123,57 @@ export async function createVerificationCookie(
 }
 
 /**
+ * Undo the percent-encoding some writers add to the cookie value.
+ *
+ * The cookie is stored two ways: a hand-built `Set-Cookie` header keeps
+ * `timestamp:signature` verbatim, while anything that goes through SvelteKit's
+ * `cookies.set()` percent-encodes the colon as `%3A`. SvelteKit's `cookies.get()`
+ * decodes that on the way back in, but the raw `Cookie:` header a hooks file
+ * reads does not — so the same cookie passed in one place and failed in the
+ * other, and /verify bounced the visitor back to a page that bounced them
+ * right back to /verify (#1997). Accept both forms here, so a reader can never
+ * disagree with a writer.
+ */
+function decodeCookieValue(cookie: string): string {
+  if (!cookie.includes("%")) return cookie;
+  try {
+    return decodeURIComponent(cookie);
+  } catch {
+    // Malformed escaping is not a credential; hand it on unchanged and let the
+    // signature check reject it.
+    return cookie;
+  }
+}
+
+/** Anything with SvelteKit's `cookies.set` — keeps this service free of a kit import. */
+interface CookieWriter {
+  set(
+    name: string,
+    value: string,
+    options: ReturnType<typeof getVerificationCookieOptions>,
+  ): void;
+}
+
+/**
+ * Write the shared verification cookie.
+ *
+ * The one place a passed human check becomes a cookie. Plant and aspen used to
+ * build this themselves and drifted — one percent-encoded the value, the other
+ * did not — so keep both on this door (#1997).
+ */
+export async function writeVerificationCookie(
+  cookies: CookieWriter,
+  secretKey: string,
+): Promise<void> {
+  const value = await createVerificationCookie(secretKey);
+  cookies.set(
+    TURNSTILE_COOKIE_NAME,
+    value,
+    getVerificationCookieOptions(TURNSTILE_COOKIE_DOMAIN),
+  );
+}
+
+/**
  * Validate a verification cookie
  * Returns true if valid and not expired
  * Uses HMAC-SHA256 for cryptographically secure verification
@@ -128,7 +185,7 @@ export async function validateVerificationCookie(
 ): Promise<boolean> {
   if (!cookie) return false;
 
-  const parts = cookie.split(":");
+  const parts = decodeCookieValue(cookie).split(":");
   if (parts.length !== 2) return false;
 
   const [timestamp, signature] = parts;
