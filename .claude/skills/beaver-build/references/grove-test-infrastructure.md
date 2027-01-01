@@ -129,7 +129,7 @@ Full-featured mocks for Cloudflare bindings:
 | -------------------- | ------------------------------------------------------ | ------------------------------------------ |
 | Feature flags        | `libs/engine/src/lib/feature-flags/test-utils.ts`      | Mock KV, D1, env helpers for graft testing |
 | Loom (DOs)           | `libs/engine/src/lib/loom/test-utils.ts`               | DO coordination layer mocks                |
-| Rate limiting        | `libs/engine/src/lib/threshold/test-utils.ts`          | Rate limiter mocks                         |
+| Rate limiting        | `libs/engine/src/lib/platform/threshold/test-utils.ts` | Rate limiter mocks                         |
 | Rate limits (server) | `libs/engine/src/lib/server/rate-limits/test-utils.ts` | Server-side rate limit mocks               |
 | Heartwood            | `services/heartwood/src/test-helpers.ts`               | Auth service test helpers                  |
 | Infra SDK            | `libs/infra/tests/cloudflare/helpers.ts`               | Infrastructure mock helpers                |
@@ -152,7 +152,7 @@ export default defineConfig({
 	resolve: {
 		conditions: ["browser"], // Required for Svelte 5 mount()
 		alias: {
-			$lib: "/src/lib",
+			// `#lib/*` needs no alias — it resolves through package.json "imports"
 			"$app/state": resolve(__dirname, "tests/mocks/app-state.ts"),
 			"$app/navigation": resolve(__dirname, "tests/mocks/app-navigation.ts"),
 			"$app/env": resolve(__dirname, "tests/mocks/app-env.ts"),
