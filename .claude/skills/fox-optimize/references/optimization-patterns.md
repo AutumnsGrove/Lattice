@@ -309,12 +309,14 @@ const stats = await typedCache.get("stats", tenantId, StatsSchema, defaultStats)
 ### KV Cache for API Routes
 
 ```typescript
-export const GET: RequestHandler = async ({ platform }) => {
-	const cache = platform?.env?.CACHE;
+import { env } from "cloudflare:workers";
+
+export const GET: RequestHandler = async () => {
+	const cache = env.CACHE_KV; // your KV binding name
 	const cacheKey = "popular-posts";
 
 	// Check cache first
-	const cached = await cache?.get(cacheKey);
+	const cached = await cache.get(cacheKey);
 	if (cached) {
 		return json(JSON.parse(cached));
 	}
@@ -323,7 +325,7 @@ export const GET: RequestHandler = async ({ platform }) => {
 	const data = await fetchPopularPosts();
 
 	// Cache for 5 minutes
-	await cache?.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
+	await cache.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
 
 	return json(data);
 };

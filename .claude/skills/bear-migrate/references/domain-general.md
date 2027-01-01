@@ -43,7 +43,7 @@ rg --files -g "**/.env*"
 rg --files -g "**/cloudflare.config.ts"
 
 # Check which ones use the old format/keys
-rg "OLD_KEY_NAME" --include="*.ts,*.json,*.env"
+rg "OLD_KEY_NAME" -g "*.ts" -g "*.json" -g "*.env"
 ```
 
 ### Environment / Tooling Migration

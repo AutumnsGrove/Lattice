@@ -140,15 +140,24 @@ Two layers, and they do different jobs (see `docs/guides/threshold-developer-gui
 
 ```typescript
 import { env } from "cloudflare:workers";
-import { Threshold, ThresholdKVStore } from "@autumnsgrove/lattice/platform/threshold";
+import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
+import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
+import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";
+import { getEndpointLimitByKey } from "@autumnsgrove/lattice/platform/threshold/config";
 
-const threshold = new Threshold({ store: new ThresholdKVStore(env.CACHE_KV) });
-
-const { allowed } = await threshold.check({
-  key: `auth:login:${clientIp}`,
-  limit: 5,
-  windowSeconds: 300, // 5 minutes
-});
+const threshold = createThreshold(env);
+if (threshold) {
+  // Limit and window come from ENDPOINT_RATE_LIMITS — never hardcoded here
+  const limitConfig = getEndpointLimitByKey("auth/login");
+  const denied = await thresholdCheck(threshold, {
+    key: `auth/login:${getClientIP(request)}`,
+    ...limitConfig,
+    failMode: "closed", // auth must fail closed (checkEndpoint does this too for auth/*)
+  });
+  if (denied) return denied; // a 429 Response
+}
 ```
+
+Auth limits live in `ENDPOINT_RATE_LIMITS` (`libs/engine/src/lib/platform/threshold/config.ts`) — the real `/auth/callback` route in aspen reads them with `getEndpointLimitByKey("auth/callback")` like this. Never paste a numeric limit into a route.
 
 Edge rate limiting fires before your Worker runs, protecting against volumetric attacks at zero compute cost.
