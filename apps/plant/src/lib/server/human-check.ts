@@ -15,14 +15,14 @@
 
 import {
 	TURNSTILE_COOKIE_NAME,
-	createVerificationCookie,
+	TURNSTILE_COOKIE_DOMAIN,
+	writeVerificationCookie,
 	validateVerificationCookie,
-	getVerificationCookieOptions,
 } from "@autumnsgrove/lattice/server/services/turnstile";
 import type { Cookies } from "@sveltejs/kit";
 
 /** Where the shared cookie lives so plant → login → aspen share one challenge. */
-export const COOKIE_DOMAIN = ".grove.place";
+export const COOKIE_DOMAIN = TURNSTILE_COOKIE_DOMAIN;
 
 interface PlatformEnv {
 	TURNSTILE_SECRET_KEY?: string;
@@ -95,8 +95,7 @@ export async function completeHumanCheck(
 		return { ok: false, message: "That verification didn't take. Please try again." };
 	}
 
-	const value = await createVerificationCookie(secretKey);
-	cookies.set(TURNSTILE_COOKIE_NAME, value, getVerificationCookieOptions(COOKIE_DOMAIN));
+	await writeVerificationCookie(cookies, secretKey);
 
 	return { ok: true };
 }
