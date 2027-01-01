@@ -33,11 +33,11 @@
 		"@vitest/ui": "^5.1.2",
 		"cf": "^1.4.0",
 		"jsdom": "^31.3.0",
-		"prettier": "^3.5.0",
-		"prettier-plugin-svelte": "^3.4.0",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^3.5.2",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
-		"tslib": "^2.6.0",
+		"tslib": "^2.9.1",
 		"typescript": "~6.0.3",
 		"vite": "^8.4.6",
 		"vitest": "^5.1.2",
@@ -46,7 +46,7 @@
 	"dependencies": {
 		"@autumnsgrove/lattice": "workspace:*",
 		"@autumnsgrove/prism": "workspace:*",
-		"@cloudflare/workers-types": "^4.20260317.1",
-		"@lucide/svelte": "^1.33.0"
+		"@cloudflare/workers-types": "^4.20260702.1",
+		"@lucide/svelte": "^1.96.0"
 	}
 }

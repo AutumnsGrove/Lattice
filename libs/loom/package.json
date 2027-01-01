@@ -40,12 +40,12 @@
 		"@autumnsgrove/grove-errors": "workspace:*"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "^4.20260702.1",
 		"typescript": "~6.0.3",
 		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1"
+		"@cloudflare/workers-types": "^4.20260702.1"
 	},
 	"peerDependenciesMeta": {
 		"@cloudflare/workers-types": {
