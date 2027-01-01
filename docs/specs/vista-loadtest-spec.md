@@ -803,9 +803,9 @@ export default app;
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import ScenarioSelector from '$lib/components/loadtest/ScenarioSelector.svelte';
-  import RecentRuns from '$lib/components/loadtest/RecentRuns.svelte';
-  import QuickStats from '$lib/components/loadtest/QuickStats.svelte';
+  import ScenarioSelector from '#lib/components/loadtest/ScenarioSelector.svelte';
+  import RecentRuns from '#lib/components/loadtest/RecentRuns.svelte';
+  import QuickStats from '#lib/components/loadtest/QuickStats.svelte';
 
   let scenarios: Scenario[] = [];
   let recentRuns: TestRun[] = [];

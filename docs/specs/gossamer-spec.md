@@ -437,7 +437,7 @@ export { grovePresets } from "./grove-presets"; // Grove-specific presets
 
 ```svelte
 <script>
-	import { GossamerClouds, GossamerImage } from "$lib/ui/components/gossamer";
+	import { GossamerClouds, GossamerImage } from "#lib/ui/components/gossamer";
 </script>
 
 <!-- Ambient background -->
@@ -451,8 +451,8 @@ export { grovePresets } from "./grove-presets"; // Grove-specific presets
 
 ```svelte
 <script>
-	import { GlassCard } from "$lib/ui/components/ui";
-	import { GossamerClouds } from "$lib/ui/components/gossamer";
+	import { GlassCard } from "#lib/ui/components/ui";
+	import { GossamerClouds } from "#lib/ui/components/gossamer";
 </script>
 
 <GlassCard variant="frosted">
@@ -467,7 +467,7 @@ export { grovePresets } from "./grove-presets"; // Grove-specific presets
 
 ```svelte
 <script>
-	import { GossamerClouds, presets } from "$lib/ui/components/gossamer";
+	import { GossamerClouds, presets } from "#lib/ui/components/gossamer";
 </script>
 
 <!-- Using a preset -->

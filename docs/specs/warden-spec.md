@@ -718,7 +718,7 @@ export class WardenClient {
 
 ### Factory Function
 
-Following the Zephyr pattern — auto-configures from `platform.env`:
+Following the Zephyr pattern — auto-configures from `env`:
 
 ````typescript
 // factory.ts
@@ -739,7 +739,7 @@ const DEFAULT_WARDEN_URL = "https://warden.grove.place";
  * import { createWardenClient } from '@autumnsgrove/lattice/warden';
  *
  * // In a SvelteKit server route:
- * const warden = createWardenClient(platform.env);
+ * const warden = createWardenClient(env);
  * const repos = await warden.github.listRepos({ type: 'owner' });
  *
  * // In gw CLI or MCP server (no service binding):
@@ -914,12 +914,13 @@ export type {
 ### Usage Examples
 
 ```typescript
+import { env } from "cloudflare:workers";
 import { createWardenClient } from "@autumnsgrove/lattice/warden";
 
 // ─── In a SvelteKit server route (service binding) ────────────────
 
-export const POST: RequestHandler = async ({ platform }) => {
-	const warden = createWardenClient(platform.env);
+export const POST: RequestHandler = async () => {
+	const warden = createWardenClient(env);
 
 	// Type-safe: full autocomplete on params
 	const issue = await warden.github.createIssue({

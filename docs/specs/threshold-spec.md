@@ -387,7 +387,7 @@ export interface ThresholdOptions {
  * import { Threshold, ThresholdKVStore } from "@autumnsgrove/lattice/threshold";
  *
  * const threshold = new Threshold({
- *   store: new ThresholdKVStore(platform.env.CACHE),
+ *   store: new ThresholdKVStore(env.CACHE),
  * });
  *
  * // Simple check

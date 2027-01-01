@@ -83,7 +83,7 @@ A reliability layer for Grove's existing moderation systems. CF Queues guarantee
 
 ### The Problem
 
-Both Thorn and Petal integrate via `platform.context.waitUntil()`. This works until it doesn't.
+Both Thorn and Petal integrate via `waitUntil()`. This works until it doesn't.
 
 | Problem | Impact |
 |---------|--------|
@@ -272,11 +272,11 @@ Messages in the DLQ indicate a persistent failure: AI provider down, D1 unreacha
 
 **Before** (`libs/engine/src/routes/api/blooms/+server.ts`):
 ```typescript
-platform.context.waitUntil(
+waitUntil(
   moderatePublishedContent({
     content: `${title}\n\n${markdownContent}`,
-    ai: platform.env.AI,
-    db: platform.env.DB,
+    ai: env.AI,
+    db: env.DB,
     // ...
   }),
 );
@@ -284,7 +284,7 @@ platform.context.waitUntil(
 
 **After:**
 ```typescript
-await platform.env.MODERATION_QUEUE.send({
+await env.MODERATION_QUEUE.send({
   type: "thorn.scan",
   payload: {
     tenantId,

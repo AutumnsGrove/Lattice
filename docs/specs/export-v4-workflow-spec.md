@@ -437,7 +437,7 @@ Signpost errors only: `API_ERRORS.EXPORT_IN_PROGRESS`, `EXPORT_NOT_FOUND`, `VALI
 
 | Route | Change |
 |---|---|
-| `POST /api/export/start` | Keep auth, Threshold (`export/zip-start`), audit log. **Replace the DO call** with `platform.env.EXPORT.fetch("/exports")`, forwarding `mode` and the verified `tenantId`. Keep the D1 insert? **No** — the worker owns the write; aspen only reads. |
+| `POST /api/export/start` | Keep auth, Threshold (`export/zip-start`), audit log. **Replace the DO call** with `env.EXPORT.fetch("/exports")`, forwarding `mode` and the verified `tenantId`. Keep the D1 insert? **No** — the worker owns the write; aspen only reads. |
 | `/arbor/export` page | **No mode selector yet** — there is nothing to select. Switch the progress display to `items_kind` + `items_done` (*Packing images — 312 of 487*). The selector arrives with Amber. |
 | `GET /api/export/[id]/status` | Proxy to `grove-export`. Drop `STALE_THRESHOLD_SECONDS`, drop the "Export timed out" write. |
 | `POST /api/export/[id]/cancel` | Proxy to `grove-export`. Drop the D1-only cancel. |

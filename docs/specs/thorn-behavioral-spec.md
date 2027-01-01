@@ -827,7 +827,7 @@ Wayfinders can view, add, and remove entity labels through the existing Arbor ad
 - [ ] Implement `labels.ts` with getEntityLabels, hasLabel, addLabel, removeLabel, cleanupExpiredLabels
 - [ ] Implement `types.ts` with EntityType, BehavioralRule, BehavioralCondition, etc.
 - [ ] Add feature flag `thorn_behavioral` for gradual rollout
-- [ ] Wire `cleanupExpiredLabels()` into a daily Cron Trigger (expand vista-collector or add a dedicated `thorn-cleanup` trigger in `wrangler.toml`)
+- [ ] Wire `cleanupExpiredLabels()` into a daily Cron Trigger (expand vista-collector or add a dedicated `thorn-cleanup` entry to `triggers.scheduled` in `cloudflare.config.ts`)
 - [ ] Write unit tests for label CRUD operations
 
 ### Phase 2: Threshold SDK Integration

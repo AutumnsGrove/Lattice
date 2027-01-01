@@ -538,7 +538,7 @@ The graft's server handlers shrink from "talk to Stripe directly" to "build a re
 
 ```typescript
 // libs/engine/src/lib/grafts/upgrades/server/api/cultivate.ts (after)
-import { buildCheckoutUrl } from "$lib/config/billing";
+import { buildCheckoutUrl } from "#lib/config/billing";
 
 // ... auth checks, validation ...
 
@@ -554,7 +554,7 @@ return json({ plantingUrl: checkoutUrl });
 
 ```typescript
 // libs/engine/src/lib/grafts/upgrades/server/api/tend.ts (after)
-import { buildPortalUrl } from "$lib/config/billing";
+import { buildPortalUrl } from "#lib/config/billing";
 
 // ... auth checks ...
 
@@ -567,7 +567,7 @@ return json({ shedUrl: portalUrl });
 // libs/engine/src/lib/grafts/upgrades/server/api/growth.ts (after)
 // This one still needs billing data. It calls billing-api via service binding.
 
-const response = await platform.env.BILLING.fetch(
+const response = await env.BILLING.fetch(
   `https://billing.grove.place/status/${verifiedTenantId}`
 );
 const status = await response.json();
@@ -799,8 +799,8 @@ A clear accounting of code that goes away:
 | `platform_billing` table | D1 migrations 007, 013, 101 | Plan CHECK updated to match canonical tier names (`wanderer` replaces `free`). billing-api reads/writes it. |
 | `webhook_events` table | D1 migration 007 | Idempotency and audit trail. billing-api uses it. |
 | `billing_audit_log` table | D1 migration 101 | New. Billing-api logs all mutations here. Survives tenant deletion (no FK) for compliance. |
-| `$lib/server/billing.ts` | Engine | Feature gating (`checkFeatureAccess`, `isCompedAccount`). Not payment processing. |
-| `$lib/config/tiers.ts` | Engine | Tier definitions are display/feature config, not Stripe config. |
+| `#lib/server/billing.ts` | Engine | Feature gating (`checkFeatureAccess`, `isCompedAccount`). Not payment processing. |
+| `#lib/config/tiers.ts` | Engine | Tier definitions are display/feature config, not Stripe config. |
 | Upgrades graft components | Engine grafts | GardenModal, GrowthCard, etc. UI stays embedded. |
 | Arbor account page | Engine routes | SubscriptionCard, PaymentMethodCard, ChangePlanCard. Buttons redirect to hub. |
 | Warden Stripe service | Workers | Read-only admin queries, separate security boundary. |

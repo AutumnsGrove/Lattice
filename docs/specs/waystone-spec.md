@@ -139,7 +139,7 @@ The trigger component. Renders a circular help icon that opens a popup on click.
 
 <!-- With static manifest (skips API fetch) -->
 <script>
-  import waystoneManifest from '$lib/data/waystone-manifest.json';
+  import waystoneManifest from '#lib/data/waystone-manifest.json';
 </script>
 <Waystone slug="custom-fonts" manifest={waystoneManifest} />
 ```

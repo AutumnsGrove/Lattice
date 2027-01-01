@@ -650,9 +650,9 @@ export type TerrariumConfig = typeof TERRARIUM_CONFIG;
 ```typescript
 // libs/engine/src/lib/utils/complexity.ts
 
-import { TERRARIUM_CONFIG } from "$lib/config/terrarium";
-import { assetRegistry } from "$lib/ui/components/terrarium/assetRegistry.generated";
-import type { PlacedAsset } from "$lib/types";
+import { TERRARIUM_CONFIG } from "#lib/config/terrarium";
+import { assetRegistry } from "#lib/ui/components/terrarium/assetRegistry.generated";
+import type { PlacedAsset } from "#lib/types";
 
 const { maxComplexity, weights, warningThreshold } = TERRARIUM_CONFIG.complexity;
 
@@ -932,7 +932,7 @@ export const assetsByCategory = {
 // libs/engine/src/lib/ui/components/terrarium/utils/export.ts
 
 import domtoimage from "dom-to-image-more";
-import { TERRARIUM_CONFIG } from "$lib/config/terrarium";
+import { TERRARIUM_CONFIG } from "#lib/config/terrarium";
 
 export async function exportSceneAsPNG(
 	canvasElement: HTMLElement,
@@ -1048,7 +1048,7 @@ The renderer must pre-load all components asynchronously before rendering. Compo
 <!-- DecorationRenderer.svelte -->
 <script lang="ts">
 	import { untrack } from "svelte";
-	import type { Decoration, DecorationZone } from "$lib/types";
+	import type { Decoration, DecorationZone } from "#lib/types";
 	import type { Component as SvelteComponent } from "svelte";
 	import { assetRegistry } from "./assetRegistry.generated";
 
@@ -1414,7 +1414,7 @@ export type ValidatedDecoration = z.infer<typeof DecorationSchema>;
 
 ```typescript
 // libs/engine/src/routes/api/terrarium/decorations/+server.ts
-import { DecorationSchema } from "$lib/schemas/decoration";
+import { DecorationSchema } from "#lib/schemas/decoration";
 import { json, error } from "@sveltejs/kit";
 
 export async function POST({ request, locals }) {
@@ -1438,7 +1438,7 @@ export async function POST({ request, locals }) {
 
 ```typescript
 // Before rendering community decorations, validate
-import { TerrariumSceneSchema } from "$lib/schemas/decoration";
+import { TerrariumSceneSchema } from "#lib/schemas/decoration";
 
 function validateScene(scene: unknown): scene is TerrariumScene {
 	const result = TerrariumSceneSchema.safeParse(scene);
@@ -1993,7 +1993,7 @@ export async function deleteScene(id: string): Promise<void> {
 When PlaygroundDO ships (Golden Hour):
 
 ```typescript
-import { getAllScenes } from "$lib/storage/terrarium-db";
+import { getAllScenes } from "#lib/storage/terrarium-db";
 
 async function migrateToPlaygroundDO(userId: string): Promise<void> {
 	const scenes = await getAllScenes();
@@ -2219,8 +2219,8 @@ The curios themselves (rendering, interactivity, data storage) are handled by th
 ```typescript
 // libs/engine/src/lib/ui/components/terrarium/autoSave.svelte.ts
 
-import { TERRARIUM_CONFIG } from "$lib/config/terrarium";
-import { saveScene } from "$lib/storage/terrarium-db";
+import { TERRARIUM_CONFIG } from "#lib/config/terrarium";
+import { saveScene } from "#lib/storage/terrarium-db";
 
 export function createAutoSave(getScene: () => TerrariumScene) {
 	let saveTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -2718,7 +2718,7 @@ test.describe("Terrarium Accessibility", () => {
 ```typescript
 // libs/engine/src/routes/api/terrarium/decorations/+server.ts
 
-import { rateLimit } from "$lib/middleware/rate-limit";
+import { rateLimit } from "#lib/middleware/rate-limit";
 
 const decorationRateLimit = rateLimit({
 	windowMs: 60 * 1000, // 1 minute
@@ -2780,8 +2780,8 @@ export async function scanDecoration(decoration: Decoration): Promise<Moderation
 ```typescript
 // libs/engine/src/lib/utils/quota.ts
 
-import { TERRARIUM_CONFIG } from "$lib/config/terrarium";
-import type { UserTier } from "$lib/types";
+import { TERRARIUM_CONFIG } from "#lib/config/terrarium";
+import type { UserTier } from "#lib/types";
 
 export async function checkStorageQuota(
 	userId: string,
@@ -3024,7 +3024,7 @@ async function getImageDimensions(dataUrl: string): Promise<{ width: number; hei
 
 ```typescript
 // libs/engine/src/routes/api/terrarium/decorations/+server.ts
-import { validateThumbnail } from "$lib/utils/thumbnail-validator";
+import { validateThumbnail } from "#lib/utils/thumbnail-validator";
 
 export async function POST({ request, locals }) {
 	const { thumbnail, ...decorationData } = await request.json();

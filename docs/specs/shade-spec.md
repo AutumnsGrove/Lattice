@@ -1040,7 +1040,7 @@ Key metrics to track in Dashboard → Security → Events:
 ### Phase 2: Turnstile Human Verification ✅
 
 - [x] Create Turnstile widget in Cloudflare Dashboard
-- [x] Add site key to wrangler.toml files
+- [x] Add site key to each app's `cloudflare.config.ts` (`bindings.text()`)
 - [x] Add secret key to Cloudflare Pages (engine, landing, plant, ivy, amber)
 - [x] Implement TurnstileWidget.svelte component
 - [x] Add server-side verification utility (turnstile.ts)

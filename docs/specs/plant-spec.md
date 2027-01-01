@@ -641,7 +641,7 @@ apps/plant/
 │       │   ├── setup-passkey/         # WebAuthn registration
 │       │   └── magic-link/callback/   # Magic link verification
 │       └── api/                        # REST endpoints (see Routes section)
-├── wrangler.toml                       # Cloudflare Workers config
+├── cloudflare.config.ts                # Cloudflare Workers config (bindings)
 ├── svelte.config.js                    # Cloudflare adapter, CSRF origins
 ├── tailwind.config.js                  # Engine preset + content scanning
 ├── vite.config.ts                      # Port 5174, engine alias
@@ -662,7 +662,7 @@ apps/plant/
 
 ## Configuration
 
-### Environment Variables (wrangler.toml)
+### Environment Variables (`cloudflare.config.ts` — `bindings.text()`)
 
 | Variable | Value | Purpose |
 |----------|-------|---------|
@@ -738,7 +738,7 @@ apps/plant/
 - `apps/plant/src/lib/errors.ts` — Error catalog (295 lines)
 
 **Configuration:**
-- `apps/plant/wrangler.toml` — Cloudflare Workers deployment
+- `apps/plant/cloudflare.config.ts` — Cloudflare Workers deployment
 - `apps/plant/svelte.config.js` — CSRF trusted origins
 - `docs/setup/stripe-setup.md` — Stripe configuration guide
 

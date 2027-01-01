@@ -182,7 +182,7 @@ workers/patina/                  # Lattice monorepo
 │   └── types.ts                 # TypeScript interfaces
 ├── migrations/
 │   └── 001_backup_metadata.sql  # Metadata schema
-├── wrangler.toml
+├── cloudflare.config.ts
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -348,7 +348,7 @@ export const DATABASES: DatabaseConfig[] = [
 // dynamic database registration via the DATABASES array above. When adding
 // new D1 databases to Grove:
 // 1. Add entry to this array with appropriate priority
-// 2. Add D1 binding to wrangler.toml
+// 2. Add the D1 binding to cloudflare.config.ts (`bindings.d1()`)
 // 3. Run a manual backup to verify export works
 // 4. Update backup count references in documentation
 
@@ -1076,87 +1076,47 @@ crons = [
 
 ---
 
-## 📝 wrangler.toml
+## 📝 cloudflare.config.ts
 
-```toml
-name = "grove-patina"
-main = "src/index.ts"
-compatibility_date = "2024-12-01"
-compatibility_flags = ["nodejs_compat"]
+Bindings and triggers are declared in `workers/patina/cloudflare.config.ts`; `cf` generates the deploy config from it (there is no `wrangler.toml`).
 
-# Cron triggers
-[triggers]
-crons = [
-  "0 3 * * *",   # Nightly backup at 3:00 AM UTC
-  "0 4 * * 0"    # Weekly meta-backup at 4:00 AM UTC (Sunday)
-]
+```typescript
+import { bindings, defineConfig, triggers } from "cf/config";
 
-# ============================================
-# Source D1 Databases (7 Grove databases)
-# ============================================
+export default defineConfig({
+	worker: {
+		name: "grove-backups",
+		compatibilityDate: "2025-12-01",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "src/index.ts",
+		triggers: [
+			triggers.scheduled({ schedule: "0 3 * * *" }), // Nightly backup at 3:00 AM UTC
+			triggers.scheduled({ schedule: "0 4 * * SUN" }), // Weekly meta-backup (Sunday)
+		],
+		env: {
+			// Source D1 databases (the 7 Grove databases it backs up)
+			GROVEAUTH_DB: bindings.d1({ name: "groveauth", id: "45eae4c7-8ae7-4078-9218-8e1677a4360f" }),
+			GROVE_ENGINE_DB: bindings.d1({ name: "grove-engine-db", id: "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68" }),
+			GROVE_DOMAIN_JOBS_DB: bindings.d1({ name: "grove-domain-jobs", id: "cd493112-a901-4f6d-aadf-a5ca78929557" }),
+			AMBER_DB: bindings.d1({ name: "amber", id: "f688021b-a986-495a-94bb-352354768a22" }),
+			GROVE_CURIOS_DB: bindings.d1({ name: "grove-curios-db", id: "b03756ad-30d7-427a-9a1b-ec2f6478fcbd" }),
+			GROVE_OBSERVABILITY_DB: bindings.d1({ name: "grove-observability-db", id: "59e70f9e-8f9c-4021-96e5-1e130e753766" }),
 
-[[d1_databases]]
-binding = "GROVEAUTH_DB"
-database_name = "groveauth"
-database_id = "45eae4c7-8ae7-4078-9218-8e1677a4360f"
+			// Backup-tracking metadata database
+			METADATA_DB: bindings.d1({ name: "grove-backups-db", id: "4ad25abc-f972-4159-ac81-578806709275" }),
 
-[[d1_databases]]
-binding = "GROVE_ENGINE_DB"
-database_name = "grove-engine-db"
-database_id = "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68"
+			// R2 backup storage
+			BACKUPS: bindings.r2({ name: "grove-backups" }),
 
-[[d1_databases]]
-binding = "GROVE_DOMAIN_JOBS_DB"
-database_name = "grove-domain-jobs"
-database_id = "cd493112-a901-4f6d-aadf-a5ca78929557"
-
-[[d1_databases]]
-binding = "AMBER_DB"
-database_name = "amber"
-database_id = "f688021b-a986-495a-94bb-352354768a22"
-
-[[d1_databases]]
-binding = "IVY_DB"
-database_name = "ivy-db"
-database_id = "57738720-bc43-4a7f-ad5b-ceb86b3c0542"
-
-[[d1_databases]]
-binding = "GROVE_CURIOS_DB"
-database_name = "grove-curios-db"
-database_id = "b03756ad-30d7-427a-9a1b-ec2f6478fcbd"
-
-[[d1_databases]]
-binding = "GROVE_OBSERVABILITY_DB"
-database_name = "grove-observability-db"
-database_id = "59e70f9e-8f9c-4021-96e5-1e130e753766"
-
-# ============================================
-# Metadata Database (for backup tracking)
-# ============================================
-
-[[d1_databases]]
-binding = "METADATA_DB"
-database_name = "grove-patina-db"
-database_id = "TODO_CREATE_THIS"
-
-# ============================================
-# R2 Backup Storage
-# ============================================
-
-[[r2_buckets]]
-binding = "BACKUPS"
-bucket_name = "grove-patina"
-
-# ============================================
-# Environment Variables
-# ============================================
-
-[vars]
-RETENTION_WEEKS = "12"
-ZEPHYR_URL = "https://grove-zephyr.m7jv4v7npb.workers.dev"
-ALERT_EMAIL = "autumn@autumnsgrove.com"
-ALERT_ON_SUCCESS = "false"
-ALERT_ON_FAILURE = "true"
+			// Environment values
+			RETENTION_WEEKS: bindings.text("12"),
+			ZEPHYR_URL: bindings.text("https://grove-zephyr.m7jv4v7npb.workers.dev"),
+			ALERT_EMAIL: bindings.text("autumn@autumnsgrove.com"),
+			ALERT_ON_SUCCESS: bindings.text("false"),
+			ALERT_ON_FAILURE: bindings.text("true"),
+		},
+	},
+});
 ```
 
 ---
@@ -1171,13 +1131,13 @@ wrangler r2 bucket create grove-patina
 
 # 2. Create the metadata D1 database
 wrangler d1 create grove-patina-db
-# Note the database_id and update wrangler.toml
+# Note the database_id and update cloudflare.config.ts (METADATA_DB)
 
 # 3. Run migrations
 wrangler d1 execute grove-patina-db --file=migrations/001_backup_metadata.sql
 
-# 4. Set Zephyr API key (optional)
-wrangler secret put ZEPHYR_API_KEY
+# 4. Set Zephyr API key (optional) — declared as bindings.secret() and deployed from the vault
+gw secret apply ZEPHYR_API_KEY -w grove-backups --write
 ```
 
 ### Deploy

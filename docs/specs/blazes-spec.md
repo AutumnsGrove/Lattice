@@ -519,7 +519,7 @@ A single shared component that can render either an auto blaze or a custom blaze
   Label collapses on mobile viewports.
 -->
 <script lang="ts">
-	import { BLAZE_CONFIG, BLAZE_COLORS, resolveLucideIcon } from "$lib/blazes";
+	import { BLAZE_CONFIG, BLAZE_COLORS, resolveLucideIcon } from "#lib/blazes";
 
 	interface AutoProps {
 		/** Auto blaze: pass the post type */
