@@ -105,7 +105,7 @@ Every night, Patina runs automated backups of all Grove D1 databases to R2 cold 
 └──────────────────────────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────────────────────────┐
-│                    grove-patina (Worker)                         │
+│                   grove-backups (Worker)                         │
 │                                                                  │
 │  Cron Triggers:                                                  │
 │    • Nightly @ 3:00 AM UTC — individual DB backups               │
@@ -118,8 +118,8 @@ Every night, Patina runs automated backups of all Grove D1 databases to R2 cold 
            │                   │                   │
            ▼                   ▼                   ▼
 ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│   D1 Databases  │  │  grove-patina   │  │  grove-patina   │
-│   (7 total)     │  │     (R2)        │  │     -db (D1)    │
+│   D1 Databases  │  │ grove-backups   │  │grove-backups-db │
+│   (6 total)     │  │     (R2)        │  │     (D1)        │
 │                 │  │                 │  │                 │
 │ • groveauth     │  │ Backup Storage  │  │ Backup metadata │
 │ • grove-engine  │  │                 │  │ Job history     │
@@ -127,14 +127,14 @@ Every night, Patina runs automated backups of all Grove D1 databases to R2 cold 
 │ • grove-domain- │  │   YYYY-MM-DD/   │  │                 │
 │     jobs        │  │   db-name.sql   │  │                 │
 │ • amber         │  │                 │  │                 │
-│ • ivy-db        │  │ /weekly/        │  │                 │
-│ • grove-observ- │  │   YYYY-Www.tar  │  │                 │
-│     ability     │  │                 │  │                 │
+│ • grove-observ- │  │                 │  │                 │
+│     ability     │  │ /weekly/        │  │                 │
+│                 │  │   YYYY-Www.tar  │  │                 │
 └─────────────────┘  └─────────────────┘  └─────────────────┘
 
 Backup Flow (Nightly):
 1. Cron triggers at 3 AM UTC every night
-2. Worker iterates through all 7 databases
+2. Worker iterates through all 6 databases
 3. For each DB: export schema + data to SQL
 4. Upload to R2: /daily/YYYY-MM-DD/db-name.sql
 5. Log results to grove-backups-db
@@ -325,14 +325,6 @@ export const DATABASES: DatabaseConfig[] = [
     description: "Amber application data",
     priority: "normal",
     estimatedSize: "86 KB",
-  },
-  {
-    name: "ivy-db",
-    id: "57738720-bc43-4a7f-ad5b-ceb86b3c0542",
-    binding: "IVY_DB",
-    description: "Ivy application data",
-    priority: "normal",
-    estimatedSize: "147 KB",
   },
   {
     name: "grove-observability-db",
@@ -887,7 +879,7 @@ Get restore instructions for a specific database.
   },
   "failures": [
     { "database": "amber", "error": "Timeout after 30s" },
-    { "database": "ivy-db", "error": "Connection refused" }
+    { "database": "grove-observability-db", "error": "Connection refused" }
   ]
 }
 ```
@@ -1114,9 +1106,10 @@ export default defineConfig({
 			ALERT_EMAIL: bindings.text("autumn@autumnsgrove.com"),
 			ALERT_ON_SUCCESS: bindings.text("false"),
 			ALERT_ON_FAILURE: bindings.text("true"),
-
-			// Optional: alerting skips when unset (workers/patina/src/lib/alerting.ts)
-			ZEPHYR_API_KEY: bindings.secret(),
+			// ZEPHYR_API_KEY is deliberately not declared here: cf deploy treats
+			// every bindings.secret() as required, and alerting skips when the
+			// key is unset (workers/patina/src/lib/alerting.ts). It is set as a
+			// Worker secret instead.
 		},
 	},
 });
@@ -1139,8 +1132,8 @@ wrangler d1 create grove-backups-db
 # 3. Run migrations
 wrangler d1 execute grove-backups-db --file=migrations/001_backup_metadata.sql
 
-# 4. Set Zephyr API key (optional) — declared as bindings.secret() and deployed from the vault
-gw secret apply ZEPHYR_API_KEY -w grove-backups --write
+# 4. Set the optional Zephyr API key as a Worker secret on grove-backups
+#    (alerting skips when it is unset; it is not declared in cloudflare.config.ts)
 ```
 
 ### Deploy
@@ -1288,7 +1281,7 @@ Before beginning recovery, ensure you have:
 
 ```bash
 # Check which databases are affected
-for db in groveauth grove-engine-db grove-domain-jobs amber ivy-db grove-curios-db grove-observability-db; do
+for db in groveauth grove-engine-db grove-domain-jobs amber grove-curios-db grove-observability-db; do
   echo "Checking $db..."
   wrangler d1 execute $db --command="SELECT COUNT(*) FROM sqlite_master" 2>&1
 done
@@ -1315,8 +1308,7 @@ wrangler r2 object list grove-backups --prefix="daily/"
 | 3     | `grove-curios-db`        | High     | Curio widgets                  |
 | 4     | `grove-domain-jobs`      | Normal   | Transient job data             |
 | 5     | `amber`                  | Normal   | Amber application data         |
-| 6     | `ivy-db`                 | Normal   | Ivy application data           |
-| 7     | `grove-observability-db` | Normal   | Monitoring/telemetry data      |
+| 6     | `grove-observability-db` | Normal   | Monitoring/telemetry data      |
 
 ```bash
 # Restore groveauth FIRST

@@ -214,7 +214,10 @@ export default defineConfig({
 				maxBatchSize: 10,
 				maxConcurrency: 1,
 				maxRetries: 3,
-				retryDelay: 30, // seconds
+				// Cloudflare's retryDelay is a fixed wait. REQ-002 asks for
+				// exponential backoff, so the consumer schedules it per message
+				// with msg.retry({ delaySeconds }) — see Queue Consumer below.
+				retryDelay: 30, // seconds — first retry
 				deadLetterQueue: "grove-moderation-dlq",
 				maxBatchTimeout: 30,
 			}),
@@ -259,7 +262,11 @@ export default {
         msg.ack();
       } catch (err) {
         console.error(`Moderation failed for ${msg.body.type}:`, err);
-        msg.retry();
+        // REQ-002: exponential backoff — 30s, 120s, 480s. After the third
+        // failure the message is not retried and lands in the DLQ (REQ-006).
+        if (msg.attempts < 3) {
+          msg.retry({ delaySeconds: 30 * 4 ** (msg.attempts - 1) });
+        }
       }
     }
   },
