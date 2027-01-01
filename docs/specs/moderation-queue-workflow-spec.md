@@ -201,21 +201,25 @@ User publishes post → API responds 200 → emit("MODERATION_QUEUE", "thorn.sca
 
 One CF Queue handles all moderation events. The consumer routes by `type`.
 
-```toml
-# wrangler.toml (engine worker)
+```typescript
+// cloudflare.config.ts (engine worker)
+import { bindings, defineConfig, triggers } from "cf/config";
 
-[[queues.producers]]
-binding = "MODERATION_QUEUE"
-queue = "grove-moderation"
-
-[[queues.consumers]]
-queue = "grove-moderation"
-max_batch_size = 10
-max_retries = 3
-dead_letter_queue = "grove-moderation-dlq"
-max_batch_timeout = 30
-max_concurrency = 1
-retry_delay = "exponential"
+export default defineConfig({
+	worker: {
+		// ...
+		triggers: [
+			triggers.queue({
+				name: "grove-moderation",
+				maxBatchSize: 10,
+				maxBatchTimeout: 30,
+			}),
+		],
+		env: {
+			MODERATION_QUEUE: bindings.queue({ name: "grove-moderation" }),
+		},
+	},
+});
 ```
 
 ### Event Types
@@ -480,8 +484,8 @@ class_name = "NCMECReportWorkflow"
 ### Queue Infrastructure
 
 - [ ] Create CF Queue `grove-moderation` and DLQ `grove-moderation-dlq`
-- [ ] Add producer binding `MODERATION_QUEUE` to engine wrangler.toml
-- [ ] Add consumer binding to engine wrangler.toml (same Worker)
+- [ ] Add producer binding `MODERATION_QUEUE` to engine cloudflare.config.ts (`bindings.queue()`)
+- [ ] Add the consumer trigger to engine cloudflare.config.ts (same Worker, `triggers.queue()`)
 - [ ] Implement queue consumer with type-based routing
 
 ### Thorn Integration
@@ -501,7 +505,7 @@ class_name = "NCMECReportWorkflow"
 
 - [ ] Implement `ModerationReviewWorkflow` (log, notify, wait, enforce)
 - [ ] Implement `NCMECReportWorkflow` (block, preserve, report, confirm)
-- [ ] Add workflow bindings to wrangler.toml
+- [ ] Add workflow bindings to cloudflare.config.ts
 - [ ] Wire queue consumer to trigger review workflow on `flag_review` results
 - [ ] Wire Petal CSAM detection to trigger NCMEC workflow
 

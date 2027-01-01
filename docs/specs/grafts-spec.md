@@ -1367,17 +1367,14 @@ _Sometimes the best names aren't discovered through careful deliberation—they'
 
 # Part IV: Configuration & Operations
 
-## wrangler.toml Bindings
+## cloudflare.config.ts Bindings
 
-```toml
-[[kv_namespaces]]
-binding = "FLAGS_KV"
-id = "your-kv-namespace-id"
+```typescript
+import { bindings } from "cf/config";
 
-[[d1_databases]]
-binding = "DB"
-database_name = "grove-engine-db"
-database_id = "your-database-id"
+// inside worker.env
+FLAGS_KV: bindings.kv({ id: "your-kv-namespace-id" }),
+DB: bindings.d1({ name: "grove-engine-db", id: "your-database-id" }),
 ```
 
 ## Environment Interface
