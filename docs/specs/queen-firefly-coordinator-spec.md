@@ -13,6 +13,7 @@ tags:
   - cloudflare-workers
 type: tech-spec
 lastUpdated: "2026-02-22"
+status: historical
 ---
 
 # Queen Firefly: Pool Coordinator

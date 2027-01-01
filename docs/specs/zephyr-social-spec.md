@@ -5,6 +5,7 @@ category: specs
 specCategory: operations
 icon: megaphone
 lastUpdated: "2026-02-07"
+status: historical
 aliases: []
 tags:
   - social
