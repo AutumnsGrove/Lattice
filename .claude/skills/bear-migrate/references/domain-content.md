@@ -64,11 +64,11 @@ rg --files -g "**/*.mdx"
 rg --files -g "docs/**/*.md"
 
 # Check frontmatter structure
-rg "^---" --include="*.md" | head -20
+rg "^---" -g "*.md" | head -20
 
 # Find format-specific syntax that needs changing
-rg "import.*from" --include="*.mdx"  # MDX imports
-rg "{{.*}}" --include="*.md"          # Template syntax
+rg "import.*from" -g "*.mdx"  # MDX imports
+rg "{{.*}}" -g "*.md"          # Template syntax
 ```
 
 ---

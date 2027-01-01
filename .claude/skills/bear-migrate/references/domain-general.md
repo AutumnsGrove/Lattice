@@ -64,7 +64,7 @@ rg "from \"old-package\""
 rg "require.*old-package"
 
 # Check which workspace packages depend on it
-rg "old-package" --include="package.json"
+rg "old-package" -g "package.json"
 ```
 
 ---
