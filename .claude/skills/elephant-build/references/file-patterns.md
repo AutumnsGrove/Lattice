@@ -199,7 +199,7 @@ MODIFIED FILES (edit existing):
 - src/lib/types.ts  (add new type)
 
 CONFIG CHANGES:
-- wrangler.toml  (add binding)
+- cloudflare.config.ts  (add binding)
 - .env.example  (add new var)
 ```
 

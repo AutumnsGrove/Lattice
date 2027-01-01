@@ -74,7 +74,7 @@ Check for known vulnerability patterns in the specific stack:
 
 ### Cloudflare Workers
 
-- Secret storage: Secrets must be in Workers Secrets (encrypted), not plain `vars` in `wrangler.toml`
+- Secret storage: Secrets must be Workers Secrets (encrypted) — `bindings.secret()` in `cloudflare.config.ts` — never plain `bindings.text()` values in `worker.env`
 - Subrequest limits: 50 subrequests per invocation — SSRF fetches count
 - V8 isolate boundaries: Workers are isolated per request, but shared global state can leak between invocations in the same isolate
 

@@ -27,8 +27,8 @@ These assumptions are confirmed. Safe to build on.
 | # | Assumption | Type | Evidence | Established |
 |---|-----------|------|----------|-------------|
 | 1 | SvelteKit 2 framework | INFERRED | package.json, vite.config.ts | 2026-02-21 |
-| 2 | Cloudflare Workers runtime | INFERRED | wrangler.toml, adapter | 2026-02-21 |
-| 3 | D1 (SQLite) database | INFERRED | wrangler.toml D1 binding | 2026-02-21 |
+| 2 | Cloudflare Workers runtime | INFERRED | cloudflare.config.ts, adapter | 2026-02-21 |
+| 3 | D1 (SQLite) database | INFERRED | cloudflare.config.ts `bindings.d1()` | 2026-02-21 |
 | 4 | pnpm package manager | INFERRED | pnpm-lock.yaml | 2026-02-21 |
 | 5 | User wants SSR for new routes | ASSUMED | User confirmed on 2026-02-21 | 2026-02-21 |
 
@@ -114,7 +114,7 @@ Unresolved. Check with user before building on these.
 
 **User:** "I want to add a real-time notification system to the grove."
 
-1. **EMERGE** — Scan: SvelteKit 2, wrangler.toml with D1/KV/DO bindings, pnpm monorepo with 12 packages. Previous ground file from 2026-02-15.
+1. **EMERGE** — Scan: SvelteKit 2, cloudflare.config.ts with D1/KV/DO bindings, pnpm monorepo with 12 packages. Previous ground file from 2026-02-15.
 
 2. **SURVEY** — For real-time notifications: CF Workers means no long-lived WebSockets without DO (INFERRED). D1 has no LISTEN/NOTIFY (INFERRED). DO bindings exist but no DO code (INFERRED/WORKING). User wants true real-time vs polling (ASSUMED/OPEN). Notifications per-tenant (ASSUMED/OPEN). Found `notifications` table but no service code (UNCERTAIN/OPEN).
 

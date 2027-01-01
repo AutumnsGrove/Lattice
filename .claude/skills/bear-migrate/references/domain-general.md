@@ -40,10 +40,10 @@ rg "oldPattern" --count
 # Find all config files that reference the old setting
 rg --files -g "**/config.*"
 rg --files -g "**/.env*"
-rg --files -g "**/wrangler.*"
+rg --files -g "**/cloudflare.config.ts"
 
 # Check which ones use the old format/keys
-rg "OLD_KEY_NAME" --include="*.toml,*.json,*.env"
+rg "OLD_KEY_NAME" --include="*.ts,*.json,*.env"
 ```
 
 ### Environment / Tooling Migration

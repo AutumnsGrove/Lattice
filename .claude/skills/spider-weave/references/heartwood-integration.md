@@ -24,11 +24,11 @@ AUTH_REDIRECT_URI=http://localhost:5173/auth/callback
 SESSION_SECRET=generate_with_openssl_rand_hex_32
 ```
 
-For Cloudflare Workers, store secrets via `wrangler secret put`:
+For Cloudflare Workers, keep secrets in the Warden vault and deploy them with `gw secret apply` (declare each one as `bindings.secret()` in the app's `cloudflare.config.ts`):
 
 ```bash
-wrangler secret put HEARTWOOD_CLIENT_SECRET
-wrangler secret put SESSION_SECRET
+gw secret apply HEARTWOOD_CLIENT_SECRET -w <worker-name> --write
+gw secret apply SESSION_SECRET -w <worker-name> --write
 ```
 
 ---
@@ -192,4 +192,4 @@ export function mockHeartwoodUserInfo(user: object) {
 
 ## grove-auth-integration Skill
 
-For a complete Heartwood integration walkthrough including client registration, wrangler config, and full route setup, invoke the `grove-auth-integration` skill. Spider Weave covers the auth architecture; that skill handles the Grove-specific plumbing.
+For a complete Heartwood integration walkthrough including client registration, `cloudflare.config.ts` bindings, and full route setup, invoke the `grove-auth-integration` skill. Spider Weave covers the auth architecture; that skill handles the Grove-specific plumbing.

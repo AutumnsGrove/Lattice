@@ -132,17 +132,23 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ## Cloudflare Edge Rate Limiting
 
-For auth endpoints on Cloudflare Workers/Pages, configure rate limiting in `wrangler.toml` or via the Cloudflare dashboard:
+Two layers, and they do different jobs (see `docs/guides/threshold-developer-guide.md`):
 
-```toml
-# wrangler.toml
-[[rules]]
-  type = "http_ratelimit"
-  description = "Auth endpoint rate limit"
-  expression = "(http.request.uri.path eq \"/auth/login\" or http.request.uri.path eq \"/auth/callback\")"
-  action = "block"
-  ratelimit_period = 900  # 15 minutes
-  ratelimit_requests_per_period = 5
+**Layer 1 — Cloudflare edge.** WAF rate limiting rules block volumetric and spray attacks by IP before the Worker runs. They live in the Cloudflare dashboard (Security → WAF → Rate limiting rules), not in the repo — no `wrangler.toml` or `cloudflare.config.ts` block configures them.
+
+**Layer 2 — in-Worker, per endpoint.** Use Threshold so the limit is keyed the same way everywhere:
+
+```typescript
+import { env } from "cloudflare:workers";
+import { Threshold, ThresholdKVStore } from "@autumnsgrove/lattice/platform/threshold";
+
+const threshold = new Threshold({ store: new ThresholdKVStore(env.CACHE_KV) });
+
+const { allowed } = await threshold.check({
+  key: `auth:login:${clientIp}`,
+  limit: 5,
+  windowSeconds: 300, // 5 minutes
+});
 ```
 
 Edge rate limiting fires before your Worker runs, protecting against volumetric attacks at zero compute cost.
