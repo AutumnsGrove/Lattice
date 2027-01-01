@@ -566,6 +566,7 @@ return json({ shedUrl: portalUrl });
 ```typescript
 // libs/engine/src/lib/grafts/upgrades/server/api/growth.ts (after)
 // This one still needs billing data. It calls billing-api via service binding.
+import { env } from "cloudflare:workers";
 
 const response = await env.BILLING.fetch(
   `https://billing.grove.place/status/${verifiedTenantId}`

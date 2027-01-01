@@ -315,6 +315,7 @@ _(User-facing: "Check if a Graft Took")_
 
 ```typescript
 import { isFeatureEnabled } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Is the gallery flag enabled? (user-facing: "did the graft take?")
 
@@ -336,6 +337,7 @@ if (galleryEnabled) {
 
 ```typescript
 import { getFeatureValue } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Get post limit, defaulting to 50
 const maxPosts = await getFeatureValue(
@@ -352,6 +354,7 @@ const maxPosts = await getFeatureValue(
 
 ```typescript
 import { getVariant } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Which pricing cultivar?
 const variant = await getVariant(
@@ -369,6 +372,7 @@ const variant = await getVariant(
 
 ```typescript
 import { getFlags } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Evaluate multiple flags at once
 const flags = await getFlags(
@@ -445,6 +449,7 @@ flag:{flag_id}:user:{user_id}            → User-specific
 
 ```typescript
 import { invalidateFlag } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // When admin updates a flag
 await invalidateFlag("photo_gallery", env);
@@ -1233,6 +1238,7 @@ CREATE INDEX idx_flags_greenhouse ON feature_flags(greenhouse_only) WHERE greenh
 
 ```typescript
 import { isInGreenhouse } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Is this tenant part of the greenhouse?
 const inGreenhouse = await isInGreenhouse(locals.tenantId, env);
@@ -1247,6 +1253,7 @@ if (inGreenhouse) {
 
 ```typescript
 import { isFeatureEnabled } from "@autumnsgrove/lattice/platform/feature-flags";
+import { env } from "cloudflare:workers";
 
 // Greenhouse context is automatically included
 const useExperimentalEditor = await isFeatureEnabled(

@@ -1036,9 +1036,9 @@ export default defineConfig((ctx) => {
 				}),
 				MONITOR_KV: bindings.kv({ id: "your-staging-kv-id" }),
 
-				// For testing DOs directly
+				// For testing DOs directly — SessionDO is exported by groveauth, not grove-durable-objects
 				SESSIONS: bindings.durableObject({
-					worker: "grove-durable-objects",
+					worker: "groveauth",
 					exportName: "SessionDO",
 				}),
 				TENANTS: bindings.durableObject({

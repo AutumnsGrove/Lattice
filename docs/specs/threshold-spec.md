@@ -384,6 +384,7 @@ export interface ThresholdOptions {
  *
  * @example
  * ```typescript
+ * import { env } from "cloudflare:workers";
  * import { Threshold, ThresholdKVStore } from "@autumnsgrove/lattice/threshold";
  *
  * const threshold = new Threshold({

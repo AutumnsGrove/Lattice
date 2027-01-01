@@ -187,6 +187,7 @@ export function createObsDb(d1: D1Database): ObsDb {
 
 ```typescript
 // In hooks.server.ts or a load function:
+import { env } from "cloudflare:workers";
 import { createDb, createCurioDb } from '@autumnsgrove/lattice/db';
 
 const db = createDb(env.DB);
@@ -290,6 +291,8 @@ export function scopedDb(db: EngineDb, tenantId: string) {
 **Before (raw D1):**
 
 ```typescript
+import { env } from "cloudflare:workers";
+
 const tenantDb = getTenantDb(env.DB, { tenantId: locals.tenantId });
 
 const post = await tenantDb.queryOne<PostRecord>(
@@ -304,6 +307,8 @@ const post = await tenantDb.queryOne<PostRecord>(
 **After (Drizzle):**
 
 ```typescript
+import { env } from "cloudflare:workers";
+
 const db = createDb(env.DB);
 const tenant = scopedDb(db, locals.tenantId);
 

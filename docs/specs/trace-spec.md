@@ -335,8 +335,9 @@ interface TraceErrorResponse {
 
 ```typescript
 // routes/api/trace/+server.ts
+import { env } from "cloudflare:workers";
 
-export const POST: RequestHandler = async ({ request, platform, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const { sourcePath, vote, comment } = await request.json();
 
 	// 1. Validate

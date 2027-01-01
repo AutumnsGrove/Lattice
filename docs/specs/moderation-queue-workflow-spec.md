@@ -212,6 +212,10 @@ export default defineConfig({
 			triggers.queue({
 				name: "grove-moderation",
 				maxBatchSize: 10,
+				maxConcurrency: 1,
+				maxRetries: 3,
+				retryDelay: 30, // seconds
+				deadLetterQueue: "grove-moderation-dlq",
 				maxBatchTimeout: 30,
 			}),
 		],
@@ -276,6 +280,8 @@ Messages in the DLQ indicate a persistent failure: AI provider down, D1 unreacha
 
 **Before** (`libs/engine/src/routes/api/blooms/+server.ts`):
 ```typescript
+import { env, waitUntil } from "cloudflare:workers";
+
 waitUntil(
   moderatePublishedContent({
     content: `${title}\n\n${markdownContent}`,
@@ -288,6 +294,8 @@ waitUntil(
 
 **After:**
 ```typescript
+import { env } from "cloudflare:workers";
+
 await env.MODERATION_QUEUE.send({
   type: "thorn.scan",
   payload: {

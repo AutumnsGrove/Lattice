@@ -640,7 +640,7 @@ User submits public comment
 
 The Thorn integration uses:
 - `hookPoint: "on_comment"` → maps to `comments/create` behavioral rate check
-- `env.AI` (Cloudflare AI) and `OPENROUTER_API_KEY` for LLM inference
+- `env.AI` (from `cloudflare:workers`, Cloudflare AI) and `OPENROUTER_API_KEY` for LLM inference
 - Non-blocking via `waitUntil()` — doesn't delay response
 
 Comments are checked for: spam, malware links, harassment, hate speech, illegal content.

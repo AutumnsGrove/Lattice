@@ -137,7 +137,7 @@ Backup Flow (Nightly):
 2. Worker iterates through all 7 databases
 3. For each DB: export schema + data to SQL
 4. Upload to R2: /daily/YYYY-MM-DD/db-name.sql
-5. Log results to grove-patina-db
+5. Log results to grove-backups-db
 6. Send alert if any failures (webhook)
 
 Meta-Backup Flow (Weekly, Sunday):
@@ -190,7 +190,7 @@ workers/patina/                  # Lattice monorepo
 
 ---
 
-## 🗄️ Database Schema (grove-patina-db)
+## 🗄️ Database Schema (grove-backups-db)
 
 ```sql
 -- migrations/001_backup_metadata.sql
@@ -367,7 +367,7 @@ export const BACKUP_CONFIG = {
   weeklyRetentionWeeks: 12,
 
   // R2 bucket name
-  bucketName: "grove-patina",
+  bucketName: "grove-backups",
 
   // Max concurrent database exports
   concurrency: 3,
@@ -1094,7 +1094,7 @@ export default defineConfig({
 			triggers.scheduled({ schedule: "0 4 * * SUN" }), // Weekly meta-backup (Sunday)
 		],
 		env: {
-			// Source D1 databases (the 7 Grove databases it backs up)
+			// Source D1 databases (the 6 source Grove databases it backs up)
 			GROVEAUTH_DB: bindings.d1({ name: "groveauth", id: "45eae4c7-8ae7-4078-9218-8e1677a4360f" }),
 			GROVE_ENGINE_DB: bindings.d1({ name: "grove-engine-db", id: "a6394da2-b7a6-48ce-b7fe-b1eb3e730e68" }),
 			GROVE_DOMAIN_JOBS_DB: bindings.d1({ name: "grove-domain-jobs", id: "cd493112-a901-4f6d-aadf-a5ca78929557" }),
@@ -1114,6 +1114,9 @@ export default defineConfig({
 			ALERT_EMAIL: bindings.text("autumn@autumnsgrove.com"),
 			ALERT_ON_SUCCESS: bindings.text("false"),
 			ALERT_ON_FAILURE: bindings.text("true"),
+
+			// Optional: alerting skips when unset (workers/patina/src/lib/alerting.ts)
+			ZEPHYR_API_KEY: bindings.secret(),
 		},
 	},
 });
@@ -1127,14 +1130,14 @@ export default defineConfig({
 
 ```bash
 # 1. Create the backup R2 bucket
-wrangler r2 bucket create grove-patina
+wrangler r2 bucket create grove-backups
 
 # 2. Create the metadata D1 database
-wrangler d1 create grove-patina-db
+wrangler d1 create grove-backups-db
 # Note the database_id and update cloudflare.config.ts (METADATA_DB)
 
 # 3. Run migrations
-wrangler d1 execute grove-patina-db --file=migrations/001_backup_metadata.sql
+wrangler d1 execute grove-backups-db --file=migrations/001_backup_metadata.sql
 
 # 4. Set Zephyr API key (optional) — declared as bindings.secret() and deployed from the vault
 gw secret apply ZEPHYR_API_KEY -w grove-backups --write
@@ -1152,13 +1155,13 @@ pnpm deploy
 
 ```bash
 # Check status
-curl https://grove-patina.YOUR_SUBDOMAIN.workers.dev/status
+curl https://grove-backups.YOUR_SUBDOMAIN.workers.dev/status
 
 # Trigger manual backup
-curl -X POST https://grove-patina.YOUR_SUBDOMAIN.workers.dev/trigger
+curl -X POST https://grove-backups.YOUR_SUBDOMAIN.workers.dev/trigger
 
 # Tail logs
-wrangler tail grove-patina
+wrangler tail grove-backups
 ```
 
 ---
@@ -1167,8 +1170,8 @@ wrangler tail grove-patina
 
 ### Phase 1: Core Infrastructure
 
-- [ ] Create R2 bucket `grove-patina`
-- [ ] Create D1 database `grove-patina-db`
+- [ ] Create R2 bucket `grove-backups`
+- [ ] Create D1 database `grove-backups-db`
 - [ ] Run migrations
 - [ ] Set up project structure in `workers/patina/`
 
@@ -1298,7 +1301,7 @@ done
 curl -H "X-Patina-Key: $PATINA_KEY" https://patina.grove.place/list
 
 # Or check R2 directly
-wrangler r2 object list grove-patina --prefix="daily/"
+wrangler r2 object list grove-backups --prefix="daily/"
 ```
 
 **Step 3: Restore in priority order**
@@ -1371,7 +1374,7 @@ wrangler d1 execute grove-engine-db --command="PRAGMA foreign_key_check"
 2. **Check weekly archives** in R2:
 
    ```bash
-   wrangler r2 object list grove-patina --prefix="weekly/"
+   wrangler r2 object list grove-backups --prefix="weekly/"
    ```
 
 3. **Contact Cloudflare Support** for D1 recovery assistance
@@ -1451,7 +1454,7 @@ Before deploying Patina to production, verify:
 - [ ] **R2 Bucket Privacy**: Bucket is private (no public access URLs)
   ```bash
   # Verify: should show no public access
-  wrangler r2 bucket info grove-patina
+  wrangler r2 bucket info grove-backups
   ```
 - [ ] **D1 Database Isolation**: Metadata DB only accessible via Worker binding
 - [ ] **Worker Authentication**: Download endpoint requires auth (CF Access or API key)
