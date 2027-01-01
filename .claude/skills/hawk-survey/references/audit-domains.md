@@ -223,9 +223,9 @@ TENANT AUDIT:
 ```
 INFRA AUDIT:
 [ ] Secrets stored in Workers Secrets (not env vars or code)
-[ ] wrangler.toml doesn't contain secrets or sensitive config
+[ ] cloudflare.config.ts has no real secret values (secrets are `bindings.secret()`, values live in the Warden vault)
 [ ] Service bindings use authenticated calls (not public fetch)
-[ ] Worker-to-Worker: platform.env.SERVICE.fetch() (not bare fetch())
+[ ] Worker-to-Worker: env.SERVICE.fetch() from `cloudflare:workers` (not bare fetch())
 [ ] D1 queries parameterized (same as app-level, but verify at infra layer)
 [ ] R2 buckets not publicly accessible (served through Workers only)
 [ ] KV namespaces not publicly accessible

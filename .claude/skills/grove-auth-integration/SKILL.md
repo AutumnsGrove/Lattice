@@ -1,6 +1,6 @@
 ---
 name: grove-auth-integration
-description: Integrate Heartwood authentication into a new or existing Grove property. Covers client registration, PKCE OAuth flow, SvelteKit route setup, session validation, and wrangler configuration. Use when adding auth to any Grove site.
+description: Integrate Heartwood authentication into a new or existing Grove property. Covers client registration, PKCE OAuth flow, SvelteKit route setup, session validation, and the Cloudflare config. Use when adding auth to any Grove site.
 ---
 
 # Grove Auth Integration
@@ -31,7 +31,7 @@ Add Heartwood authentication to a Grove property — from client registration th
 ## The Pipeline
 
 ```
-Identify → Register Client → Configure Secrets → Write Code → Wire Wrangler → Test
+Identify → Register Client → Configure Secrets → Write Code → Wire Cloudflare Config → Test
 ```
 
 **Error Handling in Auth Flows:**
@@ -82,7 +82,7 @@ Ask the user (or determine from context):
 2. **Client ID** — A simple slug (e.g., `grove-plant`, `grove-domains`, `arbor-admin`)
 3. **Site URL** — Production URL (e.g., `https://plant.grove.place`)
 4. **Callback path** — Usually `/auth/callback`
-5. **Project type** — SvelteKit Pages (most common), Workers, or other
+5. **Project type** — a SvelteKit app in `apps/<name>` on adapter-cloudflare, or a standalone Worker in `services/` / `workers/`
 6. **Session approach** — OAuth tokens (standard) or SessionDO (faster, same-account only)
 
 ---
@@ -139,22 +139,15 @@ ON CONFLICT(client_id) DO UPDATE SET
 
 ### Step 3: Configure Secrets on the Client
 
-#### For Pages projects (SvelteKit):
+Secrets live in the Warden vault, not in the repo and not typed at a prompt. Declare each one as `bindings.secret()` in the app's `cloudflare.config.ts`, then deploy it from the vault:
 
 ```bash
-echo "CLIENT_ID" | wrangler pages secret put GROVEAUTH_CLIENT_ID --project PROJECT_NAME
-echo "CLIENT_SECRET" | wrangler pages secret put GROVEAUTH_CLIENT_SECRET --project PROJECT_NAME
-echo "https://SITE_URL/auth/callback" | wrangler pages secret put GROVEAUTH_REDIRECT_URI --project PROJECT_NAME
-echo "https://auth-api.grove.place" | wrangler pages secret put GROVEAUTH_URL --project PROJECT_NAME
+gw secret set GROVEAUTH_CLIENT_ID          # prompts, never echoes
+gw secret set GROVEAUTH_CLIENT_SECRET
+gw secret apply GROVEAUTH_CLIENT_ID GROVEAUTH_CLIENT_SECRET -w <worker-name> --write
 ```
 
-#### For Workers projects:
-
-```bash
-cd worker-directory
-echo "CLIENT_ID" | wrangler secret put GROVEAUTH_CLIENT_ID
-echo "CLIENT_SECRET" | wrangler secret put GROVEAUTH_CLIENT_SECRET
-```
+For a Grove app the worker name is the one in `cloudflare.config.ts` (`grove-aspen`, `grove-plant`, …), and the vault name is the binding name. A `GROVEAUTH_URL` default of `https://auth-api.grove.place` belongs in the config as `bindings.text()`, not a secret.
 
 ---
 
@@ -170,6 +163,7 @@ Create these files in the SvelteKit project:
  * Redirects to GroveAuth with PKCE parameters.
  */
 import { redirect } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 import type { RequestHandler } from "./$types";
 
 function generateRandomString(length: number): string {
@@ -193,11 +187,10 @@ async function generatePKCE(): Promise<{
 	return { verifier, challenge };
 }
 
-export const GET: RequestHandler = async ({ url, cookies, platform }) => {
-	const env = platform?.env as Record<string, string> | undefined;
-	const authBaseUrl = env?.GROVEAUTH_URL || "https://auth-api.grove.place";
-	const clientId = env?.GROVEAUTH_CLIENT_ID || "YOUR_CLIENT_ID";
-	const appBaseUrl = env?.PUBLIC_APP_URL || "https://YOUR_SITE_URL";
+export const GET: RequestHandler = async ({ url, cookies }) => {
+	const authBaseUrl = env.GROVEAUTH_URL || "https://auth-api.grove.place";
+	const clientId = env.GROVEAUTH_CLIENT_ID || "YOUR_CLIENT_ID";
+	const appBaseUrl = env.PUBLIC_APP_URL || "https://YOUR_SITE_URL";
 	const redirectUri = `${appBaseUrl}/auth/callback`;
 
 	const { verifier, challenge } = await generatePKCE();
@@ -236,10 +229,11 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
  * Exchanges authorization code for tokens and creates session.
  */
 import { redirect } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 import { isRedirect } from "@autumnsgrove/lattice/server";
 import type { RequestHandler } from "./$types";
 
-export const GET: RequestHandler = async ({ url, cookies, platform }) => {
+export const GET: RequestHandler = async ({ url, cookies }) => {
 	const code = url.searchParams.get("code");
 	const state = url.searchParams.get("state");
 	const errorParam = url.searchParams.get("error");
@@ -264,11 +258,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform }) => {
 	cookies.delete("auth_state", { path: "/" });
 	cookies.delete("auth_code_verifier", { path: "/" });
 
-	const env = platform?.env as Record<string, string> | undefined;
-	const authBaseUrl = env?.GROVEAUTH_URL || "https://auth-api.grove.place";
-	const clientId = env?.GROVEAUTH_CLIENT_ID || "YOUR_CLIENT_ID";
-	const clientSecret = env?.GROVEAUTH_CLIENT_SECRET || "";
-	const appBaseUrl = env?.PUBLIC_APP_URL || "https://YOUR_SITE_URL";
+	const authBaseUrl = env.GROVEAUTH_URL || "https://auth-api.grove.place";
+	const clientId = env.GROVEAUTH_CLIENT_ID || "YOUR_CLIENT_ID";
+	const clientSecret = env.GROVEAUTH_CLIENT_SECRET || "";
+	const appBaseUrl = env.PUBLIC_APP_URL || "https://YOUR_SITE_URL";
 	const redirectUri = `${appBaseUrl}/auth/callback`;
 
 	try {
@@ -362,14 +355,14 @@ Choose ONE approach:
 
 ```typescript
 import type { Handle } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const accessToken = event.cookies.get("access_token");
 
 	if (accessToken) {
 		try {
-			const env = event.platform?.env as Record<string, string> | undefined;
-			const authBaseUrl = env?.GROVEAUTH_URL || "https://auth-api.grove.place";
+			const authBaseUrl = env.GROVEAUTH_URL || "https://auth-api.grove.place";
 
 			const response = await fetch(`${authBaseUrl}/verify`, {
 				headers: { Authorization: `Bearer ${accessToken}` },
@@ -396,10 +389,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 **Option B: SessionDO validation (faster, same Cloudflare account only)**
 
-Requires a service binding in wrangler.toml (see Step 5).
+Requires a service binding in `cloudflare.config.ts` (see Step 5).
 
 ```typescript
 import type { Handle } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const cookieHeader = event.request.headers.get("Cookie") || "";
@@ -407,8 +401,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Only validate if grove_session or access_token cookie exists
 	if (cookieHeader.includes("grove_session") || cookieHeader.includes("access_token")) {
 		try {
-			const env = event.platform?.env as any;
-
 			// Use service binding for sub-100ms validation
 			const response = await env.AUTH.fetch("https://auth-api.grove.place/session/validate", {
 				method: "POST",
@@ -438,6 +430,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ```typescript
 declare global {
+	// `cloudflare:workers` exports `env: Cloudflare.Env`; adapter-cloudflare 10
+	// no longer populates event.platform, so server code reads that instead.
+	namespace Cloudflare {
+		interface Env extends NonNullable<App.Platform["env"]> {}
+	}
 	namespace App {
 		interface Locals {
 			user?: {
@@ -448,13 +445,12 @@ declare global {
 		}
 		interface Platform {
 			env?: {
-				GROVEAUTH_URL?: string;
-				GROVEAUTH_CLIENT_ID?: string;
-				GROVEAUTH_CLIENT_SECRET?: string;
-				PUBLIC_APP_URL?: string;
-				AUTH?: Fetcher; // Service binding (Option B only)
-				DB?: D1Database;
-				[key: string]: unknown;
+				GROVEAUTH_URL: string;
+				GROVEAUTH_CLIENT_ID: string;
+				GROVEAUTH_CLIENT_SECRET: string;
+				PUBLIC_APP_URL: string;
+				AUTH: Fetcher; // Service binding (Option B only)
+				DB: D1Database;
 			};
 		}
 	}
@@ -481,14 +477,14 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 
 ```typescript
 import { redirect } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 import type { RequestHandler } from "./$types";
 
-export const POST: RequestHandler = async ({ cookies, platform }) => {
+export const POST: RequestHandler = async ({ cookies }) => {
 	const accessToken = cookies.get("access_token");
 
 	if (accessToken) {
-		const env = platform?.env as Record<string, string> | undefined;
-		const authBaseUrl = env?.GROVEAUTH_URL || "https://auth-api.grove.place";
+		const authBaseUrl = env.GROVEAUTH_URL || "https://auth-api.grove.place";
 
 		// Revoke token at Heartwood
 		await fetch(`${authBaseUrl}/logout`, {
@@ -507,24 +503,35 @@ export const POST: RequestHandler = async ({ cookies, platform }) => {
 
 ---
 
-### Step 5: Wire Up wrangler.toml
+### Step 5: Wire Up cloudflare.config.ts
 
-Add these to the project's `wrangler.toml`:
+Bindings are declared in the project's `cloudflare.config.ts` (there is no `wrangler.toml` any more — `cf` generates the deploy config from this file):
 
-```toml
-# Heartwood (GroveAuth) - Service Binding for fast session validation
-# Only works for projects in the same Cloudflare account
-[[services]]
-binding = "AUTH"
-service = "groveauth"
+```typescript
+import { bindings, defineConfig } from "cf/config";
 
-# Secrets (configured via wrangler pages secret / Cloudflare Dashboard):
-# - GROVEAUTH_URL = https://auth-api.grove.place
-# - GROVEAUTH_CLIENT_ID = your-client-id
-# - GROVEAUTH_CLIENT_SECRET = (generated in Step 2)
-# - GROVEAUTH_REDIRECT_URI = https://yoursite.com/auth/callback
-# - PUBLIC_APP_URL = https://yoursite.com
+export default defineConfig(() => ({
+	worker: {
+		name: "grove-your-app",
+		// ...
+		env: {
+			GROVEAUTH_URL: bindings.text("https://auth-api.grove.place"),
+			PUBLIC_APP_URL: bindings.text("https://yoursite.com"),
+
+			// Heartwood (GroveAuth) — service binding for fast session validation.
+			// Only works for workers in the same Cloudflare account.
+			AUTH: bindings.worker({ worker: "groveauth" }),
+
+			// Secrets — values live in the Warden vault, deployed with
+			// `gw secret apply <NAME> -w grove-your-app --write`
+			GROVEAUTH_CLIENT_ID: bindings.secret(),
+			GROVEAUTH_CLIENT_SECRET: bindings.secret(),
+		},
+	},
+}));
 ```
+
+Read them with `import { env } from "cloudflare:workers"` — see Step 4c.
 
 ---
 
@@ -571,7 +578,7 @@ Before going live, verify:
 - [ ] Secret hash uses **base64url** encoding (dashes, underscores, no padding)
 - [ ] `redirect_uris` includes BOTH production AND localhost
 - [ ] `allowed_origins` includes BOTH production AND localhost
-- [ ] Secrets set via `wrangler pages secret put` (NOT in wrangler.toml!)
+- [ ] Secrets declared as `bindings.secret()` in `cloudflare.config.ts` and deployed from the vault with `gw secret apply <NAME> -w <worker> --write`
 - [ ] PKCE flow generates fresh verifier per login attempt
 - [ ] State parameter validated in callback (CSRF protection)
 - [ ] Auth cookies cleared immediately after code exchange
@@ -609,7 +616,7 @@ The PKCE verifier cookie wasn't sent with the callback request. Ensure:
 ### Session validation returns 401
 
 - Token may have expired (1hr lifetime) — implement refresh logic
-- Service binding may not be configured — check wrangler.toml
+- Service binding may not be configured — check `cloudflare.config.ts` (`AUTH: bindings.worker({ worker: "groveauth" })`)
 - Cookie domain mismatch — `.grove.place` cookies only work on subdomains
 
 ### "CORS error" on auth API calls
@@ -622,7 +629,7 @@ Add your domain to `allowed_origins` in the Heartwood `clients` table.
 
 **Don't do these:**
 
-- Don't store `client_secret` in wrangler.toml or source code
+- Don't put a secret value in `cloudflare.config.ts` or source code — `bindings.secret()` only, value in the Warden vault
 - Don't skip PKCE — it's required, not optional
 - Don't reuse state or verifier values across login attempts
 - Don't store tokens in localStorage (XSS-vulnerable)

@@ -132,17 +132,32 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ## Cloudflare Edge Rate Limiting
 
-For auth endpoints on Cloudflare Workers/Pages, configure rate limiting in `wrangler.toml` or via the Cloudflare dashboard:
+Two layers, and they do different jobs (see `docs/guides/threshold-developer-guide.md`):
 
-```toml
-# wrangler.toml
-[[rules]]
-  type = "http_ratelimit"
-  description = "Auth endpoint rate limit"
-  expression = "(http.request.uri.path eq \"/auth/login\" or http.request.uri.path eq \"/auth/callback\")"
-  action = "block"
-  ratelimit_period = 900  # 15 minutes
-  ratelimit_requests_per_period = 5
+**Layer 1 — Cloudflare edge.** WAF rate limiting rules block volumetric and spray attacks by IP before the Worker runs. They live in the Cloudflare dashboard (Security → WAF → Rate limiting rules), not in the repo — no `wrangler.toml` or `cloudflare.config.ts` block configures them.
+
+**Layer 2 — in-Worker, per endpoint.** Use Threshold so the limit is keyed the same way everywhere:
+
+```typescript
+import { env } from "cloudflare:workers";
+import { createThreshold } from "@autumnsgrove/lattice/platform/threshold/factory";
+import { thresholdCheck } from "@autumnsgrove/lattice/platform/threshold/sveltekit";
+import { getClientIP } from "@autumnsgrove/lattice/platform/threshold/worker";
+import { getEndpointLimitByKey } from "@autumnsgrove/lattice/platform/threshold/config";
+
+const threshold = createThreshold(env);
+if (threshold) {
+  // Limit and window come from ENDPOINT_RATE_LIMITS — never hardcoded here
+  const limitConfig = getEndpointLimitByKey("auth/login");
+  const denied = await thresholdCheck(threshold, {
+    key: `auth/login:${getClientIP(request)}`,
+    ...limitConfig,
+    failMode: "closed", // auth must fail closed (checkEndpoint does this too for auth/*)
+  });
+  if (denied) return denied; // a 429 Response
+}
 ```
+
+Auth limits live in `ENDPOINT_RATE_LIMITS` (`libs/engine/src/lib/platform/threshold/config.ts`) — the real `/auth/callback` route in aspen reads them with `getEndpointLimitByKey("auth/callback")` like this. Never paste a numeric limit into a route.
 
 Edge rate limiting fires before your Worker runs, protecting against volumetric attacks at zero compute cost.

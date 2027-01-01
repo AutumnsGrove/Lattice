@@ -194,11 +194,11 @@ For Cloudflare/Grove deployments, catalog all bindings and services:
 **Infrastructure discovery commands:**
 
 ```bash
-# Find all wrangler.toml files
-find . -name "wrangler.toml" | sort
+# Find all Cloudflare config files
+find . -name "cloudflare.config.ts" -not -path "*/node_modules/*" | sort
 
 # List all bindings declared
-grep -r "kv_namespaces\|d1_databases\|r2_buckets\|services\|\[\[durable_objects" . --include="wrangler.toml"
+grep -rn "bindings\.\(kv\|d1\|r2\|worker\|queue\|durableObject\|ai\|secret\)" . --include="cloudflare.config.ts"
 
 # Find secrets usage in code
 grep -r "env\." src --include="*.ts" | grep -v "node_env\|PUBLIC_" | sort -u

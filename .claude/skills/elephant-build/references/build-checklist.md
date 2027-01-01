@@ -95,9 +95,9 @@ Use this during Phase 3 (BUILD) to track progress across all files.
 ```
 [ ] New env vars added to .env.local
 [ ] .env.example updated with descriptions
-[ ] Cloudflare bindings added to wrangler.toml
-[ ] Secrets added to Cloudflare Worker secrets
-[ ] D1 bindings match wrangler.toml names
+[ ] Cloudflare bindings added to cloudflare.config.ts
+[ ] Secrets added to the Warden vault and deployed (`gw secret apply <NAME> -w <worker> --write`)
+[ ] D1 bindings match cloudflare.config.ts names
 ```
 
 ## Database Schema Patterns
@@ -222,7 +222,7 @@ After BUILD phase, document what was created:
 #### Config
 
 - Added FEATURE_SECRET to .env.example
-- Added feature binding to wrangler.toml
+- Added feature binding to cloudflare.config.ts
 
 #### Tests
 

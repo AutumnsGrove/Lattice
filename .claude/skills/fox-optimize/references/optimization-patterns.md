@@ -282,16 +282,17 @@ DOs add latency on first request after eviction (~200-500ms). Mitigations:
 
 ### Server SDK Caching Patterns
 
-Use `GroveKV` from Server SDK instead of raw `platform.env.CACHE` for portable caching:
+Read bindings from `cloudflare:workers` (there is no `event.platform.env` under adapter-cloudflare 10). Prefer the infra SDK's KV adapter over raw `env.CACHE_KV` calls when the code should stay portable:
 
 ```typescript
-import { GroveKV } from "@autumnsgrove/infra";
+import { env } from "cloudflare:workers";
+import { CloudflareKV } from "@autumnsgrove/infra/cloudflare";
 import { safeJsonParse } from "@autumnsgrove/lattice/server";
 
 // Validated cache read with Rootwork
-const kv = new GroveKV(platform.env);
-const raw = await kv.get(cacheKey);
-const data = safeJsonParse(raw, MySchema) ?? defaultValue;
+const kv = new CloudflareKV(env.CACHE_KV); // your KV binding name
+const raw = await kv.get<string>(cacheKey);
+const data = safeJsonParse(raw ?? "", MySchema) ?? defaultValue;
 ```
 
 For repeated cache reads with the same service, use `createTypedCacheReader()`:
@@ -308,12 +309,14 @@ const stats = await typedCache.get("stats", tenantId, StatsSchema, defaultStats)
 ### KV Cache for API Routes
 
 ```typescript
-export const GET: RequestHandler = async ({ platform }) => {
-	const cache = platform?.env?.CACHE;
+import { env } from "cloudflare:workers";
+
+export const GET: RequestHandler = async () => {
+	const cache = env.CACHE_KV; // your KV binding name
 	const cacheKey = "popular-posts";
 
 	// Check cache first
-	const cached = await cache?.get(cacheKey);
+	const cached = await cache.get(cacheKey);
 	if (cached) {
 		return json(JSON.parse(cached));
 	}
@@ -322,7 +325,7 @@ export const GET: RequestHandler = async ({ platform }) => {
 	const data = await fetchPopularPosts();
 
 	// Cache for 5 minutes
-	await cache?.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
+	await cache.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
 
 	return json(data);
 };
@@ -331,9 +334,11 @@ export const GET: RequestHandler = async ({ platform }) => {
 ### Cache Invalidation
 
 ```typescript
+import { env } from "cloudflare:workers";
+
 // When a post is published, invalidate relevant caches
 async function invalidatePostCaches(tenantId: string) {
-	const kv = platform.env.CACHE;
+	const kv = env.CACHE_KV; // your KV binding name
 	await Promise.all([
 		kv.delete(`feed:${tenantId}:chronological`),
 		kv.delete(`feed:${tenantId}:recent`),

@@ -41,8 +41,8 @@ Common causes:
 ```bash
 rg "CREATE TABLE"
 rg "ALTER TABLE"
-rg "platform.env.DB"
-rg "wrangler.toml"
+rg "from \"cloudflare:workers\""
+rg "cloudflare.config.ts"
 ```
 
 Common causes:

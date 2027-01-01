@@ -225,10 +225,11 @@ VALUES (
 
 ### 3. Set Secrets on Your App
 
+Declare the secret as `bindings.secret()` in the app's `cloudflare.config.ts`, keep the value in the Warden vault, and deploy it from there:
+
 ```bash
-# Set the client secret on your app
-wrangler secret put HEARTWOOD_CLIENT_SECRET
-# Paste: YKzJChC3RPjZvd1f/OD5zUGAvcouOTXG7maQP1ernCg=
+gw secret set HEARTWOOD_CLIENT_SECRET       # prompts, never echoes
+gw secret apply HEARTWOOD_CLIENT_SECRET -w <worker-name> --write
 ```
 
 ## Environment Variables

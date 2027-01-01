@@ -61,7 +61,7 @@ This is the behavioral sibling of C0. Where C0 governs *values*, C0b governs *be
 
 | Capability | Owner | Consumers call | They do NOT |
 |---|---|---|---|
-| Database queries | `@autumnsgrove/infra` | `GroveDatabase`, `createDb()`, `scopedDb()` | Use raw `env.DB.prepare()` or `platform.env.DB` |
+| Database queries | `@autumnsgrove/infra` | `GroveDatabase`, `createDb()`, `scopedDb()` | Use raw `env.DB.prepare()` |
 | File storage | `@autumnsgrove/lattice/amber` | `FileManager`, `ExportManager`, `QuotaManager` | Use raw `env.BUCKET.put()` or `R2Bucket` ops |
 | KV storage | `@autumnsgrove/infra` | `GroveKV` via `GroveContext` | Use raw `env.KV.get()` / `env.KV.put()` |
 | AI inference | `@autumnsgrove/lattice/ai/lumen` | `createLumenClient()`, `RemoteLumenClient` | Construct `new OpenAI()` or raw fetch to model APIs |
@@ -193,7 +193,7 @@ Some code legitimately uses raw bindings:
 - **Migration scripts** that run outside the normal SDK flow
 - **SDK libraries themselves** (`libs/infra/`, `libs/engine/src/lib/threshold/`) — they wrap raw bindings by design
 - **Test mocks** — may reference raw types for typing
-- **Wrangler config** — bindings declared in `wrangler.toml` are fine
+- **Cloudflare config** — bindings declared in `cloudflare.config.ts` are fine
 
 ---
 
@@ -274,9 +274,9 @@ Barrel cascades kill hydration. Check that Svelte files use direct imports.
 @autumnsgrove/lattice/ui/components — 47+ components
 @autumnsgrove/lattice/ui/nature   — 40+ nature components
 @autumnsgrove/lattice             — top-level barrel (if importing UI)
-$lib/ui                           — engine-internal equivalent (engine source
-$lib/ui/components/ui              still uses $lib until it moves to #lib)
-$lib/ui/components/nature
+#lib/ui                           — mega-barrel, the #lib form of the above
+#lib/ui/components/ui             — 47+ components
+#lib/ui/components/nature         — 40+ nature components
 ```
 
 ### Correct Pattern

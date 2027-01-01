@@ -43,7 +43,7 @@ Context  Assump-  by Tier  to User  Ground
 ```bash
 # Project identity
 rg "package.json"        # Dependencies, scripts, package manager
-# Read: package.json, tsconfig.json, vite.config.ts, wrangler.toml
+# Read: package.json, tsconfig.json, vite.config.ts, cloudflare.config.ts
 
 # Agent context
 # Read: AGENT.md, CLAUDE.md, .claude/ directory contents
@@ -70,7 +70,7 @@ git log --oneline -10 3                     # Files changed in last 3 days
 | Type          | Meaning                           | Example                                         |
 | ------------- | --------------------------------- | ----------------------------------------------- |
 | **STATED**    | User explicitly said this         | "We're using Cloudflare Workers"                |
-| **INFERRED**  | Derived from code/config evidence | `wrangler.toml` exists → Cloudflare             |
+| **INFERRED**  | Derived from code/config evidence | `cloudflare.config.ts` exists → Cloudflare      |
 | **ASSUMED**   | Default without evidence          | "Tests probably use Vitest"                     |
 | **UNCERTAIN** | Conflicting signals found         | package.json says Jest, vitest.config.ts exists |
 

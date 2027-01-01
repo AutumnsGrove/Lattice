@@ -67,10 +67,13 @@ Build an inventory table:
 
 ```typescript
 // Old: barrel import (dangerous — barrel cascades)
-import { GlassCard } from "$lib/ui";
+import { GlassCard } from "#lib/ui";
 
 // New: direct import
-import GlassCard from "$lib/ui/components/ui/GlassCard.svelte";
+import GlassCard from "#lib/ui/components/ui/GlassCard.svelte";
+
+// From outside an app: the engine's published subpath
+import GlassCard from "@autumnsgrove/lattice/ui/components/ui/GlassCard.svelte";
 ```
 
 **Strategy:** File-by-file, verify each compiles before moving to next.
@@ -117,9 +120,9 @@ When replacing one component with another entirely:
 
 **Never migrate TO barrel imports.** Always migrate AWAY from them.
 
-- `$lib/ui` (mega-barrel, ~100 modules) — barrel cascades kill hydration
-- `$lib/ui/components/ui` (47+ components) — same risk
-- `$lib/ui/components/nature` (40+ nature components) — same risk
+- `#lib/ui` (mega-barrel, ~100 modules) — barrel cascades kill hydration
+- `#lib/ui/components/ui` (47+ components) — same risk
+- `#lib/ui/components/nature` (40+ nature components) — same risk
 
 **Rule:** Svelte files use direct imports. Suppress pre-commit hook with `// barrel-ok` only when justified.
 

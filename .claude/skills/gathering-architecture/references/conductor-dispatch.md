@@ -166,7 +166,7 @@ A specification document written to an appropriate file path with:
 3. Flow diagrams (key operations, error flows, auth flows)
 4. Implementation checklist (ordered by dependency)
 5. Error handling patterns (which Signpost catalog, which helpers)
-6. Configuration requirements (env vars, secrets, wrangler.toml)
+6. Configuration requirements (env vars, secrets, `cloudflare.config.ts` bindings)
 7. Testing strategy (what to test, how)
 
 ## Constraints
