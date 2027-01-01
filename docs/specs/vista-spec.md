@@ -352,7 +352,7 @@ GroveMonitor/
 │   │   │   │   ├── email.ts
 │   │   │   │   └── thresholds.ts
 │   │   │   └── types.ts
-│   │   └── wrangler.toml
+│   │   └── cloudflare.config.ts
 │   │
 │   ├── api/                    # API worker for dashboard
 │   │   ├── src/
@@ -364,7 +364,7 @@ GroveMonitor/
 │   │   │   │   └── costs.ts
 │   │   │   └── middleware/
 │   │   │       └── auth.ts     # Required: Heartwood session validation
-│   │   └── wrangler.toml
+│   │   └── cloudflare.config.ts
 │   │
 │   └── dashboard/              # SvelteKit dashboard UI
 │       ├── src/
@@ -390,7 +390,7 @@ GroveMonitor/
 │       │   │   └── api.ts
 │       │   └── app.html
 │       ├── static/
-│       └── wrangler.toml
+│       └── cloudflare.config.ts
 │
 ├── migrations/                 # D1 schema
 │   ├── 001_initial_schema.sql
@@ -769,7 +769,7 @@ To meet the <2 second dashboard load target with 90 days of data:
 ### Phase 1: Core Infrastructure
 - [x] Set up monorepo structure
 - [x] Define database migrations
-- [x] Create wrangler.toml configurations
+- [x] Create cloudflare.config.ts configurations
 - [ ] Create D1 database `grove-monitor-db`
 - [ ] Create KV namespace `MONITOR_KV`
 - [ ] Register Vista as Heartwood OAuth client

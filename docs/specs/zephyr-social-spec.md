@@ -633,12 +633,14 @@ List configured platforms and their health.
 
 Zephyr gains a cron trigger for processing queued broadcasts.
 
-### Wrangler Configuration (Addition)
+### Cloudflare Configuration (Addition)
 
-```toml
-# Added to existing wrangler.toml
-[triggers]
-crons = ["*/15 * * * *"]  # Every 15 minutes, check queue (conserves free tier quota)
+```typescript
+// Added to services/zephyr/cloudflare.config.ts
+import { triggers } from "cf/config";
+
+// in worker.triggers
+triggers.scheduled({ schedule: "*/15 * * * *" }), // Every 15 minutes, check queue (conserves free tier quota)
 ```
 
 ### Queue Processing Flow
@@ -938,20 +940,20 @@ export class ZephyrClient {
 }
 ```
 
-### Wrangler Configuration (Full Addition)
+### Cloudflare Configuration (Full Addition)
 
-```toml
-# Add to existing wrangler.toml
+```typescript
+// Add to services/zephyr/cloudflare.config.ts
+// in worker.triggers:
+triggers.scheduled({ schedule: "*/15 * * * *" }),
 
-[triggers]
-crons = ["*/15 * * * *"]
-
-# Secrets to configure:
-# wrangler secret put BLUESKY_HANDLE
-# wrangler secret put BLUESKY_APP_PASSWORD
-# wrangler secret put MASTODON_INSTANCE_URL
-# wrangler secret put MASTODON_ACCESS_TOKEN
-# wrangler secret put DEVTO_API_KEY
+// in worker.env — secrets are declared as bindings.secret() and deployed from
+// the Warden vault with `gw secret apply <NAME> -w grove-zephyr --write`:
+BLUESKY_HANDLE: bindings.secret(),
+BLUESKY_APP_PASSWORD: bindings.secret(),
+MASTODON_INSTANCE_URL: bindings.secret(),
+MASTODON_ACCESS_TOKEN: bindings.secret(),
+DEVTO_API_KEY: bindings.secret(),
 ```
 
 ---
@@ -987,7 +989,7 @@ The entire social broadcasting pipeline runs at zero marginal cost. Platform API
 
 ### Phase 2: Queue & Scheduling
 
-- [ ] Add cron trigger to `wrangler.toml`
+- [ ] Add the cron trigger to `cloudflare.config.ts` (`triggers.scheduled()`)
 - [ ] Implement `scheduled()` handler for queue processing
 - [ ] Wire up `/broadcast/queue` endpoint
 - [ ] Add `/broadcast/status/:id` endpoint

@@ -1035,26 +1035,26 @@ Log all authentication events:
 
 ### Required Secrets
 
-```toml
-# wrangler.toml
-[vars]
-AUTH_BASE_URL = "https://auth.grove.place"
+```typescript
+// services/heartwood/cloudflare.config.ts — inside worker.env
+import { bindings } from "cf/config";
 
-# Set via wrangler secret put
-# JWT_PRIVATE_KEY - RSA private key for signing JWTs (PEM format)
-# JWT_PUBLIC_KEY - RSA public key for verifying JWTs (PEM format)
-# GOOGLE_CLIENT_ID - Google OAuth client ID
-# GOOGLE_CLIENT_SECRET - Google OAuth client secret
-# ZEPHYR_API_KEY - Zephyr gateway key (sign-in code emails are sent through Zephyr)
+AUTH_BASE_URL: bindings.text("https://auth.grove.place"),
+
+// Secrets are declared with bindings.secret(); values live in the Warden vault
+// and deploy with `gw secret apply <NAME> -w groveauth --write`.
+JWT_PRIVATE_KEY: bindings.secret(),   // RSA private key for signing JWTs (PEM format)
+JWT_PUBLIC_KEY: bindings.secret(),    // RSA public key for verifying JWTs (PEM format)
+GOOGLE_CLIENT_ID: bindings.secret(),
+GOOGLE_CLIENT_SECRET: bindings.secret(),
+ZEPHYR_API_KEY: bindings.secret(),    // Zephyr gateway key (sign-in code emails go through Zephyr)
 ```
 
 ### D1 Database Binding
 
-```toml
-[[d1_databases]]
-binding = "DB"
-database_name = "groveauth"
-database_id = "your-database-id"
+```typescript
+// inside worker.env
+DB: bindings.d1({ name: "groveauth", id: "your-database-id" }),
 ```
 
 ### Environment Variables by Environment
@@ -1102,7 +1102,7 @@ groveauth/
 ├── templates/
 │   ├── login.html            # Login page template
 │   └── email-code.html       # Magic code email template
-├── wrangler.toml
+├── cloudflare.config.ts
 ├── package.json
 ├── tsconfig.json
 └── README.md
