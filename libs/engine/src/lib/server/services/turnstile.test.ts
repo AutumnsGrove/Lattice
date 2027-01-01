@@ -377,7 +377,7 @@ describe("writeVerificationCookie", () => {
 		// Whatever the writer produces, the reader has to accept it — including
 		// after SvelteKit's cookies.set percent-encodes the colon (#1997).
 		expect(await validateVerificationCookie(value, secret)).toBe(true);
-		expect(await validateVerificationCookie(value.replace(":", "%3A"), secret)).toBe(true);
+		expect(await validateVerificationCookie(encodeURIComponent(value), secret)).toBe(true);
 	});
 });
 
@@ -537,14 +537,14 @@ describe("Turnstile Cookie Signing Security Tests", () => {
 			// as %3A. Aspen's hooks read the raw header, so the two forms have to
 			// validate identically or /verify and the gate bounce forever.
 			const cookie = await createVerificationCookie(TEST_SECRET);
-			const encoded = cookie.replace(":", "%3A");
+			const encoded = encodeURIComponent(cookie);
 
 			expect(encoded).toContain("%3A");
 			expect(await validateVerificationCookie(encoded, TEST_SECRET)).toBe(true);
 		});
 
 		it("rejects a percent-encoded cookie with the wrong signature", async () => {
-			const cookie = (await createVerificationCookie(TEST_SECRET)).replace(":", "%3A");
+			const cookie = encodeURIComponent(await createVerificationCookie(TEST_SECRET));
 
 			expect(await validateVerificationCookie(cookie, "wrong-secret")).toBe(false);
 		});
