@@ -10,7 +10,7 @@
 		"build": "cf build"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "^4.20260702.1",
 		"cf": "^1.4.0",
 		"wrangler": "^4.177.0"
 	}

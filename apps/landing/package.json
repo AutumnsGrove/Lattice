@@ -22,11 +22,11 @@
 	},
 	"devDependencies": {
 		"@autumnsgrove/infra": "workspace:*",
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "^4.20260702.1",
 		"@sveltejs/adapter-cloudflare": "^10.1.0",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
-		"@tailwindcss/typography": "^0.5.19",
+		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
 		"@testing-library/svelte": "^5.4.2",
 		"cf": "^1.4.0",
@@ -44,10 +44,10 @@
 		"@autumnsgrove/lattice": "workspace:*",
 		"@autumnsgrove/prism": "workspace:*",
 		"@autumnsgrove/thorn": "workspace:*",
-		"@lucide/lab": "^0.1.2",
-		"@lucide/svelte": "^1.33.0",
+		"@lucide/lab": "^0.25.0",
+		"@lucide/svelte": "^1.96.0",
 		"markdown-it": "^15.3.0",
 		"resend": "^6.51.2",
-		"zod": "^4.3.6"
+		"zod": "^4.6.7"
 	}
 }

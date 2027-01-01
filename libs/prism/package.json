@@ -38,7 +38,7 @@
 		"test:run": "vitest run"
 	},
 	"dependencies": {
-		"@lucide/svelte": "^1.33.0"
+		"@lucide/svelte": "^1.96.0"
 	},
 	"devDependencies": {
 		"svelte": "^5.63.0",

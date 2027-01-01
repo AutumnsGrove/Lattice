@@ -13,13 +13,13 @@
 		"build": "cf build"
 	},
 	"dependencies": {
-		"@atproto/api": "^0.13.35",
+		"@atproto/api": "^0.34.3",
 		"@autumnsgrove/lattice": "workspace:*",
 		"hono": "^5.0.7",
 		"resend": "^6.51.2"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20260317.1",
+		"@cloudflare/workers-types": "^4.20260702.1",
 		"@vitest/coverage-v8": "^5.1.2",
 		"cf": "^1.4.0",
 		"typescript": "~6.0.3",
